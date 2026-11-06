@@ -1,0 +1,29 @@
+[package]
+name = "utsim-qualidade-app"
+description = "UTSim Qualidade: postos de trabalho e qualidade simulada da unidade (janela nativa)"
+version = "0.1.0"
+edition.workspace = true
+# eframe 0.36 needs Rust 1.95.
+rust-version = "1.95"
+
+[[bin]]
+name = "utsim-qualidade"
+path = "src/main.rs"
+
+[lib]
+name = "utsim_qualidade_app"
+path = "src/lib.rs"
+
+[dependencies]
+utsim-posto.workspace = true
+utsim-posto-ui.workspace = true
+utsim-qualidade-core.workspace = true
+utsim-model.workspace = true
+utsim-ui-tema.workspace = true
+# Same egui as the other apps, so Cargo.lock keeps one egui. Light: glow renderer only.
+eframe = { version = "=0.36.2", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+# Pareto charts; the same version as the other apps.
+egui_plot = { version = "=0.37.0", default-features = false }
+
+[dev-dependencies]
+tempfile = "=3.27.0"
