@@ -1,0 +1,331 @@
+//! Tela do custo da qualidade: roda `custos::rodar` num fio de trabalho, mostra as quatro
+//! categorias, os postos e os defeitos, guarda lançamentos digitados e compara dois modelos.
+
+use eframe::egui;
+use utsim_posto_ui::{Sessao, Trabalho, util};
+use utsim_qualidade_core::custos::{
+    Categoria, Comparacao, Lancamento, RelatorioCustos, comparar, html, rodar,
+};
+
+/// Coleção dos lançamentos digitados.
+pub const LANCAMENTOS: &str = "custos_qualidade";
+
+pub struct TelaCustos {
+    pub modelo: String,
+    pub modelo_b: String,
+    pub replicacoes: u32,
+    pub trabalho: Trabalho<RelatorioCustos>,
+    pub trabalho_b: Trabalho<Comparacao>,
+    pub novo: Lancamento,
+}
+
+impl Default for TelaCustos {
+    fn default() -> Self {
+        TelaCustos {
+            modelo: String::new(),
+            modelo_b: String::new(),
+            replicacoes: 10,
+            trabalho: Trabalho::default(),
+            trabalho_b: Trabalho::default(),
+            novo: Lancamento {
+                categoria: Some(Categoria::Prevencao),
+                ..Lancamento::default()
+            },
+        }
+    }
+}
+
+fn dinheiro(v: f64) -> String {
+    if v.is_finite() {
+        format!("{v:.2}")
+    } else {
+        "–".into()
+    }
+}
+
+impl TelaCustos {
+    /// Lançamentos gravados na unidade.
+    pub fn lancamentos(s: &Sessao) -> Vec<Lancamento> {
+        s.unidade
+            .as_ref()
+            .map(|u| u.estado().lista::<Lancamento>(LANCAMENTOS))
+            .unwrap_or_default()
+    }
+
+    /// Grava o lançamento em edição na unidade. Devolve se gravou.
+    pub fn lancar(&mut self, s: &mut Sessao) -> bool {
+        if self.novo.categoria.is_none() || !self.novo.valor.is_finite() {
+            s.falhar("Escolha a categoria e informe um valor.".to_string());
+            return false;
+        }
+        let Some(u) = s.unidade.as_mut() else {
+            return false;
+        };
+        let l = self.novo.clone();
+        match u.gravar(LANCAMENTOS, "", &l) {
+            Ok(_) => {
+                s.mudou();
+                s.avisar("Lançamento gravado. Rode de novo para somar no total.");
+                self.novo.descricao.clear();
+                self.novo.valor = 0.0;
+                true
+            }
+            Err(e) => {
+                s.falhar(e.to_string());
+                false
+            }
+        }
+    }
+
+    pub fn rodar(&mut self, s: &mut Sessao) {
+        let Some(u) = s.unidade.as_ref() else {
+            return;
+        };
+        let modelo = match util::carregar_modelo(u, &self.modelo) {
+            Ok(m) => m,
+            Err(e) => {
+                s.falhar(e);
+                return;
+            }
+        };
+        let lanc = Self::lancamentos(s);
+        let reps = self.replicacoes.max(1);
+        s.avisar("Calculando os custos...");
+        self.trabalho
+            .iniciar(move || rodar(&modelo, Some(reps), &lanc).map_err(|e| e.to_string()));
+    }
+
+    pub fn rodar_b(&mut self, s: &mut Sessao) {
+        let Some(u) = s.unidade.as_ref() else {
+            return;
+        };
+        let (a, b) = match (
+            util::carregar_modelo(u, &self.modelo),
+            util::carregar_modelo(u, &self.modelo_b),
+        ) {
+            (Ok(a), Ok(b)) => (a, b),
+            (Err(e), _) | (_, Err(e)) => {
+                s.falhar(e);
+                return;
+            }
+        };
+        let lanc = Self::lancamentos(s);
+        let reps = self.replicacoes.max(1);
+        s.avisar("Comparando os dois modelos...");
+        self.trabalho_b
+            .iniciar(move || comparar(&a, &b, Some(reps), &lanc, &lanc).map_err(|e| e.to_string()));
+    }
+
+    pub fn ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao) {
+        if s.unidade.is_none() {
+            ui.label("Abra uma unidade na tela inicial.");
+            return;
+        }
+        for (ocupado_antes, msg) in [(0, "Custos calculados."), (1, "Comparação pronta.")] {
+            let chegou = if ocupado_antes == 0 {
+                self.trabalho.sondar(ui.ctx()).then(|| self.trabalho.erro())
+            } else {
+                self.trabalho_b
+                    .sondar(ui.ctx())
+                    .then(|| self.trabalho_b.erro())
+            };
+            if let Some(e) = chegou {
+                match e {
+                    Some(e) => s.falhar(e.to_string()),
+                    None => s.avisar(msg),
+                }
+            }
+        }
+        ui.heading("Custo da qualidade");
+        let modelos: Vec<String> = {
+            let mut v: Vec<String> = s
+                .unidade
+                .as_ref()
+                .map(|u| u.postos())
+                .unwrap_or_default()
+                .into_iter()
+                .filter_map(|p| p.modelo)
+                .collect();
+            v.sort();
+            v.dedup();
+            v
+        };
+        ui.horizontal(|ui| {
+            ui.label("Modelo (.ron):");
+            ui.add(egui::TextEdit::singleline(&mut self.modelo).desired_width(380.0));
+            if !modelos.is_empty() {
+                egui::ComboBox::from_id_salt("modelos_custos")
+                    .selected_text("modelos dos postos")
+                    .show_ui(ui, |ui| {
+                        for m in &modelos {
+                            ui.selectable_value(&mut self.modelo, m.clone(), m);
+                        }
+                    });
+            }
+            ui.label("Replicações:");
+            ui.add(egui::DragValue::new(&mut self.replicacoes).range(1..=1000));
+            let livre = !self.trabalho.ocupado() && !self.modelo.trim().is_empty();
+            if ui.add_enabled(livre, egui::Button::new("Rodar")).clicked() {
+                self.rodar(s);
+            }
+            if self.trabalho.ocupado() {
+                ui.spinner();
+            }
+        });
+
+        // Lançamentos digitados.
+        ui.separator();
+        ui.strong("Lançamentos digitados");
+        let lanc = Self::lancamentos(s);
+        if !lanc.is_empty() {
+            egui::Grid::new("custos_lancamentos")
+                .striped(true)
+                .show(ui, |ui| {
+                    for c in ["Categoria", "Descrição", "Valor", "Posto"] {
+                        ui.strong(c);
+                    }
+                    ui.end_row();
+                    for l in &lanc {
+                        ui.label(l.categoria.map_or("?", Categoria::nome));
+                        ui.label(&l.descricao);
+                        ui.label(dinheiro(l.valor));
+                        ui.label(&l.posto);
+                        ui.end_row();
+                    }
+                });
+        }
+        ui.horizontal(|ui| {
+            egui::ComboBox::from_id_salt("categoria_lancamento")
+                .selected_text(self.novo.categoria.map_or("categoria", Categoria::nome))
+                .show_ui(ui, |ui| {
+                    for c in Categoria::TODAS {
+                        ui.selectable_value(&mut self.novo.categoria, Some(c), c.nome());
+                    }
+                });
+            ui.label("Descrição:");
+            ui.add(egui::TextEdit::singleline(&mut self.novo.descricao).desired_width(200.0));
+            ui.label("Valor:");
+            ui.add(egui::DragValue::new(&mut self.novo.valor).speed(1.0));
+            ui.label("Posto:");
+            ui.add(egui::TextEdit::singleline(&mut self.novo.posto).desired_width(100.0));
+            if ui.button("Lançar").clicked() {
+                self.lancar(s);
+            }
+        });
+
+        let Some(r) = self.trabalho.ok() else {
+            if let Some(e) = self.trabalho.erro() {
+                ui.colored_label(egui::Color32::from_rgb(230, 90, 80), e);
+            }
+            return;
+        };
+        ui.separator();
+        ui.strong(format!(
+            "{} · {} replicações · Origem: Simulado",
+            r.modelo,
+            r.replicacoes.len()
+        ));
+        egui::Grid::new("custos_categorias")
+            .striped(true)
+            .show(ui, |ui| {
+                for c in [
+                    "Categoria",
+                    "Modelo (média)",
+                    "± IC 95 %",
+                    "Lançamentos",
+                    "Total",
+                ] {
+                    ui.strong(c);
+                }
+                ui.end_row();
+                for (c, i) in &r.por_categoria {
+                    let l = r.lancamentos.get(c).copied().unwrap_or(0.0);
+                    ui.label(c.nome());
+                    ui.label(dinheiro(i.media));
+                    ui.label(dinheiro(i.meia_largura));
+                    ui.label(dinheiro(l));
+                    ui.label(dinheiro(i.media + l));
+                    ui.end_row();
+                }
+                ui.strong("Total");
+                ui.label("");
+                ui.label("");
+                ui.label("");
+                ui.strong(dinheiro(r.total));
+                ui.end_row();
+            });
+        for (titulo, dados, id) in [
+            ("Por posto", &r.por_posto, "custos_postos"),
+            ("Por defeito", &r.por_defeito, "custos_defeitos"),
+        ] {
+            ui.add_space(4.0);
+            ui.strong(titulo);
+            if dados.is_empty() {
+                ui.weak("Sem custos nesta simulação.");
+            } else {
+                egui::Grid::new(id).striped(true).show(ui, |ui| {
+                    for (n, v) in dados {
+                        ui.label(n);
+                        ui.label(dinheiro(*v));
+                        ui.end_row();
+                    }
+                });
+            }
+        }
+        ui.add_space(6.0);
+        let mut doc = None;
+        if ui.button("Gravar HTML do custo da qualidade").clicked() {
+            doc = Some(html(r, self.trabalho_b.ok()));
+        }
+        if let Some(doc) = doc
+            && let Some(u) = s.unidade.as_ref()
+        {
+            match u.gravar_relatorio("custo_qualidade.html", doc.as_bytes()) {
+                Ok(p) => s.avisar(format!("Relatório gravado em {}", p.display())),
+                Err(e) => s.falhar(e.to_string()),
+            }
+        }
+
+        // Comparação com um segundo modelo.
+        ui.separator();
+        ui.strong("Comparar com outro modelo");
+        ui.horizontal(|ui| {
+            ui.label("Segundo modelo (.ron):");
+            ui.add(egui::TextEdit::singleline(&mut self.modelo_b).desired_width(380.0));
+            if !modelos.is_empty() {
+                egui::ComboBox::from_id_salt("modelos_custos_b")
+                    .selected_text("modelos dos postos")
+                    .show_ui(ui, |ui| {
+                        for m in &modelos {
+                            ui.selectable_value(&mut self.modelo_b, m.clone(), m);
+                        }
+                    });
+            }
+            let livre = !self.trabalho_b.ocupado() && !self.modelo_b.trim().is_empty();
+            if ui
+                .add_enabled(livre, egui::Button::new("Rodar e comparar"))
+                .clicked()
+            {
+                self.rodar_b(s);
+            }
+            if self.trabalho_b.ocupado() {
+                ui.spinner();
+            }
+        });
+        if let Some(e) = self.trabalho_b.erro() {
+            ui.colored_label(egui::Color32::from_rgb(230, 90, 80), e);
+        }
+        if let Some(c) = self.trabalho_b.ok() {
+            ui.label(format!(
+                "Diferença (segundo menos primeiro): {} ± {}. {}",
+                dinheiro(c.diferenca.media),
+                dinheiro(c.diferenca.meia_largura),
+                if c.significativa {
+                    "A diferença é significativa."
+                } else {
+                    "A diferença não é significativa."
+                }
+            ));
+        }
+    }
+}

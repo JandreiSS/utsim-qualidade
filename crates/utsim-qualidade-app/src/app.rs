@@ -6,6 +6,7 @@ use eframe::egui;
 
 use utsim_posto_ui::{Sessao, TelaInicial, TelaPostos};
 
+use crate::custos::TelaCustos;
 use crate::simulacao::TelaSimulacao;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -13,6 +14,7 @@ pub enum Tela {
     Inicial,
     Postos,
     Simulacao,
+    Custos,
 }
 
 pub struct App {
@@ -21,6 +23,7 @@ pub struct App {
     pub inicial: TelaInicial,
     pub postos: TelaPostos,
     pub simulacao: TelaSimulacao,
+    pub custos: TelaCustos,
 }
 
 impl App {
@@ -31,6 +34,7 @@ impl App {
             inicial: TelaInicial::default(),
             postos: TelaPostos::default(),
             simulacao: TelaSimulacao::default(),
+            custos: TelaCustos::default(),
         }
     }
 
@@ -60,6 +64,12 @@ impl App {
                     {
                         self.tela = Tela::Simulacao;
                     }
+                    if ui
+                        .selectable_label(self.tela == Tela::Custos, "Custo da qualidade")
+                        .clicked()
+                    {
+                        self.tela = Tela::Custos;
+                    }
                 });
             });
         });
@@ -73,6 +83,7 @@ impl App {
                 }
                 Tela::Postos => self.postos.ui(ui, &mut self.sessao),
                 Tela::Simulacao => self.simulacao.ui(ui, &mut self.sessao),
+                Tela::Custos => self.custos.ui(ui, &mut self.sessao),
             });
         });
     }

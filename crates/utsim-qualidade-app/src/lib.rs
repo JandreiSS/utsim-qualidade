@@ -2,6 +2,7 @@
 //! trabalho da unidade e qualidade simulada de um modelo. Janela nativa (eframe/egui).
 
 pub mod app;
+pub mod custos;
 pub mod simulacao;
 
 pub use app::{App, Tela};
