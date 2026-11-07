@@ -6,7 +6,10 @@ use eframe::egui;
 
 use utsim_posto_ui::{Sessao, TelaInicial, TelaPostos};
 
+use crate::cep::TelaCep;
 use crate::custos::TelaCustos;
+use crate::oito_d::TelaOitoD;
+use crate::planos::TelaPlanos;
 use crate::simulacao::TelaSimulacao;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -15,6 +18,9 @@ pub enum Tela {
     Postos,
     Simulacao,
     Custos,
+    Planos,
+    OitoD,
+    Cep,
 }
 
 pub struct App {
@@ -24,6 +30,9 @@ pub struct App {
     pub postos: TelaPostos,
     pub simulacao: TelaSimulacao,
     pub custos: TelaCustos,
+    pub planos: TelaPlanos,
+    pub oito_d: TelaOitoD,
+    pub cep: TelaCep,
 }
 
 impl App {
@@ -35,13 +44,16 @@ impl App {
             postos: TelaPostos::default(),
             simulacao: TelaSimulacao::default(),
             custos: TelaCustos::default(),
+            planos: TelaPlanos::default(),
+            oito_d: TelaOitoD::default(),
+            cep: TelaCep::novo(),
         }
     }
 
     pub fn draw(&mut self, ui: &mut egui::Ui) {
         self.sessao.atualizar_se_preciso(ui.ctx());
         egui::Panel::top("navegacao").show(ui, |ui| {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.strong(crate::TITULO);
                 ui.separator();
                 let aberta = self.sessao.unidade.is_some();
@@ -52,23 +64,17 @@ impl App {
                     self.tela = Tela::Inicial;
                 }
                 ui.add_enabled_ui(aberta, |ui| {
-                    if ui
-                        .selectable_label(self.tela == Tela::Postos, "Postos")
-                        .clicked()
-                    {
-                        self.tela = Tela::Postos;
-                    }
-                    if ui
-                        .selectable_label(self.tela == Tela::Simulacao, "Simulação de qualidade")
-                        .clicked()
-                    {
-                        self.tela = Tela::Simulacao;
-                    }
-                    if ui
-                        .selectable_label(self.tela == Tela::Custos, "Custo da qualidade")
-                        .clicked()
-                    {
-                        self.tela = Tela::Custos;
+                    for (t, nome) in [
+                        (Tela::Postos, "Postos"),
+                        (Tela::Simulacao, "Simulação de qualidade"),
+                        (Tela::Custos, "Custo da qualidade"),
+                        (Tela::Planos, "Planos"),
+                        (Tela::OitoD, "8D"),
+                        (Tela::Cep, "CEP"),
+                    ] {
+                        if ui.selectable_label(self.tela == t, nome).clicked() {
+                            self.tela = t;
+                        }
                     }
                 });
             });
@@ -84,6 +90,9 @@ impl App {
                 Tela::Postos => self.postos.ui(ui, &mut self.sessao),
                 Tela::Simulacao => self.simulacao.ui(ui, &mut self.sessao),
                 Tela::Custos => self.custos.ui(ui, &mut self.sessao),
+                Tela::Planos => self.planos.ui(ui, &mut self.sessao),
+                Tela::OitoD => self.oito_d.ui(ui, &mut self.sessao),
+                Tela::Cep => self.cep.ui(ui, &mut self.sessao),
             });
         });
     }
