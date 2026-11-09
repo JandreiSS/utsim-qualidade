@@ -31,15 +31,15 @@ pub fn resumo(modelo: &Model) -> Result<Resumo, String> {
             ),
             (
                 "Refugo (%)".into(),
-                format!("{:.2}", media(&|i| i.pct_refugo)),
+                format!("{:.2}", 100.0 * media(&|i| i.pct_refugo)),
             ),
             (
                 "Retrabalho (%)".into(),
-                format!("{:.2}", media(&|i| i.pct_retrabalho)),
+                format!("{:.2}", 100.0 * media(&|i| i.pct_retrabalho)),
             ),
             (
                 "Escape ao cliente (%)".into(),
-                format!("{:.2}", media(&|i| i.pct_escape)),
+                format!("{:.2}", 100.0 * media(&|i| i.pct_escape)),
             ),
             ("Origem".into(), "Simulado".into()),
         ],
