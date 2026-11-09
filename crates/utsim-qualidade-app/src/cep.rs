@@ -12,7 +12,7 @@ use utsim_qualidade_core::cep::{
 use utsim_qualidade_core::planos::{CONTROLE, LinhaControle};
 use utsim_quality::{Chart, Limits, RuleSet};
 
-use crate::comum::{VERMELHO, campo};
+use crate::comum::VERMELHO;
 
 /// Coleção dos limites congelados.
 pub const LIMITES: &str = "cep_limites";
@@ -290,7 +290,7 @@ impl TelaCep {
         // Fase I.
         ui.separator();
         ui.strong("Fase I: estimar os limites");
-        campo(ui, "CSV do estudo", &mut self.csv);
+        csv_campo(ui, "CSV do estudo", &mut self.csv);
         ui.horizontal(|ui| {
             ui.label("Tamanho do subgrupo (0: valores individuais)");
             ui.add(egui::DragValue::new(&mut self.subgrupo).range(0..=25));
@@ -341,7 +341,7 @@ impl TelaCep {
         // Fase II.
         ui.separator();
         ui.strong("Fase II: dados novos com os limites congelados");
-        campo(ui, "CSV novo", &mut self.csv2);
+        csv_campo(ui, "CSV novo", &mut self.csv2);
         if ui
             .add_enabled(
                 !self.csv2.trim().is_empty(),
@@ -388,7 +388,7 @@ impl TelaCep {
         ui.strong("Comparar com o simulado");
         ui.horizontal(|ui| {
             ui.label("Modelo (.ron):");
-            ui.add(egui::TextEdit::singleline(&mut self.modelo).desired_width(300.0));
+            utsim_posto_ui::util::campo_modelo(ui, &mut self.modelo, s.unidade.as_ref(), 300.0);
             ui.label("Característica do modelo:");
             ui.add(
                 egui::TextEdit::singleline(&mut self.caracteristica_modelo).desired_width(120.0),
@@ -480,4 +480,20 @@ pub fn desenhar_carta(ui: &mut egui::Ui, id: &str, ch: &Chart) {
                 }
             });
     }
+}
+
+/// Campo de CSV com o botão "Procurar…".
+fn csv_campo(ui: &mut egui::Ui, rotulo: &str, texto: &mut String) {
+    use utsim_ui_tema::arquivos::{self, Tipo};
+    ui.horizontal(|ui| {
+        ui.label(rotulo);
+        arquivos::campo(
+            ui,
+            texto,
+            Tipo::Abrir,
+            "Escolha o arquivo CSV",
+            &[arquivos::CSV],
+            360.0,
+        );
+    });
 }

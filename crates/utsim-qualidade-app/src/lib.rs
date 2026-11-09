@@ -13,3 +13,6 @@ pub mod simulacao;
 pub use app::{App, Tela};
 
 pub const TITULO: &str = "UTSim Qualidade";
+
+/// O ícone do app (o mesmo do lançador), na janela e na abertura.
+pub const ICONE: &[u8] = include_bytes!("../../../assets/icone/familia/qualidade_256.png");
