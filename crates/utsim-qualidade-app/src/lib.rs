@@ -13,3 +13,16 @@ pub mod simulacao;
 pub use app::{App, Tela};
 
 pub const TITULO: &str = "UTSim Qualidade";
+/// A cor do app (capa dos relatórios e launcher).
+pub const COR: &str = "#3A6EE0";
+/// O ícone do app em PNG (capa do relatório em HTML).
+pub const ICONE: &[u8] = include_bytes!("../../../assets/icone/familia/qualidade_256.png");
+
+/// A identidade do app nos relatórios dos estudos.
+pub fn identidade() -> utsim_estudo::relatorio::Identidade {
+    utsim_estudo::relatorio::Identidade {
+        app: TITULO.into(),
+        cor: COR.into(),
+        icone_png: ICONE.to_vec(),
+    }
+}

@@ -17,6 +17,7 @@ path = "src/lib.rs"
 [dependencies]
 utsim-posto.workspace = true
 utsim-posto-ui.workspace = true
+utsim-estudo.workspace = true
 utsim-qualidade-core.workspace = true
 utsim-model.workspace = true
 utsim-edit.workspace = true

@@ -4,7 +4,9 @@ use std::path::PathBuf;
 
 use eframe::egui;
 
-use utsim_posto_ui::{Sessao, TelaInicial, TelaModelo, TelaPostos};
+use std::sync::Arc;
+
+use utsim_posto_ui::{FnSimular, Sessao, TelaFerramentas, TelaInicial, TelaModelo, TelaPostos};
 
 use crate::cep::TelaCep;
 use crate::custos::TelaCustos;
@@ -17,6 +19,7 @@ pub enum Tela {
     Inicial,
     Postos,
     Modelo,
+    Ferramentas,
     Simulacao,
     Custos,
     Planos,
@@ -30,6 +33,7 @@ pub struct App {
     pub inicial: TelaInicial,
     pub postos: TelaPostos,
     pub modelo: TelaModelo,
+    pub ferramentas: TelaFerramentas,
     pub simulacao: TelaSimulacao,
     pub custos: TelaCustos,
     pub planos: TelaPlanos,
@@ -45,6 +49,15 @@ impl App {
             inicial: TelaInicial::default(),
             postos: TelaPostos::default(),
             modelo: crate::modelo::tela(),
+            ferramentas: TelaFerramentas::nova(
+                utsim_estudo::App::Qualidade,
+                crate::identidade(),
+                Some(FnSimular {
+                    leituras: Arc::new(utsim_qualidade_core::estudo::leituras),
+                    puxar: Arc::new(utsim_qualidade_core::estudo::puxar),
+                    limites: Some(Arc::new(utsim_qualidade_core::estudo::limites)),
+                }),
+            ),
             simulacao: TelaSimulacao::default(),
             custos: TelaCustos::default(),
             planos: TelaPlanos::default(),
@@ -69,6 +82,7 @@ impl App {
                 ui.add_enabled_ui(aberta, |ui| {
                     for (t, nome) in [
                         (Tela::Modelo, "Modelo"),
+                        (Tela::Ferramentas, "Ferramentas"),
                         (Tela::Postos, "Postos"),
                         (Tela::Simulacao, "Simulação de qualidade"),
                         (Tela::Custos, "Custo da qualidade"),
@@ -84,7 +98,19 @@ impl App {
             });
         });
         egui::Panel::bottom("estado").show(ui, |ui| self.sessao.barra(ui));
+        if let Some((modelo, objeto)) = self.modelo.pedido_ferramentas.take() {
+            self.ferramentas.abrir_no(&modelo, &objeto);
+            self.tela = Tela::Ferramentas;
+        }
+        if self.tela != Tela::Ferramentas {
+            self.ferramentas.gravar_pendente(&mut self.sessao);
+        }
         egui::CentralPanel::default().show(ui, |ui| {
+            if self.tela == Tela::Ferramentas {
+                // A tela tem as próprias barras de rolagem (lista e ferramenta).
+                self.ferramentas.ui(ui, &mut self.sessao);
+                return;
+            }
             egui::ScrollArea::both().show(ui, |ui| match self.tela {
                 Tela::Inicial => {
                     if self.inicial.ui(ui, &mut self.sessao) {
@@ -97,6 +123,7 @@ impl App {
                 }
                 Tela::Postos => self.postos.ui(ui, &mut self.sessao),
                 Tela::Modelo => self.modelo.ui(ui, &mut self.sessao),
+                Tela::Ferramentas => {}
                 Tela::Simulacao => self.simulacao.ui(ui, &mut self.sessao),
                 Tela::Custos => self.custos.ui(ui, &mut self.sessao),
                 Tela::Planos => self.planos.ui(ui, &mut self.sessao),
@@ -110,5 +137,9 @@ impl App {
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.draw(ui);
+    }
+
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.ferramentas.gravar_pendente(&mut self.sessao);
     }
 }
