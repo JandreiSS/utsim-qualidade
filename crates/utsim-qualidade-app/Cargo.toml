@@ -19,6 +19,7 @@ utsim-posto.workspace = true
 utsim-posto-ui.workspace = true
 utsim-qualidade-core.workspace = true
 utsim-model.workspace = true
+utsim-edit.workspace = true
 utsim-ui-tema.workspace = true
 utsim-quality.workspace = true
 utsim-ferramentas.workspace = true

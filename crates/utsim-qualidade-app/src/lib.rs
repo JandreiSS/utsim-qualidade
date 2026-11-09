@@ -5,6 +5,7 @@ pub mod app;
 pub mod cep;
 pub mod comum;
 pub mod custos;
+pub mod modelo;
 pub mod oito_d;
 pub mod planos;
 pub mod simulacao;

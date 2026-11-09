@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use eframe::egui;
 
-use utsim_posto_ui::{Sessao, TelaInicial, TelaPostos};
+use utsim_posto_ui::{Sessao, TelaInicial, TelaModelo, TelaPostos};
 
 use crate::cep::TelaCep;
 use crate::custos::TelaCustos;
@@ -16,6 +16,7 @@ use crate::simulacao::TelaSimulacao;
 pub enum Tela {
     Inicial,
     Postos,
+    Modelo,
     Simulacao,
     Custos,
     Planos,
@@ -28,6 +29,7 @@ pub struct App {
     pub tela: Tela,
     pub inicial: TelaInicial,
     pub postos: TelaPostos,
+    pub modelo: TelaModelo,
     pub simulacao: TelaSimulacao,
     pub custos: TelaCustos,
     pub planos: TelaPlanos,
@@ -42,6 +44,7 @@ impl App {
             tela: Tela::Inicial,
             inicial: TelaInicial::default(),
             postos: TelaPostos::default(),
+            modelo: crate::modelo::tela(),
             simulacao: TelaSimulacao::default(),
             custos: TelaCustos::default(),
             planos: TelaPlanos::default(),
@@ -65,6 +68,7 @@ impl App {
                 }
                 ui.add_enabled_ui(aberta, |ui| {
                     for (t, nome) in [
+                        (Tela::Modelo, "Modelo"),
                         (Tela::Postos, "Postos"),
                         (Tela::Simulacao, "Simulação de qualidade"),
                         (Tela::Custos, "Custo da qualidade"),
@@ -84,10 +88,15 @@ impl App {
             egui::ScrollArea::both().show(ui, |ui| match self.tela {
                 Tela::Inicial => {
                     if self.inicial.ui(ui, &mut self.sessao) {
-                        self.tela = Tela::Postos;
+                        self.tela = if self.sessao.tem_modelo() {
+                            Tela::Modelo
+                        } else {
+                            Tela::Postos
+                        };
                     }
                 }
                 Tela::Postos => self.postos.ui(ui, &mut self.sessao),
+                Tela::Modelo => self.modelo.ui(ui, &mut self.sessao),
                 Tela::Simulacao => self.simulacao.ui(ui, &mut self.sessao),
                 Tela::Custos => self.custos.ui(ui, &mut self.sessao),
                 Tela::Planos => self.planos.ui(ui, &mut self.sessao),
