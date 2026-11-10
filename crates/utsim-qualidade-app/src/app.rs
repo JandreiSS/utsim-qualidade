@@ -6,7 +6,9 @@ use eframe::egui;
 
 use std::sync::Arc;
 
-use utsim_posto_ui::{FnSimular, Sessao, TelaFerramentas, TelaInicial, TelaModelo, TelaPostos};
+use utsim_posto_ui::{
+    FnSimular, Marca, Saida, Sessao, TelaFerramentas, TelaInicial, TelaModelo, TelaPostos,
+};
 
 use crate::cep::TelaCep;
 use crate::custos::TelaCustos;
@@ -89,7 +91,7 @@ impl App {
                 ui.separator();
                 let aberta = self.sessao.unidade.is_some();
                 if ui
-                    .selectable_label(self.tela == Tela::Inicial, "Unidade")
+                    .selectable_label(self.tela == Tela::Inicial, "Início")
                     .clicked()
                 {
                     self.tela = Tela::Inicial;
@@ -135,16 +137,12 @@ impl App {
                 self.ferramentas.ui(ui, &mut self.sessao);
                 return;
             }
+            if self.tela == Tela::Inicial {
+                self.abertura(ui);
+                return;
+            }
             egui::ScrollArea::both().show(ui, |ui| match self.tela {
-                Tela::Inicial => {
-                    if self.inicial.ui(ui, &mut self.sessao) {
-                        self.tela = if self.sessao.tem_modelo() {
-                            Tela::Modelo
-                        } else {
-                            Tela::Postos
-                        };
-                    }
-                }
+                Tela::Inicial => {}
                 Tela::Postos => self.postos.ui(ui, &mut self.sessao),
                 Tela::Modelo => self.modelo.ui(ui, &mut self.sessao),
                 Tela::Ferramentas => {}
@@ -158,8 +156,41 @@ impl App {
     }
 }
 
+impl App {
+    /// A abertura: abrir ou criar a unidade, os recentes e onde fica salvo.
+    fn abertura(&mut self, ui: &mut egui::Ui) {
+        match self.inicial.ui(ui, &mut self.sessao, &MARCA) {
+            Some(Saida::Aberta | Saida::Continuar) => {
+                self.tela = if self.sessao.tem_modelo() {
+                    Tela::Modelo
+                } else {
+                    Tela::Postos
+                };
+            }
+            Some(Saida::Modelo(p)) => {
+                let autor = self.sessao.config.autor.clone();
+                match self.modelo.abrir(&p, &autor) {
+                    Ok(()) => self.tela = Tela::Modelo,
+                    Err(e) => self.sessao.falhar(e),
+                }
+            }
+            Some(Saida::Acao(_)) | None => {}
+        }
+    }
+}
+
+/// O nome, a cor e o ícone do app na abertura (os mesmos do lançador).
+pub const MARCA: Marca = Marca {
+    nome: crate::TITULO,
+    subtitulo: "Engenharia da qualidade",
+    cor: egui::Color32::from_rgb(0x3A, 0x6E, 0xE0),
+    icone: Some(crate::ICONE),
+    modelo: "Abra um arquivo .ron do simulador para ver e editar a qualidade de cada nó.",
+};
+
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        utsim_ui_tema::maximizar_no_inicio(ui.ctx());
         self.draw(ui);
     }
 

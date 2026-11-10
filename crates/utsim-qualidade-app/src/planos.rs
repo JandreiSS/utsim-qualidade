@@ -348,7 +348,7 @@ impl TelaPlanos {
                     }
                 });
             ui.label("Modelo (.ron):");
-            ui.add(egui::TextEdit::singleline(&mut self.modelo).desired_width(320.0));
+            utsim_posto_ui::util::campo_modelo(ui, &mut self.modelo, s.unidade.as_ref(), 320.0);
             if ui
                 .add_enabled(
                     !self.modelo.trim().is_empty(),
@@ -617,7 +617,14 @@ impl TelaPlanos {
         });
         ui.horizontal(|ui| {
             ui.label("Planos cadastrados (CSV):");
-            ui.add(egui::TextEdit::singleline(&mut a.csv).desired_width(280.0));
+            utsim_ui_tema::arquivos::campo(
+                ui,
+                &mut a.csv,
+                utsim_ui_tema::arquivos::Tipo::Abrir,
+                "Escolha o arquivo CSV",
+                &[utsim_ui_tema::arquivos::CSV],
+                280.0,
+            );
             if ui.button("Importar").clicked() {
                 let caminho = a.csv.clone();
                 a.mensagem = match a.importar_csv(&caminho) {

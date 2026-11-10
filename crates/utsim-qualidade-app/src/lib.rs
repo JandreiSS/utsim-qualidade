@@ -15,7 +15,7 @@ pub use app::{App, Tela};
 pub const TITULO: &str = "UTSim Qualidade";
 /// A cor do app (capa dos relatórios e launcher).
 pub const COR: &str = "#3A6EE0";
-/// O ícone do app em PNG (capa do relatório em HTML).
+/// O ícone do app (o mesmo do lançador), na janela, na abertura e na capa dos relatórios.
 pub const ICONE: &[u8] = include_bytes!("../../../assets/icone/familia/qualidade_256.png");
 
 /// A identidade do app nos relatórios dos estudos.

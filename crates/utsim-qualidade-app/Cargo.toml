@@ -21,7 +21,7 @@ utsim-estudo.workspace = true
 utsim-qualidade-core.workspace = true
 utsim-model.workspace = true
 utsim-edit.workspace = true
-utsim-ui-tema.workspace = true
+utsim-ui-tema = { workspace = true, features = ["familia", "arquivos"] }
 utsim-quality.workspace = true
 utsim-ferramentas.workspace = true
 serde.workspace = true

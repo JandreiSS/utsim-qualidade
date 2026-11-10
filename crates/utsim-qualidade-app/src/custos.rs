@@ -152,7 +152,7 @@ impl TelaCustos {
         };
         ui.horizontal(|ui| {
             ui.label("Modelo (.ron):");
-            ui.add(egui::TextEdit::singleline(&mut self.modelo).desired_width(380.0));
+            utsim_posto_ui::util::campo_modelo(ui, &mut self.modelo, s.unidade.as_ref(), 380.0);
             if !modelos.is_empty() {
                 egui::ComboBox::from_id_salt("modelos_custos")
                     .selected_text("modelos dos postos")
@@ -291,7 +291,7 @@ impl TelaCustos {
         ui.strong("Comparar com outro modelo");
         ui.horizontal(|ui| {
             ui.label("Segundo modelo (.ron):");
-            ui.add(egui::TextEdit::singleline(&mut self.modelo_b).desired_width(380.0));
+            utsim_posto_ui::util::campo_modelo(ui, &mut self.modelo_b, s.unidade.as_ref(), 380.0);
             if !modelos.is_empty() {
                 egui::ComboBox::from_id_salt("modelos_custos_b")
                     .selected_text("modelos dos postos")
