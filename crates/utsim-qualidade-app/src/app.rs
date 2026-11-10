@@ -85,44 +85,10 @@ impl App {
 
     pub fn draw(&mut self, ui: &mut egui::Ui) {
         self.sessao.atualizar_se_preciso(ui.ctx());
-        egui::Panel::top("navegacao").show(ui, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                ui.strong(crate::TITULO);
-                ui.separator();
-                let aberta = self.sessao.unidade.is_some();
-                if ui
-                    .selectable_label(self.tela == Tela::Inicial, "Início")
-                    .clicked()
-                {
-                    self.tela = Tela::Inicial;
-                }
-                ui.add_enabled_ui(aberta, |ui| {
-                    for (t, nome) in [
-                        (Tela::Modelo, "Modelo"),
-                        (Tela::Ferramentas, "Ferramentas"),
-                        (Tela::Postos, "Postos"),
-                        (Tela::Simulacao, "Simulação de qualidade"),
-                        (Tela::Custos, "Custo da qualidade"),
-                        (Tela::Planos, "Planos"),
-                        (Tela::OitoD, "8D"),
-                        (Tela::Cep, "CEP"),
-                    ] {
-                        if ui.selectable_label(self.tela == t, nome).clicked() {
-                            self.tela = t;
-                        }
-                    }
-                });
-                // O modelo aberto pelo 3D, sem unidade: a aba Modelo continua ativa.
-                if !aberta
-                    && self.modelo.aberto()
-                    && ui
-                        .selectable_label(self.tela == Tela::Modelo, "Modelo")
-                        .clicked()
-                {
-                    self.tela = Tela::Modelo;
-                }
-            });
-        });
+        egui::Panel::left("navegacao")
+            .default_size(utsim_ui_tema::navegacao::LARGURA)
+            .resizable(false)
+            .show(ui, |ui| self.barra_lateral(ui));
         egui::Panel::bottom("estado").show(ui, |ui| self.sessao.barra(ui));
         if let Some((modelo, objeto)) = self.modelo.pedido_ferramentas.take() {
             self.ferramentas.abrir_no(&modelo, &objeto);
@@ -137,6 +103,11 @@ impl App {
                 self.ferramentas.ui(ui, &mut self.sessao);
                 return;
             }
+            if self.tela == Tela::Modelo {
+                // Três zonas, cada uma com a própria rolagem.
+                self.modelo.ui(ui, &mut self.sessao);
+                return;
+            }
             if self.tela == Tela::Inicial {
                 self.abertura(ui);
                 return;
@@ -144,8 +115,7 @@ impl App {
             egui::ScrollArea::both().show(ui, |ui| match self.tela {
                 Tela::Inicial => {}
                 Tela::Postos => self.postos.ui(ui, &mut self.sessao),
-                Tela::Modelo => self.modelo.ui(ui, &mut self.sessao),
-                Tela::Ferramentas => {}
+                Tela::Modelo | Tela::Ferramentas => {}
                 Tela::Simulacao => self.simulacao.ui(ui, &mut self.sessao),
                 Tela::Custos => self.custos.ui(ui, &mut self.sessao),
                 Tela::Planos => self.planos.ui(ui, &mut self.sessao),
@@ -157,6 +127,54 @@ impl App {
 }
 
 impl App {
+    /// A barra lateral: o app, a unidade aberta e as telas em grupos. Sem unidade, só o
+    /// Início fica ativo (e o Modelo, quando há um modelo aberto pelo 3D).
+    fn barra_lateral(&mut self, ui: &mut egui::Ui) {
+        use utsim_ui_tema::navegacao::{Barra, Grupo, Item};
+        let sem = self.sessao.unidade.is_none();
+        let motivo = "Abra uma unidade no Início.";
+        let it = |t, nome| Item::novo(t, nome).bloqueado_se(sem, motivo);
+        let grupos = [
+            Grupo {
+                titulo: None,
+                itens: vec![Item::novo(Tela::Inicial, "Início")],
+            },
+            Grupo {
+                titulo: Some("Modelo e postos"),
+                itens: vec![
+                    Item::novo(Tela::Modelo, "Modelo")
+                        .bloqueado_se(sem && !self.modelo.aberto(), motivo),
+                    it(Tela::Postos, "Postos"),
+                ],
+            },
+            Grupo {
+                titulo: Some("Ferramentas e estudos"),
+                itens: vec![it(Tela::Ferramentas, "Ferramentas")],
+            },
+            Grupo {
+                titulo: Some("Análises"),
+                itens: vec![
+                    it(Tela::Simulacao, "Simulação de qualidade"),
+                    it(Tela::Custos, "Custo da qualidade"),
+                    it(Tela::Cep, "CEP"),
+                ],
+            },
+            Grupo {
+                titulo: Some("Ações e registros"),
+                itens: vec![it(Tela::Planos, "Planos"), it(Tela::OitoD, "8D")],
+            },
+        ];
+        let linhas = utsim_posto_ui::linhas_da_barra(&self.sessao, &self.modelo);
+        Barra {
+            nome: crate::TITULO,
+            cor: MARCA.cor,
+            icone: MARCA.icone,
+            linhas: &linhas,
+            grupos: &grupos,
+        }
+        .mostrar(ui, &mut self.tela);
+    }
+
     /// A abertura: abrir ou criar a unidade, os recentes e onde fica salvo.
     fn abertura(&mut self, ui: &mut egui::Ui) {
         match self.inicial.ui(ui, &mut self.sessao, &MARCA) {
