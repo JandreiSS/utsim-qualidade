@@ -99,3 +99,18 @@ fn ferramentas_pareto_picture() {
 fn ferramentas_carta_picture() {
     ferramentas_picture("a6", "qualidade_ferramentas_carta.png");
 }
+
+#[test]
+fn ferramentas_qfd_picture() {
+    ferramentas_picture("a13", "qualidade_ferramentas_qfd.png");
+}
+
+#[test]
+fn ferramentas_tolerancias_picture() {
+    ferramentas_picture("a14", "qualidade_ferramentas_tolerancias.png");
+}
+
+#[test]
+fn ferramentas_poka_yoke_picture() {
+    ferramentas_picture("a15", "qualidade_ferramentas_poka_yoke.png");
+}
