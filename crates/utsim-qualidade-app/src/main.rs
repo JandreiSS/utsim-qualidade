@@ -19,7 +19,8 @@ fn main() -> ExitCode {
                     "utsim-qualidade\n  abre a janela do UTSim Qualidade
   --utsim-abrir=<modelo.ron> --utsim-no=<nome>   abre o modelo no nó
   --utsim-abrir=<dados.csv|.xlsx> --utsim-ferramenta=<chave>   abre os dados numa ferramenta
-  (opcionais: --utsim-aba, --utsim-lie, --utsim-lse, --utsim-subgrupo)"
+  (opcionais: --utsim-aba, --utsim-lie, --utsim-lse, --utsim-subgrupo)
+  --utsim-pedido=<id.utsim-pedido.json>   atende o pedido de outro app e responde ao fechar"
                 );
                 return ExitCode::SUCCESS;
             }
