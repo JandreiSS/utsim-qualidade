@@ -1,0 +1,322 @@
+
+## app.rs
+
+app-abra_uma_unidade_no_inicio = Open a unit on Home.
+app-inicio = Home
+app-modelo_e_postos = Model and workstations
+app-modelo = Model
+app-postos = Workstations
+app-ferramentas_e_estudos = Tools and studies
+app-ferramentas = Tools
+app-analises = Analyses
+app-simulacao_de_qualidade = Quality simulation
+app-custo_da_qualidade = Cost of quality
+app-cep = SPC
+app-acoes_e_registros = Actions and records
+app-planos = Plans
+app-8d = 8D
+app-engenharia_da_qualidade = Quality engineering
+app-abra_um_arquivo_ron_do = Open a simulator .ron file to view and edit the quality of each node.
+
+## cep.rs
+
+cep-carta_de_fase_i_calculada = Phase I chart calculated.
+cep-calcule_a_carta_de_fase = Calculate the phase I chart before freezing.
+cep-limites_congelados_na_unidade = Limits frozen in the unit.
+cep-nao_ha_limites_congelados_para = There are no frozen limits for this characteristic.
+cep-fase_ii_calculada_com_os = Phase II calculated with the frozen limits.
+cep-simulando_o_modelo = Simulating the model...
+cep-o_modelo_nao_mediu_a = the model did not measure the characteristic '{ $nome }'
+cep-importe_os_dados_reais_antes = Import the real data before comparing.
+cep-abra_uma_unidade_na_tela = Open a unit on the Home screen.
+cep-comparacao_pronta = Comparison ready.
+cep-controle_estatistico_do_processo = Statistical process control
+cep-caracteristica = Characteristic:
+cep-linha_do_plano_de_controle = Control plan line (reaction):
+cep-nenhuma = (none)
+cep-fase_i_estimar_os_limites = Phase I: estimate the limits
+cep-csv_do_estudo = Study CSV
+cep-tamanho_do_subgrupo_0_valores = Subgroup size (0: individual values)
+cep-importar_e_calcular = Import and calculate
+cep-processo_sob_controle_na_fase = Process in control in phase I.
+cep-ha_sinais_na_fase_i = There are signals in phase I: find the cause before freezing.
+cep-congelar_limites = Freeze limits
+cep-fase_ii_dados_novos_com = Phase II: new data with the frozen limits
+cep-csv_novo = New CSV
+cep-aplicar_limites_congelados = Apply frozen limits
+cep-cartoes_de_reacao = Reaction cards
+cep-subgrupo_regra = Subgroup { $subgrupo } ({ $painel }, rule { $regra })
+cep-sem_reacao_cadastrada_no_plano = no reaction recorded in the control plan
+cep-tratado = handled
+cep-comparar_com_o_simulado = Compare with simulated
+cep-modelo_ron = Model (.ron):
+cep-caracteristica_do_modelo = Model characteristic:
+cep-replicacoes = Replications:
+cep-simular_e_comparar = Simulate and compare
+cep-origens_real_contra_simulado = Origins: Real versus Simulated.
+cep-o_modelo_reproduz_a_media = The model reproduces the real mean.
+cep-o_modelo_nao_reproduz_a = The model does not reproduce the real mean.
+cep-deriva_a_partir_do_valor = Drift from real value { $i }.
+cep-ewma_dos_residuos = EWMA of the residuals
+cep-lsc = UCL
+cep-lic = LCL
+cep-escolha_o_arquivo_csv = Choose the CSV file
+
+## comum.rs
+
+
+## custos.rs
+
+custos-escolha_a_categoria_e_informe = Choose the category and enter a value.
+custos-lancamento_gravado_rode_de_novo = Entry saved. Run again to add it to the total.
+custos-calculando_os_custos = Calculating the costs...
+custos-comparando_os_dois_modelos = Comparing the two models...
+custos-abra_uma_unidade_na_tela = Open a unit on the Home screen.
+custos-custos_calculados = Costs calculated.
+custos-comparacao_pronta = Comparison ready.
+custos-custo_da_qualidade = Cost of quality
+custos-modelo_ron = Model (.ron):
+custos-modelos_dos_postos = workstation models
+custos-replicacoes = Replications:
+custos-rodar = Run
+custos-lancamentos_digitados = Manual entries
+custos-categoria = Category
+custos-descricao = Description
+custos-valor = Value
+custos-posto = Workstation
+custos-descricao-2 = Description:
+custos-valor-2 = Value:
+custos-posto-2 = Workstation:
+custos-lancar = Post
+custos-modelo_media = Model (mean)
+custos-ic_95 = ± 95% CI
+custos-lancamentos = Entries
+custos-total = Total
+custos-por_posto = By workstation
+custos-por_defeito = By defect
+custos-sem_custos_nesta_simulacao = No costs in this simulation.
+custos-gravar_html_do_custo_da = Save cost of quality HTML
+custos-relatorio_gravado_em = Report saved to { $p }
+custos-comparar_com_outro_modelo = Compare with another model
+custos-segundo_modelo_ron = Second model (.ron):
+custos-rodar_e_comparar = Run and compare
+custos-a_diferenca_e_significativa = The difference is significant.
+custos-a_diferenca_nao_e_significativa = The difference is not significant.
+
+## modelo.rs
+
+modelo-rendimento_na_primeira = First-pass yield (%)
+modelo-refugo = Scrap (%)
+modelo-retrabalho = Rework (%)
+modelo-escape_ao_cliente = Customer escape (%)
+modelo-origem = Origin
+modelo-simulado = Simulated
+modelo-defeitos_gerados_por_replicacao = Defects generated per replication
+modelo-defeitos = { $v } defects
+modelo-rendimento_da_inspecao = Inspection yield
+
+## oito_d.rs
+
+oito-d-acao = action
+oito-d-responsavel = owner
+oito-d-prazo_aaaa_mm_dd = due date YYYY-MM-DD
+oito-d-feita = done
+oito-d-atrasada = OVERDUE
+oito-d-informe_o_titulo_do_8d = Enter the 8D title.
+oito-d-8d_gravado = 8D saved.
+oito-d-8d_removido = 8D removed.
+oito-d-o_8d_so_encerra_com = The 8D can only be closed with D1 to D7 complete.
+oito-d-8d_encerrado_grave_para_guardar = 8D closed. Save to keep it.
+oito-d-abra_um_8d = Open an 8D.
+oito-d-grave_o_8d_antes_de = Save the 8D before sending.
+oito-d-informe_a_pasta_da_carteira = Enter the Six Sigma portfolio folder.
+oito-d-abra_uma_unidade_na_tela = Open a unit on the Home screen.
+oito-d-8d = 8D
+oito-d-novo_8d = New 8D
+oito-d-nenhum_8d_nesta_unidade = No 8D in this unit.
+oito-d-titulo = Title
+oito-d-posto = Workstation
+oito-d-aberto_em = Opened on
+oito-d-proxima_disciplina = Next discipline
+oito-d-alertas = Alerts
+oito-d-todas_feitas = all done
+oito-d-contencao_oes_atrasada_s = { $n } overdue containment action(s)
+oito-d-abrir = Open
+oito-d-gravar = Save
+oito-d-voltar_a_lista = Back to list
+oito-d-remover_este_8d = Remove this 8D
+oito-d-nenhum = (none)
+oito-d-origem_aberto_em = Origin: { $origem } · opened on { $aberto_em }
+oito-d-disciplina_seguinte = Next discipline: { $i }
+oito-d-todas_as_disciplinas_estao_completas = All disciplines are complete.
+oito-d-contencao_atrasada_tarefa_s_passaram = Containment overdue: { $n_atrasadas } task(s) past their due date.
+oito-d-feita-2 = {"["}done]
+oito-d-aberta = {"["}open]
+oito-d-lider = Leader
+oito-d-tirar = remove
+oito-d-nome_do_membro = member name
+oito-d-incluir_na_equipe = Add to team
+oito-d-o_que = What
+oito-d-onde = Where
+oito-d-quando = When
+oito-d-quanto = How much
+oito-d-como_foi_percebido = How it was detected
+oito-d-remover = remove
+oito-d-incluir_tarefa_de_contencao = Add containment task
+oito-d-fmea_atualizada = FMEA updated
+oito-d-plano_de_controle_atualizado = Control plan updated
+oito-d-outros_processos = Other processes
+oito-d-licoes_aprendidas = Lessons learned
+oito-d-encerrar_o_8d = Close the 8D
+oito-d-so_encerra_com_d1_a = Can only be closed with D1 to D7 complete.
+oito-d-encerrado_em = Closed on { $encerrado_em }
+oito-d-carteira_do_seis_sigma = Seis Sigma portfolio
+oito-d-enviado_como_ideia = Sent as idea { $id }.
+oito-d-ainda_nao_enviado_use_quando = Not sent yet. Use when the cause does not show up.
+oito-d-pasta_da_carteira = Portfolio folder
+oito-d-nome = Name
+oito-d-e_mail = Email
+oito-d-enviar_para_a_carteira_do = Send to the Seis Sigma portfolio
+oito-d-confirmada_por_dado = confirmed by data
+oito-d-remover_causa = remove cause
+oito-d-porques_de = Whys of: { $texto }
+oito-d-o_porque = Why #{ $nivel }
+oito-d-raiz = root
+oito-d-sob_este = + under this
+oito-d-incluir_porque_desta_causa = Add why for this cause
+oito-d-incluir_causa = Add cause
+oito-d-com_verificacao_por_dado = with data verification
+oito-d-indicador = indicator
+oito-d-antes = before
+oito-d-depois = after
+oito-d-melhora_confirmada = improvement confirmed
+oito-d-nota = Note
+oito-d-remover_acao = remove action
+oito-d-incluir_acao_corretiva = Add corrective action
+
+## planos.rs
+
+planos-binomial = Binomial
+planos-hipergeometrica_lote = Hypergeometric (lot)
+planos-poisson = Poisson
+planos-informe_o_tamanho_do_lote = Enter the lot size.
+planos-nenhum_plano_atende_os_dois = No plan meets both risks within the search limit.
+planos-a_amostra_deve_ter_ao = The sample must have at least one piece.
+planos-informe_a_caracteristica = Enter the characteristic.
+planos-linha_do_plano_de_controle = Control plan line saved.
+planos-informe_o_que_e_inspecionado = Enter what is inspected.
+planos-linha_do_plano_de_inspecao = Inspection plan line saved.
+planos-linha_removida = Line removed.
+planos-linha_s_gravada_s = { $n } line(s) saved.
+planos-projete_ou_digite_um_plano = Design or enter a plan first.
+planos-relatorio_gravado_em = Report saved to { $p }
+planos-abra_uma_unidade_na_tela = Open a unit on the Home screen.
+planos-planos_de_controle_e_de = Control and inspection plans
+planos-crie_ou_importe_postos_na = Create or import workstations on the Workstations screen.
+planos-posto = Workstation:
+planos-modelo_ron = Model (.ron):
+planos-sugerir_do_modelo = Suggest from model
+planos-sugestoes_do_modelo = Model suggestions
+planos-inspecao = Inspection: { $o_que } ({ $quando })
+planos-gravar_as_sugestoes = Save suggestions
+planos-descartar = Discard
+planos-plano_de_controle = Control plan
+planos-nenhuma_linha_neste_posto = No lines in this workstation.
+planos-caracteristica = Characteristic
+planos-lie = LSL
+planos-lse = USL
+planos-alvo = Target
+planos-carta = Chart
+planos-reacao = Reaction
+planos-editar = Edit
+planos-remover = Remove
+planos-nova_linha_de_controle = New control line
+planos-sigma_da_medicao = Measurement sigma
+planos-unidade_de_medida = Unit of measure
+planos-metodo_e_instrumento = Method and instrument
+planos-frequencia = Frequency
+planos-tamanho_da_amostra = Sample size
+planos-msa_aprovada = MSA approved
+planos-reacao_ao_sinal = Reaction to signal
+planos-linha_da_fmea = FMEA line
+planos-gravar_linha = Save line
+planos-cancelar = Cancel
+planos-plano_de_inspecao = Inspection plan
+planos-o_que = What
+planos-como = How
+planos-quando = When
+planos-quem = Who
+planos-amostragem = Sampling
+planos-n_c = n={ $n }, c={ $c }
+planos-n1_c1_r1_n2_c2 = n1={ $n1 } c1={ $c1 } r1={ $r1 } n2={ $n2 } c2={ $c2 }
+planos-nova_linha_de_inspecao = New inspection line
+planos-o_que_e_inspecionado = What is inspected
+planos-usar_este_plano_na_linha = Use this plan on the line
+planos-gravar_html_da_amostragem = Save sampling HTML
+planos-amostragem_por_atributos = Attribute sampling
+planos-p1 = p1
+planos-alfa = alpha
+planos-p2 = p2
+planos-beta = beta
+planos-plano_duplo = double plan
+planos-lote = Lot
+planos-projetar_pelos_riscos = Design from risks
+planos-ou_digite_n = or enter n
+planos-c = c
+planos-usar_n_e_c = Use n and c
+planos-planos_cadastrados_csv = Registered plans (CSV):
+planos-escolha_o_arquivo_csv = Choose the CSV file
+planos-importar = Import
+planos-plano_s_importado_s = { $n } plan(s) imported.
+planos-usar = Use { $nome }
+planos-plano_simples_n_c = Single plan: n = { $n }, c = { $c }
+planos-plano_duplo_n1_c1_r1 = Double plan: n1 = { $n1 }, c1 = { $c1 }, r1 = { $r1 }, n2 = { $n2 }, c2 = { $c2 }
+planos-pa_em_p1_pa_em = Pa at p1 = { $p1 }, Pa at p2 = { $p2 }
+planos-aoql_em_p_lote = AOQL = { $q } (at p = { $p }, lot { $lote })
+planos-pa_curva_oc = Pa (OC curve)
+
+## simulacao.rs
+
+simulacao-sem_defeitos_nesta_simulacao = No defects in this simulation.
+simulacao-defeitos_por_replicacao = defects per replication
+simulacao-simulando = Simulating...
+simulacao-abra_uma_unidade_na_tela = Open a unit on the Home screen.
+simulacao-simulacao_concluida = Simulation complete.
+simulacao-simulacao_de_qualidade = Quality simulation
+simulacao-origem_simulado_resultado_do_modelo = Origin: Simulated (model result, not a factory measurement)
+simulacao-modelo_ron = Model (.ron):
+simulacao-modelos_dos_postos = workstation models
+simulacao-replicacoes = Replications:
+simulacao-rodar = Run
+simulacao-simulando-2 = simulating...
+simulacao-indicador = Indicator
+simulacao-media_ic_95 = Mean ± 95% CI
+simulacao-pareto_de_defeitos_por_tipo = Pareto of defects by type (mean per replication)
+simulacao-pareto_de_defeitos_por_posto = Pareto of defects by workstation (mean per replication)
+simulacao-capacidade_das_caracteristicas_simuladas = Capability of the simulated characteristics
+simulacao-o_modelo_nao_tem_caracteristica = The model has no measured characteristic.
+simulacao-caracteristica = Characteristic
+simulacao-objeto = Object
+simulacao-cp = Cp
+simulacao-cpk = Cpk
+simulacao-pp = Pp
+simulacao-ppk = Ppk
+simulacao-sem_calculo = not calculated
+simulacao-gravar_relatorio_html = Save HTML report
+simulacao-relatorio_gravado_em = Report saved to { $p }
+simulacao-gravar_csv_das_medicoes = Save measurements CSV
+simulacao-csv_gravado_em = CSV saved to { $p }
+
+## textos de várias linhas
+
+cep-origem_subgrupo_s_sha_256 = Origin: { $origem } · { $conjunto } · { $subgrupos } subgroup(s) · SHA-256 { $hash }
+cep-limites_congelados_de_em_dados = Limits of '{ $caracteristica }' frozen on { $congelado_em } (data { $dados }).
+cep-origem_subgrupo_s = Origin: { $origem } · { $conjunto } · { $subgrupos } subgroup(s)
+cep-real_n_media_desvio_simulado = Real: n = { $n_real }, mean { $media_real }, std. dev. { $dp_real }. Simulated: n = { $n_simulado }, mean { $media_simulada }, std. dev. { $dp_simulado }.
+cep-diferenca_das_medias_ic_95 = Difference of the means { $diferenca } (95% CI { $ic_de } to { $ic_ate }), p = { $p_valor }. Ratio of the std. devs. { $razao_dp }.
+custos-replicacoes_origem_simulado = { $modelo } · { $replicacoes } replications · Origin: Simulated
+custos-diferenca_segundo_menos_primeiro = Difference (second minus first): { $media } ± { $meia_largura }. { $conclusao }
+oito-d-8d_enviado_a_carteira_ideia = 8D sent to the portfolio (idea { $ideia }). Click Save to keep the link.
+planos-linha_s_de_controle_e = { $c } control line(s) and { $i } inspection line(s) suggested. Check and save.
+planos-controle_lie_lse = Control: { $caracteristica } (LSL { $lie }, USL { $lse })
+simulacao-modelo_replicacoes_origem_simulado = Model '{ $modelo }': { $replicacoes } replications · Origin: Simulated

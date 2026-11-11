@@ -2,6 +2,7 @@
 //! congelados, fase II, cartões de reação e comparação com o simulado. A origem do dado
 //! fica sempre visível.
 
+use crate::texto::{dx, fx, tx, vx};
 use eframe::egui;
 use egui_plot::{Line, Plot, PlotPoints, Points};
 use serde::{Deserialize, Serialize};
@@ -129,7 +130,7 @@ impl TelaCep {
                 self.limites = Some(ch.limits.clone());
                 self.cartoes = cartoes(&ch, &self.reacao(s));
                 self.carta1 = Some(ch);
-                s.avisar("Carta de fase I calculada.");
+                s.avisar(tx("cep-carta_de_fase_i_calculada"));
                 true
             }
             Err(e) => {
@@ -142,7 +143,7 @@ impl TelaCep {
     /// Guarda os limites da fase I na unidade.
     pub fn congelar(&mut self, s: &mut Sessao) -> bool {
         let (Some(l), Some(c)) = (self.limites.clone(), self.conjunto.as_ref()) else {
-            s.falhar("Calcule a carta de fase I antes de congelar.");
+            s.falhar(tx("cep-calcule_a_carta_de_fase"));
             return false;
         };
         let reg = LimitesCongelados {
@@ -158,7 +159,8 @@ impl TelaCep {
             return false;
         };
         let r = u.gravar(LIMITES, &id, &reg);
-        s.resultado(r, "Limites congelados na unidade.").is_some()
+        s.resultado(r, tx("cep-limites_congelados_na_unidade"))
+            .is_some()
     }
 
     /// Fase II: aplica os limites congelados da característica aos dados novos.
@@ -167,7 +169,7 @@ impl TelaCep {
             .into_iter()
             .find(|r| r.caracteristica == self.caracteristica.trim())
         else {
-            s.falhar("Não há limites congelados para esta característica.");
+            s.falhar(tx("cep-nao_ha_limites_congelados_para"));
             return false;
         };
         let c = match ler_conjunto(&self.csv2, self.subgrupo) {
@@ -182,7 +184,7 @@ impl TelaCep {
                 self.cartoes = cartoes(&ch, &self.reacao(s));
                 self.carta2 = Some(ch);
                 self.conjunto2 = Some(c);
-                s.avisar("Fase II calculada com os limites congelados.");
+                s.avisar(tx("cep-fase_ii_calculada_com_os"));
                 true
             }
             Err(e) => {
@@ -206,7 +208,7 @@ impl TelaCep {
         };
         let nome = self.caracteristica_modelo.trim().to_string();
         let reps = self.replicacoes.max(1);
-        s.avisar("Simulando o modelo...");
+        s.avisar(tx("cep-simulando_o_modelo"));
         self.trabalho.iniciar(move || {
             let r = utsim_qualidade_core::rodar(&modelo, Some(reps)).map_err(|e| e.to_string())?;
             let mut med: Vec<_> = r
@@ -220,7 +222,7 @@ impl TelaCep {
                     .then(a.instante.total_cmp(&b.instante))
             });
             if med.is_empty() {
-                return Err(format!("o modelo não mediu a característica '{nome}'"));
+                return Err(fx("cep-o_modelo_nao_mediu_a", &[("nome", vx(&nome))]));
             }
             Ok(med.iter().map(|m| m.valor).collect())
         });
@@ -233,7 +235,7 @@ impl TelaCep {
         };
         let real = self.conjunto2.as_ref().or(self.conjunto.as_ref()).cloned();
         let Some(real) = real else {
-            s.falhar("Importe os dados reais antes de comparar.");
+            s.falhar(tx("cep-importe_os_dados_reais_antes"));
             return false;
         };
         let sim = Conjunto::simulado(&self.caracteristica_modelo, valores);
@@ -251,7 +253,7 @@ impl TelaCep {
 
     pub fn ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao) {
         if s.unidade.is_none() {
-            ui.label("Abra uma unidade na tela inicial.");
+            ui.label(tx("cep-abra_uma_unidade_na_tela"));
             return;
         }
         if self.replicacoes == 0 {
@@ -262,25 +264,25 @@ impl TelaCep {
                 Some(e) => s.falhar(e.to_string()),
                 None => {
                     if self.comparar(s) {
-                        s.avisar("Comparação pronta.");
+                        s.avisar(tx("cep-comparacao_pronta"));
                     }
                 }
             }
         }
-        ui.heading("Controle estatístico do processo");
+        ui.heading(tx("cep-controle_estatistico_do_processo"));
         ui.horizontal(|ui| {
-            ui.label("Característica:");
+            ui.label(tx("cep-caracteristica"));
             ui.add(egui::TextEdit::singleline(&mut self.caracteristica).desired_width(160.0));
-            ui.label("Linha do plano de controle (reação):");
+            ui.label(tx("cep-linha_do_plano_de_controle"));
             let linhas = Self::linhas(s);
             let nome = linhas
                 .iter()
                 .find(|l| l.id == self.linha)
-                .map_or("(nenhuma)".to_string(), |l| l.caracteristica.clone());
+                .map_or(tx("cep-nenhuma").to_string(), |l| l.caracteristica.clone());
             egui::ComboBox::from_id_salt("linha_cep")
                 .selected_text(nome)
                 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut self.linha, String::new(), "(nenhuma)");
+                    ui.selectable_value(&mut self.linha, String::new(), tx("cep-nenhuma"));
                     for l in &linhas {
                         ui.selectable_value(&mut self.linha, l.id.clone(), &l.caracteristica);
                     }
@@ -289,15 +291,15 @@ impl TelaCep {
 
         // Fase I.
         ui.separator();
-        ui.strong("Fase I: estimar os limites");
-        csv_campo(ui, "CSV do estudo", &mut self.csv);
+        ui.strong(tx("cep-fase_i_estimar_os_limites"));
+        csv_campo(ui, tx("cep-csv_do_estudo"), &mut self.csv);
         ui.horizontal(|ui| {
-            ui.label("Tamanho do subgrupo (0: valores individuais)");
+            ui.label(tx("cep-tamanho_do_subgrupo_0_valores"));
             ui.add(egui::DragValue::new(&mut self.subgrupo).range(0..=25));
             if ui
                 .add_enabled(
                     !self.csv.trim().is_empty(),
-                    egui::Button::new("Importar e calcular"),
+                    egui::Button::new(tx("cep-importar_e_calcular")),
                 )
                 .clicked()
             {
@@ -305,12 +307,14 @@ impl TelaCep {
             }
         });
         if let Some(c) = &self.conjunto {
-            ui.label(format!(
-                "Origem: {} · {} · {} subgrupo(s) · SHA-256 {}",
-                c.origem.nome(),
-                c.nome,
-                c.subgrupos.len(),
-                c.hash.get(..12).unwrap_or("")
+            ui.label(fx(
+                "cep-origem_subgrupo_s_sha_256",
+                &[
+                    ("origem", vx(&c.origem.nome())),
+                    ("conjunto", vx(&c.nome)),
+                    ("subgrupos", vx(&c.subgrupos.len())),
+                    ("hash", vx(&c.hash.get(..12).unwrap_or(""))),
+                ],
             ));
             for a in &c.avisos {
                 ui.colored_label(VERMELHO, a);
@@ -318,12 +322,12 @@ impl TelaCep {
         }
         if let Some(ch) = &self.carta1 {
             ui.label(if ch.in_control() {
-                "Processo sob controle na fase I."
+                tx("cep-processo_sob_controle_na_fase")
             } else {
-                "Há sinais na fase I: ache a causa antes de congelar."
+                tx("cep-ha_sinais_na_fase_i")
             });
             desenhar_carta(ui, "carta_fase1", ch);
-            if ui.button("Congelar limites").clicked() {
+            if ui.button(tx("cep-congelar_limites")).clicked() {
                 self.congelar(s);
             }
         }
@@ -332,31 +336,37 @@ impl TelaCep {
             .iter()
             .find(|r| r.caracteristica == self.caracteristica.trim())
         {
-            ui.label(format!(
-                "Limites congelados de '{}' em {} (dados {}).",
-                r.caracteristica, r.congelado_em, r.dados
+            ui.label(fx(
+                "cep-limites_congelados_de_em_dados",
+                &[
+                    ("caracteristica", vx(&r.caracteristica)),
+                    ("congelado_em", vx(&r.congelado_em)),
+                    ("dados", vx(&r.dados)),
+                ],
             ));
         }
 
         // Fase II.
         ui.separator();
-        ui.strong("Fase II: dados novos com os limites congelados");
-        csv_campo(ui, "CSV novo", &mut self.csv2);
+        ui.strong(tx("cep-fase_ii_dados_novos_com"));
+        csv_campo(ui, tx("cep-csv_novo"), &mut self.csv2);
         if ui
             .add_enabled(
                 !self.csv2.trim().is_empty(),
-                egui::Button::new("Aplicar limites congelados"),
+                egui::Button::new(tx("cep-aplicar_limites_congelados")),
             )
             .clicked()
         {
             self.calcular_fase2(s);
         }
         if let Some(c) = &self.conjunto2 {
-            ui.label(format!(
-                "Origem: {} · {} · {} subgrupo(s)",
-                c.origem.nome(),
-                c.nome,
-                c.subgrupos.len()
+            ui.label(fx(
+                "cep-origem_subgrupo_s",
+                &[
+                    ("origem", vx(&c.origem.nome())),
+                    ("conjunto", vx(&c.nome)),
+                    ("subgrupos", vx(&c.subgrupos.len())),
+                ],
             ));
         }
         if let Some(ch) = &self.carta2 {
@@ -366,40 +376,47 @@ impl TelaCep {
         // Cartões de reação.
         if !self.cartoes.is_empty() {
             ui.separator();
-            ui.strong("Cartões de reação");
+            ui.strong(tx("cep-cartoes_de_reacao"));
             for c in &mut self.cartoes {
                 ui.horizontal(|ui| {
                     ui.colored_label(
                         VERMELHO,
-                        format!("Subgrupo {} ({}, regra {})", c.subgrupo, c.painel, c.regra),
+                        fx(
+                            "cep-subgrupo_regra",
+                            &[
+                                ("subgrupo", vx(&c.subgrupo)),
+                                ("painel", vx(&c.painel)),
+                                ("regra", vx(&c.regra)),
+                            ],
+                        ),
                     );
                     ui.label(if c.reacao.is_empty() {
-                        "sem reação cadastrada no plano de controle"
+                        tx("cep-sem_reacao_cadastrada_no_plano")
                     } else {
                         c.reacao.as_str()
                     });
-                    ui.checkbox(&mut c.tratado, "tratado");
+                    ui.checkbox(&mut c.tratado, tx("cep-tratado"));
                 });
             }
         }
 
         // Comparação com o simulado.
         ui.separator();
-        ui.strong("Comparar com o simulado");
+        ui.strong(tx("cep-comparar_com_o_simulado"));
         ui.horizontal(|ui| {
-            ui.label("Modelo (.ron):");
+            ui.label(tx("cep-modelo_ron"));
             utsim_posto_ui::util::campo_modelo(ui, &mut self.modelo, s.unidade.as_ref(), 300.0);
-            ui.label("Característica do modelo:");
+            ui.label(tx("cep-caracteristica_do_modelo"));
             ui.add(
                 egui::TextEdit::singleline(&mut self.caracteristica_modelo).desired_width(120.0),
             );
-            ui.label("Replicações:");
+            ui.label(tx("cep-replicacoes"));
             ui.add(egui::DragValue::new(&mut self.replicacoes).range(1..=1000));
             let livre = !self.trabalho.ocupado()
                 && !self.modelo.trim().is_empty()
                 && !self.caracteristica_modelo.trim().is_empty();
             if ui
-                .add_enabled(livre, egui::Button::new("Simular e comparar"))
+                .add_enabled(livre, egui::Button::new(tx("cep-simular_e_comparar")))
                 .clicked()
             {
                 self.rodar_modelo(s);
@@ -409,22 +426,38 @@ impl TelaCep {
             }
         });
         if let Some(c) = &self.comparacao {
-            ui.label("Origens: Real contra Simulado.");
-            ui.label(format!(
-                "Real: n = {}, média {:.4}, desvio {:.4}. Simulado: n = {}, média {:.4}, desvio {:.4}.",
-                c.n_real, c.media_real, c.dp_real, c.n_simulado, c.media_simulada, c.dp_simulado
+            ui.label(tx("cep-origens_real_contra_simulado"));
+            ui.label(fx(
+                "cep-real_n_media_desvio_simulado",
+                &[
+                    ("n_real", vx(&c.n_real)),
+                    ("media_real", dx(format!("{:.4}", c.media_real))),
+                    ("dp_real", dx(format!("{:.4}", c.dp_real))),
+                    ("n_simulado", vx(&c.n_simulado)),
+                    ("media_simulada", dx(format!("{:.4}", c.media_simulada))),
+                    ("dp_simulado", dx(format!("{:.4}", c.dp_simulado))),
+                ],
             ));
-            ui.label(format!(
-                "Diferença das médias {:.4} (IC 95 % {:.4} a {:.4}), p = {:.4}. Razão dos desvios {:.3}.",
-                c.diferenca, c.ic95.0, c.ic95.1, c.p_valor, c.razao_dp
+            ui.label(fx(
+                "cep-diferenca_das_medias_ic_95",
+                &[
+                    ("diferenca", dx(format!("{:.4}", c.diferenca))),
+                    ("ic_de", dx(format!("{:.4}", c.ic95.0))),
+                    ("ic_ate", dx(format!("{:.4}", c.ic95.1))),
+                    ("p_valor", dx(format!("{:.4}", c.p_valor))),
+                    ("razao_dp", dx(format!("{:.3}", c.razao_dp))),
+                ],
             ));
             ui.label(if c.media_compativel {
-                "O modelo reproduz a média real."
+                tx("cep-o_modelo_reproduz_a_media")
             } else {
-                "O modelo não reproduz a média real."
+                tx("cep-o_modelo_nao_reproduz_a")
             });
             if let Some(i) = c.deriva_em {
-                ui.colored_label(VERMELHO, format!("Deriva a partir do valor real {i}."));
+                ui.colored_label(
+                    VERMELHO,
+                    fx("cep-deriva_a_partir_do_valor", &[("i", vx(&i))]),
+                );
             }
             let pts: PlotPoints = c
                 .ewma_residuos
@@ -435,7 +468,7 @@ impl TelaCep {
             Plot::new("ewma_residuos")
                 .height(140.0)
                 .allow_scroll(false)
-                .show(ui, |p| p.line(Line::new("EWMA dos resíduos", pts)));
+                .show(ui, |p| p.line(Line::new(tx("cep-ewma_dos_residuos"), pts)));
         }
     }
 }
@@ -473,8 +506,8 @@ pub fn desenhar_carta(ui: &mut egui::Ui, id: &str, ch: &Chart) {
             .show(ui, |pl| {
                 pl.line(Line::new("valores", PlotPoints::new(valores)));
                 pl.line(Line::new("central", linha(&p.center)));
-                pl.line(Line::new("LSC", linha(&p.ucl)));
-                pl.line(Line::new("LIC", linha(&p.lcl)));
+                pl.line(Line::new(tx("cep-lsc"), linha(&p.ucl)));
+                pl.line(Line::new(tx("cep-lic"), linha(&p.lcl)));
                 if !sinais.is_empty() {
                     pl.points(Points::new("sinais", PlotPoints::new(sinais)).radius(5.0));
                 }
@@ -491,7 +524,7 @@ fn csv_campo(ui: &mut egui::Ui, rotulo: &str, texto: &mut String) {
             ui,
             texto,
             Tipo::Abrir,
-            "Escolha o arquivo CSV",
+            tx("cep-escolha_o_arquivo_csv"),
             &[arquivos::CSV],
             360.0,
         );

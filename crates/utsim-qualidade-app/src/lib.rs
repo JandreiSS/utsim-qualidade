@@ -9,6 +9,7 @@ pub mod modelo;
 pub mod oito_d;
 pub mod planos;
 pub mod simulacao;
+pub mod texto;
 
 pub use app::{App, Tela};
 

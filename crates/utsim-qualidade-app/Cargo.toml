@@ -29,6 +29,8 @@ serde_json.workspace = true
 # Envio do 8D para a carteira do Seis Sigma.
 utsim-lss-core = { path = "../utsim-lss-core" }
 utsim-lss-store = { path = "../utsim-lss-store" }
+# Os textos da janela nas cinco línguas (`idiomas/<código>/qualidade.ftl`).
+utsim-idiomas.workspace = true
 # Same egui as the other apps, so Cargo.lock keeps one egui. Light: glow renderer only.
 eframe = { version = "=0.36.2", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
 # Pareto charts; the same version as the other apps.

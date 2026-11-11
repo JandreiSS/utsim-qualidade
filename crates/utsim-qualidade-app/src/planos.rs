@@ -1,6 +1,7 @@
 //! Tela dos planos de controle e de inspeção por posto, com o painel de amostragem por
 //! atributos (projeto pelos riscos, curva OC, AOQL e relatório HTML).
 
+use crate::texto::{dx, fx, sx, tx, vx};
 use eframe::egui;
 use egui_plot::{Line, Plot, PlotPoints};
 use utsim_posto_ui::{Sessao, util};
@@ -22,9 +23,9 @@ pub enum Dist {
 impl Dist {
     fn nome(self) -> &'static str {
         match self {
-            Dist::Binomial => "Binomial",
-            Dist::Hipergeometrica => "Hipergeométrica (lote)",
-            Dist::Poisson => "Poisson",
+            Dist::Binomial => tx("planos-binomial"),
+            Dist::Hipergeometrica => tx("planos-hipergeometrica_lote"),
+            Dist::Poisson => tx("planos-poisson"),
         }
     }
 }
@@ -83,7 +84,7 @@ impl PainelAmostragem {
             return;
         }
         if self.dist == Dist::Hipergeometrica && self.lote == 0 {
-            self.mensagem = "Informe o tamanho do lote.".into();
+            self.mensagem = tx("planos-informe_o_tamanho_do_lote").into();
             return;
         }
         let d = self.distribuicao();
@@ -94,9 +95,7 @@ impl PainelAmostragem {
         };
         match p {
             Some(p) => self.plano = Some(p),
-            None => {
-                self.mensagem = "Nenhum plano atende os dois riscos até o limite de busca.".into()
-            }
+            None => self.mensagem = tx("planos-nenhum_plano_atende_os_dois").into(),
         }
     }
 
@@ -104,7 +103,7 @@ impl PainelAmostragem {
     pub fn digitado(&mut self) {
         self.mensagem.clear();
         if self.n == 0 {
-            self.mensagem = "A amostra deve ter ao menos uma peça.".into();
+            self.mensagem = tx("planos-a_amostra_deve_ter_ao").into();
             return;
         }
         self.plano = Some(Plano::Simples {
@@ -188,7 +187,7 @@ impl TelaPlanos {
             return false;
         };
         if l.caracteristica.trim().is_empty() {
-            s.falhar("Informe a característica.");
+            s.falhar(tx("planos-informe_a_caracteristica"));
             self.controle = Some(l);
             return false;
         }
@@ -197,7 +196,7 @@ impl TelaPlanos {
             return false;
         };
         let r = u.gravar(CONTROLE, &l.id, &l);
-        s.resultado(r, "Linha do plano de controle gravada.")
+        s.resultado(r, tx("planos-linha_do_plano_de_controle"))
             .is_some()
     }
 
@@ -207,7 +206,7 @@ impl TelaPlanos {
             return false;
         };
         if l.o_que.trim().is_empty() {
-            s.falhar("Informe o que é inspecionado.");
+            s.falhar(tx("planos-informe_o_que_e_inspecionado"));
             self.inspecao = Some(l);
             return false;
         }
@@ -216,7 +215,7 @@ impl TelaPlanos {
             return false;
         };
         let r = u.gravar(INSPECAO, &l.id, &l);
-        s.resultado(r, "Linha do plano de inspeção gravada.")
+        s.resultado(r, tx("planos-linha_do_plano_de_inspecao"))
             .is_some()
     }
 
@@ -225,7 +224,7 @@ impl TelaPlanos {
             return;
         };
         let r = u.remover(colecao, id);
-        s.resultado(r, "Linha removida.");
+        s.resultado(r, tx("planos-linha_removida"));
     }
 
     /// Sugere as linhas do modelo, ligadas aos postos pelo objeto.
@@ -247,10 +246,9 @@ impl TelaPlanos {
                 .find(|p| p.objeto.as_deref() == Some(obj))
                 .map(|p| p.id.clone())
         });
-        s.avisar(format!(
-            "{} linha(s) de controle e {} de inspeção sugeridas. Confira e grave.",
-            c.len(),
-            i.len()
+        s.avisar(fx(
+            "planos-linha_s_de_controle_e",
+            &[("c", vx(&c.len())), ("i", vx(&i.len()))],
         ));
         self.sugestao_controle = c;
         self.sugestao_inspecao = i;
@@ -280,14 +278,14 @@ impl TelaPlanos {
             }
         }
         s.mudou();
-        s.avisar(format!("{n} linha(s) gravada(s)."));
+        s.avisar(fx("planos-linha_s_gravada_s", &[("n", vx(&n))]));
         n
     }
 
     /// Grava o HTML do plano de amostragem do painel em `relatorios/`.
     pub fn gravar_html(&mut self, s: &mut Sessao) -> bool {
         let Some(doc) = self.amostragem.html() else {
-            s.falhar("Projete ou digite um plano antes.");
+            s.falhar(tx("planos-projete_ou_digite_um_plano"));
             return false;
         };
         let Some(u) = s.unidade.as_ref() else {
@@ -295,7 +293,10 @@ impl TelaPlanos {
         };
         match u.gravar_relatorio("plano_amostragem.html", doc.as_bytes()) {
             Ok(p) => {
-                s.avisar(format!("Relatório gravado em {}", p.display()));
+                s.avisar(fx(
+                    "planos-relatorio_gravado_em",
+                    &[("p", vx(&p.display()))],
+                ));
                 true
             }
             Err(e) => {
@@ -322,20 +323,20 @@ impl TelaPlanos {
 
     pub fn ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao) {
         let Some(u) = s.unidade.as_ref() else {
-            ui.label("Abra uma unidade na tela inicial.");
+            ui.label(tx("planos-abra_uma_unidade_na_tela"));
             return;
         };
         let postos = u.postos();
-        ui.heading("Planos de controle e de inspeção");
+        ui.heading(tx("planos-planos_de_controle_e_de"));
         if postos.is_empty() {
-            ui.label("Crie ou importe postos na tela Postos.");
+            ui.label(tx("planos-crie_ou_importe_postos_na"));
             return;
         }
         if !postos.iter().any(|p| p.id == self.posto) {
             self.posto = postos[0].id.clone();
         }
         ui.horizontal(|ui| {
-            ui.label("Posto:");
+            ui.label(tx("planos-posto"));
             let nome = postos
                 .iter()
                 .find(|p| p.id == self.posto)
@@ -347,12 +348,12 @@ impl TelaPlanos {
                         ui.selectable_value(&mut self.posto, p.id.clone(), &p.nome);
                     }
                 });
-            ui.label("Modelo (.ron):");
+            ui.label(tx("planos-modelo_ron"));
             utsim_posto_ui::util::campo_modelo(ui, &mut self.modelo, s.unidade.as_ref(), 320.0);
             if ui
                 .add_enabled(
                     !self.modelo.trim().is_empty(),
-                    egui::Button::new("Sugerir do modelo"),
+                    egui::Button::new(tx("planos-sugerir_do_modelo")),
                 )
                 .clicked()
             {
@@ -361,21 +362,28 @@ impl TelaPlanos {
         });
         if !self.sugestao_controle.is_empty() || !self.sugestao_inspecao.is_empty() {
             ui.group(|ui| {
-                ui.strong("Sugestões do modelo");
+                ui.strong(tx("planos-sugestoes_do_modelo"));
                 for l in &self.sugestao_controle {
-                    ui.label(format!(
-                        "Controle: {} (LIE {:?}, LSE {:?})",
-                        l.caracteristica, l.lie, l.lse
+                    ui.label(fx(
+                        "planos-controle_lie_lse",
+                        &[
+                            ("caracteristica", vx(&l.caracteristica)),
+                            ("lie", sx(format!("{:?}", l.lie))),
+                            ("lse", sx(format!("{:?}", l.lse))),
+                        ],
                     ));
                 }
                 for l in &self.sugestao_inspecao {
-                    ui.label(format!("Inspeção: {} ({})", l.o_que, l.quando));
+                    ui.label(fx(
+                        "planos-inspecao",
+                        &[("o_que", vx(&l.o_que)), ("quando", vx(&l.quando))],
+                    ));
                 }
                 ui.horizontal(|ui| {
-                    if ui.button("Gravar as sugestões").clicked() {
+                    if ui.button(tx("planos-gravar_as_sugestoes")).clicked() {
                         self.gravar_sugestoes(s);
                     }
-                    if ui.button("Descartar").clicked() {
+                    if ui.button(tx("planos-descartar")).clicked() {
                         self.sugestao_controle.clear();
                         self.sugestao_inspecao.clear();
                     }
@@ -385,23 +393,23 @@ impl TelaPlanos {
 
         // Plano de controle.
         ui.separator();
-        ui.strong("Plano de controle");
+        ui.strong(tx("planos-plano_de_controle"));
         let lc = Self::linhas_controle(s, &self.posto);
         let mut remover: Option<(&str, String)> = None;
         let mut editar_c = None;
         if lc.is_empty() {
-            ui.weak("Nenhuma linha neste posto.");
+            ui.weak(tx("planos-nenhuma_linha_neste_posto"));
         } else {
             egui::Grid::new("grade_controle")
                 .striped(true)
                 .show(ui, |ui| {
                     for c in [
-                        "Característica",
-                        "LIE",
-                        "LSE",
-                        "Alvo",
-                        "Carta",
-                        "Reação",
+                        tx("planos-caracteristica"),
+                        tx("planos-lie"),
+                        tx("planos-lse"),
+                        tx("planos-alvo"),
+                        tx("planos-carta"),
+                        tx("planos-reacao"),
                         "",
                     ] {
                         ui.strong(c);
@@ -415,10 +423,10 @@ impl TelaPlanos {
                         ui.label(&l.carta);
                         ui.label(&l.reacao);
                         ui.horizontal(|ui| {
-                            if ui.small_button("Editar").clicked() {
+                            if ui.small_button(tx("planos-editar")).clicked() {
                                 editar_c = Some(l.clone());
                             }
-                            if ui.small_button("Remover").clicked() {
+                            if ui.small_button(tx("planos-remover")).clicked() {
                                 remover = Some((CONTROLE, l.id.clone()));
                             }
                         });
@@ -429,7 +437,7 @@ impl TelaPlanos {
         if let Some(l) = editar_c {
             self.controle = Some(l);
         }
-        if ui.button("Nova linha de controle").clicked() {
+        if ui.button(tx("planos-nova_linha_de_controle")).clicked() {
             self.controle = Some(LinhaControle {
                 carta: "imr".into(),
                 tamanho_amostra: 1,
@@ -440,31 +448,31 @@ impl TelaPlanos {
         let mut cancelar_c = false;
         if let Some(l) = self.controle.as_mut() {
             ui.group(|ui| {
-                campo(ui, "Característica", &mut l.caracteristica);
+                campo(ui, tx("planos-caracteristica"), &mut l.caracteristica);
                 ui.horizontal(|ui| {
-                    opcional(ui, "LIE", &mut l.lie);
-                    opcional(ui, "LSE", &mut l.lse);
-                    opcional(ui, "Alvo", &mut l.alvo);
-                    opcional(ui, "Sigma da medição", &mut l.sigma_medicao);
+                    opcional(ui, tx("planos-lie"), &mut l.lie);
+                    opcional(ui, tx("planos-lse"), &mut l.lse);
+                    opcional(ui, tx("planos-alvo"), &mut l.alvo);
+                    opcional(ui, tx("planos-sigma_da_medicao"), &mut l.sigma_medicao);
                 });
-                campo(ui, "Unidade de medida", &mut l.unidade);
-                campo(ui, "Método e instrumento", &mut l.metodo);
-                campo(ui, "Frequência", &mut l.frequencia);
+                campo(ui, tx("planos-unidade_de_medida"), &mut l.unidade);
+                campo(ui, tx("planos-metodo_e_instrumento"), &mut l.metodo);
+                campo(ui, tx("planos-frequencia"), &mut l.frequencia);
                 ui.horizontal(|ui| {
-                    ui.label("Tamanho da amostra");
+                    ui.label(tx("planos-tamanho_da_amostra"));
                     ui.add(egui::DragValue::new(&mut l.tamanho_amostra).range(1..=1000));
-                    ui.label("Carta");
+                    ui.label(tx("planos-carta"));
                     ui.add(egui::TextEdit::singleline(&mut l.carta).desired_width(80.0));
                     let mut msa = l.msa_aprovado.unwrap_or(false);
-                    if ui.checkbox(&mut msa, "MSA aprovada").changed() {
+                    if ui.checkbox(&mut msa, tx("planos-msa_aprovada")).changed() {
                         l.msa_aprovado = Some(msa);
                     }
                 });
-                campo(ui, "Reação ao sinal", &mut l.reacao);
-                campo(ui, "Linha da FMEA", &mut l.linha_fmea);
+                campo(ui, tx("planos-reacao_ao_sinal"), &mut l.reacao);
+                campo(ui, tx("planos-linha_da_fmea"), &mut l.linha_fmea);
                 ui.horizontal(|ui| {
-                    gravar_c = ui.button("Gravar linha").clicked();
-                    cancelar_c = ui.button("Cancelar").clicked();
+                    gravar_c = ui.button(tx("planos-gravar_linha")).clicked();
+                    cancelar_c = ui.button(tx("planos-cancelar")).clicked();
                 });
             });
         }
@@ -477,16 +485,23 @@ impl TelaPlanos {
 
         // Plano de inspeção.
         ui.separator();
-        ui.strong("Plano de inspeção");
+        ui.strong(tx("planos-plano_de_inspecao"));
         let li = Self::linhas_inspecao(s, &self.posto);
         let mut editar_i = None;
         if li.is_empty() {
-            ui.weak("Nenhuma linha neste posto.");
+            ui.weak(tx("planos-nenhuma_linha_neste_posto"));
         } else {
             egui::Grid::new("grade_inspecao")
                 .striped(true)
                 .show(ui, |ui| {
-                    for c in ["O que", "Como", "Quando", "Quem", "Amostragem", ""] {
+                    for c in [
+                        tx("planos-o_que"),
+                        tx("planos-como"),
+                        tx("planos-quando"),
+                        tx("planos-quem"),
+                        tx("planos-amostragem"),
+                        "",
+                    ] {
                         ui.strong(c);
                     }
                     ui.end_row();
@@ -496,17 +511,26 @@ impl TelaPlanos {
                         ui.label(&l.quando);
                         ui.label(&l.quem);
                         ui.label(match l.amostragem {
-                            Some(Plano::Simples { n, c }) => format!("n={n}, c={c}"),
-                            Some(Plano::Duplo { n1, c1, r1, n2, c2 }) => {
-                                format!("n1={n1} c1={c1} r1={r1} n2={n2} c2={c2}")
+                            Some(Plano::Simples { n, c }) => {
+                                fx("planos-n_c", &[("n", vx(&n)), ("c", vx(&c))])
                             }
+                            Some(Plano::Duplo { n1, c1, r1, n2, c2 }) => fx(
+                                "planos-n1_c1_r1_n2_c2",
+                                &[
+                                    ("n1", vx(&n1)),
+                                    ("c1", vx(&c1)),
+                                    ("r1", vx(&r1)),
+                                    ("n2", vx(&n2)),
+                                    ("c2", vx(&c2)),
+                                ],
+                            ),
                             None => "–".into(),
                         });
                         ui.horizontal(|ui| {
-                            if ui.small_button("Editar").clicked() {
+                            if ui.small_button(tx("planos-editar")).clicked() {
                                 editar_i = Some(l.clone());
                             }
-                            if ui.small_button("Remover").clicked() {
+                            if ui.small_button(tx("planos-remover")).clicked() {
                                 remover = Some((INSPECAO, l.id.clone()));
                             }
                         });
@@ -517,7 +541,7 @@ impl TelaPlanos {
         if let Some(l) = editar_i {
             self.editar_inspecao(l);
         }
-        if ui.button("Nova linha de inspeção").clicked() {
+        if ui.button(tx("planos-nova_linha_de_inspecao")).clicked() {
             self.inspecao = Some(LinhaInspecao::default());
         }
         let mut gravar_i = false;
@@ -526,24 +550,24 @@ impl TelaPlanos {
         if self.inspecao.is_some() {
             ui.group(|ui| {
                 if let Some(l) = self.inspecao.as_mut() {
-                    campo(ui, "O que é inspecionado", &mut l.o_que);
-                    campo(ui, "Como", &mut l.como);
-                    campo(ui, "Quando", &mut l.quando);
-                    campo(ui, "Quem", &mut l.quem);
+                    campo(ui, tx("planos-o_que_e_inspecionado"), &mut l.o_que);
+                    campo(ui, tx("planos-como"), &mut l.como);
+                    campo(ui, tx("planos-quando"), &mut l.quando);
+                    campo(ui, tx("planos-quem"), &mut l.quem);
                 }
                 self.painel_amostragem(ui);
                 ui.horizontal(|ui| {
-                    if ui.button("Usar este plano na linha").clicked()
+                    if ui.button(tx("planos-usar_este_plano_na_linha")).clicked()
                         && let Some(l) = self.inspecao.as_mut()
                     {
                         l.amostragem = self.amostragem.plano;
                         l.lote = (self.amostragem.lote > 0).then_some(self.amostragem.lote);
                     }
-                    html = ui.button("Gravar HTML da amostragem").clicked();
+                    html = ui.button(tx("planos-gravar_html_da_amostragem")).clicked();
                 });
                 ui.horizontal(|ui| {
-                    gravar_i = ui.button("Gravar linha").clicked();
-                    cancelar_i = ui.button("Cancelar").clicked();
+                    gravar_i = ui.button(tx("planos-gravar_linha")).clicked();
+                    cancelar_i = ui.button(tx("planos-cancelar")).clicked();
                 });
             });
         }
@@ -563,28 +587,28 @@ impl TelaPlanos {
 
     fn painel_amostragem(&mut self, ui: &mut egui::Ui) {
         ui.separator();
-        ui.strong("Amostragem por atributos");
+        ui.strong(tx("planos-amostragem_por_atributos"));
         let a = &mut self.amostragem;
         ui.horizontal(|ui| {
-            ui.label("p1");
+            ui.label(tx("planos-p1"));
             ui.add(
                 egui::DragValue::new(&mut a.riscos.p1)
                     .speed(0.001)
                     .range(0.0..=1.0),
             );
-            ui.label("alfa");
+            ui.label(tx("planos-alfa"));
             ui.add(
                 egui::DragValue::new(&mut a.riscos.alfa)
                     .speed(0.005)
                     .range(0.0..=1.0),
             );
-            ui.label("p2");
+            ui.label(tx("planos-p2"));
             ui.add(
                 egui::DragValue::new(&mut a.riscos.p2)
                     .speed(0.001)
                     .range(0.0..=1.0),
             );
-            ui.label("beta");
+            ui.label(tx("planos-beta"));
             ui.add(
                 egui::DragValue::new(&mut a.riscos.beta)
                     .speed(0.005)
@@ -599,36 +623,36 @@ impl TelaPlanos {
                         ui.selectable_value(&mut a.dist, d, d.nome());
                     }
                 });
-            ui.checkbox(&mut a.duplo, "plano duplo");
-            ui.label("Lote");
+            ui.checkbox(&mut a.duplo, tx("planos-plano_duplo"));
+            ui.label(tx("planos-lote"));
             ui.add(egui::DragValue::new(&mut a.lote).range(0..=10_000_000));
-            if ui.button("Projetar pelos riscos").clicked() {
+            if ui.button(tx("planos-projetar_pelos_riscos")).clicked() {
                 a.projetar();
             }
         });
         ui.horizontal(|ui| {
-            ui.label("ou digite n");
+            ui.label(tx("planos-ou_digite_n"));
             ui.add(egui::DragValue::new(&mut a.n).range(1..=100_000));
-            ui.label("c");
+            ui.label(tx("planos-c"));
             ui.add(egui::DragValue::new(&mut a.c).range(0..=100_000));
-            if ui.button("Usar n e c").clicked() {
+            if ui.button(tx("planos-usar_n_e_c")).clicked() {
                 a.digitado();
             }
         });
         ui.horizontal(|ui| {
-            ui.label("Planos cadastrados (CSV):");
+            ui.label(tx("planos-planos_cadastrados_csv"));
             utsim_ui_tema::arquivos::campo(
                 ui,
                 &mut a.csv,
                 utsim_ui_tema::arquivos::Tipo::Abrir,
-                "Escolha o arquivo CSV",
+                tx("planos-escolha_o_arquivo_csv"),
                 &[utsim_ui_tema::arquivos::CSV],
                 280.0,
             );
-            if ui.button("Importar").clicked() {
+            if ui.button(tx("planos-importar")).clicked() {
                 let caminho = a.csv.clone();
                 a.mensagem = match a.importar_csv(&caminho) {
-                    Ok(n) => format!("{n} plano(s) importado(s)."),
+                    Ok(n) => fx("planos-plano_s_importado_s", &[("n", vx(&n))]),
                     Err(e) => e,
                 };
             }
@@ -636,7 +660,10 @@ impl TelaPlanos {
         let mut escolhido = None;
         ui.horizontal_wrapped(|ui| {
             for c in &a.cadastrados {
-                if ui.small_button(format!("Usar {}", c.nome)).clicked() {
+                if ui
+                    .small_button(fx("planos-usar", &[("nome", vx(&c.nome))]))
+                    .clicked()
+                {
                     escolhido = Some(c.plano);
                 }
             }
@@ -649,16 +676,38 @@ impl TelaPlanos {
         }
         if let Some(plano) = a.plano {
             ui.label(match plano {
-                Plano::Simples { n, c } => format!("Plano simples: n = {n}, c = {c}"),
-                Plano::Duplo { n1, c1, r1, n2, c2 } => {
-                    format!("Plano duplo: n1 = {n1}, c1 = {c1}, r1 = {r1}, n2 = {n2}, c2 = {c2}")
+                Plano::Simples { n, c } => {
+                    fx("planos-plano_simples_n_c", &[("n", vx(&n)), ("c", vx(&c))])
                 }
+                Plano::Duplo { n1, c1, r1, n2, c2 } => fx(
+                    "planos-plano_duplo_n1_c1_r1",
+                    &[
+                        ("n1", vx(&n1)),
+                        ("c1", vx(&c1)),
+                        ("r1", vx(&r1)),
+                        ("n2", vx(&n2)),
+                        ("c2", vx(&c2)),
+                    ],
+                ),
             });
             if let Some((p1, p2)) = a.pa_nos_riscos() {
-                ui.label(format!("Pa em p1 = {p1:.4}, Pa em p2 = {p2:.4}"));
+                ui.label(fx(
+                    "planos-pa_em_p1_pa_em",
+                    &[
+                        ("p1", dx(format!("{:.4}", p1))),
+                        ("p2", dx(format!("{:.4}", p2))),
+                    ],
+                ));
             }
             if let Some((q, p)) = a.aoql() {
-                ui.label(format!("AOQL = {q:.5} (em p = {p:.4}, lote {})", a.lote));
+                ui.label(fx(
+                    "planos-aoql_em_p_lote",
+                    &[
+                        ("q", dx(format!("{:.5}", q))),
+                        ("p", dx(format!("{:.4}", p))),
+                        ("lote", vx(&a.lote)),
+                    ],
+                ));
             }
             let pts: PlotPoints = curva(
                 plano,
@@ -675,7 +724,7 @@ impl TelaPlanos {
                 .allow_scroll(false)
                 .include_y(0.0)
                 .include_y(1.0)
-                .show(ui, |p| p.line(Line::new("Pa (curva OC)", pts)));
+                .show(ui, |p| p.line(Line::new(tx("planos-pa_curva_oc"), pts)));
         }
     }
 }

@@ -1,5 +1,6 @@
 //! A janela: tela inicial, postos e simulação de qualidade.
 
+use crate::texto::tx;
 use std::path::PathBuf;
 
 use eframe::egui;
@@ -47,8 +48,18 @@ pub struct App {
 
 impl App {
     pub fn new(config: Option<PathBuf>) -> App {
+        let sessao = Sessao::nova(config);
+        // A língua guardada; sem ela, a de agora (a do sistema, posta pelo `main`).
+        if let Some(i) = sessao
+            .config
+            .idioma
+            .as_deref()
+            .and_then(utsim_idiomas::Idioma::de_codigo)
+        {
+            utsim_idiomas::definir(i);
+        }
         App {
-            sessao: Sessao::nova(config),
+            sessao,
             tela: Tela::Inicial,
             pedido: None,
             inicial: TelaInicial::default(),
@@ -137,52 +148,63 @@ impl App {
     fn barra_lateral(&mut self, ui: &mut egui::Ui) {
         use utsim_ui_tema::navegacao::{Barra, Grupo, Item};
         let sem = self.sessao.unidade.is_none();
-        let motivo = "Abra uma unidade no Início.";
+        let motivo = tx("app-abra_uma_unidade_no_inicio");
         let it = |t, nome| Item::novo(t, nome).bloqueado_se(sem, motivo);
         let grupos = [
             Grupo {
                 titulo: None,
-                itens: vec![Item::novo(Tela::Inicial, "Início")],
+                itens: vec![Item::novo(Tela::Inicial, tx("app-inicio"))],
             },
             Grupo {
-                titulo: Some("Modelo e postos"),
+                titulo: Some(tx("app-modelo_e_postos")),
                 itens: vec![
-                    Item::novo(Tela::Modelo, "Modelo")
+                    Item::novo(Tela::Modelo, tx("app-modelo"))
                         .bloqueado_se(sem && !self.modelo.aberto(), motivo),
-                    it(Tela::Postos, "Postos"),
+                    it(Tela::Postos, tx("app-postos")),
                 ],
             },
             Grupo {
-                titulo: Some("Ferramentas e estudos"),
-                itens: vec![it(Tela::Ferramentas, "Ferramentas")],
+                titulo: Some(tx("app-ferramentas_e_estudos")),
+                itens: vec![it(Tela::Ferramentas, tx("app-ferramentas"))],
             },
             Grupo {
-                titulo: Some("Análises"),
+                titulo: Some(tx("app-analises")),
                 itens: vec![
-                    it(Tela::Simulacao, "Simulação de qualidade"),
-                    it(Tela::Custos, "Custo da qualidade"),
-                    it(Tela::Cep, "CEP"),
+                    it(Tela::Simulacao, tx("app-simulacao_de_qualidade")),
+                    it(Tela::Custos, tx("app-custo_da_qualidade")),
+                    it(Tela::Cep, tx("app-cep")),
                 ],
             },
             Grupo {
-                titulo: Some("Ações e registros"),
-                itens: vec![it(Tela::Planos, "Planos"), it(Tela::OitoD, "8D")],
+                titulo: Some(tx("app-acoes_e_registros")),
+                itens: vec![
+                    it(Tela::Planos, tx("app-planos")),
+                    it(Tela::OitoD, tx("app-8d")),
+                ],
             },
         ];
         let linhas = utsim_posto_ui::linhas_da_barra(&self.sessao, &self.modelo);
         Barra {
             nome: crate::TITULO,
-            cor: MARCA.cor,
-            icone: MARCA.icone,
+            cor: COR_APP,
+            icone: Some(crate::ICONE),
             linhas: &linhas,
             grupos: &grupos,
         }
         .mostrar(ui, &mut self.tela);
+        ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
+            let mut i = utsim_idiomas::atual();
+            if utsim_idiomas::seletor(ui, "idioma", &mut i) {
+                utsim_idiomas::definir(i);
+                self.sessao.config.idioma = Some(i.codigo().to_string());
+                self.sessao.gravar_config();
+            }
+        });
     }
 
     /// A abertura: abrir ou criar a unidade, os recentes e onde fica salvo.
     fn abertura(&mut self, ui: &mut egui::Ui) {
-        match self.inicial.ui(ui, &mut self.sessao, &MARCA) {
+        match self.inicial.ui(ui, &mut self.sessao, &marca()) {
             Some(Saida::Aberta | Saida::Continuar) => {
                 self.tela = if self.sessao.tem_modelo() {
                     Tela::Modelo
@@ -202,14 +224,19 @@ impl App {
     }
 }
 
-/// O nome, a cor e o ícone do app na abertura (os mesmos do lançador).
-pub const MARCA: Marca = Marca {
-    nome: crate::TITULO,
-    subtitulo: "Engenharia da qualidade",
-    cor: egui::Color32::from_rgb(0x3A, 0x6E, 0xE0),
-    icone: Some(crate::ICONE),
-    modelo: "Abra um arquivo .ron do simulador para ver e editar a qualidade de cada nó.",
-};
+/// A cor do app (a mesma do lançador).
+pub const COR_APP: egui::Color32 = egui::Color32::from_rgb(0x3A, 0x6E, 0xE0);
+
+/// O nome, a cor e o ícone do app na abertura (os mesmos do lançador), na língua de agora.
+pub fn marca() -> Marca {
+    Marca {
+        nome: crate::TITULO,
+        subtitulo: tx("app-engenharia_da_qualidade"),
+        cor: COR_APP,
+        icone: Some(crate::ICONE),
+        modelo: tx("app-abra_um_arquivo_ron_do"),
+    }
+}
 
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {

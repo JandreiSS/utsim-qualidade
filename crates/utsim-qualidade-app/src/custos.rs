@@ -1,6 +1,7 @@
 //! Tela do custo da qualidade: roda `custos::rodar` num fio de trabalho, mostra as quatro
 //! categorias, os postos e os defeitos, guarda lançamentos digitados e compara dois modelos.
 
+use crate::texto::{fx, tx, vx};
 use eframe::egui;
 use utsim_posto_ui::{Sessao, Trabalho, util};
 use utsim_qualidade_core::custos::{
@@ -37,7 +38,7 @@ impl Default for TelaCustos {
 
 fn dinheiro(v: f64) -> String {
     if v.is_finite() {
-        format!("{v:.2}")
+        utsim_idiomas::marca_decimal(&format!("{v:.2}"))
     } else {
         "–".into()
     }
@@ -55,7 +56,7 @@ impl TelaCustos {
     /// Grava o lançamento em edição na unidade. Devolve se gravou.
     pub fn lancar(&mut self, s: &mut Sessao) -> bool {
         if self.novo.categoria.is_none() || !self.novo.valor.is_finite() {
-            s.falhar("Escolha a categoria e informe um valor.".to_string());
+            s.falhar(tx("custos-escolha_a_categoria_e_informe").to_string());
             return false;
         }
         let Some(u) = s.unidade.as_mut() else {
@@ -65,7 +66,7 @@ impl TelaCustos {
         match u.gravar(LANCAMENTOS, "", &l) {
             Ok(_) => {
                 s.mudou();
-                s.avisar("Lançamento gravado. Rode de novo para somar no total.");
+                s.avisar(tx("custos-lancamento_gravado_rode_de_novo"));
                 self.novo.descricao.clear();
                 self.novo.valor = 0.0;
                 true
@@ -90,7 +91,7 @@ impl TelaCustos {
         };
         let lanc = Self::lancamentos(s);
         let reps = self.replicacoes.max(1);
-        s.avisar("Calculando os custos...");
+        s.avisar(tx("custos-calculando_os_custos"));
         self.trabalho
             .iniciar(move || rodar(&modelo, Some(reps), &lanc).map_err(|e| e.to_string()));
     }
@@ -111,17 +112,20 @@ impl TelaCustos {
         };
         let lanc = Self::lancamentos(s);
         let reps = self.replicacoes.max(1);
-        s.avisar("Comparando os dois modelos...");
+        s.avisar(tx("custos-comparando_os_dois_modelos"));
         self.trabalho_b
             .iniciar(move || comparar(&a, &b, Some(reps), &lanc, &lanc).map_err(|e| e.to_string()));
     }
 
     pub fn ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao) {
         if s.unidade.is_none() {
-            ui.label("Abra uma unidade na tela inicial.");
+            ui.label(tx("custos-abra_uma_unidade_na_tela"));
             return;
         }
-        for (ocupado_antes, msg) in [(0, "Custos calculados."), (1, "Comparação pronta.")] {
+        for (ocupado_antes, msg) in [
+            (0, tx("custos-custos_calculados")),
+            (1, tx("custos-comparacao_pronta")),
+        ] {
             let chegou = if ocupado_antes == 0 {
                 self.trabalho.sondar(ui.ctx()).then(|| self.trabalho.erro())
             } else {
@@ -136,7 +140,7 @@ impl TelaCustos {
                 }
             }
         }
-        ui.heading("Custo da qualidade");
+        ui.heading(tx("custos-custo_da_qualidade"));
         let modelos: Vec<String> = {
             let mut v: Vec<String> = s
                 .unidade
@@ -151,21 +155,24 @@ impl TelaCustos {
             v
         };
         ui.horizontal(|ui| {
-            ui.label("Modelo (.ron):");
+            ui.label(tx("custos-modelo_ron"));
             utsim_posto_ui::util::campo_modelo(ui, &mut self.modelo, s.unidade.as_ref(), 380.0);
             if !modelos.is_empty() {
                 egui::ComboBox::from_id_salt("modelos_custos")
-                    .selected_text("modelos dos postos")
+                    .selected_text(tx("custos-modelos_dos_postos"))
                     .show_ui(ui, |ui| {
                         for m in &modelos {
                             ui.selectable_value(&mut self.modelo, m.clone(), m);
                         }
                     });
             }
-            ui.label("Replicações:");
+            ui.label(tx("custos-replicacoes"));
             ui.add(egui::DragValue::new(&mut self.replicacoes).range(1..=1000));
             let livre = !self.trabalho.ocupado() && !self.modelo.trim().is_empty();
-            if ui.add_enabled(livre, egui::Button::new("Rodar")).clicked() {
+            if ui
+                .add_enabled(livre, egui::Button::new(tx("custos-rodar")))
+                .clicked()
+            {
                 self.rodar(s);
             }
             if self.trabalho.ocupado() {
@@ -175,13 +182,18 @@ impl TelaCustos {
 
         // Lançamentos digitados.
         ui.separator();
-        ui.strong("Lançamentos digitados");
+        ui.strong(tx("custos-lancamentos_digitados"));
         let lanc = Self::lancamentos(s);
         if !lanc.is_empty() {
             egui::Grid::new("custos_lancamentos")
                 .striped(true)
                 .show(ui, |ui| {
-                    for c in ["Categoria", "Descrição", "Valor", "Posto"] {
+                    for c in [
+                        tx("custos-categoria"),
+                        tx("custos-descricao"),
+                        tx("custos-valor"),
+                        tx("custos-posto"),
+                    ] {
                         ui.strong(c);
                     }
                     ui.end_row();
@@ -202,13 +214,13 @@ impl TelaCustos {
                         ui.selectable_value(&mut self.novo.categoria, Some(c), c.nome());
                     }
                 });
-            ui.label("Descrição:");
+            ui.label(tx("custos-descricao-2"));
             ui.add(egui::TextEdit::singleline(&mut self.novo.descricao).desired_width(200.0));
-            ui.label("Valor:");
+            ui.label(tx("custos-valor-2"));
             ui.add(egui::DragValue::new(&mut self.novo.valor).speed(1.0));
-            ui.label("Posto:");
+            ui.label(tx("custos-posto-2"));
             ui.add(egui::TextEdit::singleline(&mut self.novo.posto).desired_width(100.0));
-            if ui.button("Lançar").clicked() {
+            if ui.button(tx("custos-lancar")).clicked() {
                 self.lancar(s);
             }
         });
@@ -220,20 +232,22 @@ impl TelaCustos {
             return;
         };
         ui.separator();
-        ui.strong(format!(
-            "{} · {} replicações · Origem: Simulado",
-            r.modelo,
-            r.replicacoes.len()
+        ui.strong(fx(
+            "custos-replicacoes_origem_simulado",
+            &[
+                ("modelo", vx(&r.modelo)),
+                ("replicacoes", vx(&r.replicacoes.len())),
+            ],
         ));
         egui::Grid::new("custos_categorias")
             .striped(true)
             .show(ui, |ui| {
                 for c in [
-                    "Categoria",
-                    "Modelo (média)",
-                    "± IC 95 %",
-                    "Lançamentos",
-                    "Total",
+                    tx("custos-categoria"),
+                    tx("custos-modelo_media"),
+                    tx("custos-ic_95"),
+                    tx("custos-lancamentos"),
+                    tx("custos-total"),
                 ] {
                     ui.strong(c);
                 }
@@ -247,7 +261,7 @@ impl TelaCustos {
                     ui.label(dinheiro(i.media + l));
                     ui.end_row();
                 }
-                ui.strong("Total");
+                ui.strong(tx("custos-total"));
                 ui.label("");
                 ui.label("");
                 ui.label("");
@@ -255,13 +269,13 @@ impl TelaCustos {
                 ui.end_row();
             });
         for (titulo, dados, id) in [
-            ("Por posto", &r.por_posto, "custos_postos"),
-            ("Por defeito", &r.por_defeito, "custos_defeitos"),
+            (tx("custos-por_posto"), &r.por_posto, "custos_postos"),
+            (tx("custos-por_defeito"), &r.por_defeito, "custos_defeitos"),
         ] {
             ui.add_space(4.0);
             ui.strong(titulo);
             if dados.is_empty() {
-                ui.weak("Sem custos nesta simulação.");
+                ui.weak(tx("custos-sem_custos_nesta_simulacao"));
             } else {
                 egui::Grid::new(id).striped(true).show(ui, |ui| {
                     for (n, v) in dados {
@@ -274,27 +288,30 @@ impl TelaCustos {
         }
         ui.add_space(6.0);
         let mut doc = None;
-        if ui.button("Gravar HTML do custo da qualidade").clicked() {
+        if ui.button(tx("custos-gravar_html_do_custo_da")).clicked() {
             doc = Some(html(r, self.trabalho_b.ok()));
         }
         if let Some(doc) = doc
             && let Some(u) = s.unidade.as_ref()
         {
             match u.gravar_relatorio("custo_qualidade.html", doc.as_bytes()) {
-                Ok(p) => s.avisar(format!("Relatório gravado em {}", p.display())),
+                Ok(p) => s.avisar(fx(
+                    "custos-relatorio_gravado_em",
+                    &[("p", vx(&p.display()))],
+                )),
                 Err(e) => s.falhar(e.to_string()),
             }
         }
 
         // Comparação com um segundo modelo.
         ui.separator();
-        ui.strong("Comparar com outro modelo");
+        ui.strong(tx("custos-comparar_com_outro_modelo"));
         ui.horizontal(|ui| {
-            ui.label("Segundo modelo (.ron):");
+            ui.label(tx("custos-segundo_modelo_ron"));
             utsim_posto_ui::util::campo_modelo(ui, &mut self.modelo_b, s.unidade.as_ref(), 380.0);
             if !modelos.is_empty() {
                 egui::ComboBox::from_id_salt("modelos_custos_b")
-                    .selected_text("modelos dos postos")
+                    .selected_text(tx("custos-modelos_dos_postos"))
                     .show_ui(ui, |ui| {
                         for m in &modelos {
                             ui.selectable_value(&mut self.modelo_b, m.clone(), m);
@@ -303,7 +320,7 @@ impl TelaCustos {
             }
             let livre = !self.trabalho_b.ocupado() && !self.modelo_b.trim().is_empty();
             if ui
-                .add_enabled(livre, egui::Button::new("Rodar e comparar"))
+                .add_enabled(livre, egui::Button::new(tx("custos-rodar_e_comparar")))
                 .clicked()
             {
                 self.rodar_b(s);
@@ -316,15 +333,20 @@ impl TelaCustos {
             ui.colored_label(egui::Color32::from_rgb(230, 90, 80), e);
         }
         if let Some(c) = self.trabalho_b.ok() {
-            ui.label(format!(
-                "Diferença (segundo menos primeiro): {} ± {}. {}",
-                dinheiro(c.diferenca.media),
-                dinheiro(c.diferenca.meia_largura),
-                if c.significativa {
-                    "A diferença é significativa."
-                } else {
-                    "A diferença não é significativa."
-                }
+            ui.label(fx(
+                "custos-diferenca_segundo_menos_primeiro",
+                &[
+                    ("media", vx(&dinheiro(c.diferenca.media))),
+                    ("meia_largura", vx(&dinheiro(c.diferenca.meia_largura))),
+                    (
+                        "conclusao",
+                        vx(&if c.significativa {
+                            tx("custos-a_diferenca_e_significativa")
+                        } else {
+                            tx("custos-a_diferenca_nao_e_significativa")
+                        }),
+                    ),
+                ],
             ));
         }
     }

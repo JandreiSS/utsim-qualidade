@@ -1,0 +1,325 @@
+# Traduzione automatica, in attesa di revisione umana.
+# Tradução automática, aguardando revisão humana.
+
+
+## app.rs
+
+app-abra_uma_unidade_no_inicio = Apri un'unità in Home.
+app-inicio = Home
+app-modelo_e_postos = Modello e postazioni
+app-modelo = Modello
+app-postos = Postazioni
+app-ferramentas_e_estudos = Strumenti e studi
+app-ferramentas = Strumenti
+app-analises = Analisi
+app-simulacao_de_qualidade = Simulazione della qualità
+app-custo_da_qualidade = Costo della qualità
+app-cep = SPC
+app-acoes_e_registros = Azioni e registrazioni
+app-planos = Piani
+app-8d = 8D
+app-engenharia_da_qualidade = Ingegneria della qualità
+app-abra_um_arquivo_ron_do = Apri un file .ron del simulatore per vedere e modificare la qualità di ogni nodo.
+
+## cep.rs
+
+cep-carta_de_fase_i_calculada = Carta di fase I calcolata.
+cep-calcule_a_carta_de_fase = Calcola la carta di fase I prima di bloccare.
+cep-limites_congelados_na_unidade = Limiti bloccati nell'unità.
+cep-nao_ha_limites_congelados_para = Non ci sono limiti bloccati per questa caratteristica.
+cep-fase_ii_calculada_com_os = Fase II calcolata con i limiti bloccati.
+cep-simulando_o_modelo = Simulazione del modello...
+cep-o_modelo_nao_mediu_a = il modello non ha misurato la caratteristica '{ $nome }'
+cep-importe_os_dados_reais_antes = Importa i dati reali prima di confrontare.
+cep-abra_uma_unidade_na_tela = Apri un'unità nella schermata Home.
+cep-comparacao_pronta = Confronto pronto.
+cep-controle_estatistico_do_processo = Controllo statistico di processo
+cep-caracteristica = Caratteristica:
+cep-linha_do_plano_de_controle = Riga del piano di controllo (reazione):
+cep-nenhuma = (nessuna)
+cep-fase_i_estimar_os_limites = Fase I: stima dei limiti
+cep-csv_do_estudo = CSV dello studio
+cep-tamanho_do_subgrupo_0_valores = Dimensione del sottogruppo (0: valori individuali)
+cep-importar_e_calcular = Importa e calcola
+cep-processo_sob_controle_na_fase = Processo sotto controllo nella fase I.
+cep-ha_sinais_na_fase_i = Ci sono segnali nella fase I: trova la causa prima di bloccare.
+cep-congelar_limites = Blocca i limiti
+cep-fase_ii_dados_novos_com = Fase II: dati nuovi con i limiti bloccati
+cep-csv_novo = Nuovo CSV
+cep-aplicar_limites_congelados = Applica i limiti bloccati
+cep-cartoes_de_reacao = Schede di reazione
+cep-subgrupo_regra = Sottogruppo { $subgrupo } ({ $painel }, regola { $regra })
+cep-sem_reacao_cadastrada_no_plano = nessuna reazione registrata nel piano di controllo
+cep-tratado = trattato
+cep-comparar_com_o_simulado = Confronta con il simulato
+cep-modelo_ron = Modello (.ron):
+cep-caracteristica_do_modelo = Caratteristica del modello:
+cep-replicacoes = Repliche:
+cep-simular_e_comparar = Simula e confronta
+cep-origens_real_contra_simulado = Origini: Reale contro Simulato.
+cep-o_modelo_reproduz_a_media = Il modello riproduce la media reale.
+cep-o_modelo_nao_reproduz_a = Il modello non riproduce la media reale.
+cep-deriva_a_partir_do_valor = Deriva a partire dal valore reale { $i }.
+cep-ewma_dos_residuos = EWMA dei residui
+cep-lsc = LCS
+cep-lic = LCI
+cep-escolha_o_arquivo_csv = Scegli il file CSV
+
+## comum.rs
+
+
+## custos.rs
+
+custos-escolha_a_categoria_e_informe = Scegli la categoria e inserisci un valore.
+custos-lancamento_gravado_rode_de_novo = Registrazione salvata. Esegui di nuovo per sommarla al totale.
+custos-calculando_os_custos = Calcolo dei costi...
+custos-comparando_os_dois_modelos = Confronto dei due modelli...
+custos-abra_uma_unidade_na_tela = Apri un'unità nella schermata Home.
+custos-custos_calculados = Costi calcolati.
+custos-comparacao_pronta = Confronto pronto.
+custos-custo_da_qualidade = Costo della qualità
+custos-modelo_ron = Modello (.ron):
+custos-modelos_dos_postos = modelli delle postazioni
+custos-replicacoes = Repliche:
+custos-rodar = Esegui
+custos-lancamentos_digitados = Registrazioni manuali
+custos-categoria = Categoria
+custos-descricao = Descrizione
+custos-valor = Valore
+custos-posto = Postazione
+custos-descricao-2 = Descrizione:
+custos-valor-2 = Valore:
+custos-posto-2 = Postazione:
+custos-lancar = Registra
+custos-modelo_media = Modello (media)
+custos-ic_95 = ± IC 95%
+custos-lancamentos = Registrazioni
+custos-total = Totale
+custos-por_posto = Per postazione
+custos-por_defeito = Per difetto
+custos-sem_custos_nesta_simulacao = Nessun costo in questa simulazione.
+custos-gravar_html_do_custo_da = Salva HTML del costo della qualità
+custos-relatorio_gravado_em = Rapporto salvato in { $p }
+custos-comparar_com_outro_modelo = Confronta con un altro modello
+custos-segundo_modelo_ron = Secondo modello (.ron):
+custos-rodar_e_comparar = Esegui e confronta
+custos-a_diferenca_e_significativa = La differenza è significativa.
+custos-a_diferenca_nao_e_significativa = La differenza non è significativa.
+
+## modelo.rs
+
+modelo-rendimento_na_primeira = Resa al primo passaggio (%)
+modelo-refugo = Scarto (%)
+modelo-retrabalho = Rilavorazione (%)
+modelo-escape_ao_cliente = Difetti al cliente (%)
+modelo-origem = Origine
+modelo-simulado = Simulato
+modelo-defeitos_gerados_por_replicacao = Difetti generati per replica
+modelo-defeitos = { $v } difetti
+modelo-rendimento_da_inspecao = Resa dell'ispezione
+
+## oito_d.rs
+
+oito-d-acao = azione
+oito-d-responsavel = responsabile
+oito-d-prazo_aaaa_mm_dd = scadenza AAAA-MM-GG
+oito-d-feita = fatta
+oito-d-atrasada = IN RITARDO
+oito-d-informe_o_titulo_do_8d = Inserisci il titolo dell'8D.
+oito-d-8d_gravado = 8D salvato.
+oito-d-8d_removido = 8D rimosso.
+oito-d-o_8d_so_encerra_com = L'8D si chiude solo con D1-D7 complete.
+oito-d-8d_encerrado_grave_para_guardar = 8D chiuso. Salva per conservarlo.
+oito-d-abra_um_8d = Apri un 8D.
+oito-d-grave_o_8d_antes_de = Salva l'8D prima di inviare.
+oito-d-informe_a_pasta_da_carteira = Indica la cartella del portafoglio Seis Sigma.
+oito-d-abra_uma_unidade_na_tela = Apri un'unità nella schermata Home.
+oito-d-8d = 8D
+oito-d-novo_8d = Nuovo 8D
+oito-d-nenhum_8d_nesta_unidade = Nessun 8D in questa unità.
+oito-d-titulo = Titolo
+oito-d-posto = Postazione
+oito-d-aberto_em = Aperto il
+oito-d-proxima_disciplina = Prossima disciplina
+oito-d-alertas = Avvisi
+oito-d-todas_feitas = tutte fatte
+oito-d-contencao_oes_atrasada_s = { $n } contenimento/i in ritardo
+oito-d-abrir = Apri
+oito-d-gravar = Salva
+oito-d-voltar_a_lista = Torna all'elenco
+oito-d-remover_este_8d = Rimuovi questo 8D
+oito-d-nenhum = (nessuno)
+oito-d-origem_aberto_em = Origine: { $origem } · aperto il { $aberto_em }
+oito-d-disciplina_seguinte = Disciplina successiva: { $i }
+oito-d-todas_as_disciplinas_estao_completas = Tutte le discipline sono complete.
+oito-d-contencao_atrasada_tarefa_s_passaram = Contenimento in ritardo: { $n_atrasadas } attività oltre la scadenza.
+oito-d-feita-2 = {"["}fatta]
+oito-d-aberta = {"["}aperta]
+oito-d-lider = Leader
+oito-d-tirar = togli
+oito-d-nome_do_membro = nome del membro
+oito-d-incluir_na_equipe = Aggiungi al team
+oito-d-o_que = Cosa
+oito-d-onde = Dove
+oito-d-quando = Quando
+oito-d-quanto = Quanto
+oito-d-como_foi_percebido = Come è stato rilevato
+oito-d-remover = rimuovi
+oito-d-incluir_tarefa_de_contencao = Aggiungi attività di contenimento
+oito-d-fmea_atualizada = FMEA aggiornata
+oito-d-plano_de_controle_atualizado = Piano di controllo aggiornato
+oito-d-outros_processos = Altri processi
+oito-d-licoes_aprendidas = Lezioni apprese
+oito-d-encerrar_o_8d = Chiudi l'8D
+oito-d-so_encerra_com_d1_a = Si chiude solo con D1-D7 complete.
+oito-d-encerrado_em = Chiuso il { $encerrado_em }
+oito-d-carteira_do_seis_sigma = Portafoglio Seis Sigma
+oito-d-enviado_como_ideia = Inviato come idea { $id }.
+oito-d-ainda_nao_enviado_use_quando = Non ancora inviato. Usa quando la causa non emerge.
+oito-d-pasta_da_carteira = Cartella del portafoglio
+oito-d-nome = Nome
+oito-d-e_mail = E-mail
+oito-d-enviar_para_a_carteira_do = Invia al portafoglio Seis Sigma
+oito-d-confirmada_por_dado = confermata dai dati
+oito-d-remover_causa = rimuovi causa
+oito-d-porques_de = Perché di: { $texto }
+oito-d-o_porque = Perché n. { $nivel }
+oito-d-raiz = radice
+oito-d-sob_este = + sotto questo
+oito-d-incluir_porque_desta_causa = Aggiungi perché di questa causa
+oito-d-incluir_causa = Aggiungi causa
+oito-d-com_verificacao_por_dado = con verifica sui dati
+oito-d-indicador = indicatore
+oito-d-antes = prima
+oito-d-depois = dopo
+oito-d-melhora_confirmada = miglioramento confermato
+oito-d-nota = Nota
+oito-d-remover_acao = rimuovi azione
+oito-d-incluir_acao_corretiva = Aggiungi azione correttiva
+
+## planos.rs
+
+planos-binomial = Binomiale
+planos-hipergeometrica_lote = Ipergeometrica (lotto)
+planos-poisson = Poisson
+planos-informe_o_tamanho_do_lote = Inserisci la dimensione del lotto.
+planos-nenhum_plano_atende_os_dois = Nessun piano soddisfa i due rischi entro il limite di ricerca.
+planos-a_amostra_deve_ter_ao = Il campione deve avere almeno un pezzo.
+planos-informe_a_caracteristica = Inserisci la caratteristica.
+planos-linha_do_plano_de_controle = Riga del piano di controllo salvata.
+planos-informe_o_que_e_inspecionado = Inserisci cosa viene ispezionato.
+planos-linha_do_plano_de_inspecao = Riga del piano di ispezione salvata.
+planos-linha_removida = Riga rimossa.
+planos-linha_s_gravada_s = { $n } riga/righe salvata/e.
+planos-projete_ou_digite_um_plano = Progetta o inserisci prima un piano.
+planos-relatorio_gravado_em = Rapporto salvato in { $p }
+planos-abra_uma_unidade_na_tela = Apri un'unità nella schermata Home.
+planos-planos_de_controle_e_de = Piani di controllo e di ispezione
+planos-crie_ou_importe_postos_na = Crea o importa postazioni nella schermata Postazioni.
+planos-posto = Postazione:
+planos-modelo_ron = Modello (.ron):
+planos-sugerir_do_modelo = Suggerisci dal modello
+planos-sugestoes_do_modelo = Suggerimenti del modello
+planos-inspecao = Ispezione: { $o_que } ({ $quando })
+planos-gravar_as_sugestoes = Salva i suggerimenti
+planos-descartar = Scarta
+planos-plano_de_controle = Piano di controllo
+planos-nenhuma_linha_neste_posto = Nessuna riga in questa postazione.
+planos-caracteristica = Caratteristica
+planos-lie = LSI
+planos-lse = LSS
+planos-alvo = Obiettivo
+planos-carta = Carta
+planos-reacao = Reazione
+planos-editar = Modifica
+planos-remover = Rimuovi
+planos-nova_linha_de_controle = Nuova riga di controllo
+planos-sigma_da_medicao = Sigma della misura
+planos-unidade_de_medida = Unità di misura
+planos-metodo_e_instrumento = Metodo e strumento
+planos-frequencia = Frequenza
+planos-tamanho_da_amostra = Dimensione del campione
+planos-msa_aprovada = MSA approvata
+planos-reacao_ao_sinal = Reazione al segnale
+planos-linha_da_fmea = Riga della FMEA
+planos-gravar_linha = Salva riga
+planos-cancelar = Annulla
+planos-plano_de_inspecao = Piano di ispezione
+planos-o_que = Cosa
+planos-como = Come
+planos-quando = Quando
+planos-quem = Chi
+planos-amostragem = Campionamento
+planos-n_c = n={ $n }, c={ $c }
+planos-n1_c1_r1_n2_c2 = n1={ $n1 } c1={ $c1 } r1={ $r1 } n2={ $n2 } c2={ $c2 }
+planos-nova_linha_de_inspecao = Nuova riga di ispezione
+planos-o_que_e_inspecionado = Cosa viene ispezionato
+planos-usar_este_plano_na_linha = Usa questo piano sulla riga
+planos-gravar_html_da_amostragem = Salva HTML del campionamento
+planos-amostragem_por_atributos = Campionamento per attributi
+planos-p1 = p1
+planos-alfa = alfa
+planos-p2 = p2
+planos-beta = beta
+planos-plano_duplo = piano doppio
+planos-lote = Lotto
+planos-projetar_pelos_riscos = Progetta dai rischi
+planos-ou_digite_n = oppure inserisci n
+planos-c = c
+planos-usar_n_e_c = Usa n e c
+planos-planos_cadastrados_csv = Piani registrati (CSV):
+planos-escolha_o_arquivo_csv = Scegli il file CSV
+planos-importar = Importa
+planos-plano_s_importado_s = { $n } piano/i importato/i.
+planos-usar = Usa { $nome }
+planos-plano_simples_n_c = Piano singolo: n = { $n }, c = { $c }
+planos-plano_duplo_n1_c1_r1 = Piano doppio: n1 = { $n1 }, c1 = { $c1 }, r1 = { $r1 }, n2 = { $n2 }, c2 = { $c2 }
+planos-pa_em_p1_pa_em = Pa in p1 = { $p1 }, Pa in p2 = { $p2 }
+planos-aoql_em_p_lote = AOQL = { $q } (in p = { $p }, lotto { $lote })
+planos-pa_curva_oc = Pa (curva OC)
+
+## simulacao.rs
+
+simulacao-sem_defeitos_nesta_simulacao = Nessun difetto in questa simulazione.
+simulacao-defeitos_por_replicacao = difetti per replica
+simulacao-simulando = Simulazione...
+simulacao-abra_uma_unidade_na_tela = Apri un'unità nella schermata Home.
+simulacao-simulacao_concluida = Simulazione completata.
+simulacao-simulacao_de_qualidade = Simulazione della qualità
+simulacao-origem_simulado_resultado_do_modelo = Origine: Simulato (risultato del modello, non è una misura della fabbrica)
+simulacao-modelo_ron = Modello (.ron):
+simulacao-modelos_dos_postos = modelli delle postazioni
+simulacao-replicacoes = Repliche:
+simulacao-rodar = Esegui
+simulacao-simulando-2 = simulazione...
+simulacao-indicador = Indicatore
+simulacao-media_ic_95 = Media ± IC 95%
+simulacao-pareto_de_defeitos_por_tipo = Pareto dei difetti per tipo (media per replica)
+simulacao-pareto_de_defeitos_por_posto = Pareto dei difetti per postazione (media per replica)
+simulacao-capacidade_das_caracteristicas_simuladas = Capacità delle caratteristiche simulate
+simulacao-o_modelo_nao_tem_caracteristica = Il modello non ha caratteristiche misurate.
+simulacao-caracteristica = Caratteristica
+simulacao-objeto = Oggetto
+simulacao-cp = Cp
+simulacao-cpk = Cpk
+simulacao-pp = Pp
+simulacao-ppk = Ppk
+simulacao-sem_calculo = non calcolato
+simulacao-gravar_relatorio_html = Salva rapporto HTML
+simulacao-relatorio_gravado_em = Rapporto salvato in { $p }
+simulacao-gravar_csv_das_medicoes = Salva CSV delle misure
+simulacao-csv_gravado_em = CSV salvato in { $p }
+
+## textos de várias linhas
+
+cep-origem_subgrupo_s_sha_256 = Origine: { $origem } · { $conjunto } · { $subgrupos } sottogruppo/i · SHA-256 { $hash }
+cep-limites_congelados_de_em_dados = Limiti di '{ $caracteristica }' congelati il { $congelado_em } (dati { $dados }).
+cep-origem_subgrupo_s = Origine: { $origem } · { $conjunto } · { $subgrupos } sottogruppo/i
+cep-real_n_media_desvio_simulado = Reale: n = { $n_real }, media { $media_real }, deviazione { $dp_real }. Simulato: n = { $n_simulado }, media { $media_simulada }, deviazione { $dp_simulado }.
+cep-diferenca_das_medias_ic_95 = Differenza delle medie { $diferenca } (IC 95% { $ic_de } a { $ic_ate }), p = { $p_valor }. Rapporto delle deviazioni { $razao_dp }.
+custos-replicacoes_origem_simulado = { $modelo } · { $replicacoes } repliche · Origine: Simulato
+custos-diferenca_segundo_menos_primeiro = Differenza (secondo meno primo): { $media } ± { $meia_largura }. { $conclusao }
+oito-d-8d_enviado_a_carteira_ideia = 8D inviato al portafoglio (idea { $ideia }). Fai clic su Salva per conservare il collegamento.
+planos-linha_s_de_controle_e = { $c } riga/e di controllo e { $i } di ispezione suggerite. Controlla e salva.
+planos-controle_lie_lse = Controllo: { $caracteristica } (LSI { $lie }, LSS { $lse })
+simulacao-modelo_replicacoes_origem_simulado = Modello '{ $modelo }': { $replicacoes } repliche · Origine: Simulato

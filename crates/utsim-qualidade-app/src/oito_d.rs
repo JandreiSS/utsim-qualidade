@@ -1,5 +1,6 @@
 //! Tela do 8D: lista, edição das oito disciplinas e envio para a carteira do Seis Sigma.
 
+use crate::texto::{fx, tx, vx};
 use std::path::Path;
 
 use eframe::egui::{self, RichText};
@@ -67,22 +68,22 @@ fn tarefa_ui(ui: &mut egui::Ui, t: &mut Tarefa, atrasada: bool) {
     ui.horizontal(|ui| {
         ui.add(
             egui::TextEdit::singleline(&mut t.acao)
-                .hint_text("ação")
+                .hint_text(tx("oito-d-acao"))
                 .desired_width(260.0),
         );
         ui.add(
             egui::TextEdit::singleline(&mut t.responsavel)
-                .hint_text("responsável")
+                .hint_text(tx("oito-d-responsavel"))
                 .desired_width(120.0),
         );
         ui.add(
             egui::TextEdit::singleline(&mut t.prazo)
-                .hint_text("prazo AAAA-MM-DD")
+                .hint_text(tx("oito-d-prazo_aaaa_mm_dd"))
                 .desired_width(110.0),
         );
-        ui.checkbox(&mut t.feita, "feita");
+        ui.checkbox(&mut t.feita, tx("oito-d-feita"));
         if atrasada {
-            ui.colored_label(VERMELHO, "ATRASADA");
+            ui.colored_label(VERMELHO, tx("oito-d-atrasada"));
         }
     });
 }
@@ -113,7 +114,7 @@ impl TelaOitoD {
             return false;
         };
         if d.titulo.trim().is_empty() {
-            s.falhar("Informe o título do 8D.");
+            s.falhar(tx("oito-d-informe_o_titulo_do_8d"));
             return false;
         }
         let Some(u) = s.unidade.as_mut() else {
@@ -123,7 +124,7 @@ impl TelaOitoD {
             Ok(id) => {
                 d.id = id;
                 s.mudou();
-                s.avisar("8D gravado.");
+                s.avisar(tx("oito-d-8d_gravado"));
                 true
             }
             Err(e) => {
@@ -142,7 +143,7 @@ impl TelaOitoD {
         }
         if let Some(u) = s.unidade.as_mut() {
             let r = u.remover(COLECAO, &d.id);
-            s.resultado(r, "8D removido.");
+            s.resultado(r, tx("oito-d-8d_removido"));
         }
     }
 
@@ -152,11 +153,11 @@ impl TelaOitoD {
             return false;
         };
         if !d.pode_encerrar() {
-            s.falhar("O 8D só encerra com D1 a D7 completas.");
+            s.falhar(tx("oito-d-o_8d_so_encerra_com"));
             return false;
         }
         d.encerrado_em = util::hoje();
-        s.avisar("8D encerrado. Grave para guardar.");
+        s.avisar(tx("oito-d-8d_encerrado_grave_para_guardar"));
         true
     }
 
@@ -164,9 +165,9 @@ impl TelaOitoD {
     pub fn enviar(&mut self, s: &mut Sessao) -> Result<Envio, String> {
         let r = self.enviar_interno(s);
         match &r {
-            Ok(e) => s.avisar(format!(
-                "8D enviado à carteira (ideia {}). Clique em Gravar para guardar o vínculo.",
-                e.ideia
+            Ok(e) => s.avisar(fx(
+                "oito-d-8d_enviado_a_carteira_ideia",
+                &[("ideia", vx(&e.ideia))],
             )),
             Err(m) => s.falhar(m.clone()),
         }
@@ -175,13 +176,13 @@ impl TelaOitoD {
 
     fn enviar_interno(&mut self, s: &Sessao) -> Result<Envio, String> {
         let Some(d) = self.atual.as_mut() else {
-            return Err("Abra um 8D.".into());
+            return Err(tx("oito-d-abra_um_8d").into());
         };
         if d.id.is_empty() {
-            return Err("Grave o 8D antes de enviar.".into());
+            return Err(tx("oito-d-grave_o_8d_antes_de").into());
         }
         if self.carteira.trim().is_empty() {
-            return Err("Informe a pasta da carteira do Seis Sigma.".into());
+            return Err(tx("oito-d-informe_a_pasta_da_carteira").into());
         }
         Identity::validate(&self.nome, &self.email)?;
         let pessoa = *self.pessoa.get_or_insert_with(|| SystemClock.new_id());
@@ -208,10 +209,10 @@ impl TelaOitoD {
 
     pub fn ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao) {
         if s.unidade.is_none() {
-            ui.label("Abra uma unidade na tela inicial.");
+            ui.label(tx("oito-d-abra_uma_unidade_na_tela"));
             return;
         }
-        ui.heading("8D");
+        ui.heading(tx("oito-d-8d"));
         if self.atual.is_none() {
             self.lista_ui(ui, s);
             return;
@@ -223,20 +224,20 @@ impl TelaOitoD {
         let hoje = util::hoje();
         let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
         let lista = Self::lista(s);
-        if ui.button("Novo 8D").clicked() {
+        if ui.button(tx("oito-d-novo_8d")).clicked() {
             self.novo(postos.first().map_or("", |p| p.id.as_str()));
         }
         if lista.is_empty() {
-            ui.weak("Nenhum 8D nesta unidade.");
+            ui.weak(tx("oito-d-nenhum_8d_nesta_unidade"));
         }
         let mut abrir = None;
         egui::Grid::new("lista_8d").striped(true).show(ui, |ui| {
             for c in [
-                "Título",
-                "Posto",
-                "Aberto em",
-                "Próxima disciplina",
-                "Alertas",
+                tx("oito-d-titulo"),
+                tx("oito-d-posto"),
+                tx("oito-d-aberto_em"),
+                tx("oito-d-proxima_disciplina"),
+                tx("oito-d-alertas"),
                 "",
             ] {
                 ui.strong(c);
@@ -253,15 +254,18 @@ impl TelaOitoD {
                 ui.label(&d.aberto_em);
                 ui.label(match d.proxima() {
                     Some(i) => DISCIPLINAS[i].0,
-                    None => "todas feitas",
+                    None => tx("oito-d-todas_feitas"),
                 });
                 let n = d.contencao_atrasada(&hoje).len();
                 if n > 0 {
-                    ui.colored_label(VERMELHO, format!("{n} contenção(ões) atrasada(s)"));
+                    ui.colored_label(
+                        VERMELHO,
+                        fx("oito-d-contencao_oes_atrasada_s", &[("n", vx(&n))]),
+                    );
                 } else {
                     ui.label("");
                 }
-                if ui.small_button("Abrir").clicked() {
+                if ui.small_button(tx("oito-d-abrir")).clicked() {
                     abrir = Some(d.clone());
                 }
                 ui.end_row();
@@ -296,17 +300,17 @@ impl TelaOitoD {
             let pode_encerrar = d.pode_encerrar();
 
             ui.horizontal(|ui| {
-                gravar = ui.button("Gravar").clicked();
-                fechar = ui.button("Voltar à lista").clicked();
-                remover = ui.button("Remover este 8D").clicked();
+                gravar = ui.button(tx("oito-d-gravar")).clicked();
+                fechar = ui.button(tx("oito-d-voltar_a_lista")).clicked();
+                remover = ui.button(tx("oito-d-remover_este_8d")).clicked();
             });
-            campo(ui, "Título", &mut d.titulo);
+            campo(ui, tx("oito-d-titulo"), &mut d.titulo);
             ui.horizontal(|ui| {
-                ui.label("Posto");
+                ui.label(tx("oito-d-posto"));
                 let nome = postos
                     .iter()
                     .find(|p| p.id == d.posto)
-                    .map_or("(nenhum)", |p| p.nome.as_str());
+                    .map_or(tx("oito-d-nenhum"), |p| p.nome.as_str());
                 egui::ComboBox::from_id_salt("posto_8d")
                     .selected_text(nome)
                     .show_ui(ui, |ui| {
@@ -314,25 +318,41 @@ impl TelaOitoD {
                             ui.selectable_value(&mut d.posto, p.id.clone(), &p.nome);
                         }
                     });
-                ui.label(format!("Origem: {} · aberto em {}", d.origem, d.aberto_em));
+                ui.label(fx(
+                    "oito-d-origem_aberto_em",
+                    &[("origem", vx(&d.origem)), ("aberto_em", vx(&d.aberto_em))],
+                ));
             });
             match prox {
                 Some(i) => {
-                    ui.colored_label(AMBAR, format!("Disciplina seguinte: {}", DISCIPLINAS[i].0));
+                    ui.colored_label(
+                        AMBAR,
+                        fx(
+                            "oito-d-disciplina_seguinte",
+                            &[("i", vx(&DISCIPLINAS[i].0))],
+                        ),
+                    );
                 }
                 None => {
-                    ui.label("Todas as disciplinas estão completas.");
+                    ui.label(tx("oito-d-todas_as_disciplinas_estao_completas"));
                 }
             }
             if n_atrasadas > 0 {
                 ui.colored_label(
                     VERMELHO,
-                    format!("Contenção atrasada: {n_atrasadas} tarefa(s) passaram do prazo."),
+                    fx(
+                        "oito-d-contencao_atrasada_tarefa_s_passaram",
+                        &[("n_atrasadas", vx(&n_atrasadas))],
+                    ),
                 );
             }
 
             for (i, (nome, texto)) in DISCIPLINAS.iter().enumerate() {
-                let marca = if completas[i] { "[feita]" } else { "[aberta]" };
+                let marca = if completas[i] {
+                    tx("oito-d-feita-2")
+                } else {
+                    tx("oito-d-aberta")
+                };
                 let mut titulo = RichText::new(format!("{nome} {marca}")).strong();
                 if prox == Some(i) {
                     titulo = titulo.color(AMBAR);
@@ -344,12 +364,12 @@ impl TelaOitoD {
                         ui.weak(*texto);
                         match i {
                             0 => {
-                                campo(ui, "Líder", &mut d.lider);
+                                campo(ui, tx("oito-d-lider"), &mut d.lider);
                                 let mut tira = None;
                                 for (k, p) in d.equipe.iter().enumerate() {
                                     ui.horizontal(|ui| {
                                         ui.label(p);
-                                        if ui.small_button("tirar").clicked() {
+                                        if ui.small_button(tx("oito-d-tirar")).clicked() {
                                             tira = Some(k);
                                         }
                                     });
@@ -360,10 +380,10 @@ impl TelaOitoD {
                                 ui.horizontal(|ui| {
                                     ui.add(
                                         egui::TextEdit::singleline(&mut self.nova_pessoa)
-                                            .hint_text("nome do membro")
+                                            .hint_text(tx("oito-d-nome_do_membro"))
                                             .desired_width(200.0),
                                     );
-                                    if ui.button("Incluir na equipe").clicked()
+                                    if ui.button(tx("oito-d-incluir_na_equipe")).clicked()
                                         && !self.nova_pessoa.trim().is_empty()
                                     {
                                         d.equipe.push(self.nova_pessoa.trim().to_string());
@@ -372,11 +392,15 @@ impl TelaOitoD {
                                 });
                             }
                             1 => {
-                                campo(ui, "O que", &mut d.problema.o_que);
-                                campo(ui, "Onde", &mut d.problema.onde);
-                                campo(ui, "Quando", &mut d.problema.quando);
-                                campo(ui, "Quanto", &mut d.problema.quanto);
-                                campo(ui, "Como foi percebido", &mut d.problema.como_percebido);
+                                campo(ui, tx("oito-d-o_que"), &mut d.problema.o_que);
+                                campo(ui, tx("oito-d-onde"), &mut d.problema.onde);
+                                campo(ui, tx("oito-d-quando"), &mut d.problema.quando);
+                                campo(ui, tx("oito-d-quanto"), &mut d.problema.quanto);
+                                campo(
+                                    ui,
+                                    tx("oito-d-como_foi_percebido"),
+                                    &mut d.problema.como_percebido,
+                                );
                             }
                             2 => {
                                 let mut tira = None;
@@ -387,7 +411,7 @@ impl TelaOitoD {
                                             t,
                                             atrasadas.get(k).copied().unwrap_or(false),
                                         );
-                                        if ui.small_button("remover").clicked() {
+                                        if ui.small_button(tx("oito-d-remover")).clicked() {
                                             tira = Some(k);
                                         }
                                     });
@@ -395,22 +419,32 @@ impl TelaOitoD {
                                 if let Some(k) = tira {
                                     d.contencao.remove(k);
                                 }
-                                if ui.button("Incluir tarefa de contenção").clicked() {
+                                if ui
+                                    .button(tx("oito-d-incluir_tarefa_de_contencao"))
+                                    .clicked()
+                                {
                                     d.contencao.push(Tarefa::default());
                                 }
                             }
                             3 => causas_ui(ui, d),
                             4 | 5 => acoes_ui(ui, d, i == 5),
                             6 => {
-                                ui.checkbox(&mut d.prevencao.fmea_atualizado, "FMEA atualizada");
+                                ui.checkbox(
+                                    &mut d.prevencao.fmea_atualizado,
+                                    tx("oito-d-fmea_atualizada"),
+                                );
                                 ui.checkbox(
                                     &mut d.prevencao.plano_controle_atualizado,
-                                    "Plano de controle atualizado",
+                                    tx("oito-d-plano_de_controle_atualizado"),
                                 );
-                                campo(ui, "Outros processos", &mut d.prevencao.outros_processos);
+                                campo(
+                                    ui,
+                                    tx("oito-d-outros_processos"),
+                                    &mut d.prevencao.outros_processos,
+                                );
                             }
                             _ => {
-                                ui.label("Lições aprendidas");
+                                ui.label(tx("oito-d-licoes_aprendidas"));
                                 ui.add(
                                     egui::TextEdit::multiline(&mut d.licoes)
                                         .desired_width(f32::INFINITY)
@@ -421,15 +455,18 @@ impl TelaOitoD {
                                         encerrar = ui
                                             .add_enabled(
                                                 pode_encerrar,
-                                                egui::Button::new("Encerrar o 8D"),
+                                                egui::Button::new(tx("oito-d-encerrar_o_8d")),
                                             )
                                             .clicked();
                                         if !pode_encerrar {
-                                            ui.weak("Só encerra com D1 a D7 completas.");
+                                            ui.weak(tx("oito-d-so_encerra_com_d1_a"));
                                         }
                                     });
                                 } else {
-                                    ui.label(format!("Encerrado em {}", d.encerrado_em));
+                                    ui.label(fx(
+                                        "oito-d-encerrado_em",
+                                        &[("encerrado_em", vx(&d.encerrado_em))],
+                                    ));
                                 }
                             }
                         }
@@ -437,28 +474,28 @@ impl TelaOitoD {
             }
 
             ui.separator();
-            ui.strong("Carteira do Seis Sigma");
+            ui.strong(tx("oito-d-carteira_do_seis_sigma"));
             match &d.ideia_seis_sigma {
                 Some(id) => {
-                    ui.label(format!("Enviado como ideia {id}."));
+                    ui.label(fx("oito-d-enviado_como_ideia", &[("id", vx(&id))]));
                 }
                 None => {
-                    ui.weak("Ainda não enviado. Use quando a causa não aparece.");
+                    ui.weak(tx("oito-d-ainda_nao_enviado_use_quando"));
                 }
             }
-            campo(ui, "Pasta da carteira", &mut self.carteira);
+            campo(ui, tx("oito-d-pasta_da_carteira"), &mut self.carteira);
             ui.horizontal(|ui| {
-                ui.label("Nome");
+                ui.label(tx("oito-d-nome"));
                 ui.add(egui::TextEdit::singleline(&mut self.nome).desired_width(180.0));
-                ui.label("E-mail");
+                ui.label(tx("oito-d-e_mail"));
                 ui.add(egui::TextEdit::singleline(&mut self.email).desired_width(220.0));
             });
             enviar = ui
                 .add_enabled(
                     !d.id.is_empty(),
-                    egui::Button::new("Enviar para a carteira do Seis Sigma"),
+                    egui::Button::new(tx("oito-d-enviar_para_a_carteira_do")),
                 )
-                .on_disabled_hover_text("Grave o 8D antes de enviar.")
+                .on_disabled_hover_text(tx("oito-d-grave_o_8d_antes_de"))
                 .clicked();
         }
         if encerrar {
@@ -492,8 +529,8 @@ fn causas_ui(ui: &mut egui::Ui, d: &mut OitoD) {
                     }
                 });
             ui.add(egui::TextEdit::singleline(&mut c.texto).desired_width(300.0));
-            ui.checkbox(&mut c.confirmada, "confirmada por dado");
-            if ui.small_button("remover causa").clicked() {
+            ui.checkbox(&mut c.confirmada, tx("oito-d-confirmada_por_dado"));
+            if ui.small_button(tx("oito-d-remover_causa")).clicked() {
                 tira = Some(c.id.clone());
             }
         });
@@ -507,25 +544,28 @@ fn causas_ui(ui: &mut egui::Ui, d: &mut OitoD) {
             .find(|c| &c.id == cid)
             .map(|c| c.texto.clone())
             .unwrap_or_default();
-        ui.label(RichText::new(format!("Porquês de: {texto}")).italics());
+        ui.label(RichText::new(fx("oito-d-porques_de", &[("texto", vx(&texto))])).italics());
         let mut ordem = Vec::new();
         ordem_porques(d, cid, 0, &mut ordem);
         for (i, nivel) in ordem {
             let w = &mut d.porques[i];
             ui.horizontal(|ui| {
                 ui.add_space(16.0 * nivel as f32);
-                ui.label(format!("{}º porquê", nivel + 1));
+                ui.label(fx("oito-d-o_porque", &[("nivel", vx(&(nivel + 1)))]));
                 ui.add(egui::TextEdit::singleline(&mut w.texto).desired_width(280.0));
-                ui.checkbox(&mut w.raiz, "raiz");
-                if ui.small_button("+ sob este").clicked() {
+                ui.checkbox(&mut w.raiz, tx("oito-d-raiz"));
+                if ui.small_button(tx("oito-d-sob_este")).clicked() {
                     mais_porque = Some(w.id.clone());
                 }
-                if ui.small_button("tirar").clicked() {
+                if ui.small_button(tx("oito-d-tirar")).clicked() {
                     tira_porque = Some(w.id.clone());
                 }
             });
         }
-        if ui.small_button("Incluir porquê desta causa").clicked() {
+        if ui
+            .small_button(tx("oito-d-incluir_porque_desta_causa"))
+            .clicked()
+        {
             mais_porque = Some(cid.clone());
         }
     }
@@ -549,7 +589,7 @@ fn causas_ui(ui: &mut egui::Ui, d: &mut OitoD) {
             ..Porque::default()
         });
     }
-    if ui.button("Incluir causa").clicked() {
+    if ui.button(tx("oito-d-incluir_causa")).clicked() {
         let ids: Vec<&str> = d
             .causas
             .iter()
@@ -573,7 +613,10 @@ fn acoes_ui(ui: &mut egui::Ui, d: &mut OitoD, verificar: bool) {
             tarefa_ui(ui, &mut a.tarefa, false);
             if verificar {
                 let mut tem = a.verificacao.is_some();
-                if ui.checkbox(&mut tem, "com verificação por dado").changed() {
+                if ui
+                    .checkbox(&mut tem, tx("oito-d-com_verificacao_por_dado"))
+                    .changed()
+                {
                     a.verificacao = tem.then(|| Verificacao {
                         metodo: "carta".into(),
                         ..Verificacao::default()
@@ -590,18 +633,18 @@ fn acoes_ui(ui: &mut egui::Ui, d: &mut OitoD, verificar: bool) {
                             });
                         ui.add(
                             egui::TextEdit::singleline(&mut v.indicador)
-                                .hint_text("indicador")
+                                .hint_text(tx("oito-d-indicador"))
                                 .desired_width(140.0),
                         );
-                        ui.label("antes");
+                        ui.label(tx("oito-d-antes"));
                         ui.add(egui::DragValue::new(&mut v.antes).speed(0.01));
-                        ui.label("depois");
+                        ui.label(tx("oito-d-depois"));
                         ui.add(egui::DragValue::new(&mut v.depois).speed(0.01));
-                        ui.checkbox(&mut v.confirmada, "melhora confirmada");
+                        ui.checkbox(&mut v.confirmada, tx("oito-d-melhora_confirmada"));
                     });
-                    campo(ui, "Nota", &mut v.nota);
+                    campo(ui, tx("oito-d-nota"), &mut v.nota);
                 }
-            } else if ui.small_button("remover ação").clicked() {
+            } else if ui.small_button(tx("oito-d-remover_acao")).clicked() {
                 tira = Some(k);
             }
         });
@@ -609,7 +652,7 @@ fn acoes_ui(ui: &mut egui::Ui, d: &mut OitoD, verificar: bool) {
     if let Some(k) = tira {
         d.acoes.remove(k);
     }
-    if !verificar && ui.button("Incluir ação corretiva").clicked() {
+    if !verificar && ui.button(tx("oito-d-incluir_acao_corretiva")).clicked() {
         d.acoes.push(AcaoCorretiva::default());
     }
 }

@@ -1,6 +1,7 @@
 //! Aba "Modelo" do UTSim Qualidade: edita `quality`, `inspection` e `rework` de cada nó do
 //! `.ron` do UTSim e mostra ao lado o resumo simulado por nó.
 
+use crate::texto::{dx, fx, tx};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -26,28 +27,34 @@ pub fn resumo(modelo: &Model) -> Result<Resumo, String> {
         String::new(),
         vec![
             (
-                "Rendimento na primeira (%)".into(),
+                tx("modelo-rendimento_na_primeira").into(),
                 format!("{:.1}", 100.0 * media(&|i| i.rendimento_primeira)),
             ),
             (
-                "Refugo (%)".into(),
+                tx("modelo-refugo").into(),
                 format!("{:.2}", 100.0 * media(&|i| i.pct_refugo)),
             ),
             (
-                "Retrabalho (%)".into(),
+                tx("modelo-retrabalho").into(),
                 format!("{:.2}", 100.0 * media(&|i| i.pct_retrabalho)),
             ),
             (
-                "Escape ao cliente (%)".into(),
+                tx("modelo-escape_ao_cliente").into(),
                 format!("{:.2}", 100.0 * media(&|i| i.pct_escape)),
             ),
-            ("Origem".into(), "Simulado".into()),
+            (tx("modelo-origem").into(), tx("modelo-simulado").into()),
         ],
     );
     for (posto, v) in &r.pareto_posto {
         saida.entry(posto.clone()).or_default().extend([
-            ("Defeitos gerados por replicação".into(), format!("{v:.2}")),
-            (DESTAQUE.into(), format!("{v:.2} defeitos")),
+            (
+                tx("modelo-defeitos_gerados_por_replicacao").into(),
+                format!("{v:.2}"),
+            ),
+            (
+                DESTAQUE.into(),
+                fx("modelo-defeitos", &[("v", dx(format!("{:.2}", v)))]),
+            ),
         ]);
     }
     let mut inspecoes: BTreeMap<String, f64> = BTreeMap::new();
@@ -58,7 +65,7 @@ pub fn resumo(modelo: &Model) -> Result<Resumo, String> {
     }
     for (k, v) in inspecoes {
         saida.entry(k).or_default().push((
-            "Rendimento da inspeção".into(),
+            tx("modelo-rendimento_da_inspecao").into(),
             format!("{:.1} %", 100.0 * v),
         ));
     }
