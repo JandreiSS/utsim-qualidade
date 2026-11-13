@@ -62,3 +62,82 @@ fn aba_modelo_abre_edita_e_resume() {
     );
     app.modelo.fechar();
 }
+
+#[test]
+fn capacidade_grava_lie_e_lse_na_caracteristica_do_no() {
+    use utsim_estudo::{Aplicacao, Ferramenta, Origem};
+    use utsim_posto_ui::ferramentas::{PedidoLimites, limites_da_aplicacao};
+    let dir = tempfile::tempdir().unwrap();
+    let ctx = egui::Context::default();
+    let mut app = App::new(Some(dir.path().join("cfg.json")));
+    assert!(
+        app.sessao
+            .criar(&dir.path().join("unidade"), "Fábrica", "Ana")
+    );
+    let m = dir.path().join("linha.ron");
+    std::fs::copy(
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../examples/inspecao_e_retrabalho.ron"
+        ),
+        &m,
+    )
+    .unwrap();
+
+    // A capacidade com dados simulados do diâmetro pede os limites dela, com o nó.
+    let mut a = Aplicacao::nova("a1", Ferramenta::Capacidade);
+    assert!(limites_da_aplicacao(&a).is_none());
+    a.origem = Origem::Simulado {
+        modelo: m.display().to_string(),
+        objeto: "torno".into(),
+        leitura: "característica diametro".into(),
+        replicacoes: 3,
+        quando: String::new(),
+    };
+    a.parametros.lie = Some(24.97);
+    a.parametros.lse = Some(25.03);
+    let p = limites_da_aplicacao(&a).unwrap();
+    assert_eq!(
+        p,
+        PedidoLimites {
+            modelo: m.display().to_string(),
+            objeto: "torno".into(),
+            caracteristica: "diametro".into(),
+            lie: Some(24.97),
+            lse: Some(25.03),
+        }
+    );
+
+    // Outro app edita o modelo: nada muda.
+    let mut outro = utsim_posto_ui::TelaModelo::nova(
+        "seguranca",
+        utsim_edit::abas::Aba::Seguranca,
+        std::sync::Arc::new(|_| Ok(Default::default())),
+    );
+    outro.abrir(&m, "Caio").unwrap();
+    app.ferramentas.pedido_limites = Some(p.clone());
+    quadros(&mut app, &ctx, 1);
+    assert!(app.sessao.erro);
+    assert!(
+        app.sessao.mensagem.contains("Caio"),
+        "{}",
+        app.sessao.mensagem
+    );
+    outro.fechar();
+
+    // Livre: os limites vão para a característica no modelo, e a trava é solta.
+    app.ferramentas.pedido_limites = Some(p);
+    quadros(&mut app, &ctx, 1);
+    assert!(!app.sessao.erro, "{}", app.sessao.mensagem);
+    let model = utsim_model::Model::load(&m).unwrap();
+    let c = model
+        .objects
+        .iter()
+        .filter_map(|o| o.quality.as_ref())
+        .flat_map(|q| q.characteristics.iter())
+        .find(|c| c.name == "diametro")
+        .unwrap();
+    assert_eq!((c.lsl, c.usl), (Some(24.97), Some(25.03)));
+    outro.abrir(&m, "Caio").unwrap();
+    assert!(outro.pode_editar());
+}

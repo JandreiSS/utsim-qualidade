@@ -110,6 +110,8 @@ impl App {
             self.ferramentas.abrir_no(&modelo, &objeto);
             self.tela = Tela::Ferramentas;
         }
+        self.ferramentas
+            .atender_limites(&mut self.sessao, &mut self.modelo);
         if self.tela != Tela::Ferramentas {
             self.ferramentas.gravar_pendente(&mut self.sessao);
         }
