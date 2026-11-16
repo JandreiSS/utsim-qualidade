@@ -4,7 +4,7 @@
 
 use crate::texto::{dx, fx, tx, vx};
 use eframe::egui;
-use egui_plot::{Line, Plot, PlotPoints, Points};
+use egui_plot::{Line, Plot, PlotPoints};
 use serde::{Deserialize, Serialize};
 use utsim_posto_ui::{Sessao, Trabalho, util};
 use utsim_qualidade_core::cep::{
@@ -475,44 +475,15 @@ impl TelaCep {
 
 /// Um gráfico por painel da carta: pontos, linha central, limites e sinais.
 pub fn desenhar_carta(ui: &mut egui::Ui, id: &str, ch: &Chart) {
-    for (k, p) in ch.panels.iter().enumerate() {
-        ui.label(&p.name);
-        let valores: Vec<[f64; 2]> = p
-            .values
-            .iter()
-            .enumerate()
-            .filter_map(|(i, v)| v.map(|v| [(i + 1) as f64, v]))
-            .collect();
-        let linha = |v: &[f64]| -> PlotPoints {
-            v.iter()
-                .enumerate()
-                .map(|(i, y)| [(i + 1) as f64, *y])
-                .collect()
-        };
-        let sinais: Vec<[f64; 2]> = p
-            .violations
-            .iter()
-            .filter_map(|v| {
-                p.values
-                    .get(v.index)
-                    .copied()
-                    .flatten()
-                    .map(|y| [(v.index + 1) as f64, y])
-            })
-            .collect();
-        Plot::new(format!("{id}_{k}"))
-            .height(170.0)
-            .allow_scroll(false)
-            .show(ui, |pl| {
-                pl.line(Line::new("valores", PlotPoints::new(valores)));
-                pl.line(Line::new("central", linha(&p.center)));
-                pl.line(Line::new(tx("cep-lsc"), linha(&p.ucl)));
-                pl.line(Line::new(tx("cep-lic"), linha(&p.lcl)));
-                if !sinais.is_empty() {
-                    pl.points(Points::new("sinais", PlotPoints::new(sinais)).radius(5.0));
-                }
-            });
-    }
+    let estilo = utsim_posto_ui::carta::Estilo {
+        altura: 170.0,
+        valores: "valores",
+        lsc: tx("cep-lsc"),
+        lic: tx("cep-lic"),
+        nome_do_painel: true,
+        sinais: true,
+    };
+    utsim_posto_ui::carta::desenhar(ui, id, ch, &estilo);
 }
 
 /// Campo de CSV com o botão "Procurar…".
