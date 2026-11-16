@@ -323,3 +323,22 @@ oito-d-8d_enviado_a_carteira_ideia = 8D inviato al portafoglio (idea { $ideia })
 planos-linha_s_de_controle_e = { $c } riga/e di controllo e { $i } di ispezione suggerite. Controlla e salva.
 planos-controle_lie_lse = Controllo: { $caracteristica } (LSI { $lie }, LSS { $lse })
 simulacao-modelo_replicacoes_origem_simulado = Modello '{ $modelo }': { $replicacoes } repliche · Origine: Simulato
+
+## As oito disciplinas do 8D
+
+oito-d-d1_nome = D1 Team
+oito-d-d1_texto = Chi risolve: persone di aree diverse che conoscono il processo, con un responsabile.
+oito-d-d2_nome = D2 Problema
+oito-d-d2_texto = Che cosa è successo, dove, quando, quanto e come è stato notato, con dati e senza colpevolizzare nessuno.
+oito-d-d3_nome = D3 Contenimento
+oito-d-d3_texto = Che cosa protegge subito il cliente, finché la causa non è trovata, con scadenza e responsabile.
+oito-d-d4_nome = D4 Causa radice
+oito-d-d4_texto = Perché è successo e perché non è stato rilevato, con l'Ishikawa e i 5 perché, confermato da dati.
+oito-d-d5_nome = D5 Azioni correttive
+oito-d-d5_texto = Che cosa elimina la causa radice, scelto tra alternative.
+oito-d-d6_nome = D6 Attuazione e verifica
+oito-d-d6_texto = L'azione fatta e l'effetto verificato con dati: carta di controllo o studio sul modello.
+oito-d-d7_nome = D7 Prevenzione
+oito-d-d7_texto = Che cosa impedisce che si ripeta qui e in processi simili: FMEA, piano di controllo, standard.
+oito-d-d8_nome = D8 Chiusura
+oito-d-d8_texto = Riconoscere il team, registrare ciò che si è imparato e chiudere.

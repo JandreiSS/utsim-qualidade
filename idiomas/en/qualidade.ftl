@@ -320,3 +320,22 @@ oito-d-8d_enviado_a_carteira_ideia = 8D sent to the portfolio (idea { $ideia }).
 planos-linha_s_de_controle_e = { $c } control line(s) and { $i } inspection line(s) suggested. Check and save.
 planos-controle_lie_lse = Control: { $caracteristica } (LSL { $lie }, USL { $lse })
 simulacao-modelo_replicacoes_origem_simulado = Model '{ $modelo }': { $replicacoes } replications · Origin: Simulated
+
+## As oito disciplinas do 8D
+
+oito-d-d1_nome = D1 Team
+oito-d-d1_texto = Who solves it: people from different areas who know the process, with a leader.
+oito-d-d2_nome = D2 Problem
+oito-d-d2_texto = What happened, where, when, how much and how it was noticed, with data and without blaming anyone.
+oito-d-d3_nome = D3 Containment
+oito-d-d3_texto = What protects the customer now, while the cause is not found, with a deadline and an owner.
+oito-d-d4_nome = D4 Root cause
+oito-d-d4_texto = Why it happened and why it was not detected, through the Ishikawa and the 5 whys, confirmed by data.
+oito-d-d5_nome = D5 Corrective actions
+oito-d-d5_texto = What removes the root cause, chosen among alternatives.
+oito-d-d6_nome = D6 Implementation and verification
+oito-d-d6_texto = The action done and the effect checked by data: control chart or study on the model.
+oito-d-d7_nome = D7 Prevention
+oito-d-d7_texto = What keeps it from coming back here and in similar processes: FMEA, control plan, standards.
+oito-d-d8_nome = D8 Closure
+oito-d-d8_texto = Recognise the team, record what was learned and close.

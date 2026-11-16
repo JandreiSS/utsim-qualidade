@@ -323,3 +323,22 @@ oito-d-8d_enviado_a_carteira_ideia = 8D envoyé au portefeuille (idée { $ideia 
 planos-linha_s_de_controle_e = { $c } ligne(s) de contrôle et { $i } d'inspection suggérées. Vérifiez et enregistrez.
 planos-controle_lie_lse = Contrôle : { $caracteristica } (LSI { $lie }, LSS { $lse })
 simulacao-modelo_replicacoes_origem_simulado = Modèle « { $modelo } » : { $replicacoes } réplications · Origine : Simulé
+
+## As oito disciplinas do 8D
+
+oito-d-d1_nome = D1 Équipe
+oito-d-d1_texto = Qui résout : des personnes de différents services qui connaissent le procédé, avec un pilote.
+oito-d-d2_nome = D2 Problème
+oito-d-d2_texto = Ce qui s'est passé, où, quand, combien et comment cela a été remarqué, avec des données et sans blâmer personne.
+oito-d-d3_nome = D3 Confinement
+oito-d-d3_texto = Ce qui protège le client tout de suite, tant que la cause n'est pas trouvée, avec un délai et un responsable.
+oito-d-d4_nome = D4 Cause racine
+oito-d-d4_texto = Pourquoi c'est arrivé et pourquoi ce n'a pas été détecté, par l'Ishikawa et les 5 pourquoi, confirmé par des données.
+oito-d-d5_nome = D5 Actions correctives
+oito-d-d5_texto = Ce qui élimine la cause racine, choisi parmi des alternatives.
+oito-d-d6_nome = D6 Mise en œuvre et vérification
+oito-d-d6_texto = L'action réalisée et l'effet vérifié par des données : carte de contrôle ou étude sur le modèle.
+oito-d-d7_nome = D7 Prévention
+oito-d-d7_texto = Ce qui empêche le retour ici et dans des procédés semblables : AMDEC, plan de surveillance, standards.
+oito-d-d8_nome = D8 Clôture
+oito-d-d8_texto = Féliciter l'équipe, noter ce qui a été appris et clore.

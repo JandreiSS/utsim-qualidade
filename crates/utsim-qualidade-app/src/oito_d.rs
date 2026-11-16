@@ -16,6 +16,24 @@ use utsim_qualidade_core::seis_sigma::{self, Envio};
 use crate::comum::{AMBAR, VERMELHO, campo};
 
 #[derive(Default)]
+
+/// O nome e o texto da disciplina `i` (0 a 7) na língua de agora. `DISCIPLINAS` do núcleo
+/// guarda os de português.
+pub fn disciplina(i: usize) -> (&'static str, &'static str) {
+    const CHAVES: [(&str, &str); 8] = [
+        ("oito-d-d1_nome", "oito-d-d1_texto"),
+        ("oito-d-d2_nome", "oito-d-d2_texto"),
+        ("oito-d-d3_nome", "oito-d-d3_texto"),
+        ("oito-d-d4_nome", "oito-d-d4_texto"),
+        ("oito-d-d5_nome", "oito-d-d5_texto"),
+        ("oito-d-d6_nome", "oito-d-d6_texto"),
+        ("oito-d-d7_nome", "oito-d-d7_texto"),
+        ("oito-d-d8_nome", "oito-d-d8_texto"),
+    ];
+    let (n, t) = CHAVES[i.min(7)];
+    (tx(n), tx(t))
+}
+
 pub struct TelaOitoD {
     /// O 8D aberto para edição (cópia; só vai para a unidade ao clicar em Gravar).
     pub atual: Option<OitoD>,
@@ -253,7 +271,7 @@ impl TelaOitoD {
                 );
                 ui.label(&d.aberto_em);
                 ui.label(match d.proxima() {
-                    Some(i) => DISCIPLINAS[i].0,
+                    Some(i) => disciplina(i).0,
                     None => tx("oito-d-todas_feitas"),
                 });
                 let n = d.contencao_atrasada(&hoje).len();
@@ -327,10 +345,7 @@ impl TelaOitoD {
                 Some(i) => {
                     ui.colored_label(
                         AMBAR,
-                        fx(
-                            "oito-d-disciplina_seguinte",
-                            &[("i", vx(&DISCIPLINAS[i].0))],
-                        ),
+                        fx("oito-d-disciplina_seguinte", &[("i", vx(&disciplina(i).0))]),
                     );
                 }
                 None => {
@@ -347,7 +362,7 @@ impl TelaOitoD {
                 );
             }
 
-            for (i, (nome, texto)) in DISCIPLINAS.iter().enumerate() {
+            for (i, (nome, texto)) in (0..DISCIPLINAS.len()).map(|i| (i, disciplina(i))) {
                 let marca = if completas[i] {
                     tx("oito-d-feita-2")
                 } else {
@@ -361,7 +376,7 @@ impl TelaOitoD {
                     .id_salt(("disciplina_8d", i))
                     .default_open(true)
                     .show(ui, |ui| {
-                        ui.weak(*texto);
+                        ui.weak(texto);
                         match i {
                             0 => {
                                 campo(ui, tx("oito-d-lider"), &mut d.lider);
@@ -524,7 +539,8 @@ fn causas_ui(ui: &mut egui::Ui, d: &mut OitoD) {
             egui::ComboBox::from_id_salt(("cat_causa", k))
                 .selected_text(utsim_ferramentas::ishikawa::category_name(&c.categoria))
                 .show_ui(ui, |ui| {
-                    for (chave, nome) in SIX_M {
+                    for (chave, _) in SIX_M {
+                        let nome = utsim_ferramentas::ishikawa::category_name(chave);
                         ui.selectable_value(&mut c.categoria, chave.to_string(), nome);
                     }
                 });

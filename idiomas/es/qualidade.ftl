@@ -320,3 +320,22 @@ oito-d-8d_enviado_a_carteira_ideia = 8D enviado a la cartera (idea { $ideia }). 
 planos-linha_s_de_controle_e = { $c } línea(s) de control y { $i } de inspección sugeridas. Revise y guarde.
 planos-controle_lie_lse = Control: { $caracteristica } (LIE { $lie }, LSE { $lse })
 simulacao-modelo_replicacoes_origem_simulado = Modelo '{ $modelo }': { $replicacoes } replicaciones · Origen: Simulado
+
+## As oito disciplinas do 8D
+
+oito-d-d1_nome = D1 Equipo
+oito-d-d1_texto = Quién lo resuelve: personas de áreas distintas que conocen el proceso, con un líder.
+oito-d-d2_nome = D2 Problema
+oito-d-d2_texto = Qué pasó, dónde, cuándo, cuánto y cómo se percibió, con datos y sin culpar a nadie.
+oito-d-d3_nome = D3 Contención
+oito-d-d3_texto = Qué protege al cliente ya, mientras no se halla la causa, con plazo y responsable.
+oito-d-d4_nome = D4 Causa raíz
+oito-d-d4_texto = Por qué ocurrió y por qué no se detectó, con el Ishikawa y los 5 porqués, confirmado por datos.
+oito-d-d5_nome = D5 Acciones correctivas
+oito-d-d5_texto = Qué elimina la causa raíz, elegido entre alternativas.
+oito-d-d6_nome = D6 Implementación y verificación
+oito-d-d6_texto = La acción hecha y el efecto comprobado con datos: gráfico de control o estudio en el modelo.
+oito-d-d7_nome = D7 Prevención
+oito-d-d7_texto = Qué impide que vuelva aquí y en procesos parecidos: AMEF, plan de control, estándares.
+oito-d-d8_nome = D8 Cierre
+oito-d-d8_texto = Reconocer al equipo, registrar lo aprendido y cerrar.

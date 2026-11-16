@@ -320,3 +320,22 @@ oito-d-8d_enviado_a_carteira_ideia = 8D enviado à carteira (ideia { $ideia }). 
 planos-linha_s_de_controle_e = { $c } linha(s) de controle e { $i } de inspeção sugeridas. Confira e grave.
 planos-controle_lie_lse = Controle: { $caracteristica } (LIE { $lie }, LSE { $lse })
 simulacao-modelo_replicacoes_origem_simulado = Modelo '{ $modelo }': { $replicacoes } replicações · Origem: Simulado
+
+## As oito disciplinas do 8D
+
+oito-d-d1_nome = D1 Equipe
+oito-d-d1_texto = Quem resolve: pessoas de áreas diferentes que conhecem o processo, com um líder.
+oito-d-d2_nome = D2 Problema
+oito-d-d2_texto = O que aconteceu, onde, quando, quanto e como foi percebido, com dados e sem culpar ninguém.
+oito-d-d3_nome = D3 Contenção
+oito-d-d3_texto = O que protege o cliente já, enquanto a causa não é achada, com prazo e responsável.
+oito-d-d4_nome = D4 Causa raiz
+oito-d-d4_texto = Por que aconteceu e por que não foi detectado, pelo Ishikawa e pelos 5 porquês, confirmado por dado.
+oito-d-d5_nome = D5 Ações corretivas
+oito-d-d5_texto = O que elimina a causa raiz, escolhido entre alternativas.
+oito-d-d6_nome = D6 Implementação e verificação
+oito-d-d6_texto = A ação feita e o efeito conferido por dado: carta de controle ou estudo no modelo.
+oito-d-d7_nome = D7 Prevenção
+oito-d-d7_texto = O que impede que volte aqui e em processos parecidos: FMEA, plano de controle, padrões.
+oito-d-d8_nome = D8 Encerramento
+oito-d-d8_texto = Reconhecer a equipe, registrar o que se aprendeu e fechar.
