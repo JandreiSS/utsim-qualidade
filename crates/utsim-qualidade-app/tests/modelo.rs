@@ -141,3 +141,67 @@ fn capacidade_grava_lie_e_lse_na_caracteristica_do_no() {
     outro.abrir(&m, "Caio").unwrap();
     assert!(outro.pode_editar());
 }
+
+#[test]
+fn aba_manutencao_mostra_a_manutencao_simulada_do_no() {
+    let dir = tempfile::tempdir().unwrap();
+    let ctx = egui::Context::default();
+    let mut app = App::new(Some(dir.path().join("cfg.json")));
+    assert!(
+        app.sessao
+            .criar(&dir.path().join("unidade"), "Fábrica", "Ana")
+    );
+    let m = dir.path().join("manutencao.ron");
+    std::fs::copy(
+        concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples/manutencao.ron"),
+        &m,
+    )
+    .unwrap();
+    app.tela = Tela::Modelo;
+    app.modelo.abrir(&m, "Ana").unwrap();
+    app.modelo.selecionar("torno");
+    app.modelo.mostrar_aba(utsim_edit::abas::Aba::Manutencao);
+    let limite = Instant::now() + Duration::from_secs(120);
+    while app.modelo.manutencao.ocupado() {
+        assert!(Instant::now() < limite, "a manutenção não terminou a tempo");
+        quadros(&mut app, &ctx, 1);
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    let r = app
+        .modelo
+        .manutencao
+        .ok()
+        .unwrap_or_else(|| panic!("erro: {:?}", app.modelo.manutencao.erro()));
+    // Só os nós com quebras, com a disponibilidade em porcentagem.
+    assert!(r.contains_key("torno") && r.contains_key("fresa"), "{r:?}");
+    assert!(!r.contains_key("fila_torno"));
+    let disp: f64 = r["torno"]
+        .iter()
+        .find(|(k, _)| k == "Disponibilidade (%)")
+        .unwrap()
+        .1
+        .parse()
+        .unwrap();
+    assert!(disp > 50.0 && disp <= 100.0, "{disp}");
+    let falhas: f64 = r["torno"]
+        .iter()
+        .find(|(k, _)| k == "Falhas por replicação")
+        .unwrap()
+        .1
+        .parse()
+        .unwrap();
+    assert!(falhas > 0.0);
+
+    // A aba desenha o bloco simulado.
+    let mut saida = ctx.run_ui(egui::RawInput::default(), |ui| app.draw(ui));
+    saida.textures_delta.clear();
+    let mut texto = String::new();
+    for c in &saida.shapes {
+        if let egui::epaint::Shape::Text(t) = &c.shape {
+            texto.push_str(t.galley.text());
+            texto.push('\n');
+        }
+    }
+    assert!(texto.contains("Manutenção simulada"), "{texto}");
+    assert!(texto.contains("MTBF simulado"), "{texto}");
+}
