@@ -240,6 +240,23 @@ impl eframe::App for App {
             self.pedido.as_ref(),
             "qualidade",
             env!("CARGO_PKG_VERSION"),
+            Some(capacidade_do_modelo),
         );
     }
+}
+
+/// A capacidade simulada de cada característica do modelo do pedido (resultado
+/// `capacidade_simulada`), que volta para o app que pediu (o Desenvolvimento de Produto).
+pub fn capacidade_do_modelo(
+    caminho: &std::path::Path,
+    reps: Option<u32>,
+) -> Result<utsim_troca::Resultado, String> {
+    let model = utsim_model::Model::load(caminho).map_err(|e| e.to_string())?;
+    let dados = utsim_qualidade_core::simulado::capacidade_para_troca(&model, reps)
+        .map_err(|e| e.to_string())?;
+    Ok(utsim_troca::Resultado {
+        ferramenta: "capacidade_simulada".into(),
+        formato: 1,
+        dados,
+    })
 }

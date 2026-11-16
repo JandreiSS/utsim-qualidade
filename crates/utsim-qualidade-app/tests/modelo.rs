@@ -205,3 +205,50 @@ fn aba_manutencao_mostra_a_manutencao_simulada_do_no() {
     assert!(texto.contains("Manutenção simulada"), "{texto}");
     assert!(texto.contains("MTBF simulado"), "{texto}");
 }
+
+#[test]
+fn pedido_do_produto_volta_com_o_cpk_de_cada_caracteristica() {
+    use utsim_troca::{Estado, Pedido, Resposta, acao};
+    let dir = tempfile::tempdir().unwrap();
+    let m = dir.path().join("linha.ron");
+    std::fs::copy(
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../examples/inspecao_e_retrabalho.ron"
+        ),
+        &m,
+    )
+    .unwrap();
+    let mut p = Pedido::novo("produto", acao::EDITAR_NO);
+    p.contexto.modelo = Some(m.clone());
+    p.contexto.no = Some("torno".into());
+    p.entrada.replicacoes = Some(2);
+    let caminho = p.gravar(&dir.path().join("troca")).unwrap();
+
+    let mut app = App::new(Some(dir.path().join("cfg.json")));
+    app.atender(&utsim_posto_ui::Abrir::de_args(Pedido::argumentos(
+        &caminho,
+    )));
+    assert_eq!(app.tela, Tela::Modelo);
+    utsim_posto_ui::abrir::ao_fechar(
+        &mut app.ferramentas,
+        &mut app.sessao,
+        app.pedido.as_ref(),
+        "qualidade",
+        "0.0.0",
+        Some(utsim_qualidade_app::app::capacidade_do_modelo),
+    );
+
+    let r = Resposta::ler(&p).unwrap().expect("resposta gravada");
+    assert_eq!(r.estado, Estado::Concluido, "{:?}", r.mensagem);
+    let res = r.resultado.expect("resultado");
+    assert_eq!(res.ferramenta, "capacidade_simulada");
+    assert_eq!(res.dados["replicacoes"], 2);
+    let c = &res.dados["caracteristicas"][0];
+    assert_eq!(c["nome"], "diametro");
+    assert_eq!(c["lie"], 24.95);
+    assert_eq!(c["lse"], 25.05);
+    let cpk = c["cpk"].as_f64().expect("Cpk");
+    assert!(cpk > 0.5 && cpk < 3.0, "{cpk}");
+    assert!(c["cpk_lo"].as_f64().unwrap() <= cpk && cpk <= c["cpk_hi"].as_f64().unwrap());
+}
