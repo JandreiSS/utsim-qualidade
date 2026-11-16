@@ -15,8 +15,6 @@ use utsim_qualidade_core::seis_sigma::{self, Envio};
 
 use crate::comum::{AMBAR, VERMELHO, campo};
 
-#[derive(Default)]
-
 /// O nome e o texto da disciplina `i` (0 a 7) na língua de agora. `DISCIPLINAS` do núcleo
 /// guarda os de português.
 pub fn disciplina(i: usize) -> (&'static str, &'static str) {
@@ -34,6 +32,7 @@ pub fn disciplina(i: usize) -> (&'static str, &'static str) {
     (tx(n), tx(t))
 }
 
+#[derive(Default)]
 pub struct TelaOitoD {
     /// O 8D aberto para edição (cópia; só vai para a unidade ao clicar em Gravar).
     pub atual: Option<OitoD>,
