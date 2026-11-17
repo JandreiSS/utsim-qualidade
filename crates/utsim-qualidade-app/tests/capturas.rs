@@ -114,3 +114,38 @@ fn ferramentas_tolerancias_picture() {
 fn ferramentas_poka_yoke_picture() {
     ferramentas_picture("a15", "qualidade_ferramentas_poka_yoke.png");
 }
+
+/// The due date of an 8D task uses the common date field: an impossible date gets a red border,
+/// `DD/MM/AAAA` is accepted.
+#[test]
+fn prazo_do_oito_d_picture() {
+    use utsim_qualidade_core::oito_d::Tarefa;
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = App::new(Some(dir.path().join("cfg.json")));
+    assert!(
+        app.sessao
+            .criar(&dir.path().join("unidade"), "Fábrica", "Ana")
+    );
+    app.tela = Tela::OitoD;
+    app.oito_d.novo("");
+    let atual = app.oito_d.atual.as_mut().unwrap();
+    atual.titulo = "Trinca na flange".into();
+    for (acao, prazo) in [
+        ("Separar o lote", "2026-13-40"),
+        ("Avisar o cliente", "20/11/2026"),
+    ] {
+        atual.contencao.push(Tarefa {
+            acao: acao.into(),
+            responsavel: "Bia".into(),
+            prazo: prazo.into(),
+            feita: false,
+        });
+    }
+    let mut cap = Captura::new(Context::default(), vec2(1280.0, 900.0));
+    let img = cap.imagem(3, |ui| app.draw(ui));
+    if let Some(d) = std::env::var_os("UTSIM_CAPTURAS") {
+        let d = std::path::PathBuf::from(d);
+        std::fs::create_dir_all(&d).unwrap();
+        img.salvar_png(&d.join("qualidade_prazo_8d.png")).unwrap();
+    }
+}

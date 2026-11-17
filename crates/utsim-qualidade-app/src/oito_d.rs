@@ -93,10 +93,12 @@ fn tarefa_ui(ui: &mut egui::Ui, t: &mut Tarefa, atrasada: bool) {
                 .hint_text(tx("oito-d-responsavel"))
                 .desired_width(120.0),
         );
-        ui.add(
-            egui::TextEdit::singleline(&mut t.prazo)
-                .hint_text(tx("oito-d-prazo_aaaa_mm_dd"))
-                .desired_width(110.0),
+        utsim_posto_ui::util::campo_data_com_dica(
+            ui,
+            &mut t.prazo,
+            None,
+            110.0,
+            tx("oito-d-prazo_aaaa_mm_dd"),
         );
         ui.checkbox(&mut t.feita, tx("oito-d-feita"));
         if atrasada {
