@@ -250,5 +250,6 @@ fn pedido_do_produto_volta_com_o_cpk_de_cada_caracteristica() {
     assert_eq!(c["lse"], 25.05);
     let cpk = c["cpk"].as_f64().expect("Cpk");
     assert!(cpk > 0.5 && cpk < 3.0, "{cpk}");
+    assert!(c["pp"].as_f64().is_some() && c["ppk"].as_f64().is_some());
     assert!(c["cpk_lo"].as_f64().unwrap() <= cpk && cpk <= c["cpk_hi"].as_f64().unwrap());
 }
