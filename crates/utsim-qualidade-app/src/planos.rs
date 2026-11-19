@@ -158,6 +158,8 @@ pub struct TelaPlanos {
     pub controle: Option<LinhaControle>,
     pub inspecao: Option<LinhaInspecao>,
     pub amostragem: PainelAmostragem,
+    /// A linha à espera da confirmação de remoção (`coleção:id`).
+    pub remover: Option<String>,
 }
 
 impl TelaPlanos {
@@ -426,7 +428,13 @@ impl TelaPlanos {
                             if ui.small_button(tx("planos-editar")).clicked() {
                                 editar_c = Some(l.clone());
                             }
-                            if ui.small_button(tx("planos-remover")).clicked() {
+                            if util::remover_confirmado(
+                                ui,
+                                &mut self.remover,
+                                &format!("{CONTROLE}:{}", l.id),
+                                tx("planos-remover"),
+                                true,
+                            ) {
                                 remover = Some((CONTROLE, l.id.clone()));
                             }
                         });
@@ -530,7 +538,13 @@ impl TelaPlanos {
                             if ui.small_button(tx("planos-editar")).clicked() {
                                 editar_i = Some(l.clone());
                             }
-                            if ui.small_button(tx("planos-remover")).clicked() {
+                            if util::remover_confirmado(
+                                ui,
+                                &mut self.remover,
+                                &format!("{INSPECAO}:{}", l.id),
+                                tx("planos-remover"),
+                                true,
+                            ) {
                                 remover = Some((INSPECAO, l.id.clone()));
                             }
                         });

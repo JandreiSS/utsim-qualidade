@@ -18,6 +18,8 @@ pub struct TelaCustos {
     pub trabalho: Trabalho<RelatorioCustos>,
     pub trabalho_b: Trabalho<Comparacao>,
     pub novo: Lancamento,
+    /// O lançamento à espera da confirmação de remoção.
+    pub remover: Option<String>,
 }
 
 impl Default for TelaCustos {
@@ -32,6 +34,7 @@ impl Default for TelaCustos {
                 categoria: Some(Categoria::Prevencao),
                 ..Lancamento::default()
             },
+            remover: None,
         }
     }
 }
@@ -51,6 +54,14 @@ impl TelaCustos {
             .as_ref()
             .map(|u| u.estado().lista::<Lancamento>(LANCAMENTOS))
             .unwrap_or_default()
+    }
+
+    /// Remove um lançamento digitado. O resultado da rodada só muda ao rodar de novo.
+    pub fn remover_lancamento(&mut self, s: &mut Sessao, id: &str) {
+        if let Some(u) = s.unidade.as_mut() {
+            let r = u.remover(LANCAMENTOS, id);
+            s.resultado(r, tx("custos-lancamento_removido_rode_de_novo"));
+        }
     }
 
     /// Grava o lançamento em edição na unidade. Devolve se gravou.
@@ -184,6 +195,7 @@ impl TelaCustos {
         ui.separator();
         ui.strong(tx("custos-lancamentos_digitados"));
         let lanc = Self::lancamentos(s);
+        let mut tirar = None;
         if !lanc.is_empty() {
             egui::Grid::new("custos_lancamentos")
                 .striped(true)
@@ -193,6 +205,7 @@ impl TelaCustos {
                         tx("custos-descricao"),
                         tx("custos-valor"),
                         tx("custos-posto"),
+                        "",
                     ] {
                         ui.strong(c);
                     }
@@ -202,9 +215,21 @@ impl TelaCustos {
                         ui.label(&l.descricao);
                         ui.label(dinheiro(l.valor));
                         ui.label(&l.posto);
+                        if util::remover_confirmado(
+                            ui,
+                            &mut self.remover,
+                            &l.id,
+                            tx("custos-remover"),
+                            true,
+                        ) {
+                            tirar = Some(l.id.clone());
+                        }
                         ui.end_row();
                     }
                 });
+        }
+        if let Some(id) = tirar {
+            self.remover_lancamento(s, &id);
         }
         ui.horizontal(|ui| {
             egui::ComboBox::from_id_salt("categoria_lancamento")

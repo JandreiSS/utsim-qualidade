@@ -43,6 +43,8 @@ pub struct TelaOitoD {
     pub email: String,
     /// Id da pessoa nesta sessão (um só para todos os envios).
     pessoa: Option<Id>,
+    /// O 8D à espera da confirmação de remoção.
+    pub remover: Option<String>,
 }
 
 fn proximo_id(prefixo: &str, existentes: &[&str]) -> String {
@@ -321,7 +323,13 @@ impl TelaOitoD {
             ui.horizontal(|ui| {
                 gravar = ui.button(tx("oito-d-gravar")).clicked();
                 fechar = ui.button(tx("oito-d-voltar_a_lista")).clicked();
-                remover = ui.button(tx("oito-d-remover_este_8d")).clicked();
+                remover = util::remover_confirmado(
+                    ui,
+                    &mut self.remover,
+                    &d.id,
+                    tx("oito-d-remover_este_8d"),
+                    false,
+                );
             });
             campo(ui, tx("oito-d-titulo"), &mut d.titulo);
             ui.horizontal(|ui| {
