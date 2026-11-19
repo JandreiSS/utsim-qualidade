@@ -18,8 +18,6 @@ pub struct TelaCustos {
     pub trabalho: Trabalho<RelatorioCustos>,
     pub trabalho_b: Trabalho<Comparacao>,
     pub novo: Lancamento,
-    /// O lançamento à espera da confirmação de remoção.
-    pub remover: Option<String>,
 }
 
 impl Default for TelaCustos {
@@ -34,7 +32,6 @@ impl Default for TelaCustos {
                 categoria: Some(Categoria::Prevencao),
                 ..Lancamento::default()
             },
-            remover: None,
         }
     }
 }
@@ -215,12 +212,10 @@ impl TelaCustos {
                         ui.label(&l.descricao);
                         ui.label(dinheiro(l.valor));
                         ui.label(&l.posto);
-                        if util::remover_confirmado(
+                        if utsim_ui_tema::campos::botao_confirmado(
                             ui,
-                            &mut self.remover,
-                            &l.id,
                             tx("custos-remover"),
-                            true,
+                            ("lancamento", &l.id),
                         ) {
                             tirar = Some(l.id.clone());
                         }

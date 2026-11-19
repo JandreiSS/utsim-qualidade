@@ -19,6 +19,12 @@ fn quadro(app: &mut App, ctx: &egui::Context) -> String {
     texto
 }
 
+/// Põe o botão de remover `(tag, id)` no estado "à espera de confirmação", como depois do
+/// primeiro clique (o tema guarda esse estado na memória do egui).
+fn pedir_confirmacao(ctx: &egui::Context, tag: &str, id: &str) {
+    ctx.data_mut(|d| d.insert_temp(egui::Id::new(("utsim_botao_confirmado", (tag, id))), true));
+}
+
 #[test]
 fn lancamento_e_8d_saem_so_depois_de_confirmar() {
     utsim_idiomas::definir(utsim_idiomas::Idioma::PtBr);
@@ -59,10 +65,10 @@ fn lancamento_e_8d_saem_so_depois_de_confirmar() {
     let texto = quadro(&mut app, &ctx);
     assert!(texto.contains("Treinamento digitado errado"));
     assert!(texto.contains("Remover"));
-    assert!(!texto.contains("Confirmar remoção"));
-    app.custos.remover = Some(lanc.clone());
+    assert!(!texto.contains("Confirmar"));
+    pedir_confirmacao(&ctx, "lancamento", &lanc);
     let texto = quadro(&mut app, &ctx);
-    assert!(texto.contains("Confirmar remoção"), "{texto}");
+    assert!(texto.contains("Confirmar"), "{texto}");
     app.custos.remover_lancamento(&mut app.sessao, &lanc);
     assert!(TelaCustos::lancamentos(&app.sessao).is_empty());
 
@@ -79,9 +85,9 @@ fn lancamento_e_8d_saem_so_depois_de_confirmar() {
         .find(|x| x.id == d);
     let texto = quadro(&mut app, &ctx);
     assert!(texto.contains("Remover este 8D"));
-    assert!(!texto.contains("Confirmar remoção"));
-    app.oito_d.remover = Some(d.clone());
+    assert!(!texto.contains("Confirmar"));
+    pedir_confirmacao(&ctx, "oito_d", &d);
     let texto = quadro(&mut app, &ctx);
-    assert!(texto.contains("Confirmar remoção"), "{texto}");
+    assert!(texto.contains("Confirmar"), "{texto}");
     assert!(app.oito_d.atual.is_some());
 }
