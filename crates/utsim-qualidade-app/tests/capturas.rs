@@ -96,6 +96,26 @@ fn ferramentas_pareto_picture() {
 }
 
 #[test]
+fn ferramentas_ishikawa_picture() {
+    ferramentas_picture("a9", "qualidade_ferramentas_ishikawa.png");
+}
+
+#[test]
+fn ferramentas_porques_picture() {
+    ferramentas_picture("a10", "qualidade_ferramentas_porques.png");
+}
+
+#[test]
+fn ferramentas_fmea_picture() {
+    ferramentas_picture("a11", "qualidade_ferramentas_fmea.png");
+}
+
+#[test]
+fn ferramentas_a3_picture() {
+    ferramentas_picture("a12", "qualidade_ferramentas_a3.png");
+}
+
+#[test]
 fn ferramentas_carta_picture() {
     ferramentas_picture("a6", "qualidade_ferramentas_carta.png");
 }
