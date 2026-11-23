@@ -382,10 +382,5 @@ impl TelaCustos {
 
 /// O nome da categoria na língua escolhida.
 fn nome_categoria(c: Categoria) -> &'static str {
-    match c {
-        Categoria::Prevencao => tx("custos-cat_prevencao"),
-        Categoria::Avaliacao => tx("custos-cat_avaliacao"),
-        Categoria::FalhaInterna => tx("custos-cat_falha_interna"),
-        Categoria::FalhaExterna => tx("custos-cat_falha_externa"),
-    }
+    c.nome()
 }

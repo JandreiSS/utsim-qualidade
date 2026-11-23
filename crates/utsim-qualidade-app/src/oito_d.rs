@@ -45,6 +45,11 @@ pub struct TelaOitoD {
     pessoa: Option<Id>,
     /// O 8D como estava ao abrir ou gravar (para saber se há mudanças não gravadas).
     base: Option<OitoD>,
+    /// A versão da unidade da última conferência do 8D aberto (`sincronizar`).
+    versao_vista: u64,
+    /// O 8D gravado mudou (Desfazer, Refazer ou outra pessoa) enquanto o rascunho tinha
+    /// mudanças: a tela avisa e oferece recarregar.
+    pub conflito: bool,
 }
 
 fn proximo_id(prefixo: &str, existentes: &[&str]) -> String {
@@ -128,12 +133,65 @@ impl TelaOitoD {
             ..OitoD::default()
         });
         self.base = self.atual.clone();
+        self.conflito = false;
     }
 
     /// Abre um 8D da lista para edição.
     pub fn abrir(&mut self, d: OitoD) {
         self.base = Some(d.clone());
         self.atual = Some(d);
+        self.conflito = false;
+    }
+
+    /// O 8D aberto como está gravado na unidade agora (`None`: novo, ou saiu da unidade).
+    fn gravado(&self, s: &Sessao) -> Option<OitoD> {
+        let id = &self.atual.as_ref()?.id;
+        if id.is_empty() {
+            return None;
+        }
+        s.unidade.as_ref()?.estado().um(COLECAO, id)
+    }
+
+    /// Acompanha a unidade enquanto o 8D está aberto. Depois de um Desfazer, de um Refazer
+    /// ou de uma gravação de outra pessoa, o 8D gravado pode não ser mais o da tela. Sem
+    /// mudanças no rascunho, ele recarrega. Com mudanças, fica, e a tela avisa, porque
+    /// gravar traria de volta o que foi desfeito.
+    pub fn sincronizar(&mut self, s: &mut Sessao) {
+        if self.versao_vista == s.versao {
+            return;
+        }
+        self.versao_vista = s.versao;
+        if self.atual.as_ref().is_none_or(|d| d.id.is_empty()) {
+            return;
+        }
+        let gravado = self.gravado(s);
+        if gravado == self.base {
+            return;
+        }
+        if self.tem_mudancas() {
+            self.conflito = true;
+        } else {
+            self.recarregar(gravado);
+            s.avisar(tx("oito-d-8d_recarregado"));
+        }
+    }
+
+    /// Põe na tela o 8D gravado, descartando o rascunho. Se ele saiu da unidade (o Desfazer
+    /// da criação), o rascunho fica como um 8D novo, por gravar.
+    fn recarregar(&mut self, gravado: Option<OitoD>) {
+        self.conflito = false;
+        match gravado {
+            Some(g) => {
+                self.base = Some(g.clone());
+                self.atual = Some(g);
+            }
+            None => {
+                if let Some(d) = self.atual.as_mut() {
+                    d.id.clear();
+                }
+                self.base = None;
+            }
+        }
     }
 
     /// O 8D aberto tem mudanças que não foram para a unidade.
@@ -157,6 +215,7 @@ impl TelaOitoD {
             Ok(id) => {
                 d.id = id;
                 self.base = Some(d.clone());
+                self.conflito = false;
                 s.mudou();
                 s.avisar(tx("oito-d-8d_gravado"));
                 true
@@ -181,7 +240,8 @@ impl TelaOitoD {
         }
     }
 
-    /// Fecha o 8D com a data de hoje, só quando D1 a D7 estão feitas.
+    /// Fecha o 8D com a data de hoje e grava, só quando D1 a D7 estão feitas. Se a
+    /// gravação falha, o 8D continua aberto como estava.
     pub fn encerrar(&mut self, s: &mut Sessao) -> bool {
         let Some(d) = self.atual.as_mut() else {
             return false;
@@ -190,9 +250,16 @@ impl TelaOitoD {
             s.falhar(tx("oito-d-o_8d_so_encerra_com"));
             return false;
         }
-        d.encerrado_em = util::hoje();
-        s.avisar(tx("oito-d-8d_encerrado_grave_para_guardar"));
-        true
+        let antes = std::mem::replace(&mut d.encerrado_em, util::hoje());
+        if self.gravar(s) {
+            s.avisar(tx("oito-d-8d_encerrado_e_gravado"));
+            true
+        } else {
+            if let Some(d) = self.atual.as_mut() {
+                d.encerrado_em = antes;
+            }
+            false
+        }
     }
 
     /// Envia o 8D (já gravado) como ideia da carteira do Seis Sigma.
@@ -247,6 +314,16 @@ impl TelaOitoD {
             return;
         }
         ui.heading(tx("oito-d-8d"));
+        self.sincronizar(s);
+        if self.conflito {
+            ui.horizontal_wrapped(|ui| {
+                ui.colored_label(VERMELHO, tx("oito-d-o_8d_gravado_mudou"));
+                if ui.button(tx("oito-d-recarregar_o_gravado")).clicked() {
+                    let g = self.gravado(s);
+                    self.recarregar(g);
+                }
+            });
+        }
         if self.atual.is_none() {
             self.lista_ui(ui, s);
             return;
