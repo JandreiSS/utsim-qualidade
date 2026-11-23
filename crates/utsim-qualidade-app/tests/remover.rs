@@ -89,7 +89,12 @@ fn lancamento_e_8d_saem_so_depois_de_confirmar() {
     assert!(texto.contains("Remover este 8D"));
     assert!(!texto.contains("Mudanças não gravadas"), "{texto}");
     // Mudou e não gravou: o aviso aparece e Voltar à lista pede confirmação.
-    app.oito_d.atual.as_mut().unwrap().titulo.push_str(" (lote 12)");
+    app.oito_d
+        .atual
+        .as_mut()
+        .unwrap()
+        .titulo
+        .push_str(" (lote 12)");
     assert!(app.oito_d.tem_mudancas());
     let texto = quadro(&mut app, &ctx);
     assert!(texto.contains("Mudanças não gravadas"), "{texto}");
