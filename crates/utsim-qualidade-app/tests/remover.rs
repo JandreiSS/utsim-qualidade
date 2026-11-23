@@ -74,7 +74,7 @@ fn lancamento_e_8d_saem_so_depois_de_confirmar() {
 
     // 8D: aberto, o botão de remover não apaga no primeiro clique, pede confirmação.
     app.tela = Tela::OitoD;
-    app.oito_d.atual = app
+    let aberto = app
         .sessao
         .unidade
         .as_ref()
@@ -82,9 +82,29 @@ fn lancamento_e_8d_saem_so_depois_de_confirmar() {
         .estado()
         .lista::<OitoD>(COLECAO)
         .into_iter()
-        .find(|x| x.id == d);
+        .find(|x| x.id == d)
+        .unwrap();
+    app.oito_d.abrir(aberto);
     let texto = quadro(&mut app, &ctx);
     assert!(texto.contains("Remover este 8D"));
+    assert!(!texto.contains("Mudanças não gravadas"), "{texto}");
+    // Mudou e não gravou: o aviso aparece e Voltar à lista pede confirmação.
+    app.oito_d
+        .atual
+        .as_mut()
+        .unwrap()
+        .titulo
+        .push_str(" (lote 12)");
+    assert!(app.oito_d.tem_mudancas());
+    let texto = quadro(&mut app, &ctx);
+    assert!(texto.contains("Mudanças não gravadas"), "{texto}");
+    pedir_confirmacao(&ctx, "oito_d_voltar", &d);
+    let texto = quadro(&mut app, &ctx);
+    assert!(texto.contains("Confirmar"), "{texto}");
+    assert!(app.oito_d.gravar(&mut app.sessao));
+    assert!(!app.oito_d.tem_mudancas());
+    let texto = quadro(&mut app, &ctx);
+    assert!(!texto.contains("Confirmar"), "{texto}");
     assert!(!texto.contains("Confirmar"));
     pedir_confirmacao(&ctx, "oito_d", &d);
     let texto = quadro(&mut app, &ctx);
