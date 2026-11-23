@@ -246,7 +246,7 @@ impl eframe::App for App {
 }
 
 /// A capacidade simulada de cada característica do modelo do pedido (resultado
-/// `capacidade_simulada`), que volta para o app que pediu (o Desenvolvimento de Produto).
+/// `capacidade_simulada`), que volta para o app que pediu (o UTSim Produto).
 pub fn capacidade_do_modelo(
     caminho: &std::path::Path,
     reps: Option<u32>,
