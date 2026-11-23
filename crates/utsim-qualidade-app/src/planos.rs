@@ -602,25 +602,29 @@ impl TelaPlanos {
             ui.add(
                 egui::DragValue::new(&mut a.riscos.p1)
                     .speed(0.001)
-                    .range(0.0..=1.0),
+                    .range(0.0..=1.0)
+                    .custom_parser(utsim_ui_tema::campos::ler_numero),
             );
             ui.label(tx("planos-alfa"));
             ui.add(
                 egui::DragValue::new(&mut a.riscos.alfa)
                     .speed(0.005)
-                    .range(0.0..=1.0),
+                    .range(0.0..=1.0)
+                    .custom_parser(utsim_ui_tema::campos::ler_numero),
             );
             ui.label(tx("planos-p2"));
             ui.add(
                 egui::DragValue::new(&mut a.riscos.p2)
                     .speed(0.001)
-                    .range(0.0..=1.0),
+                    .range(0.0..=1.0)
+                    .custom_parser(utsim_ui_tema::campos::ler_numero),
             );
             ui.label(tx("planos-beta"));
             ui.add(
                 egui::DragValue::new(&mut a.riscos.beta)
                     .speed(0.005)
-                    .range(0.0..=1.0),
+                    .range(0.0..=1.0)
+                    .custom_parser(utsim_ui_tema::campos::ler_numero),
             );
         });
         ui.horizontal(|ui| {

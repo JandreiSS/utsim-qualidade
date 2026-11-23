@@ -208,7 +208,7 @@ impl TelaCustos {
                     }
                     ui.end_row();
                     for l in &lanc {
-                        ui.label(l.categoria.map_or("?", Categoria::nome));
+                        ui.label(l.categoria.map_or("?", nome_categoria));
                         ui.label(&l.descricao);
                         ui.label(dinheiro(l.valor));
                         ui.label(&l.posto);
@@ -228,16 +228,24 @@ impl TelaCustos {
         }
         ui.horizontal(|ui| {
             egui::ComboBox::from_id_salt("categoria_lancamento")
-                .selected_text(self.novo.categoria.map_or("categoria", Categoria::nome))
+                .selected_text(
+                    self.novo
+                        .categoria
+                        .map_or(tx("custos-categoria"), nome_categoria),
+                )
                 .show_ui(ui, |ui| {
                     for c in Categoria::TODAS {
-                        ui.selectable_value(&mut self.novo.categoria, Some(c), c.nome());
+                        ui.selectable_value(&mut self.novo.categoria, Some(c), nome_categoria(c));
                     }
                 });
             ui.label(tx("custos-descricao-2"));
             ui.add(egui::TextEdit::singleline(&mut self.novo.descricao).desired_width(200.0));
             ui.label(tx("custos-valor-2"));
-            ui.add(egui::DragValue::new(&mut self.novo.valor).speed(1.0));
+            ui.add(
+                egui::DragValue::new(&mut self.novo.valor)
+                    .speed(1.0)
+                    .custom_parser(utsim_ui_tema::campos::ler_numero),
+            );
             ui.label(tx("custos-posto-2"));
             ui.add(egui::TextEdit::singleline(&mut self.novo.posto).desired_width(100.0));
             if ui.button(tx("custos-lancar")).clicked() {
@@ -274,7 +282,7 @@ impl TelaCustos {
                 ui.end_row();
                 for (c, i) in &r.por_categoria {
                     let l = r.lancamentos.get(c).copied().unwrap_or(0.0);
-                    ui.label(c.nome());
+                    ui.label(nome_categoria(*c));
                     ui.label(dinheiro(i.media));
                     ui.label(dinheiro(i.meia_largura));
                     ui.label(dinheiro(l));
@@ -369,5 +377,15 @@ impl TelaCustos {
                 ],
             ));
         }
+    }
+}
+
+/// O nome da categoria na língua escolhida.
+fn nome_categoria(c: Categoria) -> &'static str {
+    match c {
+        Categoria::Prevencao => tx("custos-cat_prevencao"),
+        Categoria::Avaliacao => tx("custos-cat_avaliacao"),
+        Categoria::FalhaInterna => tx("custos-cat_falha_interna"),
+        Categoria::FalhaExterna => tx("custos-cat_falha_externa"),
     }
 }
