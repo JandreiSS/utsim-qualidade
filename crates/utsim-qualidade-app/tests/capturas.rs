@@ -74,7 +74,10 @@ fn ferramentas_picture(aplicacao: &str, arquivo: &str) {
     app.ferramentas.sincronizar(&app.sessao);
     app.ferramentas.abrir_estudo(&mut app.sessao, &e.id);
     app.ferramentas.escolher_aplicacao(aplicacao);
-    let mut cap = Captura::new(Context::default(), vec2(1280.0, 860.0));
+    let ctx = Context::default();
+    // As fontes do app (com os símbolos ● △ das ferramentas), sem as do sistema.
+    ctx.set_fonts(utsim_ui_tema::fonts_with(None));
+    let mut cap = Captura::new(ctx, vec2(1280.0, 860.0));
     let img = cap.imagem(3, |ui| app.draw(ui));
     let mut cores = std::collections::BTreeSet::new();
     for y in (0..img.height).step_by(9) {
