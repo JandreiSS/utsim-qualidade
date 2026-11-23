@@ -4,11 +4,14 @@
 use crate::texto::{dx, fx, sx, tx, vx};
 use eframe::egui;
 use egui_plot::{Line, Plot, PlotPoints};
+use utsim_idiomas::numero_ou_traco;
 use utsim_posto_ui::{Sessao, util};
 use utsim_qualidade_core::amostragem::{
     self, Distribuicao, Plano, PlanoCadastrado, Riscos, aoql, curva, desempenho, planos_csv,
 };
-use utsim_qualidade_core::planos::{CONTROLE, INSPECAO, LinhaControle, LinhaInspecao, sugerir};
+use utsim_qualidade_core::planos::{
+    CARTAS, CONTROLE, INSPECAO, LinhaControle, LinhaInspecao, sugerir,
+};
 use utsim_qualidade_core::relatorio::html_amostragem;
 
 use crate::comum::{VERMELHO, campo, opcional};
@@ -368,8 +371,8 @@ impl TelaPlanos {
                         "planos-controle_lie_lse",
                         &[
                             ("caracteristica", vx(&l.caracteristica)),
-                            ("lie", sx(format!("{:?}", l.lie))),
-                            ("lse", sx(format!("{:?}", l.lse))),
+                            ("lie", sx(numero_ou_traco(l.lie))),
+                            ("lse", sx(numero_ou_traco(l.lse))),
                         ],
                     ));
                 }
@@ -417,10 +420,10 @@ impl TelaPlanos {
                     ui.end_row();
                     for l in &lc {
                         ui.label(&l.caracteristica);
-                        ui.label(l.lie.map_or("–".into(), |v| v.to_string()));
-                        ui.label(l.lse.map_or("–".into(), |v| v.to_string()));
-                        ui.label(l.alvo.map_or("–".into(), |v| v.to_string()));
-                        ui.label(&l.carta);
+                        ui.label(numero_ou_traco(l.lie));
+                        ui.label(numero_ou_traco(l.lse));
+                        ui.label(numero_ou_traco(l.alvo));
+                        ui.label(nome_carta(&l.carta));
                         ui.label(&l.reacao);
                         ui.horizontal(|ui| {
                             if ui.small_button(tx("planos-editar")).clicked() {
@@ -466,7 +469,15 @@ impl TelaPlanos {
                     ui.label(tx("planos-tamanho_da_amostra"));
                     ui.add(egui::DragValue::new(&mut l.tamanho_amostra).range(1..=1000));
                     ui.label(tx("planos-carta"));
-                    ui.add(egui::TextEdit::singleline(&mut l.carta).desired_width(80.0));
+                    // As cartas que o CEP e as ferramentas leem (`planos::CARTAS`).
+                    egui::ComboBox::from_id_salt("carta_controle")
+                        .selected_text(nome_carta(&l.carta))
+                        .show_ui(ui, |ui| {
+                            ui.selectable_value(&mut l.carta, String::new(), "–");
+                            for c in CARTAS {
+                                ui.selectable_value(&mut l.carta, c.to_string(), nome_carta(c));
+                            }
+                        });
                     let mut msa = l.msa_aprovado.unwrap_or(false);
                     if ui.checkbox(&mut msa, tx("planos-msa_aprovada")).changed() {
                         l.msa_aprovado = Some(msa);
@@ -602,25 +613,29 @@ impl TelaPlanos {
             ui.add(
                 egui::DragValue::new(&mut a.riscos.p1)
                     .speed(0.001)
-                    .range(0.0..=1.0),
+                    .range(0.0..=1.0)
+                    .custom_parser(utsim_ui_tema::campos::ler_numero),
             );
             ui.label(tx("planos-alfa"));
             ui.add(
                 egui::DragValue::new(&mut a.riscos.alfa)
                     .speed(0.005)
-                    .range(0.0..=1.0),
+                    .range(0.0..=1.0)
+                    .custom_parser(utsim_ui_tema::campos::ler_numero),
             );
             ui.label(tx("planos-p2"));
             ui.add(
                 egui::DragValue::new(&mut a.riscos.p2)
                     .speed(0.001)
-                    .range(0.0..=1.0),
+                    .range(0.0..=1.0)
+                    .custom_parser(utsim_ui_tema::campos::ler_numero),
             );
             ui.label(tx("planos-beta"));
             ui.add(
                 egui::DragValue::new(&mut a.riscos.beta)
                     .speed(0.005)
-                    .range(0.0..=1.0),
+                    .range(0.0..=1.0)
+                    .custom_parser(utsim_ui_tema::campos::ler_numero),
             );
         });
         ui.horizontal(|ui| {
@@ -734,5 +749,21 @@ impl TelaPlanos {
                 .include_y(1.0)
                 .show(ui, |p| p.line(Line::new(tx("planos-pa_curva_oc"), pts)));
         }
+    }
+}
+
+/// O nome de uma carta de `CARTAS` na língua de agora. Uma carta fora da lista (gravada à
+/// mão numa versão antiga) aparece como está.
+fn nome_carta(c: &str) -> String {
+    match c {
+        "" => "–".into(),
+        "imr" => tx("planos-carta_imr").into(),
+        "xbarr" => tx("planos-carta_xbarr").into(),
+        "xbars" => tx("planos-carta_xbars").into(),
+        "p" => tx("planos-carta_p").into(),
+        "np" => tx("planos-carta_np").into(),
+        "c" => tx("planos-carta_c").into(),
+        "u" => tx("planos-carta_u").into(),
+        outra => outra.into(),
     }
 }

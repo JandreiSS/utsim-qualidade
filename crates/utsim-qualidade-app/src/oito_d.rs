@@ -43,6 +43,13 @@ pub struct TelaOitoD {
     pub email: String,
     /// Id da pessoa nesta sessão (um só para todos os envios).
     pessoa: Option<Id>,
+    /// O 8D como estava ao abrir ou gravar (para saber se há mudanças não gravadas).
+    base: Option<OitoD>,
+    /// A versão da unidade da última conferência do 8D aberto (`sincronizar`).
+    versao_vista: u64,
+    /// O 8D gravado mudou (Desfazer, Refazer ou outra pessoa) enquanto o rascunho tinha
+    /// mudanças: a tela avisa e oferece recarregar.
+    pub conflito: bool,
 }
 
 fn proximo_id(prefixo: &str, existentes: &[&str]) -> String {
@@ -125,6 +132,71 @@ impl TelaOitoD {
             posto: posto.to_string(),
             ..OitoD::default()
         });
+        self.base = self.atual.clone();
+        self.conflito = false;
+    }
+
+    /// Abre um 8D da lista para edição.
+    pub fn abrir(&mut self, d: OitoD) {
+        self.base = Some(d.clone());
+        self.atual = Some(d);
+        self.conflito = false;
+    }
+
+    /// O 8D aberto como está gravado na unidade agora (`None`: novo, ou saiu da unidade).
+    fn gravado(&self, s: &Sessao) -> Option<OitoD> {
+        let id = &self.atual.as_ref()?.id;
+        if id.is_empty() {
+            return None;
+        }
+        s.unidade.as_ref()?.estado().um(COLECAO, id)
+    }
+
+    /// Acompanha a unidade enquanto o 8D está aberto. Depois de um Desfazer, de um Refazer
+    /// ou de uma gravação de outra pessoa, o 8D gravado pode não ser mais o da tela. Sem
+    /// mudanças no rascunho, ele recarrega. Com mudanças, fica, e a tela avisa, porque
+    /// gravar traria de volta o que foi desfeito.
+    pub fn sincronizar(&mut self, s: &mut Sessao) {
+        if self.versao_vista == s.versao {
+            return;
+        }
+        self.versao_vista = s.versao;
+        if self.atual.as_ref().is_none_or(|d| d.id.is_empty()) {
+            return;
+        }
+        let gravado = self.gravado(s);
+        if gravado == self.base {
+            return;
+        }
+        if self.tem_mudancas() {
+            self.conflito = true;
+        } else {
+            self.recarregar(gravado);
+            s.avisar(tx("oito-d-8d_recarregado"));
+        }
+    }
+
+    /// Põe na tela o 8D gravado, descartando o rascunho. Se ele saiu da unidade (o Desfazer
+    /// da criação), o rascunho fica como um 8D novo, por gravar.
+    fn recarregar(&mut self, gravado: Option<OitoD>) {
+        self.conflito = false;
+        match gravado {
+            Some(g) => {
+                self.base = Some(g.clone());
+                self.atual = Some(g);
+            }
+            None => {
+                if let Some(d) = self.atual.as_mut() {
+                    d.id.clear();
+                }
+                self.base = None;
+            }
+        }
+    }
+
+    /// O 8D aberto tem mudanças que não foram para a unidade.
+    pub fn tem_mudancas(&self) -> bool {
+        self.atual.is_some() && self.atual != self.base
     }
 
     /// Grava o 8D em edição. Devolve se gravou.
@@ -142,6 +214,8 @@ impl TelaOitoD {
         match u.gravar(COLECAO, &d.id.clone(), d) {
             Ok(id) => {
                 d.id = id;
+                self.base = Some(d.clone());
+                self.conflito = false;
                 s.mudou();
                 s.avisar(tx("oito-d-8d_gravado"));
                 true
@@ -166,7 +240,8 @@ impl TelaOitoD {
         }
     }
 
-    /// Fecha o 8D com a data de hoje, só quando D1 a D7 estão feitas.
+    /// Fecha o 8D com a data de hoje e grava, só quando D1 a D7 estão feitas. Se a
+    /// gravação falha, o 8D continua aberto como estava.
     pub fn encerrar(&mut self, s: &mut Sessao) -> bool {
         let Some(d) = self.atual.as_mut() else {
             return false;
@@ -175,9 +250,16 @@ impl TelaOitoD {
             s.falhar(tx("oito-d-o_8d_so_encerra_com"));
             return false;
         }
-        d.encerrado_em = util::hoje();
-        s.avisar(tx("oito-d-8d_encerrado_grave_para_guardar"));
-        true
+        let antes = std::mem::replace(&mut d.encerrado_em, util::hoje());
+        if self.gravar(s) {
+            s.avisar(tx("oito-d-8d_encerrado_e_gravado"));
+            true
+        } else {
+            if let Some(d) = self.atual.as_mut() {
+                d.encerrado_em = antes;
+            }
+            false
+        }
     }
 
     /// Envia o 8D (já gravado) como ideia da carteira do Seis Sigma.
@@ -232,6 +314,16 @@ impl TelaOitoD {
             return;
         }
         ui.heading(tx("oito-d-8d"));
+        self.sincronizar(s);
+        if self.conflito {
+            ui.horizontal_wrapped(|ui| {
+                ui.colored_label(VERMELHO, tx("oito-d-o_8d_gravado_mudou"));
+                if ui.button(tx("oito-d-recarregar_o_gravado")).clicked() {
+                    let g = self.gravado(s);
+                    self.recarregar(g);
+                }
+            });
+        }
         if self.atual.is_none() {
             self.lista_ui(ui, s);
             return;
@@ -291,7 +383,7 @@ impl TelaOitoD {
             }
         });
         if let Some(d) = abrir {
-            self.atual = Some(d);
+            self.abrir(d);
         }
     }
 
@@ -317,15 +409,28 @@ impl TelaOitoD {
                 .collect();
             let n_atrasadas = atrasadas.iter().filter(|a| **a).count();
             let pode_encerrar = d.pode_encerrar();
+            let mudado = Some(&*d) != self.base.as_ref();
 
             ui.horizontal(|ui| {
                 gravar = ui.button(tx("oito-d-gravar")).clicked();
-                fechar = ui.button(tx("oito-d-voltar_a_lista")).clicked();
+                fechar = if mudado {
+                    utsim_ui_tema::campos::botao_confirmado_com_aviso(
+                        ui,
+                        tx("oito-d-voltar_a_lista"),
+                        tx("oito-d-voltar_sem_gravar_aviso"),
+                        ("oito_d_voltar", &d.id),
+                    )
+                } else {
+                    ui.button(tx("oito-d-voltar_a_lista")).clicked()
+                };
                 remover = utsim_ui_tema::campos::botao_confirmado(
                     ui,
                     tx("oito-d-remover_este_8d"),
                     ("oito_d", &d.id),
                 );
+                if mudado {
+                    ui.colored_label(AMBAR, tx("oito-d-mudancas_nao_gravadas"));
+                }
             });
             campo(ui, tx("oito-d-titulo"), &mut d.titulo);
             ui.horizontal(|ui| {
@@ -431,7 +536,11 @@ impl TelaOitoD {
                                             t,
                                             atrasadas.get(k).copied().unwrap_or(false),
                                         );
-                                        if ui.small_button(tx("oito-d-remover")).clicked() {
+                                        if utsim_ui_tema::campos::botao_confirmado(
+                                            ui,
+                                            tx("oito-d-remover"),
+                                            ("contencao_8d", k),
+                                        ) {
                                             tira = Some(k);
                                         }
                                     });
@@ -551,7 +660,12 @@ fn causas_ui(ui: &mut egui::Ui, d: &mut OitoD) {
                 });
             ui.add(egui::TextEdit::singleline(&mut c.texto).desired_width(300.0));
             ui.checkbox(&mut c.confirmada, tx("oito-d-confirmada_por_dado"));
-            if ui.small_button(tx("oito-d-remover_causa")).clicked() {
+            if utsim_ui_tema::campos::botao_confirmado_com_aviso(
+                ui,
+                tx("oito-d-remover_causa"),
+                tx("oito-d-remover_causa_aviso"),
+                ("causa_8d", &c.id),
+            ) {
                 tira = Some(c.id.clone());
             }
         });
@@ -578,7 +692,12 @@ fn causas_ui(ui: &mut egui::Ui, d: &mut OitoD) {
                 if ui.small_button(tx("oito-d-sob_este")).clicked() {
                     mais_porque = Some(w.id.clone());
                 }
-                if ui.small_button(tx("oito-d-tirar")).clicked() {
+                if utsim_ui_tema::campos::botao_confirmado_com_aviso(
+                    ui,
+                    tx("oito-d-tirar"),
+                    tx("oito-d-tirar_porque_aviso"),
+                    ("porque_8d", &w.id),
+                ) {
                     tira_porque = Some(w.id.clone());
                 }
             });
@@ -626,6 +745,15 @@ fn causas_ui(ui: &mut egui::Ui, d: &mut OitoD) {
     }
 }
 
+/// O nome mostrado do método de verificação (o valor gravado continua "carta" ou "modelo").
+fn nome_metodo(m: &str) -> &str {
+    match m {
+        "carta" => tx("oito-d-metodo_carta"),
+        "modelo" => tx("oito-d-metodo_modelo"),
+        _ => m,
+    }
+}
+
 /// D5 (ações) e D6 (a mesma lista com a verificação por dado).
 fn acoes_ui(ui: &mut egui::Ui, d: &mut OitoD, verificar: bool) {
     let mut tira = None;
@@ -646,10 +774,14 @@ fn acoes_ui(ui: &mut egui::Ui, d: &mut OitoD, verificar: bool) {
                 if let Some(v) = a.verificacao.as_mut() {
                     ui.horizontal(|ui| {
                         egui::ComboBox::from_id_salt(("metodo_verif", k))
-                            .selected_text(&v.metodo)
+                            .selected_text(nome_metodo(&v.metodo))
                             .show_ui(ui, |ui| {
                                 for m in ["carta", "modelo"] {
-                                    ui.selectable_value(&mut v.metodo, m.to_string(), m);
+                                    ui.selectable_value(
+                                        &mut v.metodo,
+                                        m.to_string(),
+                                        nome_metodo(m),
+                                    );
                                 }
                             });
                         ui.add(
@@ -658,14 +790,26 @@ fn acoes_ui(ui: &mut egui::Ui, d: &mut OitoD, verificar: bool) {
                                 .desired_width(140.0),
                         );
                         ui.label(tx("oito-d-antes"));
-                        ui.add(egui::DragValue::new(&mut v.antes).speed(0.01));
+                        ui.add(
+                            egui::DragValue::new(&mut v.antes)
+                                .speed(0.01)
+                                .custom_parser(utsim_ui_tema::campos::ler_numero),
+                        );
                         ui.label(tx("oito-d-depois"));
-                        ui.add(egui::DragValue::new(&mut v.depois).speed(0.01));
+                        ui.add(
+                            egui::DragValue::new(&mut v.depois)
+                                .speed(0.01)
+                                .custom_parser(utsim_ui_tema::campos::ler_numero),
+                        );
                         ui.checkbox(&mut v.confirmada, tx("oito-d-melhora_confirmada"));
                     });
                     campo(ui, tx("oito-d-nota"), &mut v.nota);
                 }
-            } else if ui.small_button(tx("oito-d-remover_acao")).clicked() {
+            } else if utsim_ui_tema::campos::botao_confirmado(
+                ui,
+                tx("oito-d-remover_acao"),
+                ("acao_8d", k),
+            ) {
                 tira = Some(k);
             }
         });
