@@ -29,8 +29,8 @@ utsim-troca.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 # Envio do 8D para a carteira do Seis Sigma.
-utsim-lss-core = { path = "../utsim-lss-core" }
-utsim-lss-store = { path = "../utsim-lss-store" }
+utsim-lss-core = { workspace = true }
+utsim-lss-store = { workspace = true }
 # Os textos da janela nas cinco línguas (`idiomas/<código>/qualidade.ftl`).
 utsim-idiomas.workspace = true
 # Same egui as the other apps, so Cargo.lock keeps one egui. Light: glow renderer only.
