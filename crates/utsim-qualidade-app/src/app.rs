@@ -381,10 +381,24 @@ impl App {
             tx("app-estudo_avulso"),
             tx("app-estudo_avulso_dica"),
         )];
-        match self
+        // O painel da qualidade, abaixo das ações, com a unidade aberta.
+        let cartoes = if self.sessao.unidade.is_some() {
+            crate::painel::indicadores(self)
+        } else {
+            Vec::new()
+        };
+        let mut ir = None;
+        let saida = self
             .inicial
-            .ui_com(ui, &mut self.sessao, &marca(), &extras, |_| {})
-        {
+            .ui_com(ui, &mut self.sessao, &marca(), &extras, |ui| {
+                if !cartoes.is_empty() {
+                    ir = crate::painel::mostrar(ui, &cartoes);
+                }
+            });
+        if let Some(t) = ir {
+            self.tela = t;
+        }
+        match saida {
             Some(Saida::Aberta | Saida::Continuar) => {
                 self.projeto.sugerir(self.sessao.unidade.as_ref());
                 self.tela = self.tela_de_trabalho();

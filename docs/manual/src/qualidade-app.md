@@ -22,6 +22,19 @@ O app abre no Início. Dali dá para seguir de três jeitos:
 - **Projeto simulado:** "Abrir modelo do UTSim" escolhe o `.ron` do simulador como o projeto do app. A tela Modelo edita a qualidade de cada nó, e as telas de análise rodam esse modelo.
 - **Continuar** na unidade aberta: vai para a tela Modelo quando há modelo aberto, senão para as Ferramentas.
 
+### O painel da qualidade
+
+Com uma unidade aberta, o Início mostra, abaixo das ações, o painel da qualidade. Cada cartão traz um número e uma linha de detalhe:
+
+- **Não conformidades abertas**, com quantas estão sem disposição ou quantas peças somam;
+- **8D abertos**, com quantos têm contenção atrasada;
+- **Limites congelados (CEP)**, com os sinais da última fase II ainda sem tratamento;
+- **Menor Cpk simulado**, da última simulação de qualidade desta sessão, e a característica e o nó dele;
+- **Custo da qualidade**, do último cálculo ou, antes de rodar, o que já está lançado e o custo das NC;
+- **Linhas dos planos**, de controle e de inspeção.
+
+O que pede ação fica em âmbar: NC sem disposição, 8D com contenção atrasada, sinal do CEP sem tratamento e Cpk abaixo de 1,33. Clicar num cartão abre a tela dele.
+
 ### O projeto
 
 O projeto é o modelo do UTSim que a Simulação de qualidade, o Custo da qualidade, o CEP e os Planos usam juntos. Ele aparece numa faixa no alto dessas telas, com o modo: "Estudo avulso" (sem modelo) ou "Projeto simulado". Na faixa você escolhe o arquivo (pelo caminho, por "Procurar…" ou pela lista dos modelos dos postos), abre o modelo na tela Modelo ou volta a trabalhar sem modelo. Abrir um modelo na tela Modelo também o escolhe como projeto, e uma unidade cujos postos apontam todos para o mesmo modelo já começa com ele. A faixa diz quantas características medidas o modelo tem, e o CEP as oferece num menu, com o nó de cada uma.

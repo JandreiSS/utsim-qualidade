@@ -482,3 +482,37 @@ projeto-gravacao_dica = twin session folder, folder of sessions or .jsonl file
 projeto-gravacao_do_gemeo = Twin recording:
 projeto-procurar_gravacao_dica = Choose the folder the twin recorded (its most recent session is read).
 projeto-sem_gravacao = No recording
+
+# Painel da qualidade no Início (painel.rs)
+painel-painel_da_qualidade = Quality dashboard
+painel-abrir_a_tela = Open the screen
+painel-nc_abertas = Open nonconformities
+painel-nenhuma_nc = None recorded
+painel-nc_sem_disposicao = { $n ->
+    [one] 1 without disposition
+   *[other] { $n } without disposition
+}
+painel-nc_pecas = { $n ->
+    [one] 1 nonconforming part
+   *[other] { $n } nonconforming parts
+}
+painel-8d_abertos = Open 8Ds
+painel-8d_atrasados = { $n ->
+    [one] 1 with late containment
+   *[other] { $n } with late containment
+}
+painel-8d_em_dia = Containment on time
+painel-cep = Frozen limits (SPC)
+painel-cep_caracteristicas = Characteristics under SPC
+painel-cep_sinais = { $n ->
+    [one] 1 signal not handled
+   *[other] { $n } signals not handled
+}
+painel-menor_cpk = Lowest simulated Cpk
+painel-cpk_de = { $c } at { $o }
+painel-rode_a_simulacao = Run the quality simulation
+painel-custo_da_qualidade = Cost of quality
+painel-custo_modelo = Last calculation: { $m }
+painel-custo_lancado = Entered and from NCs (without the model)
+painel-planos = Plan lines
+painel-planos_detalhe = { $c } control · { $i } inspection

@@ -9,6 +9,7 @@ pub mod gemeo;
 pub mod modelo;
 pub mod nc;
 pub mod oito_d;
+pub mod painel;
 pub mod planos;
 pub mod projeto;
 pub mod simulacao;

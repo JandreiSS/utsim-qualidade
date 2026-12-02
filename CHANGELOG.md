@@ -6,6 +6,9 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 ## [Não lançado]
 
 ### Adicionado
+- Painel da qualidade no Início, com a unidade aberta. Os cartões mostram as não conformidades abertas, os 8D abertos, as características com limites congelados no CEP, o menor Cpk da última simulação, o custo da qualidade e as linhas dos planos. Fica em âmbar o que pede ação: NC sem disposição, 8D com contenção atrasada, sinal do CEP sem tratamento e Cpk abaixo de 1,33. Clicar num cartão abre a tela dele.
+
+### Adicionado
 - Projeto Gêmeo Digital: a faixa do projeto ganha a "Gravação do gêmeo" (a pasta que o gêmeo gravou, a pasta das sessões ou um `.jsonl`). Com ela, o selo passa a "Gêmeo digital".
 - CEP com os sensores da fábrica: "Ler a gravação" lista as tags com valores numéricos (e o nó de cada uma, quando o mapeamento liga), e "Calcular com a gravação" faz a fase I com os valores da tag escolhida, na origem Gêmeo e com o SHA-256 da gravação. Leituras ruins ou incertas ficam de fora, com aviso. "Aplicar à gravação" lê a gravação de novo (uma sessão em andamento traz as leituras novas) e aplica os limites congelados. A comparação com o simulado vale para esses dados também.
 

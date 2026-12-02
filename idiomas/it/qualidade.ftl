@@ -485,3 +485,37 @@ projeto-gravacao_dica = cartella della sessione del gemello, cartella delle sess
 projeto-gravacao_do_gemeo = Registrazione del gemello:
 projeto-procurar_gravacao_dica = Scegli la cartella registrata dal gemello (si legge la sessione più recente).
 projeto-sem_gravacao = Senza registrazione
+
+# Painel da qualidade no Início (painel.rs)
+painel-painel_da_qualidade = Cruscotto della qualità
+painel-abrir_a_tela = Apri la schermata
+painel-nc_abertas = Non conformità aperte
+painel-nenhuma_nc = Nessuna registrata
+painel-nc_sem_disposicao = { $n ->
+    [one] 1 senza disposizione
+   *[other] { $n } senza disposizione
+}
+painel-nc_pecas = { $n ->
+    [one] 1 pezzo non conforme
+   *[other] { $n } pezzi non conformi
+}
+painel-8d_abertos = 8D aperti
+painel-8d_atrasados = { $n ->
+    [one] 1 con contenimento in ritardo
+   *[other] { $n } con contenimento in ritardo
+}
+painel-8d_em_dia = Contenimenti in regola
+painel-cep = Limiti congelati (CEP)
+painel-cep_caracteristicas = Caratteristiche sotto CEP
+painel-cep_sinais = { $n ->
+    [one] 1 segnale non trattato
+   *[other] { $n } segnali non trattati
+}
+painel-menor_cpk = Cpk simulato più basso
+painel-cpk_de = { $c } in { $o }
+painel-rode_a_simulacao = Esegui la simulazione della qualità
+painel-custo_da_qualidade = Costo della qualità
+painel-custo_modelo = Ultimo calcolo: { $m }
+painel-custo_lancado = Inserito e da NC (senza il modello)
+painel-planos = Righe dei piani
+painel-planos_detalhe = { $c } di controllo · { $i } di ispezione

@@ -485,3 +485,37 @@ projeto-gravacao_dica = dossier de session du jumeau, dossier des sessions ou fi
 projeto-gravacao_do_gemeo = Enregistrement du jumeau :
 projeto-procurar_gravacao_dica = Choisissez le dossier enregistré par le jumeau (sa session la plus récente est lue).
 projeto-sem_gravacao = Sans enregistrement
+
+# Painel da qualidade no Início (painel.rs)
+painel-painel_da_qualidade = Tableau de bord qualité
+painel-abrir_a_tela = Ouvrir l'écran
+painel-nc_abertas = Non-conformités ouvertes
+painel-nenhuma_nc = Aucune enregistrée
+painel-nc_sem_disposicao = { $n ->
+    [one] 1 sans traitement
+   *[other] { $n } sans traitement
+}
+painel-nc_pecas = { $n ->
+    [one] 1 pièce non conforme
+   *[other] { $n } pièces non conformes
+}
+painel-8d_abertos = 8D ouverts
+painel-8d_atrasados = { $n ->
+    [one] 1 avec confinement en retard
+   *[other] { $n } avec confinement en retard
+}
+painel-8d_em_dia = Confinements à jour
+painel-cep = Limites figées (MSP)
+painel-cep_caracteristicas = Caractéristiques sous MSP
+painel-cep_sinais = { $n ->
+    [one] 1 signal non traité
+   *[other] { $n } signaux non traités
+}
+painel-menor_cpk = Cpk simulé le plus bas
+painel-cpk_de = { $c } sur { $o }
+painel-rode_a_simulacao = Lancez la simulation qualité
+painel-custo_da_qualidade = Coût de la qualité
+painel-custo_modelo = Dernier calcul : { $m }
+painel-custo_lancado = Saisi et des NC (sans le modèle)
+painel-planos = Lignes des plans
+painel-planos_detalhe = { $c } de contrôle · { $i } d’inspection

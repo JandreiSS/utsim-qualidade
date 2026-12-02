@@ -276,3 +276,31 @@ fn gemeo_picture() {
         img.salvar_png(&d.join("qualidade_cep_gemeo.png")).unwrap();
     }
 }
+
+/// The Home screen with the quality dashboard.
+#[test]
+fn painel_picture() {
+    use utsim_qualidade_app::nc::NaoConformidade;
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = App::new(Some(dir.path().join("cfg.json")));
+    assert!(
+        app.sessao
+            .criar(&dir.path().join("unidade"), "Fábrica", "Ana")
+    );
+    app.nc.nova = NaoConformidade {
+        data: "2026-12-01".into(),
+        defeito: "rebarba".into(),
+        quantidade: 4,
+        custo: 120.5,
+        ..NaoConformidade::default()
+    };
+    assert!(app.nc.registrar(&mut app.sessao));
+    app.tela = Tela::Inicial;
+    let mut cap = Captura::new(Context::default(), vec2(1440.0, 900.0));
+    let img = cap.imagem(3, |ui| app.draw(ui));
+    if let Some(d) = std::env::var_os("UTSIM_CAPTURAS") {
+        let d = std::path::PathBuf::from(d);
+        std::fs::create_dir_all(&d).unwrap();
+        img.salvar_png(&d.join("qualidade_painel.png")).unwrap();
+    }
+}

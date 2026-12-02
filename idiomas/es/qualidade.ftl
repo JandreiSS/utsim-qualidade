@@ -482,3 +482,37 @@ projeto-gravacao_dica = carpeta de la sesión del gemelo, carpeta de sesiones o 
 projeto-gravacao_do_gemeo = Grabación del gemelo:
 projeto-procurar_gravacao_dica = Elija la carpeta que grabó el gemelo (se lee su sesión más reciente).
 projeto-sem_gravacao = Sin grabación
+
+# Painel da qualidade no Início (painel.rs)
+painel-painel_da_qualidade = Panel de la calidad
+painel-abrir_a_tela = Abrir la pantalla
+painel-nc_abertas = No conformidades abiertas
+painel-nenhuma_nc = Ninguna registrada
+painel-nc_sem_disposicao = { $n ->
+    [one] 1 sin disposición
+   *[other] { $n } sin disposición
+}
+painel-nc_pecas = { $n ->
+    [one] 1 pieza no conforme
+   *[other] { $n } piezas no conformes
+}
+painel-8d_abertos = 8D abiertos
+painel-8d_atrasados = { $n ->
+    [one] 1 con contención atrasada
+   *[other] { $n } con contención atrasada
+}
+painel-8d_em_dia = Contenciones al día
+painel-cep = Límites congelados (CEP)
+painel-cep_caracteristicas = Características bajo CEP
+painel-cep_sinais = { $n ->
+    [one] 1 señal sin tratar
+   *[other] { $n } señales sin tratar
+}
+painel-menor_cpk = Menor Cpk simulado
+painel-cpk_de = { $c } en { $o }
+painel-rode_a_simulacao = Ejecute la simulación de calidad
+painel-custo_da_qualidade = Costo de la calidad
+painel-custo_modelo = Último cálculo: { $m }
+painel-custo_lancado = Cargado y de NC (sin el modelo)
+painel-planos = Líneas de los planes
+painel-planos_detalhe = { $c } de control · { $i } de inspección
