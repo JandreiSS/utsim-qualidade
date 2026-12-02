@@ -52,7 +52,6 @@ cep-subgrupo_regra = Sous-groupe { $subgrupo } ({ $painel }, règle { $regra })
 cep-sem_reacao_cadastrada_no_plano = aucune réaction enregistrée dans le plan de surveillance
 cep-tratado = traité
 cep-comparar_com_o_simulado = Comparer avec le simulé
-cep-modelo_ron = Modèle (.ron) :
 cep-caracteristica_do_modelo = Caractéristique du modèle :
 cep-replicacoes = Réplications :
 cep-simular_e_comparar = Simuler et comparer
@@ -78,7 +77,6 @@ custos-abra_uma_unidade_na_tela = Ouvrez une unité sur l'écran d'accueil.
 custos-custos_calculados = Coûts calculés.
 custos-comparacao_pronta = Comparaison prête.
 custos-custo_da_qualidade = Coût de la qualité
-custos-modelo_ron = Modèle (.ron) :
 custos-modelos_dos_postos = modèles des postes
 custos-replicacoes = Réplications :
 custos-rodar = Lancer
@@ -222,7 +220,6 @@ planos-abra_uma_unidade_na_tela = Ouvrez une unité sur l'écran d'accueil.
 planos-planos_de_controle_e_de = Plans de surveillance et d'inspection
 planos-crie_ou_importe_postos_na = Créez ou importez des postes sur l'écran Postes.
 planos-posto = Poste :
-planos-modelo_ron = Modèle (.ron) :
 planos-sugerir_do_modelo = Suggérer depuis le modèle
 planos-sugestoes_do_modelo = Suggestions du modèle
 planos-inspecao = Inspection : { $o_que } ({ $quando })
@@ -292,8 +289,6 @@ simulacao-abra_uma_unidade_na_tela = Ouvrez une unité sur l'écran d'accueil.
 simulacao-simulacao_concluida = Simulation terminée.
 simulacao-simulacao_de_qualidade = Simulation qualité
 simulacao-origem_simulado_resultado_do_modelo = Origine : Simulé (résultat du modèle, pas une mesure de l'usine)
-simulacao-modelo_ron = Modèle (.ron) :
-simulacao-modelos_dos_postos = modèles des postes
 simulacao-replicacoes = Réplications :
 simulacao-rodar = Lancer
 simulacao-simulando-2 = simulation...
@@ -360,3 +355,27 @@ planos-carta_p = p (proportion)
 planos-carta_np = np (défectueux)
 planos-carta_c = c (défauts)
 planos-carta_u = u (défauts par unité)
+
+# O projeto do app (projeto.rs)
+app-estudo_avulso = Étude isolée
+app-estudo_avulso_dica = Un outil qualité avec des données saisies ou importées, sans modèle UTSim.
+cep-escolha = choisir…
+cep-caracteristica_no_objeto = { $c } (sur { $o })
+projeto-projeto = PROJET
+projeto-estudo_avulso = Étude isolée
+projeto-estudo_avulso_dica = Sans modèle UTSim : la MSP, les Plans et les Outils travaillent avec des données saisies ou importées. Choisissez un modèle pour simuler.
+projeto-projeto_simulado = Projet simulé
+projeto-projeto_simulado_dica = La Simulation, le Coût de la qualité, la MSP et les Plans utilisent ce modèle. Ses résultats sont toujours marqués Simulé.
+projeto-modelos_dos_postos = modèles des postes
+projeto-abrir_na_tela_modelo = Ouvrir dans l'écran Modèle
+projeto-abrir_na_tela_modelo_dica = Voir et modifier la qualité de chaque nœud de ce modèle.
+projeto-trabalhar_avulso = Travailler sans modèle
+projeto-trabalhar_avulso_dica = Quitte le projet et revient à l'étude isolée. Le modèle ne change pas.
+projeto-nao_consegui_ler_o_modelo = Impossible de lire le modèle : { $e }
+projeto-caracteristicas_medidas = { $n ->
+    [0] Le modèle n'a aucune caractéristique mesurée.
+    [one] Le modèle a 1 caractéristique mesurée.
+   *[other] Le modèle a { $n } caractéristiques mesurées.
+}
+projeto-esta_tela_roda_o_modelo = Cet écran exécute le modèle du projet. Choisissez le fichier .ron dans la bande ci-dessus.
+projeto-escolha_o_projeto_acima = Choisissez le modèle du projet dans la bande ci-dessus.

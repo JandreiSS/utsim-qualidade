@@ -92,32 +92,10 @@ impl TelaSimulacao {
             egui::Color32::from_rgb(230, 160, 40),
             tx("simulacao-origem_simulado_resultado_do_modelo"),
         );
-        let modelos: Vec<String> = {
-            let mut v: Vec<String> = s
-                .unidade
-                .as_ref()
-                .map(|u| u.postos())
-                .unwrap_or_default()
-                .into_iter()
-                .filter_map(|p| p.modelo)
-                .collect();
-            v.sort();
-            v.dedup();
-            v
-        };
-        ui.horizontal(|ui| {
-            ui.label(tx("simulacao-modelo_ron"));
-            utsim_posto_ui::util::campo_modelo(ui, &mut self.modelo, s.unidade.as_ref(), 420.0);
-            if !modelos.is_empty() {
-                egui::ComboBox::from_id_salt("modelos_dos_postos")
-                    .selected_text(tx("simulacao-modelos_dos_postos"))
-                    .show_ui(ui, |ui| {
-                        for m in &modelos {
-                            ui.selectable_value(&mut self.modelo, m.clone(), m);
-                        }
-                    });
-            }
-        });
+        // O modelo vem do projeto (a faixa do alto).
+        if self.modelo.trim().is_empty() {
+            crate::projeto::sem_projeto(ui);
+        }
         ui.horizontal(|ui| {
             ui.label(tx("simulacao-replicacoes"));
             ui.add(egui::DragValue::new(&mut self.replicacoes).range(1..=1000));

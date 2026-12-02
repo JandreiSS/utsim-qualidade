@@ -8,6 +8,7 @@ pub mod custos;
 pub mod modelo;
 pub mod oito_d;
 pub mod planos;
+pub mod projeto;
 pub mod simulacao;
 pub mod texto;
 

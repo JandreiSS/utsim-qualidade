@@ -40,9 +40,9 @@ fn abre_sem_pasta_pergunta_antes_de_largar_e_salva_numa_pasta_nova() {
     let dir = tempfile::tempdir().unwrap();
     let ctx = egui::Context::default();
     let mut app = App::new(Some(dir.path().join("cfg.json")));
-    // Abre direto no trabalho, numa unidade sem pasta.
+    // Abre no Início, com uma unidade sem pasta já pronta para o trabalho.
     assert!(app.sessao.eh_rascunho());
-    assert_eq!(app.tela, Tela::Postos);
+    assert_eq!(app.tela, Tela::Inicial);
     let texto = quadro(&mut app, &ctx);
     assert!(texto.contains("Salvamento automático"), "{texto}");
     assert!(texto.contains("Salvar como"));

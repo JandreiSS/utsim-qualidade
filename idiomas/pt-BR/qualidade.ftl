@@ -49,7 +49,6 @@ cep-subgrupo_regra = Subgrupo { $subgrupo } ({ $painel }, regra { $regra })
 cep-sem_reacao_cadastrada_no_plano = sem reação cadastrada no plano de controle
 cep-tratado = tratado
 cep-comparar_com_o_simulado = Comparar com o simulado
-cep-modelo_ron = Modelo (.ron):
 cep-caracteristica_do_modelo = Característica do modelo:
 cep-replicacoes = Replicações:
 cep-simular_e_comparar = Simular e comparar
@@ -75,7 +74,6 @@ custos-abra_uma_unidade_na_tela = Abra uma unidade na tela inicial.
 custos-custos_calculados = Custos calculados.
 custos-comparacao_pronta = Comparação pronta.
 custos-custo_da_qualidade = Custo da qualidade
-custos-modelo_ron = Modelo (.ron):
 custos-modelos_dos_postos = modelos dos postos
 custos-replicacoes = Replicações:
 custos-rodar = Rodar
@@ -219,7 +217,6 @@ planos-abra_uma_unidade_na_tela = Abra uma unidade na tela inicial.
 planos-planos_de_controle_e_de = Planos de controle e de inspeção
 planos-crie_ou_importe_postos_na = Crie ou importe postos na tela Postos.
 planos-posto = Posto:
-planos-modelo_ron = Modelo (.ron):
 planos-sugerir_do_modelo = Sugerir do modelo
 planos-sugestoes_do_modelo = Sugestões do modelo
 planos-inspecao = Inspeção: { $o_que } ({ $quando })
@@ -289,8 +286,6 @@ simulacao-abra_uma_unidade_na_tela = Abra uma unidade na tela inicial.
 simulacao-simulacao_concluida = Simulação concluída.
 simulacao-simulacao_de_qualidade = Simulação de qualidade
 simulacao-origem_simulado_resultado_do_modelo = Origem: Simulado (resultado do modelo, não é medição da fábrica)
-simulacao-modelo_ron = Modelo (.ron):
-simulacao-modelos_dos_postos = modelos dos postos
 simulacao-replicacoes = Replicações:
 simulacao-rodar = Rodar
 simulacao-simulando-2 = simulando...
@@ -357,3 +352,27 @@ planos-carta_p = p (proporção)
 planos-carta_np = np (defeituosos)
 planos-carta_c = c (defeitos)
 planos-carta_u = u (defeitos por unidade)
+
+# O projeto do app (projeto.rs)
+app-estudo_avulso = Estudo avulso
+app-estudo_avulso_dica = Uma ferramenta da qualidade com dados digitados ou importados, sem modelo do UTSim.
+cep-escolha = escolha…
+cep-caracteristica_no_objeto = { $c } (em { $o })
+projeto-projeto = PROJETO
+projeto-estudo_avulso = Estudo avulso
+projeto-estudo_avulso_dica = Sem modelo do UTSim: o CEP, os Planos e as Ferramentas trabalham com dados digitados ou importados. Escolha um modelo para simular.
+projeto-projeto_simulado = Projeto simulado
+projeto-projeto_simulado_dica = A Simulação, o Custo da qualidade, o CEP e os Planos usam este modelo. Os resultados dele são sempre marcados como Simulado.
+projeto-modelos_dos_postos = modelos dos postos
+projeto-abrir_na_tela_modelo = Abrir na tela Modelo
+projeto-abrir_na_tela_modelo_dica = Ver e editar a qualidade de cada nó deste modelo.
+projeto-trabalhar_avulso = Trabalhar sem modelo
+projeto-trabalhar_avulso_dica = Larga o projeto e volta ao estudo avulso. O modelo não muda.
+projeto-nao_consegui_ler_o_modelo = Não consegui ler o modelo: { $e }
+projeto-caracteristicas_medidas = { $n ->
+    [0] O modelo não tem característica medida.
+    [one] O modelo tem 1 característica medida.
+   *[other] O modelo tem { $n } características medidas.
+}
+projeto-esta_tela_roda_o_modelo = Esta tela roda o modelo do projeto. Escolha o arquivo .ron na faixa acima.
+projeto-escolha_o_projeto_acima = Escolha o modelo do projeto na faixa acima.

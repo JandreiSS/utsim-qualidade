@@ -8,11 +8,23 @@ Pela linha de comando, `utsim-qualidade` abre a janela.
 
 A unidade é uma pasta que a equipe compartilha. Cada alteração vira um pequeno arquivo novo dentro dela, que ninguém edita depois. Assim duas pessoas podem trabalhar ao mesmo tempo sem perder alterações. A mesma pasta serve ao UTSim Segurança do Trabalho: os postos que você cria aqui aparecem lá.
 
-O app abre direto no trabalho, numa unidade nova que ainda não tem pasta: dá para cadastrar postos, rodar a simulação e usar as outras telas na hora. A barra do canto de cima à esquerda tem a chave "Salvamento automático" e os botões Salvar (Ctrl+S) e Salvar como (Ctrl+Shift+S), com o aviso "Não salvo" ou "Salvo". O primeiro Salvar pede o nome da unidade e onde fica a pasta, e cria a pasta com tudo o que já foi feito. Ele nunca passa por cima de uma pasta que já tem arquivos.
+O app abre no Início com uma unidade nova, que ainda não tem pasta, pronta para o trabalho: dá para cadastrar postos, rodar a simulação e usar as outras telas na hora. A barra do canto de cima à esquerda tem a chave "Salvamento automático" e os botões Salvar (Ctrl+S) e Salvar como (Ctrl+Shift+S), com o aviso "Não salvo" ou "Salvo". O primeiro Salvar pede o nome da unidade e onde fica a pasta, e cria a pasta com tudo o que já foi feito. Ele nunca passa por cima de uma pasta que já tem arquivos.
 
 Depois de salva, a unidade grava sozinha cada alteração, como sempre. Com a chave desligada, as alterações ficam esperando o Salvar, e o aviso volta para "Não salvo". A escolha fica guardada para cada unidade. Fechar a janela, abrir outra unidade ou começar uma nova com trabalho não salvo pergunta antes: Salvar, Não salvar ou Cancelar. "Salvar como" numa unidade já salva copia a pasta inteira para um lugar novo e passa a trabalhar na cópia.
 
 No Início, "Abrir unidade" e as unidades recentes abrem uma pasta que já existe (as unidades de versões anteriores abrem como sempre), e "Nova unidade" começa outra em branco. O seu nome, o autor de cada alteração, vem do usuário do computador e pode ser trocado no Início. O programa lembra o seu nome e as últimas pastas num arquivo de configuração no seu computador.
+
+## Os jeitos de trabalhar
+
+O app abre no Início. Dali dá para seguir de três jeitos:
+
+- **Estudo avulso:** uma ferramenta da qualidade com dados digitados ou importados, sem modelo do UTSim. O botão "Estudo avulso" leva às Ferramentas. O CEP e os Planos também funcionam assim.
+- **Projeto simulado:** "Abrir modelo do UTSim" escolhe o `.ron` do simulador como o projeto do app. A tela Modelo edita a qualidade de cada nó, e as telas de análise rodam esse modelo.
+- **Continuar** na unidade aberta: vai para a tela Modelo quando há modelo aberto, senão para as Ferramentas.
+
+### O projeto
+
+O projeto é o modelo do UTSim que a Simulação de qualidade, o Custo da qualidade, o CEP e os Planos usam juntos. Ele aparece numa faixa no alto dessas telas, com o modo: "Estudo avulso" (sem modelo) ou "Projeto simulado". Na faixa você escolhe o arquivo (pelo caminho, por "Procurar…" ou pela lista dos modelos dos postos), abre o modelo na tela Modelo ou volta a trabalhar sem modelo. Abrir um modelo na tela Modelo também o escolhe como projeto, e uma unidade cujos postos apontam todos para o mesmo modelo já começa com ele. A faixa diz quantas características medidas o modelo tem, e o CEP as oferece num menu, com o nó de cada uma.
 
 ## Postos
 
@@ -24,7 +36,7 @@ A tela Postos lista os postos da unidade. Cada posto tem nome, área, descriçã
 
 ## Simulação de qualidade
 
-Escolha o modelo (pelo caminho ou pela lista dos modelos já ligados aos postos), o número de replicações e use "Rodar". A simulação roda em segundo plano e a janela continua respondendo. O rótulo "Origem: Simulado" fica sempre visível, porque tudo o que aparece aqui vem do modelo e não de medições da fábrica.
+A tela roda o modelo do projeto. Escolha o número de replicações e use "Rodar". A simulação roda em segundo plano e a janela continua respondendo. O rótulo "Origem: Simulado" fica sempre visível, porque tudo o que aparece aqui vem do modelo e não de medições da fábrica.
 
 O resultado traz:
 
@@ -36,7 +48,7 @@ Os botões "Gravar relatório HTML" e "Gravar CSV das medições" escrevem os ar
 
 ## Custo da qualidade
 
-Escolha o modelo e o número de replicações e use "Rodar". O cálculo roda em segundo plano. Os custos do modelo aparecem com o rótulo "Origem: Simulado". A tabela mostra, para as quatro categorias (prevenção, avaliação, falha interna e falha externa), a média, o intervalo de confiança de 95 %, os lançamentos digitados e o total. Abaixo ficam os custos por posto e por defeito.
+A tela usa o modelo do projeto. Escolha o número de replicações e use "Rodar". O cálculo roda em segundo plano. Os custos do modelo aparecem com o rótulo "Origem: Simulado". A tabela mostra, para as quatro categorias (prevenção, avaliação, falha interna e falha externa), a média, o intervalo de confiança de 95 %, os lançamentos digitados e o total. Abaixo ficam os custos por posto e por defeito.
 
 Os **lançamentos digitados** (treinamento, calibração, garantia, devoluções) têm categoria, descrição, valor e posto, e ficam gravados na unidade. Eles entram no total na próxima vez que você rodar. Um lançamento digitado errado sai com "Remover", na própria linha, e o total muda ao rodar de novo.
 
@@ -48,7 +60,7 @@ Desfazer e Refazer, na barra de baixo, valem em todas as telas que gravam na uni
 
 ## Planos
 
-A tela Planos guarda, por posto, o plano de controle (característica, limites, método de medição, frequência, carta e a reação ao sinal) e o plano de inspeção (o que, como, quando e quem). Cada linha pode ser incluída, editada e removida. A carta é escolhida num menu com as cartas que o CEP e as ferramentas leem (I-MR, X̄-R, X̄-S, p, np, c, u), e os limites e o alvo aparecem com a vírgula decimal da língua. O botão "Sugerir do modelo" lê um modelo `.ron` e propõe uma linha de controle para cada característica com limites e uma linha de inspeção para cada estação de inspeção, ligadas ao posto pelo objeto. As sugestões só vão para a unidade quando você clica em "Gravar as sugestões".
+A tela Planos guarda, por posto, o plano de controle (característica, limites, método de medição, frequência, carta e a reação ao sinal) e o plano de inspeção (o que, como, quando e quem). Cada linha pode ser incluída, editada e removida. A carta é escolhida num menu com as cartas que o CEP e as ferramentas leem (I-MR, X̄-R, X̄-S, p, np, c, u), e os limites e o alvo aparecem com a vírgula decimal da língua. O botão "Sugerir do modelo" lê o modelo do projeto e propõe uma linha de controle para cada característica com limites e uma linha de inspeção para cada estação de inspeção, ligadas ao posto pelo objeto. As sugestões só vão para a unidade quando você clica em "Gravar as sugestões".
 
 Ao editar uma linha de inspeção aparece o painel de amostragem por atributos. Você pode projetar o plano pelos quatro números (p1, alfa, p2 e beta, simples ou duplo) ou digitar n e c. A tela mostra a probabilidade de aceitação em p1 e em p2, o AOQL para o lote informado e a curva característica de operação. "Usar este plano na linha" leva o plano para a linha, e "Gravar HTML da amostragem" escreve `relatorios/plano_amostragem.html`. Planos de uma tabela que a empresa tenha o direito de usar entram por CSV (`nome;n;c` ou `nome;n1;c1;r1;n2;c2`).
 
@@ -62,7 +74,7 @@ Quando a causa não aparece, o botão "Enviar para a carteira do UTSim LSS" pede
 
 A tela CEP importa o CSV de uma característica (valores individuais ou subgrupos), calcula a carta de fase I com as regras de Western Electric e mostra os sinais. "Congelar limites" guarda os limites na unidade. A fase II aplica esses limites a dados novos, e cada subgrupo com sinal abre um cartão de reação com a reação escrita na linha do plano de controle escolhida. A origem do dado (Real ou Simulado) fica sempre visível.
 
-Para comparar com o simulado, informe o modelo e a característica. O modelo roda em segundo plano e a tela mostra as médias, o teste da diferença, a razão dos desvios e a curva EWMA dos resíduos, que mostra a deriva do processo real em relação ao modelo.
+Para comparar com o simulado, escolha a característica do modelo do projeto no menu. O modelo roda em segundo plano e a tela mostra as médias, o teste da diferença, a razão dos desvios e a curva EWMA dos resíduos, que mostra a deriva do processo real em relação ao modelo.
 
 ## Ferramentas e estudos
 

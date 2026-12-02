@@ -46,6 +46,10 @@ pub struct App {
     pub pedido: Option<utsim_posto_ui::abrir::Atendido>,
     /// A unidade como documento: começa sem pasta, Salvar, Salvar como e a guarda.
     pub documento: utsim_posto_ui::Documento,
+    /// O projeto: o modelo que as telas de análise usam juntas (vazio: estudo avulso).
+    pub projeto: crate::projeto::Projeto,
+    /// O arquivo que a tela Modelo tinha aberto no último quadro (abrir outro muda o projeto).
+    arquivo_do_modelo: Option<PathBuf>,
 }
 
 impl App {
@@ -59,7 +63,11 @@ impl App {
         inicial.sem_pasta = true;
         App {
             sessao,
-            tela: Tela::Postos,
+            // O app abre no Início, que oferece os jeitos de começar (estudo avulso, projeto
+            // do UTSim, outra unidade); a unidade em branco já está pronta para o trabalho.
+            tela: Tela::Inicial,
+            projeto: crate::projeto::Projeto::default(),
+            arquivo_do_modelo: None,
             documento: utsim_posto_ui::Documento::default(),
             pedido: None,
             inicial,
@@ -116,16 +124,69 @@ impl App {
         if self.documento.trocou() {
             self.inicial = TelaInicial::default();
             self.inicial.sem_pasta = true;
-            self.tela = if self.sessao.tem_modelo() {
-                Tela::Modelo
-            } else {
-                Tela::Postos
-            };
+            self.projeto.largar();
+            self.projeto.sugerir(self.sessao.unidade.as_ref());
+            self.tela = self.tela_de_trabalho();
         }
+    }
+
+    /// A tela para seguir o trabalho depois de abrir ou continuar uma unidade.
+    fn tela_de_trabalho(&self) -> Tela {
+        if self.sessao.tem_modelo() {
+            Tela::Modelo
+        } else {
+            Tela::Ferramentas
+        }
+    }
+
+    /// O projeto acompanha o modelo aberto na tela Modelo, e as telas de análise
+    /// acompanham o projeto.
+    fn acompanhar_projeto(&mut self) {
+        let arquivo = self.modelo.arquivo().map(|p| p.to_path_buf());
+        if arquivo != self.arquivo_do_modelo {
+            if let Some(a) = &arquivo {
+                let caminho = match self.sessao.unidade.as_ref() {
+                    Some(u) => utsim_posto_ui::util::caminho_na_unidade(u, a),
+                    None => a.display().to_string(),
+                };
+                self.projeto.usar(caminho);
+            }
+            self.arquivo_do_modelo = arquivo;
+        }
+        if let Some(m) = self.projeto.mudou(self.sessao.unidade.as_ref()) {
+            self.simulacao.modelo = m.clone();
+            self.custos.modelo = m.clone();
+            self.planos.modelo = m.clone();
+            self.cep.modelo = m;
+            self.cep.caracteristicas = self.projeto.caracteristicas.clone();
+            if self.cep.caracteristica_modelo.is_empty()
+                && let [c] = self.cep.caracteristicas.as_slice()
+            {
+                self.cep.caracteristica_modelo = c.nome.clone();
+            }
+        }
+    }
+
+    /// Abre o modelo do projeto na tela Modelo (ou só muda de tela, se já está aberto).
+    fn abrir_projeto_no_modelo(&mut self) {
+        let Some(u) = self.sessao.unidade.as_ref() else {
+            return;
+        };
+        let caminho = u.caminho_modelo(self.projeto.modelo.trim());
+        if self.modelo.arquivo() != Some(caminho.as_path()) {
+            let autor = self.sessao.config.autor.clone();
+            if let Err(e) = self.modelo.abrir(&caminho, &autor) {
+                self.sessao.falhar(e);
+                return;
+            }
+            self.arquivo_do_modelo = Some(caminho);
+        }
+        self.tela = Tela::Modelo;
     }
 
     fn telas(&mut self, ui: &mut egui::Ui) {
         self.sessao.atualizar_se_preciso(ui.ctx());
+        self.acompanhar_projeto();
         egui::Panel::left("navegacao")
             .default_size(utsim_ui_tema::navegacao::LARGURA)
             .resizable(false)
@@ -147,6 +208,23 @@ impl App {
             .atender_limites(&mut self.sessao, &mut self.modelo);
         if self.tela != Tela::Ferramentas {
             self.ferramentas.gravar_pendente(&mut self.sessao);
+        }
+        // A faixa do projeto, no alto das telas que rodam o modelo.
+        if matches!(
+            self.tela,
+            Tela::Simulacao | Tela::Custos | Tela::Cep | Tela::Planos
+        ) {
+            let pedido = egui::Panel::top("projeto")
+                .show(ui, |ui| {
+                    ui.add_space(4.0);
+                    let p = self.projeto.faixa(ui, &self.sessao);
+                    ui.add_space(2.0);
+                    p
+                })
+                .inner;
+            if pedido == Some(crate::projeto::Pedido::AbrirNoModelo) {
+                self.abrir_projeto_no_modelo();
+            }
         }
         egui::CentralPanel::default().show(ui, |ui| {
             if self.tela == Tela::Ferramentas {
@@ -233,13 +311,24 @@ impl App {
 
     /// A abertura: abrir ou criar a unidade, os recentes e onde fica salvo.
     fn abertura(&mut self, ui: &mut egui::Ui) {
-        match self.inicial.ui(ui, &mut self.sessao, &marca()) {
+        use utsim_ui_tema::abertura::{Acao, Simbolo};
+        let extras = [Acao::nova(
+            "avulso",
+            Simbolo::Planilha,
+            tx("app-estudo_avulso"),
+            tx("app-estudo_avulso_dica"),
+        )];
+        match self
+            .inicial
+            .ui_com(ui, &mut self.sessao, &marca(), &extras, |_| {})
+        {
             Some(Saida::Aberta | Saida::Continuar) => {
-                self.tela = if self.sessao.tem_modelo() {
-                    Tela::Modelo
-                } else {
-                    Tela::Postos
-                };
+                self.projeto.sugerir(self.sessao.unidade.as_ref());
+                self.tela = self.tela_de_trabalho();
+            }
+            Some(Saida::Acao("avulso")) => {
+                self.projeto.largar();
+                self.tela = Tela::Ferramentas;
             }
             Some(Saida::Modelo(p)) => {
                 let autor = self.sessao.config.autor.clone();

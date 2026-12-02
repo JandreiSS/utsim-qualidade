@@ -49,7 +49,6 @@ cep-subgrupo_regra = Subgroup { $subgrupo } ({ $painel }, rule { $regra })
 cep-sem_reacao_cadastrada_no_plano = no reaction recorded in the control plan
 cep-tratado = handled
 cep-comparar_com_o_simulado = Compare with simulated
-cep-modelo_ron = Model (.ron):
 cep-caracteristica_do_modelo = Model characteristic:
 cep-replicacoes = Replications:
 cep-simular_e_comparar = Simulate and compare
@@ -75,7 +74,6 @@ custos-abra_uma_unidade_na_tela = Open a unit on the Home screen.
 custos-custos_calculados = Costs calculated.
 custos-comparacao_pronta = Comparison ready.
 custos-custo_da_qualidade = Cost of quality
-custos-modelo_ron = Model (.ron):
 custos-modelos_dos_postos = workstation models
 custos-replicacoes = Replications:
 custos-rodar = Run
@@ -219,7 +217,6 @@ planos-abra_uma_unidade_na_tela = Open a unit on the Home screen.
 planos-planos_de_controle_e_de = Control and inspection plans
 planos-crie_ou_importe_postos_na = Create or import workstations on the Workstations screen.
 planos-posto = Workstation:
-planos-modelo_ron = Model (.ron):
 planos-sugerir_do_modelo = Suggest from model
 planos-sugestoes_do_modelo = Model suggestions
 planos-inspecao = Inspection: { $o_que } ({ $quando })
@@ -289,8 +286,6 @@ simulacao-abra_uma_unidade_na_tela = Open a unit on the Home screen.
 simulacao-simulacao_concluida = Simulation complete.
 simulacao-simulacao_de_qualidade = Quality simulation
 simulacao-origem_simulado_resultado_do_modelo = Origin: Simulated (model result, not a factory measurement)
-simulacao-modelo_ron = Model (.ron):
-simulacao-modelos_dos_postos = workstation models
 simulacao-replicacoes = Replications:
 simulacao-rodar = Run
 simulacao-simulando-2 = simulating...
@@ -357,3 +352,27 @@ planos-carta_p = p (proportion)
 planos-carta_np = np (defectives)
 planos-carta_c = c (defects)
 planos-carta_u = u (defects per unit)
+
+# O projeto do app (projeto.rs)
+app-estudo_avulso = Standalone study
+app-estudo_avulso_dica = A quality tool with typed or imported data, without a UTSim model.
+cep-escolha = choose…
+cep-caracteristica_no_objeto = { $c } (at { $o })
+projeto-projeto = PROJECT
+projeto-estudo_avulso = Standalone study
+projeto-estudo_avulso_dica = No UTSim model: SPC, Plans and Tools work with typed or imported data. Choose a model to simulate.
+projeto-projeto_simulado = Simulated project
+projeto-projeto_simulado_dica = Simulation, Cost of quality, SPC and Plans use this model. Its results are always marked as Simulated.
+projeto-modelos_dos_postos = models of the workstations
+projeto-abrir_na_tela_modelo = Open in the Model screen
+projeto-abrir_na_tela_modelo_dica = See and edit the quality of each node of this model.
+projeto-trabalhar_avulso = Work without a model
+projeto-trabalhar_avulso_dica = Leaves the project and goes back to a standalone study. The model does not change.
+projeto-nao_consegui_ler_o_modelo = Could not read the model: { $e }
+projeto-caracteristicas_medidas = { $n ->
+    [0] The model has no measured characteristic.
+    [one] The model has 1 measured characteristic.
+   *[other] The model has { $n } measured characteristics.
+}
+projeto-esta_tela_roda_o_modelo = This screen runs the project model. Choose the .ron file in the bar above.
+projeto-escolha_o_projeto_acima = Choose the project model in the bar above.

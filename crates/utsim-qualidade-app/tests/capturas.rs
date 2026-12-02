@@ -172,3 +172,28 @@ fn prazo_do_oito_d_picture() {
         img.salvar_png(&d.join("qualidade_prazo_8d.png")).unwrap();
     }
 }
+
+/// The CEP screen with the project bar: the simulated project and the characteristic menu.
+#[test]
+fn projeto_picture() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = App::new(Some(dir.path().join("cfg.json")));
+    assert!(
+        app.sessao
+            .criar(&dir.path().join("unidade"), "Fábrica", "Ana")
+    );
+    app.projeto.usar(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../examples/inspecao_e_retrabalho.ron"
+    ));
+    app.tela = Tela::Cep;
+    let mut cap = Captura::new(Context::default(), vec2(1280.0, 720.0));
+    let img = cap.imagem(3, |ui| app.draw(ui));
+    assert_eq!(app.cep.caracteristica_modelo, "diametro");
+    if let Some(d) = std::env::var_os("UTSIM_CAPTURAS") {
+        let d = std::path::PathBuf::from(d);
+        std::fs::create_dir_all(&d).unwrap();
+        img.salvar_png(&d.join("qualidade_projeto_cep.png"))
+            .unwrap();
+    }
+}

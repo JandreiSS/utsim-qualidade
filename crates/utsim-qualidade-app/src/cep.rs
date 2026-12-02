@@ -51,6 +51,8 @@ pub struct TelaCep {
     // Comparação com o simulado.
     pub modelo: String,
     pub caracteristica_modelo: String,
+    /// As características medidas do modelo do projeto (o menu da comparação).
+    pub caracteristicas: Vec<crate::projeto::Caracteristica>,
     pub replicacoes: u32,
     pub trabalho: Trabalho<Vec<f64>>,
     pub comparacao: Option<Comparacao>,
@@ -403,13 +405,38 @@ impl TelaCep {
         // Comparação com o simulado.
         ui.separator();
         ui.strong(tx("cep-comparar_com_o_simulado"));
+        if self.modelo.trim().is_empty() {
+            crate::projeto::sem_projeto(ui);
+        }
         ui.horizontal(|ui| {
-            ui.label(tx("cep-modelo_ron"));
-            utsim_posto_ui::util::campo_modelo(ui, &mut self.modelo, s.unidade.as_ref(), 300.0);
+            // O modelo vem do projeto (a faixa do alto); a característica, da lista dele.
             ui.label(tx("cep-caracteristica_do_modelo"));
-            ui.add(
-                egui::TextEdit::singleline(&mut self.caracteristica_modelo).desired_width(120.0),
-            );
+            if self.caracteristicas.is_empty() {
+                ui.add(
+                    egui::TextEdit::singleline(&mut self.caracteristica_modelo)
+                        .desired_width(120.0),
+                );
+            } else {
+                let atual = if self.caracteristica_modelo.is_empty() {
+                    tx("cep-escolha").to_string()
+                } else {
+                    self.caracteristica_modelo.clone()
+                };
+                egui::ComboBox::from_id_salt("cep_caracteristica_do_modelo")
+                    .selected_text(atual)
+                    .show_ui(ui, |ui| {
+                        for c in &self.caracteristicas {
+                            ui.selectable_value(
+                                &mut self.caracteristica_modelo,
+                                c.nome.clone(),
+                                fx(
+                                    "cep-caracteristica_no_objeto",
+                                    &[("c", vx(&c.nome)), ("o", vx(&c.objeto))],
+                                ),
+                            );
+                        }
+                    });
+            }
             ui.label(tx("cep-replicacoes"));
             ui.add(egui::DragValue::new(&mut self.replicacoes).range(1..=1000));
             let livre = !self.trabalho.ocupado()

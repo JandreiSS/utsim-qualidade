@@ -351,13 +351,13 @@ impl TelaPlanos {
                         ui.selectable_value(&mut self.posto, p.id.clone(), &p.nome);
                     }
                 });
-            ui.label(tx("planos-modelo_ron"));
-            utsim_posto_ui::util::campo_modelo(ui, &mut self.modelo, s.unidade.as_ref(), 320.0);
+            // O modelo vem do projeto (a faixa do alto).
             if ui
                 .add_enabled(
                     !self.modelo.trim().is_empty(),
                     egui::Button::new(tx("planos-sugerir_do_modelo")),
                 )
+                .on_disabled_hover_text(tx("projeto-escolha_o_projeto_acima"))
                 .clicked()
             {
                 self.sugerir(s);
