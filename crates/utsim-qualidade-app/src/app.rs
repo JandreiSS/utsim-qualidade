@@ -160,6 +160,10 @@ impl App {
             }
             self.arquivo_do_modelo = arquivo;
         }
+        if let Some(g) = self.projeto.mudou_gravacao() {
+            self.cep.gravacao = g;
+            self.cep.tags.clear();
+        }
         if let Some(m) = self.projeto.mudou(self.sessao.unidade.as_ref()) {
             self.simulacao.modelo = m.clone();
             self.custos.modelo = m.clone();

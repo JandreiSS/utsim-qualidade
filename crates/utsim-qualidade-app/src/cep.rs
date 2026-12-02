@@ -56,6 +56,10 @@ pub struct TelaCep {
     pub replicacoes: u32,
     pub trabalho: Trabalho<Vec<f64>>,
     pub comparacao: Option<Comparacao>,
+    // O gêmeo digital: a gravação do projeto, as tags dela e a escolhida.
+    pub gravacao: String,
+    pub tags: Vec<crate::gemeo::Tag>,
+    pub tag: String,
 }
 
 fn ler_conjunto(caminho: &str, subgrupo: usize) -> Result<Conjunto, String> {
@@ -181,6 +185,76 @@ impl TelaCep {
                 return false;
             }
         };
+        self.aplicar_fase2(s, &reg, c)
+    }
+
+    /// Lê a gravação do gêmeo e lista as tags com valores numéricos.
+    pub fn ler_gravacao(&mut self, s: &mut Sessao) -> bool {
+        match crate::gemeo::abrir(&self.gravacao) {
+            Ok(rec) => {
+                self.tags = crate::gemeo::tags(&rec);
+                if !self.tags.iter().any(|t| t.tag == self.tag) {
+                    self.tag = self.tags.first().map(|t| t.tag.clone()).unwrap_or_default();
+                }
+                s.avisar(fx("cep-gravacao_lida", &[("n", vx(&self.tags.len()))]));
+                true
+            }
+            Err(e) => {
+                self.tags.clear();
+                s.falhar(fx("cep-nao_consegui_ler_a_gravacao", &[("e", vx(&e))]));
+                false
+            }
+        }
+    }
+
+    /// Os valores da tag escolhida, lidos de novo da gravação (uma sessão em andamento traz
+    /// as leituras novas).
+    fn conjunto_do_gemeo(&self) -> Result<Conjunto, String> {
+        let rec = crate::gemeo::abrir(&self.gravacao)
+            .map_err(|e| fx("cep-nao_consegui_ler_a_gravacao", &[("e", vx(&e))]))?;
+        crate::gemeo::conjunto(&rec, &self.tag, self.subgrupo)
+    }
+
+    /// Fase I com os valores da tag na gravação do gêmeo.
+    pub fn importar_gemeo(&mut self, s: &mut Sessao) -> bool {
+        self.carta1 = None;
+        self.carta2 = None;
+        self.cartoes.clear();
+        match self.conjunto_do_gemeo() {
+            Ok(c) => {
+                if self.caracteristica.trim().is_empty() {
+                    self.caracteristica = self.tag.clone();
+                }
+                self.conjunto = Some(c);
+            }
+            Err(e) => {
+                self.conjunto = None;
+                s.falhar(e);
+                return false;
+            }
+        }
+        self.calcular_fase1(s)
+    }
+
+    /// Fase II: os limites congelados da característica sobre a gravação do gêmeo.
+    pub fn fase2_gemeo(&mut self, s: &mut Sessao) -> bool {
+        let Some(reg) = Self::congelados(s)
+            .into_iter()
+            .find(|r| r.caracteristica == self.caracteristica.trim())
+        else {
+            s.falhar(tx("cep-nao_ha_limites_congelados_para"));
+            return false;
+        };
+        match self.conjunto_do_gemeo() {
+            Ok(c) => self.aplicar_fase2(s, &reg, c),
+            Err(e) => {
+                s.falhar(e);
+                false
+            }
+        }
+    }
+
+    fn aplicar_fase2(&mut self, s: &mut Sessao, reg: &LimitesCongelados, c: Conjunto) -> bool {
         match fase2(&reg.limites, &c, &RuleSet::western_electric()) {
             Ok(ch) => {
                 self.cartoes = cartoes(&ch, &self.reacao(s));
@@ -308,6 +382,7 @@ impl TelaCep {
                 self.importar(s);
             }
         });
+        self.gemeo_ui(ui, s, false);
         if let Some(c) = &self.conjunto {
             ui.label(fx(
                 "cep-origem_subgrupo_s_sha_256",
@@ -361,6 +436,7 @@ impl TelaCep {
         {
             self.calcular_fase2(s);
         }
+        self.gemeo_ui(ui, s, true);
         if let Some(c) = &self.conjunto2 {
             ui.label(fx(
                 "cep-origem_subgrupo_s",
@@ -514,6 +590,78 @@ pub fn desenhar_carta(ui: &mut egui::Ui, id: &str, ch: &Chart) {
 }
 
 /// Campo de CSV com o botão "Procurar…".
+impl TelaCep {
+    /// A linha do gêmeo numa fase: a tag da gravação e o botão que lê e calcula. Sem
+    /// gravação no projeto, a dica de onde escolhê-la.
+    fn gemeo_ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao, fase2: bool) {
+        if self.gravacao.trim().is_empty() {
+            if !fase2 {
+                ui.weak(tx("cep-gemeo_sem_gravacao"));
+            }
+            return;
+        }
+        ui.horizontal(|ui| {
+            ui.colored_label(crate::projeto::GEMEO, tx("cep-gemeo"));
+            if self.tags.is_empty() {
+                if ui.button(tx("cep-ler_a_gravacao")).clicked() {
+                    self.ler_gravacao(s);
+                }
+                return;
+            }
+            if !fase2 {
+                ui.label(tx("cep-tag"));
+                let atual = self
+                    .tags
+                    .iter()
+                    .find(|t| t.tag == self.tag)
+                    .map_or(self.tag.clone(), rotulo_tag);
+                egui::ComboBox::from_id_salt("cep_tag_gemeo")
+                    .selected_text(atual)
+                    .show_ui(ui, |ui| {
+                        for t in &self.tags {
+                            ui.selectable_value(&mut self.tag, t.tag.clone(), rotulo_tag(t));
+                        }
+                    });
+                if ui
+                    .add_enabled(
+                        !self.tag.is_empty(),
+                        egui::Button::new(tx("cep-calcular_com_a_gravacao")),
+                    )
+                    .clicked()
+                {
+                    self.importar_gemeo(s);
+                }
+                if ui
+                    .small_button("↻")
+                    .on_hover_text(tx("cep-ler_a_gravacao_de_novo"))
+                    .clicked()
+                {
+                    self.ler_gravacao(s);
+                }
+            } else if ui
+                .add_enabled(
+                    !self.tag.is_empty(),
+                    egui::Button::new(fx("cep-aplicar_a_gravacao", &[("tag", vx(&self.tag))])),
+                )
+                .on_hover_text(tx("cep-aplicar_a_gravacao_dica"))
+                .clicked()
+            {
+                self.fase2_gemeo(s);
+            }
+        });
+    }
+}
+
+fn rotulo_tag(t: &crate::gemeo::Tag) -> String {
+    match &t.objeto {
+        Some(o) => fx(
+            "cep-tag_no_objeto",
+            &[("tag", vx(&t.tag)), ("o", vx(o)), ("n", vx(&t.n))],
+        ),
+        None => fx("cep-tag_n", &[("tag", vx(&t.tag)), ("n", vx(&t.n))]),
+    }
+}
+
 fn csv_campo(ui: &mut egui::Ui, rotulo: &str, texto: &mut String) {
     use utsim_ui_tema::arquivos::{self, Tipo};
     ui.horizontal(|ui| {

@@ -451,3 +451,37 @@ nc-so_as_abertas = ouvertes seulement
 nc-titulo_do_8d = NC : { $defeito }
 nc-ver_8d = Voir le 8D
 nc-ver_8d_dica = Ouvre le 8D de cette non-conformité.
+
+# Gêmeo digital no CEP (gemeo.rs)
+cep-aplicar_a_gravacao = Appliquer à l'enregistrement ({ $tag })
+cep-aplicar_a_gravacao_dica = Relit l'enregistrement (une session en cours apporte les nouvelles lectures) et applique les limites figées.
+cep-calcular_com_a_gravacao = Calculer avec l'enregistrement
+cep-gemeo = Jumeau numérique :
+cep-gemeo_sem_gravacao = Pour utiliser les capteurs de l'usine, choisissez l'enregistrement du jumeau numérique dans la bande ci-dessus.
+cep-gravacao_lida = { $n ->
+    [one] Enregistrement lu : 1 tag avec des valeurs numériques.
+   *[other] Enregistrement lu : { $n } tags avec des valeurs numériques.
+}
+cep-ler_a_gravacao = Lire l'enregistrement
+cep-ler_a_gravacao_de_novo = Relire l'enregistrement (nouveaux tags d'une session en cours).
+cep-nao_consegui_ler_a_gravacao = Impossible de lire l'enregistrement du jumeau : { $e }
+cep-tag = Tag :
+cep-tag_n = { $tag } ({ $n } lectures)
+cep-tag_no_objeto = { $tag } sur { $o } ({ $n } lectures)
+gemeo-a_tag_nao_tem_valores = Le tag { $tag } n'a pas de bonnes lectures numériques dans l'enregistrement.
+gemeo-leituras_fora = { $n ->
+    [one] 1 lecture mauvaise, incertaine ou non numérique a été écartée.
+   *[other] { $n } lectures mauvaises, incertaines ou non numériques ont été écartées.
+}
+gemeo-sessao_em_gravacao = La session est encore en cours d'enregistrement : la dernière ligne, coupée au milieu, a été écartée.
+gemeo-subgrupo_incompleto = { $n ->
+    [one] Le dernier sous-groupe était incomplet : 1 lecture a été écartée.
+   *[other] Le dernier sous-groupe était incomplet : { $n } lectures ont été écartées.
+}
+projeto-escolha_a_gravacao = Choisissez le dossier de l'enregistrement du jumeau
+projeto-gemeo_digital = Jumeau numérique
+projeto-gemeo_digital_dica = La MSP lit les capteurs de l'usine dans l'enregistrement du jumeau (origine Jumeau) et les compare au modèle du projet.
+projeto-gravacao_dica = dossier de session du jumeau, dossier des sessions ou fichier .jsonl
+projeto-gravacao_do_gemeo = Enregistrement du jumeau :
+projeto-procurar_gravacao_dica = Choisissez le dossier enregistré par le jumeau (sa session la plus récente est lue).
+projeto-sem_gravacao = Sans enregistrement

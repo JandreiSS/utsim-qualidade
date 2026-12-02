@@ -26,6 +26,8 @@ O app abre no Início. Dali dá para seguir de três jeitos:
 
 O projeto é o modelo do UTSim que a Simulação de qualidade, o Custo da qualidade, o CEP e os Planos usam juntos. Ele aparece numa faixa no alto dessas telas, com o modo: "Estudo avulso" (sem modelo) ou "Projeto simulado". Na faixa você escolhe o arquivo (pelo caminho, por "Procurar…" ou pela lista dos modelos dos postos), abre o modelo na tela Modelo ou volta a trabalhar sem modelo. Abrir um modelo na tela Modelo também o escolhe como projeto, e uma unidade cujos postos apontam todos para o mesmo modelo já começa com ele. A faixa diz quantas características medidas o modelo tem, e o CEP as oferece num menu, com o nó de cada uma.
 
+Num projeto **Gêmeo Digital**, a fábrica tem sensores ligados ao UTSim, e o gêmeo grava as leituras numa pasta. Na linha "Gravação do gêmeo" da faixa, escolha essa pasta (a sessão mais recente dela é lida), a pasta de uma sessão ou um arquivo `.jsonl`. O selo passa a "Gêmeo digital", e o CEP lê os dados reais dessa gravação. "Sem gravação" volta ao projeto simulado, e "Trabalhar sem modelo" larga o modelo e a gravação.
+
 ## Postos
 
 A tela Postos lista os postos da unidade. Cada posto tem nome, área, descrição, atividades, pessoas expostas por turno, equipamentos de proteção, o modelo `.ron` e o objeto do modelo que ele representa.
@@ -84,7 +86,9 @@ Quando a causa não aparece, o botão "Enviar para a carteira do UTSim LSS" pede
 
 A tela CEP importa o CSV de uma característica (valores individuais ou subgrupos), calcula a carta de fase I com as regras de Western Electric e mostra os sinais. "Congelar limites" guarda os limites na unidade. A fase II aplica esses limites a dados novos, e cada subgrupo com sinal abre um cartão de reação com a reação escrita na linha do plano de controle escolhida. A origem do dado (Real ou Simulado) fica sempre visível.
 
-Para comparar com o simulado, escolha a característica do modelo do projeto no menu. O modelo roda em segundo plano e a tela mostra as médias, o teste da diferença, a razão dos desvios e a curva EWMA dos resíduos, que mostra a deriva do processo real em relação ao modelo.
+Num projeto com gravação do gêmeo, os dados podem vir dos sensores. "Ler a gravação" lista as tags com valores numéricos, com o nó do modelo de cada uma quando o mapeamento do gêmeo liga a tag a ele e o número de leituras. Escolha a tag e use "Calcular com a gravação": a fase I usa as leituras boas daquela tag, na ordem gravada e cortadas no tamanho do subgrupo, com a origem Gêmeo e o SHA-256 da gravação. Leituras ruins, incertas ou sem número ficam de fora, e um aviso diz quantas. Na fase II, "Aplicar à gravação" lê a gravação de novo, de modo que uma sessão em andamento traz as leituras que chegaram depois, e aplica os limites congelados da característica. O botão ↻ relê a lista de tags.
+
+Para comparar com o simulado, escolha a característica do modelo do projeto no menu. A comparação vale tanto para os dados do CSV quanto para os do gêmeo. O modelo roda em segundo plano e a tela mostra as médias, o teste da diferença, a razão dos desvios e a curva EWMA dos resíduos, que mostra a deriva do processo real em relação ao modelo.
 
 ## Ferramentas e estudos
 

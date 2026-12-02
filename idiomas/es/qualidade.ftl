@@ -448,3 +448,37 @@ nc-so_as_abertas = solo las abiertas
 nc-titulo_do_8d = NC: { $defeito }
 nc-ver_8d = Ver 8D
 nc-ver_8d_dica = Abre el 8D de esta no conformidad.
+
+# Gêmeo digital no CEP (gemeo.rs)
+cep-aplicar_a_gravacao = Aplicar a la grabación ({ $tag })
+cep-aplicar_a_gravacao_dica = Lee la grabación de nuevo (una sesión en curso trae las lecturas nuevas) y aplica los límites congelados.
+cep-calcular_com_a_gravacao = Calcular con la grabación
+cep-gemeo = Gemelo digital:
+cep-gemeo_sem_gravacao = Para usar los sensores de la fábrica, elija la grabación del gemelo digital en la franja de arriba.
+cep-gravacao_lida = { $n ->
+    [one] Grabación leída: 1 tag con valores numéricos.
+   *[other] Grabación leída: { $n } tags con valores numéricos.
+}
+cep-ler_a_gravacao = Leer la grabación
+cep-ler_a_gravacao_de_novo = Leer la grabación de nuevo (tags nuevas de una sesión en curso).
+cep-nao_consegui_ler_a_gravacao = No pude leer la grabación del gemelo: { $e }
+cep-tag = Tag:
+cep-tag_n = { $tag } ({ $n } lecturas)
+cep-tag_no_objeto = { $tag } en { $o } ({ $n } lecturas)
+gemeo-a_tag_nao_tem_valores = El tag { $tag } no tiene lecturas numéricas buenas en la grabación.
+gemeo-leituras_fora = { $n ->
+    [one] 1 lectura mala, incierta o sin número quedó fuera.
+   *[other] { $n } lecturas malas, inciertas o sin número quedaron fuera.
+}
+gemeo-sessao_em_gravacao = La sesión todavía se está grabando: la última línea, cortada a la mitad, quedó fuera.
+gemeo-subgrupo_incompleto = { $n ->
+    [one] El último subgrupo quedó incompleto: 1 lectura quedó fuera.
+   *[other] El último subgrupo quedó incompleto: { $n } lecturas quedaron fuera.
+}
+projeto-escolha_a_gravacao = Elija la carpeta de la grabación del gemelo
+projeto-gemeo_digital = Gemelo digital
+projeto-gemeo_digital_dica = El CEP lee los sensores de la fábrica en la grabación del gemelo (origen Gemelo) y los compara con el modelo del proyecto.
+projeto-gravacao_dica = carpeta de la sesión del gemelo, carpeta de sesiones o archivo .jsonl
+projeto-gravacao_do_gemeo = Grabación del gemelo:
+projeto-procurar_gravacao_dica = Elija la carpeta que grabó el gemelo (se lee su sesión más reciente).
+projeto-sem_gravacao = Sin grabación

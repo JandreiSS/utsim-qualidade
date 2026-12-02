@@ -6,6 +6,13 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 ## [Não lançado]
 
 ### Adicionado
+- Projeto Gêmeo Digital: a faixa do projeto ganha a "Gravação do gêmeo" (a pasta que o gêmeo gravou, a pasta das sessões ou um `.jsonl`). Com ela, o selo passa a "Gêmeo digital".
+- CEP com os sensores da fábrica: "Ler a gravação" lista as tags com valores numéricos (e o nó de cada uma, quando o mapeamento liga), e "Calcular com a gravação" faz a fase I com os valores da tag escolhida, na origem Gêmeo e com o SHA-256 da gravação. Leituras ruins ou incertas ficam de fora, com aviso. "Aplicar à gravação" lê a gravação de novo (uma sessão em andamento traz as leituras novas) e aplica os limites congelados. A comparação com o simulado vale para esses dados também.
+
+### Alterado
+- Usa a família pela tag v0.13.0 (era a v0.2.2), que traz a crate `utsim-gemeo`.
+
+### Adicionado
 - Registro de não conformidades (tela "Não conformidades", em Ações e registros): data, posto, nó do modelo, característica, defeito, quantidade, origem (interna, cliente, fornecedor), disposição (pendente, refugo, retrabalho, concessão, devolução), custo e descrição. No projeto, o nó, a característica e o defeito vêm de menus do modelo. A tela mostra as abertas, as peças, o custo e as que ainda não têm disposição, e o Pareto das peças por defeito, por posto ou por origem. Encerrar pede a disposição antes, e editar, reabrir e remover passam pelo Desfazer.
 - "Abrir 8D" numa NC começa um 8D com o problema já descrito (o quê, onde, quando, quanto). Ao gravar o 8D, a NC aponta para ele, e "Ver 8D" o abre.
 - O custo das não conformidades entra no Custo da qualidade ao rodar: a reclamação do cliente como falha externa, o resto como falha interna.

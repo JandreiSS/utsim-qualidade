@@ -233,3 +233,46 @@ fn nc_picture() {
         img.salvar_png(&d.join("qualidade_nc.png")).unwrap();
     }
 }
+
+/// The SPC screen of a Digital Twin project: phase I on a tag of the twin recording.
+#[test]
+fn gemeo_picture() {
+    let dir = tempfile::tempdir().unwrap();
+    let s = dir.path().join("gravacoes").join("sessao-20261201-080000");
+    std::fs::create_dir_all(&s).unwrap();
+    std::fs::write(
+        s.join("sessao.json"),
+        r#"{"formato":1,"inicio_ms":1764576000000,"config":"","modelo":"linha.ron","hash_modelo":"","anonimizado":true,"retencao_dias":30}"#,
+    )
+    .unwrap();
+    let linhas: String = (0..40)
+        .map(|i| {
+            let v = 25.0 + 0.004 * ((i * 7 % 11) as f64 - 5.0) / 5.0;
+            format!(
+                "{{\"tipo\":\"obs\",\"t\":{i},\"ts\":0,\"fonte\":\"clp\",\"seq\":{i},\"tag\":\"torno/diametro\",\"valor\":{v}}}\n"
+            )
+        })
+        .collect();
+    std::fs::write(s.join("observacoes-20261201.jsonl"), linhas).unwrap();
+    let mut app = App::new(Some(dir.path().join("cfg.json")));
+    assert!(
+        app.sessao
+            .criar(&dir.path().join("unidade"), "Fábrica", "Ana")
+    );
+    app.projeto.usar(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../examples/inspecao_e_retrabalho.ron"
+    ));
+    app.projeto.gravacao = dir.path().join("gravacoes").display().to_string();
+    app.tela = Tela::Cep;
+    let mut cap = Captura::new(Context::default(), vec2(1280.0, 860.0));
+    let _ = cap.imagem(1, |ui| app.draw(ui));
+    assert!(app.cep.ler_gravacao(&mut app.sessao));
+    assert!(app.cep.importar_gemeo(&mut app.sessao));
+    let img = cap.imagem(3, |ui| app.draw(ui));
+    if let Some(d) = std::env::var_os("UTSIM_CAPTURAS") {
+        let d = std::path::PathBuf::from(d);
+        std::fs::create_dir_all(&d).unwrap();
+        img.salvar_png(&d.join("qualidade_cep_gemeo.png")).unwrap();
+    }
+}

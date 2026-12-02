@@ -5,6 +5,7 @@ pub mod app;
 pub mod cep;
 pub mod comum;
 pub mod custos;
+pub mod gemeo;
 pub mod modelo;
 pub mod nc;
 pub mod oito_d;

@@ -26,6 +26,8 @@ utsim-quality.workspace = true
 utsim-ferramentas.workspace = true
 # Resposta ao pedido de outro app com a capacidade simulada (`capacidade_do_modelo`).
 utsim-troca.workspace = true
+# A gravação do gêmeo digital (sensores reais) no CEP.
+utsim-gemeo.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 # Envio do 8D para a carteira do Seis Sigma.

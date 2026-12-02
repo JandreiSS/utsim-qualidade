@@ -451,3 +451,37 @@ nc-so_as_abertas = solo le aperte
 nc-titulo_do_8d = NC: { $defeito }
 nc-ver_8d = Vedi 8D
 nc-ver_8d_dica = Apre l’8D di questa non conformità.
+
+# Gêmeo digital no CEP (gemeo.rs)
+cep-aplicar_a_gravacao = Applica alla registrazione ({ $tag })
+cep-aplicar_a_gravacao_dica = Rilegge la registrazione (una sessione in corso porta le nuove letture) e applica i limiti congelati.
+cep-calcular_com_a_gravacao = Calcola con la registrazione
+cep-gemeo = Gemello digitale:
+cep-gemeo_sem_gravacao = Per usare i sensori della fabbrica, scegli la registrazione del gemello digitale nella fascia sopra.
+cep-gravacao_lida = { $n ->
+    [one] Registrazione letta: 1 tag con valori numerici.
+   *[other] Registrazione letta: { $n } tag con valori numerici.
+}
+cep-ler_a_gravacao = Leggi la registrazione
+cep-ler_a_gravacao_de_novo = Rileggi la registrazione (tag nuovi di una sessione in corso).
+cep-nao_consegui_ler_a_gravacao = Non sono riuscito a leggere la registrazione del gemello: { $e }
+cep-tag = Tag:
+cep-tag_n = { $tag } ({ $n } letture)
+cep-tag_no_objeto = { $tag } in { $o } ({ $n } letture)
+gemeo-a_tag_nao_tem_valores = Il tag { $tag } non ha letture numeriche buone nella registrazione.
+gemeo-leituras_fora = { $n ->
+    [one] 1 lettura cattiva, incerta o non numerica è stata esclusa.
+   *[other] { $n } letture cattive, incerte o non numeriche sono state escluse.
+}
+gemeo-sessao_em_gravacao = La sessione è ancora in registrazione: l'ultima riga, tagliata a metà, è stata esclusa.
+gemeo-subgrupo_incompleto = { $n ->
+    [one] L'ultimo sottogruppo era incompleto: 1 lettura è stata esclusa.
+   *[other] L'ultimo sottogruppo era incompleto: { $n } letture sono state escluse.
+}
+projeto-escolha_a_gravacao = Scegli la cartella della registrazione del gemello
+projeto-gemeo_digital = Gemello digitale
+projeto-gemeo_digital_dica = Il CEP legge i sensori della fabbrica nella registrazione del gemello (origine Gemello) e li confronta con il modello del progetto.
+projeto-gravacao_dica = cartella della sessione del gemello, cartella delle sessioni o file .jsonl
+projeto-gravacao_do_gemeo = Registrazione del gemello:
+projeto-procurar_gravacao_dica = Scegli la cartella registrata dal gemello (si legge la sessione più recente).
+projeto-sem_gravacao = Senza registrazione

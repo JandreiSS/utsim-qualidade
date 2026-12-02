@@ -32,6 +32,10 @@ pub struct Projeto {
     pub modelo: String,
     /// O caminho já passado às telas (para saber quando mudou).
     propagado: String,
+    /// A gravação do gêmeo digital (a pasta da sessão, a pasta das sessões ou um `.jsonl`):
+    /// os dados reais dos sensores. Vazia: sem gêmeo.
+    pub gravacao: String,
+    gravacao_propagada: String,
     /// As características medidas do modelo, lidas quando o projeto muda.
     pub caracteristicas: Vec<Caracteristica>,
     /// Os nós do modelo e os tipos de defeito que ele gera (os menus das não conformidades).
@@ -47,14 +51,29 @@ impl Projeto {
         self.modelo.trim().is_empty()
     }
 
+    /// Há gravação do gêmeo: o projeto é um Gêmeo Digital.
+    pub fn gemeo(&self) -> bool {
+        !self.gravacao.trim().is_empty()
+    }
+
+    /// A gravação mudou desde a última vez? Devolve a nova, que o app passa ao CEP.
+    pub fn mudou_gravacao(&mut self) -> Option<String> {
+        if self.gravacao == self.gravacao_propagada {
+            return None;
+        }
+        self.gravacao_propagada = self.gravacao.clone();
+        Some(self.gravacao.trim().to_string())
+    }
+
     /// Usa este modelo como projeto.
     pub fn usar(&mut self, modelo: impl Into<String>) {
         self.modelo = modelo.into();
     }
 
-    /// Sem projeto: estudo avulso.
+    /// Sem projeto: estudo avulso (sem modelo e sem gravação do gêmeo).
     pub fn largar(&mut self) {
         self.modelo.clear();
+        self.gravacao.clear();
     }
 
     /// Quando a unidade ainda não tem projeto e todos os postos com modelo apontam para o
@@ -113,7 +132,10 @@ impl Projeto {
                     .strong()
                     .color(ui.visuals().weak_text_color()),
             );
-            if self.avulso() {
+            if self.gemeo() {
+                selo(ui, tx("projeto-gemeo_digital"), GEMEO)
+                    .on_hover_text(tx("projeto-gemeo_digital_dica"));
+            } else if self.avulso() {
                 let cor = ui.visuals().weak_text_color();
                 selo(ui, tx("projeto-estudo_avulso"), cor)
                     .on_hover_text(tx("projeto-estudo_avulso_dica"));
@@ -131,11 +153,12 @@ impl Projeto {
                         }
                     });
             }
-            if !self.avulso() {
-                if ui
-                    .button(tx("projeto-abrir_na_tela_modelo"))
-                    .on_hover_text(tx("projeto-abrir_na_tela_modelo_dica"))
-                    .clicked()
+            if !self.avulso() || self.gemeo() {
+                if !self.avulso()
+                    && ui
+                        .button(tx("projeto-abrir_na_tela_modelo"))
+                        .on_hover_text(tx("projeto-abrir_na_tela_modelo_dica"))
+                        .clicked()
                 {
                     pedido = Some(Pedido::AbrirNoModelo);
                 }
@@ -146,6 +169,44 @@ impl Projeto {
                 {
                     self.largar();
                 }
+            }
+        });
+        // A gravação do gêmeo: os dados reais que o CEP lê.
+        ui.horizontal(|ui| {
+            ui.label(
+                egui::RichText::new(tx("projeto-gravacao_do_gemeo"))
+                    .small()
+                    .color(ui.visuals().weak_text_color()),
+            );
+            ui.add(
+                egui::TextEdit::singleline(&mut self.gravacao)
+                    .hint_text(tx("projeto-gravacao_dica"))
+                    .desired_width(380.0),
+            );
+            if ui
+                .button(utsim_ui_tema::arquivos::Textos::atual().procurar)
+                .on_hover_text(tx("projeto-procurar_gravacao_dica"))
+                .clicked()
+            {
+                let inicio = if self.gemeo() {
+                    self.gravacao.clone()
+                } else {
+                    s.unidade
+                        .as_ref()
+                        .map(|u| u.raiz().display().to_string())
+                        .unwrap_or_default()
+                };
+                if let Some(p) = utsim_ui_tema::arquivos::procurar(
+                    utsim_ui_tema::arquivos::Tipo::Pasta,
+                    tx("projeto-escolha_a_gravacao"),
+                    &[],
+                    &inicio,
+                ) {
+                    self.gravacao = p.display().to_string();
+                }
+            }
+            if self.gemeo() && ui.button(tx("projeto-sem_gravacao")).clicked() {
+                self.gravacao.clear();
             }
         });
         if let Some(e) = &self.erro {
@@ -166,6 +227,9 @@ impl Projeto {
         pedido
     }
 }
+
+/// A cor do Gêmeo Digital (dados reais dos sensores).
+pub const GEMEO: egui::Color32 = egui::Color32::from_rgb(70, 180, 150);
 
 /// O selo do modo: texto em maiúsculas com borda na cor dele.
 fn selo(ui: &mut egui::Ui, texto: &str, cor: egui::Color32) -> egui::Response {

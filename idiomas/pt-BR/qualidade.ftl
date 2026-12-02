@@ -448,3 +448,37 @@ nc-so_as_abertas = só as abertas
 nc-titulo_do_8d = NC: { $defeito }
 nc-ver_8d = Ver 8D
 nc-ver_8d_dica = Abre o 8D desta não conformidade.
+
+# Gêmeo digital no CEP (gemeo.rs)
+cep-aplicar_a_gravacao = Aplicar à gravação ({ $tag })
+cep-aplicar_a_gravacao_dica = Lê a gravação de novo (uma sessão em andamento traz as leituras novas) e aplica os limites congelados.
+cep-calcular_com_a_gravacao = Calcular com a gravação
+cep-gemeo = Gêmeo digital:
+cep-gemeo_sem_gravacao = Para usar os sensores da fábrica, escolha a gravação do gêmeo digital na faixa acima.
+cep-gravacao_lida = { $n ->
+    [one] Gravação lida: 1 tag com valores numéricos.
+   *[other] Gravação lida: { $n } tags com valores numéricos.
+}
+cep-ler_a_gravacao = Ler a gravação
+cep-ler_a_gravacao_de_novo = Ler a gravação de novo (tags novas de uma sessão em andamento).
+cep-nao_consegui_ler_a_gravacao = Não consegui ler a gravação do gêmeo: { $e }
+cep-tag = Tag:
+cep-tag_n = { $tag } ({ $n } leituras)
+cep-tag_no_objeto = { $tag } em { $o } ({ $n } leituras)
+gemeo-a_tag_nao_tem_valores = A tag { $tag } não tem leituras numéricas boas na gravação.
+gemeo-leituras_fora = { $n ->
+    [one] 1 leitura ruim, incerta ou sem número ficou de fora.
+   *[other] { $n } leituras ruins, incertas ou sem número ficaram de fora.
+}
+gemeo-sessao_em_gravacao = A sessão ainda está sendo gravada: a última linha, cortada no meio, ficou de fora.
+gemeo-subgrupo_incompleto = { $n ->
+    [one] O último subgrupo ficou incompleto: 1 leitura ficou de fora.
+   *[other] O último subgrupo ficou incompleto: { $n } leituras ficaram de fora.
+}
+projeto-escolha_a_gravacao = Escolha a pasta da gravação do gêmeo
+projeto-gemeo_digital = Gêmeo digital
+projeto-gemeo_digital_dica = O CEP lê os sensores da fábrica na gravação do gêmeo (origem Gêmeo) e compara com o modelo do projeto.
+projeto-gravacao_dica = pasta da sessão do gêmeo, pasta das sessões ou arquivo .jsonl
+projeto-gravacao_do_gemeo = Gravação do gêmeo:
+projeto-procurar_gravacao_dica = Escolha a pasta que o gêmeo gravou (a mais recente das sessões dela é lida).
+projeto-sem_gravacao = Sem gravação

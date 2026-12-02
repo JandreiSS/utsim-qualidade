@@ -448,3 +448,37 @@ nc-so_as_abertas = open only
 nc-titulo_do_8d = NC: { $defeito }
 nc-ver_8d = See 8D
 nc-ver_8d_dica = Opens the 8D of this nonconformity.
+
+# Gêmeo digital no CEP (gemeo.rs)
+cep-aplicar_a_gravacao = Apply to the recording ({ $tag })
+cep-aplicar_a_gravacao_dica = Reads the recording again (a session in progress brings the new readings) and applies the frozen limits.
+cep-calcular_com_a_gravacao = Calculate with the recording
+cep-gemeo = Digital twin:
+cep-gemeo_sem_gravacao = To use the plant sensors, choose the digital twin recording in the bar above.
+cep-gravacao_lida = { $n ->
+    [one] Recording read: 1 tag with numeric values.
+   *[other] Recording read: { $n } tags with numeric values.
+}
+cep-ler_a_gravacao = Read the recording
+cep-ler_a_gravacao_de_novo = Read the recording again (new tags of a session in progress).
+cep-nao_consegui_ler_a_gravacao = Could not read the twin recording: { $e }
+cep-tag = Tag:
+cep-tag_n = { $tag } ({ $n } readings)
+cep-tag_no_objeto = { $tag } at { $o } ({ $n } readings)
+gemeo-a_tag_nao_tem_valores = The tag { $tag } has no good numeric readings in the recording.
+gemeo-leituras_fora = { $n ->
+    [one] 1 bad, uncertain or non-numeric reading was left out.
+   *[other] { $n } bad, uncertain or non-numeric readings were left out.
+}
+gemeo-sessao_em_gravacao = The session is still being recorded: the last line, cut in the middle, was left out.
+gemeo-subgrupo_incompleto = { $n ->
+    [one] The last subgroup was incomplete: 1 reading was left out.
+   *[other] The last subgroup was incomplete: { $n } readings were left out.
+}
+projeto-escolha_a_gravacao = Choose the twin recording folder
+projeto-gemeo_digital = Digital twin
+projeto-gemeo_digital_dica = SPC reads the plant sensors from the twin recording (source Twin) and compares them with the project model.
+projeto-gravacao_dica = twin session folder, folder of sessions or .jsonl file
+projeto-gravacao_do_gemeo = Twin recording:
+projeto-procurar_gravacao_dica = Choose the folder the twin recorded (its most recent session is read).
+projeto-sem_gravacao = No recording
