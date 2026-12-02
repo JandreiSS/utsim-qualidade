@@ -197,3 +197,39 @@ fn projeto_picture() {
             .unwrap();
     }
 }
+
+/// The nonconformity log with three records and the Pareto.
+#[test]
+fn nc_picture() {
+    use utsim_qualidade_app::nc::{NaoConformidade, Origem};
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = App::new(Some(dir.path().join("cfg.json")));
+    assert!(
+        app.sessao
+            .criar(&dir.path().join("unidade"), "Fábrica", "Ana")
+    );
+    for (d, q, o, c) in [
+        ("rebarba", 12, Origem::Interna, 30.0),
+        ("risco", 3, Origem::Cliente, 250.0),
+        ("diâmetro fora", 5, Origem::Interna, 80.0),
+    ] {
+        app.nc.nova = NaoConformidade {
+            data: "2026-12-01".into(),
+            objeto: "torno".into(),
+            defeito: d.into(),
+            quantidade: q,
+            origem: o,
+            custo: c,
+            ..NaoConformidade::default()
+        };
+        assert!(app.nc.registrar(&mut app.sessao));
+    }
+    app.tela = Tela::Nc;
+    let mut cap = Captura::new(Context::default(), vec2(1280.0, 860.0));
+    let img = cap.imagem(3, |ui| app.draw(ui));
+    if let Some(d) = std::env::var_os("UTSIM_CAPTURAS") {
+        let d = std::path::PathBuf::from(d);
+        std::fs::create_dir_all(&d).unwrap();
+        img.salvar_png(&d.join("qualidade_nc.png")).unwrap();
+    }
+}

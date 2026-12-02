@@ -34,6 +34,9 @@ pub struct Projeto {
     propagado: String,
     /// As características medidas do modelo, lidas quando o projeto muda.
     pub caracteristicas: Vec<Caracteristica>,
+    /// Os nós do modelo e os tipos de defeito que ele gera (os menus das não conformidades).
+    pub objetos: Vec<String>,
+    pub defeitos: Vec<String>,
     /// O erro ao ler o modelo do projeto, se houve.
     pub erro: Option<String>,
 }
@@ -74,10 +77,24 @@ impl Projeto {
         }
         self.propagado = self.modelo.clone();
         self.caracteristicas.clear();
+        self.objetos.clear();
+        self.defeitos.clear();
         self.erro = None;
         if let (false, Some(u)) = (self.avulso(), u) {
             match utsim_posto_ui::util::carregar_modelo(u, &self.modelo) {
-                Ok(m) => self.caracteristicas = caracteristicas(&m),
+                Ok(m) => {
+                    self.caracteristicas = caracteristicas(&m);
+                    self.objetos = m.objects.iter().map(|o| o.name.clone()).collect();
+                    let mut d: Vec<String> = m
+                        .objects
+                        .iter()
+                        .flat_map(|o| o.quality.iter())
+                        .flat_map(|q| q.defects.iter().map(|d| d.name.clone()))
+                        .collect();
+                    d.sort();
+                    d.dedup();
+                    self.defeitos = d;
+                }
                 Err(e) => self.erro = Some(e),
             }
         }

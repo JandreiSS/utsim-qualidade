@@ -28,6 +28,7 @@ pub enum Tela {
     Planos,
     OitoD,
     Cep,
+    Nc,
 }
 
 pub struct App {
@@ -42,6 +43,10 @@ pub struct App {
     pub planos: TelaPlanos,
     pub oito_d: TelaOitoD,
     pub cep: TelaCep,
+    pub nc: crate::nc::TelaNc,
+    /// A NC que abriu um 8D ainda não gravado: quando o 8D aparece na unidade, a NC passa a
+    /// apontar para ele.
+    nc_ligar: Option<(String, String)>,
     /// O pedido de outro app (`--utsim-pedido`), respondido ao fechar.
     pub pedido: Option<utsim_posto_ui::abrir::Atendido>,
     /// A unidade como documento: começa sem pasta, Salvar, Salvar como e a guarda.
@@ -87,6 +92,8 @@ impl App {
             planos: TelaPlanos::default(),
             oito_d: TelaOitoD::default(),
             cep: TelaCep::novo(),
+            nc: crate::nc::TelaNc::default(),
+            nc_ligar: None,
         }
     }
 
@@ -184,9 +191,55 @@ impl App {
         self.tela = Tela::Modelo;
     }
 
+    /// O que a tela de não conformidades pediu: abrir o 8D novo da NC (ligado a ela quando
+    /// for gravado) ou o 8D que ela já tem.
+    pub fn atender_nc(&mut self, p: crate::nc::Pedido) {
+        match p {
+            crate::nc::Pedido::NovoOitoD { nc, d } => {
+                self.nc_ligar = Some((nc, d.id.clone()));
+                self.oito_d.abrir_rascunho(*d);
+                self.tela = Tela::OitoD;
+            }
+            crate::nc::Pedido::AbrirOitoD(id) => {
+                if let Some(d) = crate::oito_d::TelaOitoD::lista(&self.sessao)
+                    .into_iter()
+                    .find(|d| d.id == id)
+                {
+                    self.oito_d.abrir(d);
+                    self.tela = Tela::OitoD;
+                }
+            }
+        }
+    }
+
+    /// Liga a NC ao 8D que ela abriu, assim que o 8D é gravado.
+    fn ligar_nc(&mut self) {
+        let Some((nc, d)) = self.nc_ligar.clone() else {
+            return;
+        };
+        let Some(u) = self.sessao.unidade.as_ref() else {
+            self.nc_ligar = None;
+            return;
+        };
+        let gravado: Option<utsim_qualidade_core::oito_d::OitoD> =
+            u.estado().um(utsim_qualidade_core::oito_d::COLECAO, &d);
+        if gravado.is_none() {
+            return;
+        }
+        self.nc_ligar = None;
+        let n: Option<crate::nc::NaoConformidade> = u.estado().um(crate::nc::COLECAO, &nc);
+        if let Some(mut n) = n
+            && n.oito_d.as_deref() != Some(d.as_str())
+        {
+            n.oito_d = Some(d);
+            crate::nc::TelaNc::regravar(&mut self.sessao, &n, tx("app-nc_ligada_ao_8d"));
+        }
+    }
+
     fn telas(&mut self, ui: &mut egui::Ui) {
         self.sessao.atualizar_se_preciso(ui.ctx());
         self.acompanhar_projeto();
+        self.ligar_nc();
         egui::Panel::left("navegacao")
             .default_size(utsim_ui_tema::navegacao::LARGURA)
             .resizable(false)
@@ -212,7 +265,7 @@ impl App {
         // A faixa do projeto, no alto das telas que rodam o modelo.
         if matches!(
             self.tela,
-            Tela::Simulacao | Tela::Custos | Tela::Cep | Tela::Planos
+            Tela::Simulacao | Tela::Custos | Tela::Cep | Tela::Planos | Tela::Nc
         ) {
             let pedido = egui::Panel::top("projeto")
                 .show(ui, |ui| {
@@ -226,6 +279,7 @@ impl App {
                 self.abrir_projeto_no_modelo();
             }
         }
+        let mut pedido_nc = None;
         egui::CentralPanel::default().show(ui, |ui| {
             if self.tela == Tela::Ferramentas {
                 // A tela tem as próprias barras de rolagem (lista e ferramenta).
@@ -250,8 +304,12 @@ impl App {
                 Tela::Planos => self.planos.ui(ui, &mut self.sessao),
                 Tela::OitoD => self.oito_d.ui(ui, &mut self.sessao),
                 Tela::Cep => self.cep.ui(ui, &mut self.sessao),
+                Tela::Nc => pedido_nc = self.nc.ui(ui, &mut self.sessao, &self.projeto),
             });
         });
+        if let Some(p) = pedido_nc {
+            self.atender_nc(p);
+        }
     }
 }
 
@@ -291,6 +349,7 @@ impl App {
             Grupo {
                 titulo: Some(tx("app-acoes_e_registros")),
                 itens: vec![
+                    it(Tela::Nc, tx("app-nao_conformidades")),
                     it(Tela::Planos, tx("app-planos")),
                     it(Tela::OitoD, tx("app-8d")),
                 ],

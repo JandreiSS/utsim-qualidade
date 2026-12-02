@@ -6,6 +6,11 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 ## [Não lançado]
 
 ### Adicionado
+- Registro de não conformidades (tela "Não conformidades", em Ações e registros): data, posto, nó do modelo, característica, defeito, quantidade, origem (interna, cliente, fornecedor), disposição (pendente, refugo, retrabalho, concessão, devolução), custo e descrição. No projeto, o nó, a característica e o defeito vêm de menus do modelo. A tela mostra as abertas, as peças, o custo e as que ainda não têm disposição, e o Pareto das peças por defeito, por posto ou por origem. Encerrar pede a disposição antes, e editar, reabrir e remover passam pelo Desfazer.
+- "Abrir 8D" numa NC começa um 8D com o problema já descrito (o quê, onde, quando, quanto). Ao gravar o 8D, a NC aponta para ele, e "Ver 8D" o abre.
+- O custo das não conformidades entra no Custo da qualidade ao rodar: a reclamação do cliente como falha externa, o resto como falha interna.
+
+### Adicionado
 - O projeto do app: um modelo do UTSim escolhido uma vez vale para a Simulação de qualidade, o Custo da qualidade, o CEP e os Planos. Uma faixa no alto dessas telas mostra o modo ("Estudo avulso" ou "Projeto simulado"), o arquivo, "Abrir na tela Modelo" e "Trabalhar sem modelo". Abrir um modelo na tela Modelo também o escolhe, e uma unidade cujos postos apontam todos para o mesmo modelo já começa com ele.
 - No CEP, a característica do modelo sai de um menu com as características medidas dele (e o nó de cada uma), em vez de ser digitada.
 - O Início ganha "Estudo avulso", que leva às Ferramentas sem modelo.

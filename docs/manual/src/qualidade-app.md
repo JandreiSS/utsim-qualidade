@@ -50,13 +50,23 @@ Os botões "Gravar relatório HTML" e "Gravar CSV das medições" escrevem os ar
 
 A tela usa o modelo do projeto. Escolha o número de replicações e use "Rodar". O cálculo roda em segundo plano. Os custos do modelo aparecem com o rótulo "Origem: Simulado". A tabela mostra, para as quatro categorias (prevenção, avaliação, falha interna e falha externa), a média, o intervalo de confiança de 95 %, os lançamentos digitados e o total. Abaixo ficam os custos por posto e por defeito.
 
-Os **lançamentos digitados** (treinamento, calibração, garantia, devoluções) têm categoria, descrição, valor e posto, e ficam gravados na unidade. Eles entram no total na próxima vez que você rodar. Um lançamento digitado errado sai com "Remover", na própria linha, e o total muda ao rodar de novo.
+Os **lançamentos digitados** (treinamento, calibração, garantia, devoluções) têm categoria, descrição, valor e posto, e ficam gravados na unidade. Eles entram no total na próxima vez que você rodar, junto com o custo das não conformidades. Um lançamento digitado errado sai com "Remover", na própria linha, e o total muda ao rodar de novo.
 
 Remover pede confirmação em todas as telas do app: o primeiro clique troca o botão por "Confirmar" (em vermelho) e "Cancelar", e só o segundo apaga. Vale para os lançamentos, as linhas dos planos e o 8D.
 
 Desfazer e Refazer, na barra de baixo, valem em todas as telas que gravam na unidade. Desfazer volta a sua última gravação feita desde que o app abriu (um registro gravado, alterado ou removido volta ao que era). Fora dos campos de texto, Ctrl+Z desfaz e Ctrl+Y ou Ctrl+Shift+Z refazem. Na tela Modelo os atalhos ficam com o editor do modelo. Se outra pessoa mudou o mesmo registro depois, nada é desfeito e a barra avisa.
 
 "Rodar e comparar" calcula um segundo modelo com os mesmos números aleatórios e mostra a diferença entre os totais e se ela é significativa. "Gravar HTML do custo da qualidade" escreve `relatorios/custo_qualidade.html`.
+
+## Não conformidades
+
+A tela Não conformidades é o registro do que saiu fora do especificado. Cada não conformidade (NC) tem a data, o posto, o nó do modelo, a característica (quando é medida), o defeito, a quantidade de peças, a origem (interna, cliente ou fornecedor), a disposição (pendente, refugo, retrabalho, concessão ou devolução), o custo e uma descrição. Com um projeto aberto, o nó, a característica e o defeito também podem sair dos menus ao lado de cada campo, com o que o modelo tem. Sem projeto, digite.
+
+No alto ficam as NC abertas, as peças, o custo total e as que ainda não têm disposição (em âmbar). "Registrar" grava a NC, e "Editar" numa linha traz a NC de volta ao formulário para corrigir. Uma NC só encerra com a disposição decidida, e "Reabrir" volta atrás. Remover pede confirmação, e Desfazer vale para tudo.
+
+Abaixo do registro, o Pareto das peças não conformes agrupa por defeito, por posto ou por origem e diz quanto o maior grupo representa.
+
+"Abrir 8D" começa um 8D com o problema já descrito: o defeito, onde, quando e quantas peças. Quando o 8D é gravado, a NC passa a apontar para ele, e o botão vira "Ver 8D". O custo das NC entra no Custo da qualidade na próxima vez que você rodar: a reclamação do cliente como falha externa e o resto como falha interna.
 
 ## Planos
 

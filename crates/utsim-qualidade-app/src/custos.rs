@@ -53,6 +53,15 @@ impl TelaCustos {
             .unwrap_or_default()
     }
 
+    /// Os lançamentos digitados mais o custo das não conformidades (falha interna ou
+    /// externa), que entram no cálculo.
+    pub fn com_nc(s: &Sessao) -> Vec<Lancamento> {
+        let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
+        let mut v = Self::lancamentos(s);
+        v.extend(crate::nc::lancamentos(&crate::nc::lista(s), &postos));
+        v
+    }
+
     /// Remove um lançamento digitado. O resultado da rodada só muda ao rodar de novo.
     pub fn remover_lancamento(&mut self, s: &mut Sessao, id: &str) {
         if let Some(u) = s.unidade.as_mut() {
@@ -97,7 +106,7 @@ impl TelaCustos {
                 return;
             }
         };
-        let lanc = Self::lancamentos(s);
+        let lanc = Self::com_nc(s);
         let reps = self.replicacoes.max(1);
         s.avisar(tx("custos-calculando_os_custos"));
         self.trabalho
@@ -118,7 +127,7 @@ impl TelaCustos {
                 return;
             }
         };
-        let lanc = Self::lancamentos(s);
+        let lanc = Self::com_nc(s);
         let reps = self.replicacoes.max(1);
         s.avisar(tx("custos-comparando_os_dois_modelos"));
         self.trabalho_b
@@ -172,6 +181,10 @@ impl TelaCustos {
         // Lançamentos digitados.
         ui.separator();
         ui.strong(tx("custos-lancamentos_digitados"));
+        let n_nc = crate::nc::lancamentos(&crate::nc::lista(s), &[]).len();
+        if n_nc > 0 {
+            ui.weak(fx("custos-nc_entram", &[("n", vx(&n_nc))]));
+        }
         let lanc = Self::lancamentos(s);
         let mut tirar = None;
         if !lanc.is_empty() {

@@ -136,6 +136,14 @@ impl TelaOitoD {
         self.conflito = false;
     }
 
+    /// Abre um 8D que ainda não está na unidade (o que nasce de uma não conformidade): a
+    /// tela trata como mudança por gravar, e Gravar usa o id que ele já traz.
+    pub fn abrir_rascunho(&mut self, d: OitoD) {
+        self.base = None;
+        self.atual = Some(d);
+        self.conflito = false;
+    }
+
     /// Abre um 8D da lista para edição.
     pub fn abrir(&mut self, d: OitoD) {
         self.base = Some(d.clone());

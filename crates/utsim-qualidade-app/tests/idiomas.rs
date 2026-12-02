@@ -34,6 +34,7 @@ fn todas_as_telas_nas_cinco_linguas() {
             Tela::Planos,
             Tela::OitoD,
             Tela::Cep,
+            Tela::Nc,
             Tela::Inicial,
         ] {
             app.tela = t;
