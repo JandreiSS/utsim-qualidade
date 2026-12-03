@@ -720,3 +720,71 @@ eficacia-media = Media
 eficacia-com_sinal = Con señal
 eficacia-recalcular_limites = Hay señales después de la acción con los límites de antes: el proceso cambió. Tras confirmar la mejora, congele límites nuevos en el CEP.
 eficacia-conferido = Verificado el { $d }, con los límites congelados el { $l }.
+
+# Instrumentos
+app-instrumentos = Instrumentos
+instrumentos-titulo = Instrumentos de medición
+instrumentos-explicacao = La calibración y la validez del MSA de cada instrumento. Los estudios de MSA de Herramientas que indican el instrumento dan el último resultado; lo vencido sale en ámbar y enciende el panel.
+instrumentos-primeiro_passo = Ningún instrumento aún. Registre los instrumentos con la última calibración y el intervalo y, en los estudios de MSA de Herramientas, complete el instrumento y la fecha del estudio.
+instrumentos-codigo = Código
+instrumentos-codigo_dica = el mismo de los estudios de MSA
+instrumentos-descricao = Descripción
+instrumentos-posto = Puesto
+instrumentos-nenhum = (ninguno)
+instrumentos-calibrado_em = Calibrado el
+instrumentos-data_dica = AAAA-MM-DD
+instrumentos-calibrar_a_cada = Calibrar cada
+instrumentos-msa_vale_por = MSA vale por
+instrumentos-msa_vale_por_dica = Cuántos días vale un estudio de MSA del instrumento, a partir de la fecha del estudio
+instrumentos-dias = días
+instrumentos-novo_instrumento = Nuevo instrumento
+instrumentos-editar_instrumento = Editar instrumento
+instrumentos-gravar = Guardar
+instrumentos-cadastrar = Registrar
+instrumentos-cadastrar_dica = Lleva el instrumento del estudio de MSA al formulario, para indicar la calibración
+instrumentos-cancelar = Cancelar
+instrumentos-editar = Editar
+instrumentos-remover = Quitar
+instrumentos-calibrado_hoje = Calibrado hoy
+instrumentos-calibrado_hoje_dica = Registra la calibración con la fecha de hoy
+instrumentos-abrir_msa = Abrir el MSA
+instrumentos-abrir_msa_dica = Abre el último estudio de MSA del instrumento en Herramientas
+instrumentos-proxima_calibracao = Próxima calibración
+instrumentos-ultimo_msa = Último MSA
+instrumentos-resultado = Resultado
+instrumentos-msa_vale_ate = MSA vale hasta
+instrumentos-nao_cadastrado = no registrado
+instrumentos-sem_msa = sin MSA
+instrumentos-aprovado = aprobado
+instrumentos-condicional = condicional
+instrumentos-reprovado = rechazado
+instrumentos-sem_veredito = sin resultado
+instrumentos-vence_hoje = vence hoy
+instrumentos-sem_data = sin fecha
+instrumentos-informe_o_codigo = Indique el código del instrumento.
+instrumentos-codigo_repetido = Ya hay un instrumento con el código { $c }.
+instrumentos-gravado = Instrumento guardado.
+instrumentos-calibracao_registrada = Calibración de hoy registrada.
+instrumentos-removido = Instrumento quitado.
+instrumentos-instrumentos = Instrumentos
+instrumentos-calibracao_vencida = Calibración vencida
+instrumentos-msa_vencido_ou_reprovado = MSA vencido o rechazado
+instrumentos-vencem_em_30_dias = Vencen en 30 días
+painel-instrumentos_vencidos = Instrumentos vencidos
+painel-nenhum_instrumento = Ningún instrumento registrado
+instrumentos-vencido_ha = { $n ->
+    [one] vencido hace 1 día
+   *[other] vencido hace { $n } días
+}
+instrumentos-vence_em = { $n ->
+    [one] vence mañana
+   *[other] vence en { $n } días
+}
+painel-instrumentos_a_vencer = { $n ->
+    [one] 1 vence en 30 días
+   *[other] { $n } vencen en 30 días
+}
+painel-instrumentos_de = { $n ->
+    [one] de 1 instrumento
+   *[other] de { $n } instrumentos
+}

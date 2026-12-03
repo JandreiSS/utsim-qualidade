@@ -30,6 +30,7 @@ pub enum Tela {
     Cep,
     Nc,
     Acoes,
+    Instrumentos,
 }
 
 pub struct App {
@@ -46,6 +47,7 @@ pub struct App {
     pub cep: TelaCep,
     pub nc: crate::nc::TelaNc,
     pub acoes: crate::acoes::TelaAcoes,
+    pub instrumentos: crate::instrumentos::TelaInstrumentos,
     /// A NC que abriu um 8D ainda não gravado: quando o 8D aparece na unidade, a NC passa a
     /// apontar para ele.
     nc_ligar: Option<(String, String)>,
@@ -96,6 +98,7 @@ impl App {
             cep: TelaCep::novo(),
             nc: crate::nc::TelaNc::default(),
             acoes: crate::acoes::TelaAcoes::default(),
+            instrumentos: crate::instrumentos::TelaInstrumentos::default(),
             nc_ligar: None,
         }
     }
@@ -323,6 +326,7 @@ impl App {
         }
         let mut pedido_nc = None;
         let mut ir_acao = None;
+        let mut ir_instrumento = None;
         egui::CentralPanel::default().show(ui, |ui| {
             if self.tela == Tela::Ferramentas {
                 // A tela tem as próprias barras de rolagem (lista e ferramenta).
@@ -349,6 +353,9 @@ impl App {
                 Tela::Cep => self.cep.ui(ui, &mut self.sessao),
                 Tela::Nc => pedido_nc = self.nc.ui(ui, &mut self.sessao, &self.projeto),
                 Tela::Acoes => ir_acao = self.acoes.ui(ui, &mut self.sessao),
+                Tela::Instrumentos => {
+                    ir_instrumento = self.instrumentos.ui(ui, &mut self.sessao);
+                }
             });
         });
         if let Some(p) = pedido_nc {
@@ -360,6 +367,12 @@ impl App {
             }
             Some(crate::acoes::Ir::Nc(id)) => self.editar_nc(&id),
             None => {}
+        }
+        if let Some(crate::instrumentos::Ir::Estudo { estudo, aplicacao }) = ir_instrumento {
+            self.ferramentas.sincronizar(&self.sessao);
+            self.ferramentas.abrir_estudo(&mut self.sessao, &estudo);
+            self.ferramentas.escolher_aplicacao(&aplicacao);
+            self.tela = Tela::Ferramentas;
         }
         // Medições lançadas pelo plano de controle: a fase II e os cartões vão para o CEP.
         if let Some(r) = self.planos.coleta.novo.take() {
@@ -424,7 +437,10 @@ impl App {
             },
             Grupo {
                 titulo: Some(tx("app-grupo_unidade")),
-                itens: vec![it(Tela::Postos, tx("app-postos"))],
+                itens: vec![
+                    it(Tela::Postos, tx("app-postos")),
+                    it(Tela::Instrumentos, tx("app-instrumentos")),
+                ],
             },
         ];
         let linhas = utsim_posto_ui::linhas_da_barra(&self.sessao, &self.modelo);

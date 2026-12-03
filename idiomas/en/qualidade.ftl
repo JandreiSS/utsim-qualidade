@@ -720,3 +720,71 @@ eficacia-media = Mean
 eficacia-com_sinal = With signal
 eficacia-recalcular_limites = There are signals after the action with the old limits: the process changed. After confirming the improvement, freeze new limits in SPC.
 eficacia-conferido = Checked on { $d }, with the limits frozen on { $l }.
+
+# Instrumentos
+app-instrumentos = Instruments
+instrumentos-titulo = Measuring instruments
+instrumentos-explicacao = The calibration and the MSA validity of each instrument. The MSA studies in Tools that name the instrument give the latest result; what is overdue shows in amber and lights up the dashboard.
+instrumentos-primeiro_passo = No instruments yet. Register the instruments with the last calibration and the interval and, in the MSA studies in Tools, fill in the instrument and the study date.
+instrumentos-codigo = Code
+instrumentos-codigo_dica = the same as in the MSA studies
+instrumentos-descricao = Description
+instrumentos-posto = Work station
+instrumentos-nenhum = (none)
+instrumentos-calibrado_em = Calibrated on
+instrumentos-data_dica = YYYY-MM-DD
+instrumentos-calibrar_a_cada = Calibrate every
+instrumentos-msa_vale_por = MSA valid for
+instrumentos-msa_vale_por_dica = How many days an MSA study of the instrument is valid, counted from the study date
+instrumentos-dias = days
+instrumentos-novo_instrumento = New instrument
+instrumentos-editar_instrumento = Edit instrument
+instrumentos-gravar = Save
+instrumentos-cadastrar = Register
+instrumentos-cadastrar_dica = Brings the instrument of the MSA study to the form, to enter the calibration
+instrumentos-cancelar = Cancel
+instrumentos-editar = Edit
+instrumentos-remover = Remove
+instrumentos-calibrado_hoje = Calibrated today
+instrumentos-calibrado_hoje_dica = Records the calibration with today’s date
+instrumentos-abrir_msa = Open the MSA
+instrumentos-abrir_msa_dica = Opens the latest MSA study of the instrument in Tools
+instrumentos-proxima_calibracao = Next calibration
+instrumentos-ultimo_msa = Latest MSA
+instrumentos-resultado = Result
+instrumentos-msa_vale_ate = MSA valid until
+instrumentos-nao_cadastrado = not registered
+instrumentos-sem_msa = no MSA
+instrumentos-aprovado = acceptable
+instrumentos-condicional = conditional
+instrumentos-reprovado = rejected
+instrumentos-sem_veredito = no result
+instrumentos-vence_hoje = due today
+instrumentos-sem_data = no date
+instrumentos-informe_o_codigo = Enter the instrument code.
+instrumentos-codigo_repetido = There is already an instrument with code { $c }.
+instrumentos-gravado = Instrument saved.
+instrumentos-calibracao_registrada = Today’s calibration recorded.
+instrumentos-removido = Instrument removed.
+instrumentos-instrumentos = Instruments
+instrumentos-calibracao_vencida = Calibration overdue
+instrumentos-msa_vencido_ou_reprovado = MSA overdue or rejected
+instrumentos-vencem_em_30_dias = Due in 30 days
+painel-instrumentos_vencidos = Overdue instruments
+painel-nenhum_instrumento = No instruments registered
+instrumentos-vencido_ha = { $n ->
+    [one] 1 day overdue
+   *[other] { $n } days overdue
+}
+instrumentos-vence_em = { $n ->
+    [one] due tomorrow
+   *[other] due in { $n } days
+}
+painel-instrumentos_a_vencer = { $n ->
+    [one] 1 due in 30 days
+   *[other] { $n } due in 30 days
+}
+painel-instrumentos_de = { $n ->
+    [one] of 1 instrument
+   *[other] of { $n } instruments
+}

@@ -6,6 +6,7 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 ## [Não lançado]
 
 ### Adicionado
+- Validade do MSA e da calibração: a tela nova Instrumentos (grupo Unidade) cadastra cada instrumento com a última calibração, o intervalo e a validade do MSA, e liga os estudos de MSA das Ferramentas pelo instrumento que cada um diz (família 0.21.0). Por instrumento, a próxima calibração, o último MSA com o resultado (aprovado, condicional ou reprovado) e até quando vale, com o vencido em âmbar; "Calibrado hoje" e "Abrir o MSA". O painel do Início ganhou o cartão "Instrumentos vencidos".
 - Eficácia do 8D pelo CEP: na D6, "Verificar com o CEP" compara a característica de uma ação antes e depois da data em que ela passou a valer, com as medições lançadas pelo plano de controle e os mesmos limites congelados (subgrupos, média, subgrupos com sinal e Cpk contra a especificação do plano). O resultado preenche a verificação e marca a melhora confirmada quando o Cpk sobe e chega a 1,33 (sem especificação, quando cai a fração com sinal). A comparação fica gravada no 8D (família 0.20.0).
 - Ações em aberto: uma tela nova lista o que falta fazer nos 8D abertos (contenção, corretivas e preventivas) e nas NC abertas (decidir a disposição, cumprir e encerrar), pelo prazo, com a situação de cada uma, a atrasada em âmbar, filtros por responsável, tipo e só as atrasadas, "Feita" (grava no 8D ou encerra a NC) e "Abrir". A NC ganhou responsável e prazo, o 8D ganhou as ações preventivas na D7 (família 0.19.0), e o painel do Início ganhou o cartão "Ações vencidas".
 - Pareto das NC por período: a tela Não conformidades escolhe o período (esta semana, este mês, mês passado, tudo ou um intervalo de datas), agrupa por defeito, posto, nó ou origem e soma peças ou custo, com % e % acumulado de cada grupo. "Exportar HTML e PDF" grava `relatorios/pareto_nc.html` e `.pdf` na unidade, com os números do período, o gráfico de Pareto e a tabela.
@@ -19,7 +20,7 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 - O painel e a tela Não conformidades mostravam "-0,00" de custo quando não havia nenhum custo lançado.
 
 ### Alterado
-- Usa a família pela tag v0.20.0 (era a v0.18.0).
+- Usa a família pela tag v0.21.0 (era a v0.18.0).
 - Ferramentas e Postos com o cabeçalho comum (título e uma linha sobre o que a tela faz), o mesmo das outras telas, que agora vem da família (`utsim_ui_tema::cabecalho`, família 0.17.0).
 - Sem as mensagens "Abra uma unidade na tela inicial": o app sempre tem a unidade em branco da abertura, e se ela faltar as telas voltam ao Início, que oferece abrir ou criar uma.
 - Acabamento das telas: Simulação de qualidade, Custo da qualidade, CEP, Planos, Não conformidades e 8D começam com o mesmo cabeçalho (título, selo "Simulado" quando os dados são do modelo e uma linha sobre o que a tela faz), e a tela ainda vazia mostra o "Primeiro passo". Na barra lateral, o Modelo fica no grupo Projeto e os Postos descem para o grupo Unidade, no fim.

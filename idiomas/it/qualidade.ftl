@@ -723,3 +723,71 @@ eficacia-media = Media
 eficacia-com_sinal = Con segnale
 eficacia-recalcular_limites = Ci sono segnali dopo l’azione con i limiti di prima: il processo è cambiato. Dopo aver confermato il miglioramento, congelate nuovi limiti in SPC.
 eficacia-conferido = Verificato il { $d }, con i limiti congelati il { $l }.
+
+# Instrumentos
+app-instrumentos = Strumenti
+instrumentos-titulo = Strumenti di misura
+instrumentos-explicacao = La taratura e la validità dell’MSA di ogni strumento. Gli studi MSA degli Strumenti di analisi che indicano lo strumento danno l’ultimo risultato; ciò che è scaduto appare in ambra e accende il cruscotto.
+instrumentos-primeiro_passo = Nessuno strumento per ora. Registrate gli strumenti con l’ultima taratura e l’intervallo e, negli studi MSA, indicate lo strumento e la data dello studio.
+instrumentos-codigo = Codice
+instrumentos-codigo_dica = lo stesso degli studi MSA
+instrumentos-descricao = Descrizione
+instrumentos-posto = Postazione
+instrumentos-nenhum = (nessuno)
+instrumentos-calibrado_em = Tarato il
+instrumentos-data_dica = AAAA-MM-GG
+instrumentos-calibrar_a_cada = Tarare ogni
+instrumentos-msa_vale_por = MSA valido per
+instrumentos-msa_vale_por_dica = Per quanti giorni vale uno studio MSA dello strumento, dalla data dello studio
+instrumentos-dias = giorni
+instrumentos-novo_instrumento = Nuovo strumento
+instrumentos-editar_instrumento = Modifica strumento
+instrumentos-gravar = Salva
+instrumentos-cadastrar = Registra
+instrumentos-cadastrar_dica = Porta lo strumento dello studio MSA nel modulo, per indicare la taratura
+instrumentos-cancelar = Annulla
+instrumentos-editar = Modifica
+instrumentos-remover = Rimuovi
+instrumentos-calibrado_hoje = Tarato oggi
+instrumentos-calibrado_hoje_dica = Registra la taratura con la data di oggi
+instrumentos-abrir_msa = Apri l’MSA
+instrumentos-abrir_msa_dica = Apre l’ultimo studio MSA dello strumento
+instrumentos-proxima_calibracao = Prossima taratura
+instrumentos-ultimo_msa = Ultimo MSA
+instrumentos-resultado = Risultato
+instrumentos-msa_vale_ate = MSA valido fino al
+instrumentos-nao_cadastrado = non registrato
+instrumentos-sem_msa = senza MSA
+instrumentos-aprovado = accettabile
+instrumentos-condicional = condizionato
+instrumentos-reprovado = respinto
+instrumentos-sem_veredito = senza risultato
+instrumentos-vence_hoje = scade oggi
+instrumentos-sem_data = senza data
+instrumentos-informe_o_codigo = Indicate il codice dello strumento.
+instrumentos-codigo_repetido = Esiste già uno strumento con il codice { $c }.
+instrumentos-gravado = Strumento salvato.
+instrumentos-calibracao_registrada = Taratura di oggi registrata.
+instrumentos-removido = Strumento rimosso.
+instrumentos-instrumentos = Strumenti
+instrumentos-calibracao_vencida = Taratura scaduta
+instrumentos-msa_vencido_ou_reprovado = MSA scaduto o respinto
+instrumentos-vencem_em_30_dias = Scadono entro 30 giorni
+painel-instrumentos_vencidos = Strumenti scaduti
+painel-nenhum_instrumento = Nessuno strumento registrato
+instrumentos-vencido_ha = { $n ->
+    [one] scaduto da 1 giorno
+   *[other] scaduto da { $n } giorni
+}
+instrumentos-vence_em = { $n ->
+    [one] scade domani
+   *[other] scade tra { $n } giorni
+}
+painel-instrumentos_a_vencer = { $n ->
+    [one] 1 scade entro 30 giorni
+   *[other] { $n } scadono entro 30 giorni
+}
+painel-instrumentos_de = { $n ->
+    [one] su 1 strumento
+   *[other] su { $n } strumenti
+}

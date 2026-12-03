@@ -723,3 +723,71 @@ eficacia-media = Moyenne
 eficacia-com_sinal = Avec signal
 eficacia-recalcular_limites = Il y a des signaux après l’action avec les anciennes limites : le processus a changé. Après avoir confirmé l’amélioration, figez de nouvelles limites dans la MSP.
 eficacia-conferido = Vérifié le { $d }, avec les limites figées le { $l }.
+
+# Instrumentos
+app-instrumentos = Instruments
+instrumentos-titulo = Instruments de mesure
+instrumentos-explicacao = L’étalonnage et la validité du MSA de chaque instrument. Les études MSA des Outils qui indiquent l’instrument donnent le dernier résultat ; ce qui est échu apparaît en ambre et allume le tableau de bord.
+instrumentos-primeiro_passo = Aucun instrument pour l’instant. Enregistrez les instruments avec le dernier étalonnage et l’intervalle et, dans les études MSA des Outils, indiquez l’instrument et la date de l’étude.
+instrumentos-codigo = Code
+instrumentos-codigo_dica = le même que dans les études MSA
+instrumentos-descricao = Description
+instrumentos-posto = Poste
+instrumentos-nenhum = (aucun)
+instrumentos-calibrado_em = Étalonné le
+instrumentos-data_dica = AAAA-MM-JJ
+instrumentos-calibrar_a_cada = Étalonner tous les
+instrumentos-msa_vale_por = MSA valable
+instrumentos-msa_vale_por_dica = Combien de jours une étude MSA de l’instrument est valable, à partir de la date de l’étude
+instrumentos-dias = jours
+instrumentos-novo_instrumento = Nouvel instrument
+instrumentos-editar_instrumento = Modifier l’instrument
+instrumentos-gravar = Enregistrer
+instrumentos-cadastrar = Enregistrer
+instrumentos-cadastrar_dica = Amène l’instrument de l’étude MSA dans le formulaire, pour indiquer l’étalonnage
+instrumentos-cancelar = Annuler
+instrumentos-editar = Modifier
+instrumentos-remover = Supprimer
+instrumentos-calibrado_hoje = Étalonné aujourd’hui
+instrumentos-calibrado_hoje_dica = Enregistre l’étalonnage à la date d’aujourd’hui
+instrumentos-abrir_msa = Ouvrir le MSA
+instrumentos-abrir_msa_dica = Ouvre la dernière étude MSA de l’instrument dans les Outils
+instrumentos-proxima_calibracao = Prochain étalonnage
+instrumentos-ultimo_msa = Dernier MSA
+instrumentos-resultado = Résultat
+instrumentos-msa_vale_ate = MSA valable jusqu’au
+instrumentos-nao_cadastrado = non enregistré
+instrumentos-sem_msa = sans MSA
+instrumentos-aprovado = acceptable
+instrumentos-condicional = conditionnel
+instrumentos-reprovado = refusé
+instrumentos-sem_veredito = sans résultat
+instrumentos-vence_hoje = échéance aujourd’hui
+instrumentos-sem_data = sans date
+instrumentos-informe_o_codigo = Indiquez le code de l’instrument.
+instrumentos-codigo_repetido = Il existe déjà un instrument avec le code { $c }.
+instrumentos-gravado = Instrument enregistré.
+instrumentos-calibracao_registrada = Étalonnage d’aujourd’hui enregistré.
+instrumentos-removido = Instrument supprimé.
+instrumentos-instrumentos = Instruments
+instrumentos-calibracao_vencida = Étalonnage échu
+instrumentos-msa_vencido_ou_reprovado = MSA échu ou refusé
+instrumentos-vencem_em_30_dias = Échéance sous 30 jours
+painel-instrumentos_vencidos = Instruments échus
+painel-nenhum_instrumento = Aucun instrument enregistré
+instrumentos-vencido_ha = { $n ->
+    [one] échu depuis 1 jour
+   *[other] échu depuis { $n } jours
+}
+instrumentos-vence_em = { $n ->
+    [one] échéance demain
+   *[other] échéance dans { $n } jours
+}
+painel-instrumentos_a_vencer = { $n ->
+    [one] 1 échu sous 30 jours
+   *[other] { $n } échus sous 30 jours
+}
+painel-instrumentos_de = { $n ->
+    [one] sur 1 instrument
+   *[other] sur { $n } instruments
+}

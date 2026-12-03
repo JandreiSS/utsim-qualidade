@@ -97,6 +97,23 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
         alerta: vencidas > 0,
     });
 
+    // Instrumentos: calibração ou MSA vencido, ou MSA reprovado.
+    let instrumentos = crate::instrumentos::da_unidade(s);
+    let (vencidos, a_vencer) = crate::instrumentos::contagem(&instrumentos, &hoje);
+    v.push(Indicador {
+        tela: Tela::Instrumentos,
+        titulo: tx("painel-instrumentos_vencidos"),
+        valor: vencidos.to_string(),
+        detalhe: if instrumentos.is_empty() {
+            tx("painel-nenhum_instrumento").to_string()
+        } else if a_vencer > 0 {
+            fx("painel-instrumentos_a_vencer", &[("n", vx(&a_vencer))])
+        } else {
+            fx("painel-instrumentos_de", &[("n", vx(&instrumentos.len()))])
+        },
+        alerta: vencidos > 0,
+    });
+
     // CEP.
     let congelados = crate::cep::TelaCep::congelados(s).len();
     let sinais = app.cep.cartoes.iter().filter(|c| !c.tratado).count();

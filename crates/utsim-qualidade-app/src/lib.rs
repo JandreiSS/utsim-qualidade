@@ -9,6 +9,7 @@ pub mod comum;
 pub mod custos;
 pub mod eficacia;
 pub mod gemeo;
+pub mod instrumentos;
 pub mod modelo;
 pub mod nc;
 pub mod no;
