@@ -83,7 +83,7 @@ A tela Não conformidades é o registro do que saiu fora do especificado. Cada n
 
 No alto ficam as NC abertas, as peças, o custo total e as que ainda não têm disposição (em âmbar). "Registrar" grava a NC, e "Editar" numa linha traz a NC de volta ao formulário para corrigir. Uma NC só encerra com a disposição decidida, e "Reabrir" volta atrás. Remover pede confirmação, e Desfazer vale para tudo.
 
-Abaixo do registro, o Pareto das peças não conformes agrupa por defeito, por posto ou por origem e diz quanto o maior grupo representa.
+Abaixo do registro, o Pareto das NC mostra onde agir primeiro. Escolha o período (esta semana, este mês, o mês passado, todo o histórico ou um intervalo de datas), o agrupamento (por defeito, por posto, por nó ou por origem) e o que somar (peças ou custo). Ao lado do gráfico, a tabela dá o valor, a % e a % acumulada de cada grupo, com os grupos até 80 % em destaque, e a linha de baixo diz quanto o maior grupo representa. "Exportar HTML e PDF" grava `relatorios/pareto_nc.html` e `relatorios/pareto_nc.pdf` na unidade, com as NC, as peças e o custo do período, o gráfico com a curva acumulada e a tabela, para levar à reunião da semana ou do mês.
 
 "Abrir 8D" começa um 8D com o problema já descrito: o defeito, onde, quando e quantas peças. Quando o 8D é gravado, a NC passa a apontar para ele, e o botão vira "Ver 8D". O custo das NC entra no Custo da qualidade na próxima vez que você rodar: a reclamação do cliente como falha externa e o resto como falha interna.
 

@@ -11,6 +11,7 @@ use std::collections::BTreeMap;
 use eframe::egui;
 use egui_plot::{Bar, BarChart, Plot};
 use serde::{Deserialize, Serialize};
+use utsim_ferramentas::relatorios::{Chart, ChartKind, Document, Kpi, Tone};
 use utsim_posto::Posto;
 use utsim_posto_ui::{Sessao, util};
 use utsim_qualidade_core::custos::{Categoria, Lancamento};
@@ -174,27 +175,137 @@ pub enum Por {
     #[default]
     Defeito,
     Posto,
+    /// O nó do modelo.
+    No,
     Origem,
+}
+
+/// O que o Pareto soma.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Medida {
+    #[default]
+    Pecas,
+    Custo,
+}
+
+/// O período do Pareto, pelo calendário (a reunião da semana, o fechamento do mês).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Periodo {
+    #[default]
+    Tudo,
+    /// De segunda-feira até hoje.
+    Semana,
+    /// Do dia 1 até hoje.
+    Mes,
+    /// O mês anterior inteiro.
+    MesPassado,
+    /// As datas escolhidas (`de` e `ate`, qualquer uma vazia fica aberta).
+    Intervalo,
+}
+
+/// Dias desde 1970-01-01 de uma data `AAAA-MM-DD` (calendário civil).
+pub fn dias_de_data(d: &str) -> Option<i64> {
+    let mut p = d.trim().splitn(3, '-');
+    let y: i64 = p.next()?.parse().ok()?;
+    let m: i64 = p.next()?.parse().ok()?;
+    let dd: i64 = p.next()?.parse().ok()?;
+    if !(1..=12).contains(&m) || !(1..=31).contains(&dd) {
+        return None;
+    }
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y.rem_euclid(400);
+    let mp = if m > 2 { m - 3 } else { m + 9 };
+    let doy = (153 * mp + 2) / 5 + dd - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    Some(era * 146_097 + doe - 719_468)
+}
+
+/// O começo e o fim do período (inclusivos, `AAAA-MM-DD`; vazio é aberto), contados a
+/// partir de `hoje`.
+pub fn limites_do_periodo(p: Periodo, hoje: &str, de: &str, ate: &str) -> (String, String) {
+    let dia = dias_de_data(hoje);
+    match (p, dia) {
+        (Periodo::Tudo, _) | (_, None) if p != Periodo::Intervalo => (String::new(), String::new()),
+        (Periodo::Semana, Some(d)) => {
+            // 1970-01-01 foi quinta-feira: segunda-feira é (d + 3) mod 7 = 0.
+            let segunda = d - (d + 3).rem_euclid(7);
+            (util::data_de_dias(segunda), hoje.to_string())
+        }
+        (Periodo::Mes, Some(_)) => (format!("{}-01", &hoje[..7]), hoje.to_string()),
+        (Periodo::MesPassado, Some(_)) => {
+            let primeiro = dias_de_data(&format!("{}-01", &hoje[..7])).unwrap_or(0);
+            let fim = util::data_de_dias(primeiro - 1);
+            (format!("{}-01", &fim[..7]), fim)
+        }
+        _ => (de.trim().to_string(), ate.trim().to_string()),
+    }
+}
+
+/// As NC com data dentro de `[de, ate]` (vazio: aberto).
+pub fn no_periodo(ncs: &[NaoConformidade], de: &str, ate: &str) -> Vec<NaoConformidade> {
+    ncs.iter()
+        .filter(|n| {
+            (de.is_empty() || n.data.as_str() >= de) && (ate.is_empty() || n.data.as_str() <= ate)
+        })
+        .cloned()
+        .collect()
 }
 
 /// O Pareto das peças não conformes: a soma das quantidades por grupo, da maior para a
 /// menor (empate pelo nome).
 pub fn pareto(ncs: &[NaoConformidade], por: Por, postos: &[Posto]) -> Vec<(String, f64)> {
+    pareto_de(ncs, por, Medida::Pecas, postos)
+}
+
+/// O Pareto das NC pela medida escolhida (peças ou custo).
+pub fn pareto_de(
+    ncs: &[NaoConformidade],
+    por: Por,
+    medida: Medida,
+    postos: &[Posto],
+) -> Vec<(String, f64)> {
     let mut soma: BTreeMap<String, f64> = BTreeMap::new();
     for n in ncs {
         let chave = match por {
             Por::Defeito => n.defeito.trim().to_string(),
             Por::Posto => {
-                let o = n.onde(postos);
+                let o = nome_do_posto(postos, &n.posto);
                 if o.is_empty() { "?".into() } else { o }
+            }
+            Por::No => {
+                if n.objeto.trim().is_empty() {
+                    "?".into()
+                } else {
+                    n.objeto.trim().to_string()
+                }
             }
             Por::Origem => n.origem.nome().to_string(),
         };
-        *soma.entry(chave).or_default() += f64::from(n.quantidade);
+        let v = match medida {
+            Medida::Pecas => f64::from(n.quantidade),
+            Medida::Custo if n.custo.is_finite() => n.custo,
+            Medida::Custo => 0.0,
+        };
+        *soma.entry(chave).or_default() += v;
     }
     let mut v: Vec<(String, f64)> = soma.into_iter().collect();
     v.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
     v
+}
+
+/// O percentual de cada grupo e o acumulado, na ordem do Pareto.
+pub fn acumulado(dados: &[(String, f64)]) -> Vec<(f64, f64)> {
+    let total: f64 = dados.iter().map(|(_, v)| v).sum();
+    let mut acc = 0.0;
+    dados
+        .iter()
+        .map(|(_, v)| {
+            let pct = if total > 0.0 { 100.0 * v / total } else { 0.0 };
+            acc += pct;
+            (pct, acc)
+        })
+        .collect()
 }
 
 /// O custo das NC como lançamentos do Custo da qualidade: a reclamação do cliente é falha
@@ -263,6 +374,11 @@ pub struct TelaNc {
     pub nova: NaoConformidade,
     pub por: Por,
     pub so_abertas: bool,
+    /// O Pareto: o que soma, o período e as datas do intervalo.
+    pub medida: Medida,
+    pub periodo: Periodo,
+    pub de: String,
+    pub ate: String,
 }
 
 impl Default for TelaNc {
@@ -275,6 +391,10 @@ impl Default for TelaNc {
             },
             por: Por::Defeito,
             so_abertas: false,
+            medida: Medida::Pecas,
+            periodo: Periodo::Tudo,
+            de: String::new(),
+            ate: String::new(),
         }
     }
 }
@@ -365,7 +485,7 @@ impl TelaNc {
         }
         let pedido = self.tabela(ui, s, &todas, &postos, &oito_ds);
         ui.add_space(8.0);
-        self.grafico(ui, &todas, &postos);
+        self.grafico(ui, s, &todas, &postos);
         pedido
     }
 
@@ -654,15 +774,184 @@ impl TelaNc {
         pedido
     }
 
-    fn grafico(&mut self, ui: &mut egui::Ui, todas: &[NaoConformidade], postos: &[Posto]) {
-        ui.horizontal(|ui| {
-            ui.strong(tx("nc-pareto_das_pecas"));
-            ui.selectable_value(&mut self.por, Por::Defeito, tx("nc-por_defeito"));
-            ui.selectable_value(&mut self.por, Por::Posto, tx("nc-por_posto"));
-            ui.selectable_value(&mut self.por, Por::Origem, tx("nc-por_origem"));
+    /// O período escolhido, em datas (vazio: aberto).
+    pub fn intervalo(&self, hoje: &str) -> (String, String) {
+        limites_do_periodo(self.periodo, hoje, &self.de, &self.ate)
+    }
+
+    /// O Pareto do período como documento (gráfico de Pareto, tabela e totais), para o
+    /// relatório da reunião.
+    pub fn documento(
+        &self,
+        todas: &[NaoConformidade],
+        postos: &[Posto],
+        unidade: &str,
+        hoje: &str,
+    ) -> Document {
+        let (de, ate) = self.intervalo(hoje);
+        let ncs = no_periodo(todas, &de, &ate);
+        let dados = pareto_de(&ncs, self.por, self.medida, postos);
+        let acc = acumulado(&dados);
+        let medida = nome_medida(self.medida);
+        let mut doc = Document {
+            title: fx("nc-pareto_titulo", &[("por", vx(&nome_por(self.por)))]),
+            subtitle: fx(
+                "nc-pareto_subtitulo",
+                &[("u", vx(&unidade)), ("p", vx(&texto_periodo(&de, &ate)))],
+            ),
+            app: crate::TITULO.into(),
+            ..Document::default()
+        };
+        let pecas: u32 = ncs.iter().map(|n| n.quantidade).sum();
+        let custo: f64 = ncs.iter().map(|n| n.custo).filter(|c| c.is_finite()).sum();
+        doc.kpis(vec![
+            Kpi {
+                label: tx("nc-ncs_no_periodo").into(),
+                value: ncs.len().to_string(),
+                note: String::new(),
+            },
+            Kpi {
+                label: tx("nc-pecas").into(),
+                value: pecas.to_string(),
+                note: String::new(),
+            },
+            Kpi {
+                label: tx("nc-custo_total").into(),
+                value: dinheiro(custo),
+                note: String::new(),
+            },
+        ]);
+        if dados.is_empty() {
+            doc.callout(
+                Tone::Info,
+                tx("nc-pareto_vazio_titulo"),
+                tx("nc-nenhuma_nc_no_periodo"),
+            );
+            return doc;
+        }
+        doc.chart(Chart {
+            title: format!("{medida} {}", nome_por(self.por)),
+            labels: dados.iter().map(|(n, _)| n.clone()).collect(),
+            series: vec![(medida.to_string(), dados.iter().map(|(_, v)| *v).collect())],
+            kind: ChartKind::Pareto,
+            ..Chart::default()
         });
-        let dados = pareto(todas, self.por, postos);
-        let total: f64 = dados.iter().map(|(_, v)| v).sum();
+        let linhas: Vec<Vec<String>> = dados
+            .iter()
+            .zip(&acc)
+            .map(|((n, v), (p, a))| {
+                vec![n.clone(), valor_medida(self.medida, *v), pct(*p), pct(*a)]
+            })
+            .collect();
+        doc.table(
+            nome_grupo(self.por),
+            &[
+                nome_grupo(self.por),
+                medida,
+                tx("nc-pct"),
+                tx("nc-pct_acumulado"),
+            ],
+            linhas,
+            &[3.0, 1.4, 1.0, 1.2],
+        );
+        doc
+    }
+
+    /// Grava o Pareto do período em HTML e PDF nos relatórios da unidade.
+    pub fn exportar(&self, s: &mut Sessao, todas: &[NaoConformidade], postos: &[Posto]) -> bool {
+        let Some(u) = s.unidade.as_ref() else {
+            return false;
+        };
+        let hoje = util::hoje();
+        let doc = self.documento(todas, postos, &u.manifesto.nome, &hoje);
+        let id = crate::identidade();
+        let t = utsim_estudo::relatorio::modelo_do_app(&id);
+        let emitido = format!("{}, {}", u.autor(), utsim_estudo::hoje());
+        let pdf = utsim_estudo::relatorio::pdf(&doc, &t, &emitido);
+        let html = utsim_estudo::relatorio::html(&doc, &t, &emitido);
+        let r = u
+            .gravar_relatorio("pareto_nc.pdf", &pdf)
+            .and_then(|_| u.gravar_relatorio("pareto_nc.html", html.as_bytes()));
+        match r {
+            Ok(p) => {
+                let pasta = p
+                    .parent()
+                    .map(|d| d.display().to_string())
+                    .unwrap_or_default();
+                s.avisar(fx("nc-pareto_gravado_em", &[("p", vx(&pasta))]));
+                true
+            }
+            Err(e) => {
+                s.falhar(e.to_string());
+                false
+            }
+        }
+    }
+
+    fn grafico(
+        &mut self,
+        ui: &mut egui::Ui,
+        s: &mut Sessao,
+        todas: &[NaoConformidade],
+        postos: &[Posto],
+    ) {
+        ui.horizontal_wrapped(|ui| {
+            ui.strong(tx("nc-pareto_das_nc"));
+            ui.label(tx("nc-periodo"));
+            for (p, nome) in [
+                (Periodo::Semana, tx("nc-esta_semana")),
+                (Periodo::Mes, tx("nc-este_mes")),
+                (Periodo::MesPassado, tx("nc-mes_passado")),
+                (Periodo::Tudo, tx("nc-tudo")),
+                (Periodo::Intervalo, tx("nc-intervalo")),
+            ] {
+                ui.selectable_value(&mut self.periodo, p, nome);
+            }
+            if self.periodo == Periodo::Intervalo {
+                ui.label(tx("nc-de"));
+                util::campo_data(ui, &mut self.de, None, 100.0);
+                ui.label(tx("nc-ate"));
+                let de = self.de.clone();
+                util::campo_data(ui, &mut self.ate, Some(&de), 100.0);
+            }
+        });
+        ui.horizontal_wrapped(|ui| {
+            ui.label(tx("nc-agrupar_por"));
+            for por in [Por::Defeito, Por::Posto, Por::No, Por::Origem] {
+                ui.selectable_value(&mut self.por, por, nome_por(por));
+            }
+            ui.separator();
+            ui.label(tx("nc-somar"));
+            ui.selectable_value(&mut self.medida, Medida::Pecas, nome_medida(Medida::Pecas));
+            ui.selectable_value(&mut self.medida, Medida::Custo, nome_medida(Medida::Custo));
+            ui.separator();
+            if ui
+                .button(tx("nc-exportar_pareto"))
+                .on_hover_text(tx("nc-exportar_pareto_dica"))
+                .clicked()
+            {
+                self.exportar(s, todas, postos);
+            }
+        });
+        let (de, ate) = self.intervalo(&util::hoje());
+        let ncs = no_periodo(todas, &de, &ate);
+        let pecas: u32 = ncs.iter().map(|n| n.quantidade).sum();
+        let custo: f64 = ncs.iter().map(|n| n.custo).filter(|c| c.is_finite()).sum();
+        ui.weak(fx(
+            "nc-resumo_do_periodo",
+            &[
+                ("p", vx(&texto_periodo(&de, &ate))),
+                ("n", vx(&ncs.len())),
+                ("pecas", vx(&pecas)),
+                ("custo", vx(&dinheiro(custo))),
+            ],
+        ));
+        let dados = pareto_de(&ncs, self.por, self.medida, postos);
+        if dados.is_empty() {
+            ui.weak(tx("nc-nenhuma_nc_no_periodo"));
+            return;
+        }
+        let acc = acumulado(&dados);
         let nomes: Vec<String> = dados.iter().map(|(n, _)| n.clone()).collect();
         let barras: Vec<Bar> = dados
             .iter()
@@ -670,34 +959,106 @@ impl TelaNc {
             .map(|(i, (n, v))| Bar::new(i as f64, *v).width(0.7).name(n))
             .collect();
         let n = nomes.len();
-        Plot::new("nc_pareto")
-            .height(200.0)
-            .allow_scroll(false)
-            .allow_zoom(false)
-            .allow_drag(false)
-            .include_y(0.0)
-            .x_axis_formatter(move |marca, _| {
-                let k = marca.value.round();
-                if (marca.value - k).abs() < 1e-6 && k >= 0.0 && (k as usize) < n {
-                    nomes[k as usize].clone()
-                } else {
-                    String::new()
-                }
-            })
-            .show(ui, |p| {
-                p.bar_chart(BarChart::new(tx("nc-pecas"), barras));
-            });
-        if let Some((primeiro, v)) = dados.first()
-            && total > 0.0
-        {
+        let medida = self.medida;
+        ui.horizontal_top(|ui| {
+            ui.allocate_ui(
+                egui::vec2((ui.available_width() * 0.6).max(320.0), 220.0),
+                |ui| {
+                    Plot::new("nc_pareto")
+                        .height(210.0)
+                        .allow_scroll(false)
+                        .allow_zoom(false)
+                        .allow_drag(false)
+                        .include_y(0.0)
+                        .x_axis_formatter(move |marca, _| {
+                            let k = marca.value.round();
+                            if (marca.value - k).abs() < 1e-6 && k >= 0.0 && (k as usize) < n {
+                                nomes[k as usize].clone()
+                            } else {
+                                String::new()
+                            }
+                        })
+                        .show(ui, |p| {
+                            p.bar_chart(BarChart::new(nome_medida(medida), barras));
+                        });
+                },
+            );
+            egui::Grid::new("nc_pareto_tabela")
+                .striped(true)
+                .show(ui, |ui| {
+                    ui.strong(nome_grupo(self.por));
+                    ui.strong(nome_medida(medida));
+                    ui.strong(tx("nc-pct"));
+                    ui.strong(tx("nc-pct_acumulado"));
+                    ui.end_row();
+                    for ((nome, v), (p, a)) in dados.iter().zip(&acc) {
+                        ui.label(nome);
+                        ui.label(valor_medida(medida, *v));
+                        ui.label(pct(*p));
+                        // Os grupos até 80 % do total são os poucos vitais.
+                        let t = egui::RichText::new(pct(*a));
+                        ui.label(if *a - *p < 80.0 { t.strong() } else { t });
+                        ui.end_row();
+                    }
+                });
+        });
+        if let Some((primeiro, _)) = dados.first() {
             ui.label(fx(
-                "nc-o_maior_grupo",
+                "nc-o_maior_grupo_de",
                 &[
                     ("grupo", vx(primeiro)),
-                    ("pct", dx(format!("{:.0}", 100.0 * v / total))),
+                    ("pct", dx(format!("{:.0}", acc[0].0))),
+                    ("medida", vx(&nome_medida(medida).to_lowercase())),
                 ],
             ));
         }
+    }
+}
+
+fn nome_por(p: Por) -> &'static str {
+    match p {
+        Por::Defeito => tx("nc-por_defeito"),
+        Por::Posto => tx("nc-por_posto"),
+        Por::No => tx("nc-por_no"),
+        Por::Origem => tx("nc-por_origem"),
+    }
+}
+
+/// O nome do grupo como cabeçalho de coluna.
+fn nome_grupo(p: Por) -> &'static str {
+    match p {
+        Por::Defeito => tx("nc-defeito"),
+        Por::Posto => tx("nc-grupo_posto"),
+        Por::No => tx("nc-grupo_no"),
+        Por::Origem => tx("nc-origem"),
+    }
+}
+
+fn nome_medida(m: Medida) -> &'static str {
+    match m {
+        Medida::Pecas => tx("nc-pecas"),
+        Medida::Custo => tx("nc-custo"),
+    }
+}
+
+fn valor_medida(m: Medida, v: f64) -> String {
+    match m {
+        Medida::Pecas => format!("{v:.0}"),
+        Medida::Custo => dinheiro(v),
+    }
+}
+
+fn pct(v: f64) -> String {
+    utsim_idiomas::marca_decimal(&format!("{v:.1}")) + " %"
+}
+
+/// O período por extenso: as duas datas, uma só ou "todo o histórico".
+fn texto_periodo(de: &str, ate: &str) -> String {
+    match (de.is_empty(), ate.is_empty()) {
+        (true, true) => tx("nc-todo_o_historico").to_string(),
+        (false, true) => fx("nc-desde", &[("d", vx(&de))]),
+        (true, false) => fx("nc-ate_dia", &[("d", vx(&ate))]),
+        (false, false) => fx("nc-de_ate", &[("a", vx(&de)), ("b", vx(&ate))]),
     }
 }
 

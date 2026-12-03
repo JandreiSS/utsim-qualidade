@@ -6,6 +6,7 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 ## [Não lançado]
 
 ### Adicionado
+- Pareto das NC por período: a tela Não conformidades escolhe o período (esta semana, este mês, mês passado, tudo ou um intervalo de datas), agrupa por defeito, posto, nó ou origem e soma peças ou custo, com % e % acumulado de cada grupo. "Exportar HTML e PDF" grava `relatorios/pareto_nc.html` e `.pdf` na unidade, com os números do período, o gráfico de Pareto e a tabela.
 - Coleta pelo plano de controle: "Lançar medições" em cada linha do plano recebe o subgrupo do turno digitado, guarda o lançamento na unidade (coleção `cep_medicoes`) e aplica os limites congelados da característica sobre todos os lançamentos da linha. O quadro mostra a carta; um sinal num subgrupo novo abre o cartão de reação com a reação da linha, vai para o CEP e acende o painel. Sem CSV.
 - O gêmeo na dispersão e na estratificação (família 0.18.0): a dispersão puxa duas tags da gravação (cada leitura do eixo Y faz par com a última do eixo X até o mesmo instante) e a estratificação puxa uma tag por nó, com o nó como estrato. A seção do gêmeo abre sozinha quando a gravação do projeto já está escolhida.
 - Painel do Início em HTML e PDF: "Exportar HTML e PDF" grava `relatorios/painel_qualidade.html` e `.pdf` na unidade, com os cartões, o que pede ação em destaque e a tabela com a situação de cada assunto.

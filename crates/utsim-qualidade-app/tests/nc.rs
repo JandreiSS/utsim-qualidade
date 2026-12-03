@@ -60,7 +60,7 @@ fn registra_mostra_o_pareto_e_leva_o_custo() {
     let p = nc::pareto(&todas, Por::Defeito, &[]);
     assert_eq!(p, vec![("rebarba".into(), 17.0), ("risco".into(), 3.0)]);
     let texto = quadro(&mut app, &ctx);
-    assert!(texto.contains("Pareto das peças não conformes"), "{texto}");
+    assert!(texto.contains("Pareto das NC"), "{texto}");
     assert!(texto.contains("rebarba responde por 85 %"), "{texto}");
 
     // O custo vai para o Custo da qualidade: cliente é falha externa, o resto interna, e a
