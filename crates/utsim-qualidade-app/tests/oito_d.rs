@@ -95,7 +95,7 @@ fn oito_d_do_inicio_ao_envio_para_a_carteira() {
                 antes: 3.0,
                 depois: 0.5,
                 confirmada: true,
-                nota: String::new(),
+                ..Verificacao::default()
             }),
         });
         d.prevencao.fmea_atualizado = true;

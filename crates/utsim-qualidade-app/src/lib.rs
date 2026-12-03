@@ -7,6 +7,7 @@ pub mod cep;
 pub mod coleta;
 pub mod comum;
 pub mod custos;
+pub mod eficacia;
 pub mod gemeo;
 pub mod modelo;
 pub mod nc;

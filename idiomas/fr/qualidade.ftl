@@ -692,3 +692,34 @@ painel-acoes_em_aberto = { $n ->
     [one] sur 1 en cours
    *[other] sur { $n } en cours
 }
+
+# Eficácia pelo CEP
+eficacia-caracteristica = Caractéristique de la MSP
+eficacia-escolha = choisir
+eficacia-desde = Action en vigueur depuis
+eficacia-desde_dica = AAAA-MM-JJ (vide : l’échéance de l’action)
+eficacia-verificar_com_o_cep = Vérifier avec la MSP
+eficacia-verificar_dica = Compare les mesures saisies par le plan de surveillance avant et après cette date, avec les mêmes limites figées : sous-groupes, moyenne, signaux et Cpk
+eficacia-sem_medicoes = Aucune caractéristique avec des mesures saisies et des limites figées. Saisissez les mesures par le plan de surveillance (écran Plans).
+eficacia-escolha_a_caracteristica = Choisissez la caractéristique de la MSP.
+eficacia-informe_a_data = Indiquez la date d’entrée en vigueur de l’action (AAAA-MM-JJ).
+eficacia-poucos_antes = { $n ->
+    [one] Seulement 1 sous-groupe avant la date : il en faut au moins 2.
+   *[other] Seulement { $n } sous-groupes avant la date : il en faut au moins 2.
+}
+eficacia-poucos_depois = { $n ->
+    [one] Seulement 1 sous-groupe après la date : il en faut au moins 2.
+   *[other] Seulement { $n } sous-groupes après la date : il en faut au moins 2.
+}
+eficacia-acao_eficaz = L’action a été efficace selon la MSP. Enregistrez le 8D pour garder la vérification.
+eficacia-acao_nao_eficaz = La MSP ne confirme pas l’amélioration. Enregistrez le 8D pour garder la vérification.
+eficacia-resumo_cpk = Le Cpk est passé de { $a } à { $d }.
+eficacia-resumo_sem_cpk = Sans Cpk : la ligne du plan n’a ni LIS ni LSS.
+eficacia-resumo_sinais = Sous-groupes avec signal : { $sa } sur { $na } avant, { $sd } sur { $nd } après.
+eficacia-indicador_cpk = Cpk de { $c }
+eficacia-indicador_sinais = % de sous-groupes avec signal sur { $c }
+eficacia-subgrupos = Sous-groupes
+eficacia-media = Moyenne
+eficacia-com_sinal = Avec signal
+eficacia-recalcular_limites = Il y a des signaux après l’action avec les anciennes limites : le processus a changé. Après avoir confirmé l’amélioration, figez de nouvelles limites dans la MSP.
+eficacia-conferido = Vérifié le { $d }, avec les limites figées le { $l }.

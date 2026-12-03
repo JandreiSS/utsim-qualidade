@@ -692,3 +692,34 @@ painel-acoes_em_aberto = { $n ->
     [one] su 1 aperta
    *[other] su { $n } aperte
 }
+
+# Eficácia pelo CEP
+eficacia-caracteristica = Caratteristica SPC
+eficacia-escolha = scegli
+eficacia-desde = Azione in vigore dal
+eficacia-desde_dica = AAAA-MM-GG (vuoto: la scadenza dell’azione)
+eficacia-verificar_com_o_cep = Verifica con SPC
+eficacia-verificar_dica = Confronta le misure inserite dal piano di controllo prima e dopo questa data, con gli stessi limiti congelati: sottogruppi, media, segnali e Cpk
+eficacia-sem_medicoes = Nessuna caratteristica con misure inserite e limiti congelati. Inserite le misure dal piano di controllo (schermata Piani).
+eficacia-escolha_a_caracteristica = Scegliete la caratteristica SPC.
+eficacia-informe_a_data = Indicate la data in cui l’azione è entrata in vigore (AAAA-MM-GG).
+eficacia-poucos_antes = { $n ->
+    [one] Solo 1 sottogruppo prima della data: ne servono almeno 2.
+   *[other] Solo { $n } sottogruppi prima della data: ne servono almeno 2.
+}
+eficacia-poucos_depois = { $n ->
+    [one] Solo 1 sottogruppo dopo la data: ne servono almeno 2.
+   *[other] Solo { $n } sottogruppi dopo la data: ne servono almeno 2.
+}
+eficacia-acao_eficaz = L’azione è stata efficace secondo SPC. Salvate lo 8D per conservare la verifica.
+eficacia-acao_nao_eficaz = SPC non conferma il miglioramento. Salvate lo 8D per conservare la verifica.
+eficacia-resumo_cpk = Il Cpk è passato da { $a } a { $d }.
+eficacia-resumo_sem_cpk = Senza Cpk: la riga del piano non ha LSI né LSS.
+eficacia-resumo_sinais = Sottogruppi con segnale: { $sa } su { $na } prima, { $sd } su { $nd } dopo.
+eficacia-indicador_cpk = Cpk di { $c }
+eficacia-indicador_sinais = % di sottogruppi con segnale in { $c }
+eficacia-subgrupos = Sottogruppi
+eficacia-media = Media
+eficacia-com_sinal = Con segnale
+eficacia-recalcular_limites = Ci sono segnali dopo l’azione con i limiti di prima: il processo è cambiato. Dopo aver confermato il miglioramento, congelate nuovi limiti in SPC.
+eficacia-conferido = Verificato il { $d }, con i limiti congelati il { $l }.

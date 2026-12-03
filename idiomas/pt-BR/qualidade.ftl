@@ -689,3 +689,34 @@ painel-acoes_em_aberto = { $n ->
     [one] de 1 em aberto
    *[other] de { $n } em aberto
 }
+
+# Eficácia pelo CEP
+eficacia-caracteristica = Característica do CEP
+eficacia-escolha = escolha
+eficacia-desde = Ação valendo desde
+eficacia-desde_dica = AAAA-MM-DD (vazio: o prazo da ação)
+eficacia-verificar_com_o_cep = Verificar com o CEP
+eficacia-verificar_dica = Compara as medições lançadas pelo plano de controle antes e depois desta data, com os mesmos limites congelados: subgrupos, média, sinais e Cpk
+eficacia-sem_medicoes = Nenhuma característica com medições lançadas e limites congelados. Lance as medições pelo plano de controle (tela Planos).
+eficacia-escolha_a_caracteristica = Escolha a característica do CEP.
+eficacia-informe_a_data = Informe a data em que a ação passou a valer (AAAA-MM-DD).
+eficacia-poucos_antes = { $n ->
+    [one] Só 1 subgrupo antes da data: são precisos ao menos 2.
+   *[other] Só { $n } subgrupos antes da data: são precisos ao menos 2.
+}
+eficacia-poucos_depois = { $n ->
+    [one] Só 1 subgrupo depois da data: são precisos ao menos 2.
+   *[other] Só { $n } subgrupos depois da data: são precisos ao menos 2.
+}
+eficacia-acao_eficaz = A ação foi eficaz pelo CEP. Grave o 8D para guardar a verificação.
+eficacia-acao_nao_eficaz = O CEP não confirma a melhora. Grave o 8D para guardar a verificação.
+eficacia-resumo_cpk = O Cpk foi de { $a } para { $d }.
+eficacia-resumo_sem_cpk = Sem Cpk: a linha do plano não tem LIE nem LSE.
+eficacia-resumo_sinais = Subgrupos com sinal: { $sa } de { $na } antes, { $sd } de { $nd } depois.
+eficacia-indicador_cpk = Cpk de { $c }
+eficacia-indicador_sinais = % de subgrupos com sinal em { $c }
+eficacia-subgrupos = Subgrupos
+eficacia-media = Média
+eficacia-com_sinal = Com sinal
+eficacia-recalcular_limites = Há sinais depois da ação com os limites de antes: o processo mudou. Depois de confirmar a melhora, congele limites novos no CEP.
+eficacia-conferido = Conferido em { $d }, com os limites congelados em { $l }.

@@ -689,3 +689,34 @@ painel-acoes_em_aberto = { $n ->
     [one] de 1 abierta
    *[other] de { $n } abiertas
 }
+
+# Eficácia pelo CEP
+eficacia-caracteristica = Característica del CEP
+eficacia-escolha = elija
+eficacia-desde = Acción vigente desde
+eficacia-desde_dica = AAAA-MM-DD (vacío: el plazo de la acción)
+eficacia-verificar_com_o_cep = Verificar con el CEP
+eficacia-verificar_dica = Compara las mediciones registradas por el plan de control antes y después de esta fecha, con los mismos límites congelados: subgrupos, media, señales y Cpk
+eficacia-sem_medicoes = Ninguna característica con mediciones registradas y límites congelados. Registre las mediciones por el plan de control (pantalla Planes).
+eficacia-escolha_a_caracteristica = Elija la característica del CEP.
+eficacia-informe_a_data = Indique la fecha en que la acción entró en vigor (AAAA-MM-DD).
+eficacia-poucos_antes = { $n ->
+    [one] Solo 1 subgrupo antes de la fecha: se necesitan al menos 2.
+   *[other] Solo { $n } subgrupos antes de la fecha: se necesitan al menos 2.
+}
+eficacia-poucos_depois = { $n ->
+    [one] Solo 1 subgrupo después de la fecha: se necesitan al menos 2.
+   *[other] Solo { $n } subgrupos después de la fecha: se necesitan al menos 2.
+}
+eficacia-acao_eficaz = La acción fue eficaz según el CEP. Guarde el 8D para conservar la verificación.
+eficacia-acao_nao_eficaz = El CEP no confirma la mejora. Guarde el 8D para conservar la verificación.
+eficacia-resumo_cpk = El Cpk pasó de { $a } a { $d }.
+eficacia-resumo_sem_cpk = Sin Cpk: la línea del plan no tiene LIE ni LSE.
+eficacia-resumo_sinais = Subgrupos con señal: { $sa } de { $na } antes, { $sd } de { $nd } después.
+eficacia-indicador_cpk = Cpk de { $c }
+eficacia-indicador_sinais = % de subgrupos con señal en { $c }
+eficacia-subgrupos = Subgrupos
+eficacia-media = Media
+eficacia-com_sinal = Con señal
+eficacia-recalcular_limites = Hay señales después de la acción con los límites de antes: el proceso cambió. Tras confirmar la mejora, congele límites nuevos en el CEP.
+eficacia-conferido = Verificado el { $d }, con los límites congelados el { $l }.

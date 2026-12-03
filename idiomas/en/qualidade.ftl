@@ -689,3 +689,34 @@ painel-acoes_em_aberto = { $n ->
     [one] of 1 open
    *[other] of { $n } open
 }
+
+# Eficácia pelo CEP
+eficacia-caracteristica = SPC characteristic
+eficacia-escolha = choose
+eficacia-desde = Action in effect since
+eficacia-desde_dica = YYYY-MM-DD (empty: the action deadline)
+eficacia-verificar_com_o_cep = Check with SPC
+eficacia-verificar_dica = Compares the measurements entered through the control plan before and after this date, with the same frozen limits: subgroups, mean, signals and Cpk
+eficacia-sem_medicoes = No characteristic with entered measurements and frozen limits. Enter the measurements through the control plan (Plans screen).
+eficacia-escolha_a_caracteristica = Choose the SPC characteristic.
+eficacia-informe_a_data = Enter the date the action took effect (YYYY-MM-DD).
+eficacia-poucos_antes = { $n ->
+    [one] Only 1 subgroup before the date: at least 2 are needed.
+   *[other] Only { $n } subgroups before the date: at least 2 are needed.
+}
+eficacia-poucos_depois = { $n ->
+    [one] Only 1 subgroup after the date: at least 2 are needed.
+   *[other] Only { $n } subgroups after the date: at least 2 are needed.
+}
+eficacia-acao_eficaz = The action was effective on SPC. Save the 8D to keep the check.
+eficacia-acao_nao_eficaz = SPC does not confirm the improvement. Save the 8D to keep the check.
+eficacia-resumo_cpk = Cpk went from { $a } to { $d }.
+eficacia-resumo_sem_cpk = No Cpk: the plan line has no LSL or USL.
+eficacia-resumo_sinais = Subgroups with a signal: { $sa } of { $na } before, { $sd } of { $nd } after.
+eficacia-indicador_cpk = Cpk of { $c }
+eficacia-indicador_sinais = % of subgroups with a signal in { $c }
+eficacia-subgrupos = Subgroups
+eficacia-media = Mean
+eficacia-com_sinal = With signal
+eficacia-recalcular_limites = There are signals after the action with the old limits: the process changed. After confirming the improvement, freeze new limits in SPC.
+eficacia-conferido = Checked on { $d }, with the limits frozen on { $l }.

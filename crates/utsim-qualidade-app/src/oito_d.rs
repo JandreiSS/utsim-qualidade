@@ -270,6 +270,42 @@ impl TelaOitoD {
         }
     }
 
+    /// Confere a ação corretiva `k` pelo CEP: a característica dela antes e depois da data
+    /// em que passou a valer (sem data, o prazo da ação), com os mesmos limites congelados.
+    /// O resultado vai para a verificação; gravar continua com "Gravar".
+    pub fn verificar_com_cep(&mut self, s: &mut Sessao, k: usize) -> bool {
+        let Some(a) = self.atual.as_mut().and_then(|d| d.acoes.get_mut(k)) else {
+            return false;
+        };
+        let prazo = a.tarefa.prazo.clone();
+        let Some(v) = a.verificacao.as_mut() else {
+            return false;
+        };
+        if v.desde.trim().is_empty() {
+            v.desde = prazo;
+        }
+        if v.caracteristica.trim().is_empty() {
+            s.falhar(tx("eficacia-escolha_a_caracteristica"));
+            return false;
+        }
+        match crate::eficacia::comparar(s, &v.caracteristica, &v.objeto, &v.desde, &util::hoje()) {
+            Ok(c) => {
+                let ok = crate::eficacia::eficaz(&c);
+                crate::eficacia::aplicar(v, c);
+                s.avisar(if ok {
+                    tx("eficacia-acao_eficaz")
+                } else {
+                    tx("eficacia-acao_nao_eficaz")
+                });
+                true
+            }
+            Err(e) => {
+                s.falhar(e);
+                false
+            }
+        }
+    }
+
     /// Envia o 8D (já gravado) como ideia da carteira do Seis Sigma.
     pub fn enviar(&mut self, s: &mut Sessao) -> Result<Envio, String> {
         let r = self.enviar_interno(s);
@@ -403,6 +439,8 @@ impl TelaOitoD {
         let mut remover = false;
         let mut encerrar = false;
         let enviar;
+        let pares = crate::eficacia::pares(s);
+        let mut pedido_cep: Option<usize> = None;
         {
             let Some(d) = self.atual.as_mut() else {
                 return;
@@ -564,7 +602,7 @@ impl TelaOitoD {
                                 }
                             }
                             3 => causas_ui(ui, d),
-                            4 | 5 => acoes_ui(ui, d, i == 5, &hoje),
+                            4 | 5 => acoes_ui(ui, d, i == 5, &hoje, &pares, &mut pedido_cep),
                             6 => {
                                 ui.checkbox(
                                     &mut d.prevencao.fmea_atualizado,
@@ -658,6 +696,9 @@ impl TelaOitoD {
                 )
                 .on_disabled_hover_text(tx("oito-d-grave_o_8d_antes_de"))
                 .clicked();
+        }
+        if let Some(k) = pedido_cep {
+            self.verificar_com_cep(s, k);
         }
         if encerrar {
             self.encerrar(s);
@@ -787,7 +828,14 @@ fn nome_metodo(m: &str) -> &str {
 }
 
 /// D5 (ações) e D6 (a mesma lista com a verificação por dado).
-fn acoes_ui(ui: &mut egui::Ui, d: &mut OitoD, verificar: bool, hoje: &str) {
+fn acoes_ui(
+    ui: &mut egui::Ui,
+    d: &mut OitoD,
+    verificar: bool,
+    hoje: &str,
+    pares: &[(String, String)],
+    pedido_cep: &mut Option<usize>,
+) {
     let mut tira = None;
     for (k, a) in d.acoes.iter_mut().enumerate() {
         ui.group(|ui| {
@@ -837,6 +885,9 @@ fn acoes_ui(ui: &mut egui::Ui, d: &mut OitoD, verificar: bool, hoje: &str) {
                         ui.checkbox(&mut v.confirmada, tx("oito-d-melhora_confirmada"));
                     });
                     campo(ui, tx("oito-d-nota"), &mut v.nota);
+                    if v.metodo == "carta" {
+                        cep_ui(ui, k, v, pares, pedido_cep);
+                    }
                 }
             } else if utsim_ui_tema::campos::botao_confirmado(
                 ui,
@@ -853,4 +904,107 @@ fn acoes_ui(ui: &mut egui::Ui, d: &mut OitoD, verificar: bool, hoje: &str) {
     if !verificar && ui.button(tx("oito-d-incluir_acao_corretiva")).clicked() {
         d.acoes.push(AcaoCorretiva::default());
     }
+}
+
+/// A conferência pelo CEP de uma ação com verificação por carta: a característica (com o nó)
+/// das medições lançadas, a data em que a ação passou a valer, o botão e a comparação.
+fn cep_ui(
+    ui: &mut egui::Ui,
+    k: usize,
+    v: &mut Verificacao,
+    pares: &[(String, String)],
+    pedido_cep: &mut Option<usize>,
+) {
+    use crate::eficacia::{decimal, eficaz, nome_do_par, resumo};
+    if v.caracteristica.is_empty()
+        && let [(c, o)] = pares
+    {
+        v.caracteristica = c.clone();
+        v.objeto = o.clone();
+    }
+    ui.horizontal_wrapped(|ui| {
+        ui.label(tx("eficacia-caracteristica"));
+        let nome = if v.caracteristica.is_empty() {
+            tx("eficacia-escolha").to_string()
+        } else {
+            nome_do_par(&v.caracteristica, &v.objeto)
+        };
+        egui::ComboBox::from_id_salt(("cep_8d", k))
+            .selected_text(nome)
+            .show_ui(ui, |ui| {
+                for (c, o) in pares {
+                    let marcado = &v.caracteristica == c && &v.objeto == o;
+                    if ui.selectable_label(marcado, nome_do_par(c, o)).clicked() {
+                        v.caracteristica = c.clone();
+                        v.objeto = o.clone();
+                    }
+                }
+            });
+        ui.label(tx("eficacia-desde"));
+        utsim_posto_ui::util::campo_data_com_dica(
+            ui,
+            &mut v.desde,
+            None,
+            110.0,
+            tx("eficacia-desde_dica"),
+        );
+        let pode = !v.caracteristica.is_empty();
+        if ui
+            .add_enabled(pode, egui::Button::new(tx("eficacia-verificar_com_o_cep")))
+            .on_hover_text(tx("eficacia-verificar_dica"))
+            .on_disabled_hover_text(if pares.is_empty() {
+                tx("eficacia-sem_medicoes")
+            } else {
+                tx("eficacia-escolha_a_caracteristica")
+            })
+            .clicked()
+        {
+            *pedido_cep = Some(k);
+        }
+    });
+    if pares.is_empty() {
+        ui.weak(tx("eficacia-sem_medicoes"));
+    }
+    let Some(c) = &v.cep else {
+        return;
+    };
+    egui::Grid::new(("cep_8d_tabela", k))
+        .striped(true)
+        .spacing([16.0, 2.0])
+        .show(ui, |ui| {
+            ui.label("");
+            ui.strong(tx("oito-d-antes"));
+            ui.strong(tx("oito-d-depois"));
+            ui.end_row();
+            ui.label(tx("eficacia-subgrupos"));
+            ui.label(c.subgrupos_antes.to_string());
+            ui.label(c.subgrupos_depois.to_string());
+            ui.end_row();
+            ui.label(tx("eficacia-media"));
+            ui.label(decimal(c.media_antes, 4));
+            ui.label(decimal(c.media_depois, 4));
+            ui.end_row();
+            ui.label(tx("eficacia-com_sinal"));
+            ui.label(c.sinais_antes.to_string());
+            ui.label(c.sinais_depois.to_string());
+            ui.end_row();
+            let k = |x: Option<f64>| x.map_or_else(|| "–".to_string(), |x| decimal(x, 2));
+            ui.label("Cpk");
+            ui.label(k(c.cpk_antes));
+            ui.label(k(c.cpk_depois));
+            ui.end_row();
+        });
+    let texto = resumo(c);
+    if eficaz(c) {
+        ui.label(egui::RichText::new(format!("✔ {texto}")).strong());
+    } else {
+        ui.colored_label(AMBAR, texto);
+    }
+    if c.sinais_depois > 0 && eficaz(c) {
+        ui.weak(tx("eficacia-recalcular_limites"));
+    }
+    ui.weak(fx(
+        "eficacia-conferido",
+        &[("d", vx(&c.conferido_em)), ("l", vx(&c.limites_de))],
+    ));
 }
