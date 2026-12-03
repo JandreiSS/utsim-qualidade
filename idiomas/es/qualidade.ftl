@@ -571,3 +571,35 @@ painel-detalhe = Detalle
 painel-situacao = Situación
 painel-situacao_atencao = Atención
 painel-situacao_em_dia = Al día
+
+# Coleta pelo plano de controle (coleta.rs)
+coleta-lancar_medicoes = Cargar mediciones
+coleta-lancar_medicoes_dica = Escriba el subgrupo del turno: los límites congelados se aplican al momento y una señal abre la tarjeta de reacción.
+coleta-lancar_em = Cargar mediciones: { $c }
+coleta-fechar = Cerrar
+coleta-valores = Valores
+coleta-dica_valores = { $n ->
+    [one] un valor por subgrupo, separados por espacio o ;
+   *[other] { $n } valores por subgrupo, separados por espacio o ;
+}
+coleta-lancar = Cargar
+coleta-limites_e_subgrupo = Límites congelados el { $d }, subgrupo de { $n }
+coleta-historico = { $l } carga(s), { $s } subgrupo(s) en la carta
+coleta-sem_limites = No hay límites congelados para { $c }: calcule la fase I y congele los límites en la pantalla CEP.
+coleta-carta_por_atributos = Los límites de esta característica son de carta por atributos; la carga por valores vale para cartas de variables.
+coleta-subgrupo_incompleto = Los límites piden subgrupos de { $n }; se escribieron { $v } valores.
+coleta-valor_invalido = Valor inválido: { $v }
+coleta-digite_os_valores = Escriba los valores medidos.
+coleta-sem_unidade = Ninguna unidad abierta.
+coleta-lancamentos_de = cargas de { $c }
+coleta-lancado_sem_sinal = { $n ->
+    [one] Subgrupo cargado, sin señal.
+   *[other] { $n } subgrupos cargados, sin señal.
+}
+coleta-lancado_com_sinal = { $n ->
+    [one] Cargado: 1 señal, tarjeta de reacción abierta.
+   *[other] Cargado: { $n } señales, tarjetas de reacción abiertas.
+}
+coleta-sem_sinal_nos_subgrupos = Sin señal en los subgrupos { $a } a { $b }.
+coleta-reacao = Reacción del plan: { $r }
+coleta-ver_no_cep = Ver la carta en el CEP

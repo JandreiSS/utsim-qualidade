@@ -571,3 +571,35 @@ painel-detalhe = Detalhe
 painel-situacao = Situação
 painel-situacao_atencao = Atenção
 painel-situacao_em_dia = Em dia
+
+# Coleta pelo plano de controle (coleta.rs)
+coleta-lancar_medicoes = Lançar medições
+coleta-lancar_medicoes_dica = Digite o subgrupo do turno: os limites congelados são aplicados na hora e um sinal abre o cartão de reação.
+coleta-lancar_em = Lançar medições: { $c }
+coleta-fechar = Fechar
+coleta-valores = Valores
+coleta-dica_valores = { $n ->
+    [one] um valor por subgrupo, separados por espaço ou ;
+   *[other] { $n } valores por subgrupo, separados por espaço ou ;
+}
+coleta-lancar = Lançar
+coleta-limites_e_subgrupo = Limites congelados em { $d }, subgrupo de { $n }
+coleta-historico = { $l } lançamento(s), { $s } subgrupo(s) na carta
+coleta-sem_limites = Não há limites congelados para { $c }: calcule a fase I e congele os limites na tela CEP.
+coleta-carta_por_atributos = Os limites desta característica são de carta por atributos; o lançamento por valores vale para cartas de variáveis.
+coleta-subgrupo_incompleto = Os limites pedem subgrupos de { $n }; foram digitados { $v } valores.
+coleta-valor_invalido = Valor inválido: { $v }
+coleta-digite_os_valores = Digite os valores medidos.
+coleta-sem_unidade = Nenhuma unidade aberta.
+coleta-lancamentos_de = lançamentos de { $c }
+coleta-lancado_sem_sinal = { $n ->
+    [one] Subgrupo lançado, sem sinal.
+   *[other] { $n } subgrupos lançados, sem sinal.
+}
+coleta-lancado_com_sinal = { $n ->
+    [one] Lançado: 1 sinal, cartão de reação aberto.
+   *[other] Lançado: { $n } sinais, cartões de reação abertos.
+}
+coleta-sem_sinal_nos_subgrupos = Sem sinal nos subgrupos { $a } a { $b }.
+coleta-reacao = Reação do plano: { $r }
+coleta-ver_no_cep = Ver a carta no CEP

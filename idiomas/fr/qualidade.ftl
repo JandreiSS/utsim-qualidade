@@ -574,3 +574,35 @@ painel-detalhe = Détail
 painel-situacao = Situation
 painel-situacao_atencao = Attention
 painel-situacao_em_dia = À jour
+
+# Coleta pelo plano de controle (coleta.rs)
+coleta-lancar_medicoes = Saisir des mesures
+coleta-lancar_medicoes_dica = Saisissez le sous-groupe de l'équipe : les limites figées sont appliquées tout de suite et un signal ouvre la fiche de réaction.
+coleta-lancar_em = Saisir des mesures : { $c }
+coleta-fechar = Fermer
+coleta-valores = Valeurs
+coleta-dica_valores = { $n ->
+    [one] une valeur par sous-groupe, séparées par espace ou ;
+   *[other] { $n } valeurs par sous-groupe, séparées par espace ou ;
+}
+coleta-lancar = Saisir
+coleta-limites_e_subgrupo = Limites figées le { $d }, sous-groupe de { $n }
+coleta-historico = { $l } saisie(s), { $s } sous-groupe(s) sur la carte
+coleta-sem_limites = Il n'y a pas de limites figées pour { $c } : calculez la phase I et figez les limites dans l'écran MSP.
+coleta-carta_por_atributos = Les limites de cette caractéristique sont celles d’une carte aux attributs ; la saisie de valeurs vaut pour les cartes aux mesures.
+coleta-subgrupo_incompleto = Les limites demandent des sous-groupes de { $n } ; { $v } valeurs ont été saisies.
+coleta-valor_invalido = Valeur invalide : { $v }
+coleta-digite_os_valores = Saisissez les valeurs mesurées.
+coleta-sem_unidade = Aucune unité ouverte.
+coleta-lancamentos_de = saisies de { $c }
+coleta-lancado_sem_sinal = { $n ->
+    [one] Sous-groupe saisi, sans signal.
+   *[other] { $n } sous-groupes saisis, sans signal.
+}
+coleta-lancado_com_sinal = { $n ->
+    [one] Saisi : 1 signal, fiche de réaction ouverte.
+   *[other] Saisi : { $n } signaux, fiches de réaction ouvertes.
+}
+coleta-sem_sinal_nos_subgrupos = Aucun signal dans les sous-groupes { $a } à { $b }.
+coleta-reacao = Réaction du plan : { $r }
+coleta-ver_no_cep = Voir la carte dans MSP

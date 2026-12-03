@@ -406,6 +406,19 @@ impl TelaCep {
         }
     }
 
+    /// Mostra a fase II de um lançamento pelo plano de controle: a carta sobre os
+    /// lançamentos da linha e os cartões dos subgrupos novos (que acendem o painel).
+    pub fn mostrar_coleta(&mut self, r: crate::coleta::Resultado) {
+        self.caracteristica = r.caracteristica;
+        self.linha = r.linha;
+        if !r.objeto.is_empty() {
+            self.objeto = r.objeto;
+        }
+        self.carta2 = Some(r.carta);
+        self.conjunto2 = Some(r.conjunto);
+        self.cartoes = r.cartoes;
+    }
+
     fn aplicar_fase2(&mut self, s: &mut Sessao, reg: &LimitesCongelados, c: Conjunto) -> bool {
         match fase2(&reg.limites, &c, &RuleSet::western_electric()) {
             Ok(ch) => {

@@ -338,6 +338,13 @@ impl App {
         if let Some(p) = pedido_nc {
             self.atender_nc(p);
         }
+        // Medições lançadas pelo plano de controle: a fase II e os cartões vão para o CEP.
+        if let Some(r) = self.planos.coleta.novo.take() {
+            self.cep.mostrar_coleta(r);
+        }
+        if std::mem::take(&mut self.planos.coleta.ver_no_cep) {
+            self.tela = Tela::Cep;
+        }
         // Um sinal do CEP abriu um 8D: vai para a tela 8D com ele, ainda não gravado.
         if let Some(d) = self.cep.pedido_oito_d.take() {
             self.oito_d.abrir_rascunho(d);

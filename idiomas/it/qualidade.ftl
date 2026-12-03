@@ -574,3 +574,35 @@ painel-detalhe = Dettaglio
 painel-situacao = Stato
 painel-situacao_atencao = Attenzione
 painel-situacao_em_dia = In regola
+
+# Coleta pelo plano de controle (coleta.rs)
+coleta-lancar_medicoes = Inserisci misure
+coleta-lancar_medicoes_dica = Digita il sottogruppo del turno: i limiti congelati si applicano subito e un segnale apre la scheda di reazione.
+coleta-lancar_em = Inserisci misure: { $c }
+coleta-fechar = Chiudi
+coleta-valores = Valori
+coleta-dica_valores = { $n ->
+    [one] un valore per sottogruppo, separati da spazio o ;
+   *[other] { $n } valori per sottogruppo, separati da spazio o ;
+}
+coleta-lancar = Inserisci
+coleta-limites_e_subgrupo = Limiti congelati il { $d }, sottogruppo di { $n }
+coleta-historico = { $l } inserimento/i, { $s } sottogruppo/i nella carta
+coleta-sem_limites = Non ci sono limiti congelati per { $c }: calcola la fase I e congela i limiti nella schermata CEP.
+coleta-carta_por_atributos = I limiti di questa caratteristica sono di una carta per attributi; l’inserimento di valori vale per le carte per variabili.
+coleta-subgrupo_incompleto = I limiti chiedono sottogruppi di { $n }; sono stati digitati { $v } valori.
+coleta-valor_invalido = Valore non valido: { $v }
+coleta-digite_os_valores = Digita i valori misurati.
+coleta-sem_unidade = Nessuna unità aperta.
+coleta-lancamentos_de = inserimenti di { $c }
+coleta-lancado_sem_sinal = { $n ->
+    [one] Sottogruppo inserito, senza segnale.
+   *[other] { $n } sottogruppi inseriti, senza segnale.
+}
+coleta-lancado_com_sinal = { $n ->
+    [one] Inserito: 1 segnale, scheda di reazione aperta.
+   *[other] Inserito: { $n } segnali, schede di reazione aperte.
+}
+coleta-sem_sinal_nos_subgrupos = Nessun segnale nei sottogruppi da { $a } a { $b }.
+coleta-reacao = Reazione del piano: { $r }
+coleta-ver_no_cep = Vedi la carta nel CEP

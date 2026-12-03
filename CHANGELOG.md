@@ -6,6 +6,7 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 ## [Não lançado]
 
 ### Adicionado
+- Coleta pelo plano de controle: "Lançar medições" em cada linha do plano recebe o subgrupo do turno digitado, guarda o lançamento na unidade (coleção `cep_medicoes`) e aplica os limites congelados da característica sobre todos os lançamentos da linha. O quadro mostra a carta; um sinal num subgrupo novo abre o cartão de reação com a reação da linha, vai para o CEP e acende o painel. Sem CSV.
 - O gêmeo na dispersão e na estratificação (família 0.18.0): a dispersão puxa duas tags da gravação (cada leitura do eixo Y faz par com a última do eixo X até o mesmo instante) e a estratificação puxa uma tag por nó, com o nó como estrato. A seção do gêmeo abre sozinha quando a gravação do projeto já está escolhida.
 - Painel do Início em HTML e PDF: "Exportar HTML e PDF" grava `relatorios/painel_qualidade.html` e `.pdf` na unidade, com os cartões, o que pede ação em destaque e a tabela com a situação de cada assunto.
 - 8D a partir de um sinal do CEP: "Abrir 8D" no cartão de reação da fase II começa um 8D com o problema descrito pela carta (característica, regra, subgrupo, dados com a origem e data dos limites congelados), o posto da linha do plano e a reação do plano como primeira ação de contenção. O cartão fica tratado.

@@ -3,6 +3,7 @@
 
 pub mod app;
 pub mod cep;
+pub mod coleta;
 pub mod comum;
 pub mod custos;
 pub mod gemeo;

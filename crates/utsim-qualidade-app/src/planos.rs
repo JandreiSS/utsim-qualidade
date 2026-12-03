@@ -161,6 +161,8 @@ pub struct TelaPlanos {
     pub controle: Option<LinhaControle>,
     pub inspecao: Option<LinhaInspecao>,
     pub amostragem: PainelAmostragem,
+    /// O lançamento de medições numa linha do plano de controle.
+    pub coleta: crate::coleta::Coleta,
 }
 
 impl TelaPlanos {
@@ -431,6 +433,13 @@ impl TelaPlanos {
                         ui.label(nome_carta(&l.carta));
                         ui.label(&l.reacao);
                         ui.horizontal(|ui| {
+                            if ui
+                                .small_button(tx("coleta-lancar_medicoes"))
+                                .on_hover_text(tx("coleta-lancar_medicoes_dica"))
+                                .clicked()
+                            {
+                                self.coleta.abrir(&l.id);
+                            }
                             if ui.small_button(tx("planos-editar")).clicked() {
                                 editar_c = Some(l.clone());
                             }
@@ -445,6 +454,9 @@ impl TelaPlanos {
                         ui.end_row();
                     }
                 });
+        }
+        if let Some(l) = lc.iter().find(|l| l.id == self.coleta.linha) {
+            self.coleta.ui(ui, s, l);
         }
         if let Some(l) = editar_c {
             self.controle = Some(l);

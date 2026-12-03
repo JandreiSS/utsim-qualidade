@@ -571,3 +571,35 @@ painel-detalhe = Detail
 painel-situacao = Status
 painel-situacao_atencao = Attention
 painel-situacao_em_dia = On track
+
+# Coleta pelo plano de controle (coleta.rs)
+coleta-lancar_medicoes = Enter measurements
+coleta-lancar_medicoes_dica = Type the shift subgroup: the frozen limits are applied at once and a signal opens the reaction card.
+coleta-lancar_em = Enter measurements: { $c }
+coleta-fechar = Close
+coleta-valores = Values
+coleta-dica_valores = { $n ->
+    [one] one value per subgroup, separated by space or ;
+   *[other] { $n } values per subgroup, separated by space or ;
+}
+coleta-lancar = Enter
+coleta-limites_e_subgrupo = Limits frozen on { $d }, subgroup of { $n }
+coleta-historico = { $l } entry(ies), { $s } subgroup(s) on the chart
+coleta-sem_limites = There are no frozen limits for { $c }: compute phase I and freeze the limits on the SPC screen.
+coleta-carta_por_atributos = The limits of this characteristic are for an attribute chart; entering values works for variable charts.
+coleta-subgrupo_incompleto = The limits need subgroups of { $n }; { $v } values were typed.
+coleta-valor_invalido = Invalid value: { $v }
+coleta-digite_os_valores = Type the measured values.
+coleta-sem_unidade = No unit open.
+coleta-lancamentos_de = entries of { $c }
+coleta-lancado_sem_sinal = { $n ->
+    [one] Subgroup entered, no signal.
+   *[other] { $n } subgroups entered, no signal.
+}
+coleta-lancado_com_sinal = { $n ->
+    [one] Entered: 1 signal, reaction card opened.
+   *[other] Entered: { $n } signals, reaction cards opened.
+}
+coleta-sem_sinal_nos_subgrupos = No signal in subgroups { $a } to { $b }.
+coleta-reacao = Plan reaction: { $r }
+coleta-ver_no_cep = See the chart in SPC
