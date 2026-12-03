@@ -104,6 +104,8 @@ fn cep_com_a_gravacao_do_projeto() {
     let texto = quadro(&mut app, &ctx);
     assert!(texto.contains("GÊMEO DIGITAL"), "{texto}");
     assert_eq!(app.cep.gravacao, gravacoes.display().to_string());
+    // As Ferramentas recebem a mesma gravação.
+    assert_eq!(app.ferramentas.gravacao, gravacoes.display().to_string());
     assert!(texto.contains("Ler a gravação"), "{texto}");
 
     assert!(app.cep.ler_gravacao(&mut app.sessao));
@@ -131,4 +133,5 @@ fn cep_com_a_gravacao_do_projeto() {
     app.projeto.largar();
     quadro(&mut app, &ctx);
     assert!(app.cep.gravacao.is_empty());
+    assert!(app.ferramentas.gravacao.is_empty());
 }

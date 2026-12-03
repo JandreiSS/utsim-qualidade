@@ -6,6 +6,12 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 ## [Não lançado]
 
 ### Adicionado
+- Origem Gêmeo nas Ferramentas: histograma, capacidade, carta de controle e MSA tipo 1 puxam os valores de uma tag da gravação do gêmeo digital, como puxam da simulação, com a sessão, a tag e o SHA-256 da gravação na origem. Com o projeto Gêmeo digital, a gravação já vem escolhida.
+
+### Alterado
+- Usa a família pela tag v0.16.0 (era a v0.15.0).
+
+### Adicionado
 - MSA completo nas Ferramentas: além do R&R, o estudo tipo 1 (viés com teste t, Cg e Cgk contra a tolerância, aceito a partir de 1,33), a linearidade e viés (viés por referência e a reta do viés ao longo da faixa) e a concordância por atributos (cada avaliador consigo e com o padrão, entre todos, kappa de Fleiss e de Cohen, com o avaliador que discorda do padrão em destaque). Cada um tem exemplo, importa CSV pelo cabeçalho e entra no relatório.
 
 ### Alterado

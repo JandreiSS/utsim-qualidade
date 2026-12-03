@@ -161,6 +161,8 @@ impl App {
             self.arquivo_do_modelo = arquivo;
         }
         if let Some(g) = self.projeto.mudou_gravacao() {
+            // As Ferramentas puxam da mesma gravação.
+            self.ferramentas.gravacao = g.clone();
             self.cep.gravacao = g;
             self.cep.tags.clear();
         }
