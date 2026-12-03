@@ -563,3 +563,17 @@ cep-no = Node:
 cep-escolha_o_no = choose the node
 cep-no_da_caracteristica = node { $no }
 cep-limites_do_no = Limits of node { $no } of the project model.
+
+# Exportação do painel do Início (painel.rs)
+painel-exportar = Export HTML and PDF
+painel-exportar_dica = Saves the dashboard as HTML and PDF in the unit reports folder.
+painel-exportado_em = Dashboard saved as HTML and PDF in { $p }
+painel-subtitulo = Unit { $u }, { $d }
+painel-pede_acao = Needs action
+painel-nada_pede_acao = Nothing needs action now.
+painel-assunto = Subject
+painel-valor = Value
+painel-detalhe = Detail
+painel-situacao = Status
+painel-situacao_atencao = Attention
+painel-situacao_em_dia = On track

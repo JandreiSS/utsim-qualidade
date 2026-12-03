@@ -563,3 +563,17 @@ cep-no = Nodo:
 cep-escolha_o_no = elija el nodo
 cep-no_da_caracteristica = nodo { $no }
 cep-limites_do_no = Límites del nodo { $no } del modelo del proyecto.
+
+# Exportação do painel do Início (painel.rs)
+painel-exportar = Exportar HTML y PDF
+painel-exportar_dica = Guarda el panel en HTML y PDF en la carpeta de informes de la unidad.
+painel-exportado_em = Panel guardado en HTML y PDF en { $p }
+painel-subtitulo = Unidad { $u }, { $d }
+painel-pede_acao = Requiere acción
+painel-nada_pede_acao = Nada requiere acción ahora.
+painel-assunto = Asunto
+painel-valor = Valor
+painel-detalhe = Detalle
+painel-situacao = Situación
+painel-situacao_atencao = Atención
+painel-situacao_em_dia = Al día

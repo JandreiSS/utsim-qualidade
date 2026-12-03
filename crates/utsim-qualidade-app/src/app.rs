@@ -423,8 +423,12 @@ impl App {
                     ir = crate::painel::mostrar(ui, &cartoes);
                 }
             });
-        if let Some(t) = ir {
-            self.tela = t;
+        match ir {
+            Some(crate::painel::Acao::Ir(t)) => self.tela = t,
+            Some(crate::painel::Acao::Exportar) => {
+                crate::painel::exportar(self);
+            }
+            None => {}
         }
         match saida {
             Some(Saida::Aberta | Saida::Continuar) => {

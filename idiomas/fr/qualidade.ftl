@@ -566,3 +566,17 @@ cep-no = Nœud :
 cep-escolha_o_no = choisissez le nœud
 cep-no_da_caracteristica = nœud { $no }
 cep-limites_do_no = Limites du nœud { $no } du modèle du projet.
+
+# Exportação do painel do Início (painel.rs)
+painel-exportar = Exporter HTML et PDF
+painel-exportar_dica = Enregistre le tableau de bord en HTML et PDF dans le dossier des rapports de l'unité.
+painel-exportado_em = Tableau de bord enregistré en HTML et PDF dans { $p }
+painel-subtitulo = Unité { $u }, { $d }
+painel-pede_acao = Demande une action
+painel-nada_pede_acao = Rien ne demande d'action pour le moment.
+painel-assunto = Sujet
+painel-valor = Valeur
+painel-detalhe = Détail
+painel-situacao = Situation
+painel-situacao_atencao = Attention
+painel-situacao_em_dia = À jour

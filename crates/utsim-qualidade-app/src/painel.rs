@@ -1,8 +1,10 @@
 //! O painel da qualidade no Início: um cartão por assunto (não conformidades, 8D, CEP,
 //! capacidade, custo da qualidade e planos), com o número que importa, uma linha de
 //! detalhe e o alerta em âmbar quando pede ação. Clicar no cartão abre a tela dele.
+//! "Exportar HTML e PDF" grava o painel nos relatórios da unidade, pelo gerador comum.
 
 use eframe::egui;
+use utsim_ferramentas::relatorios::{Document, Kpi, Tone};
 
 use crate::app::{App, Tela};
 use crate::comum::AMBAR;
@@ -168,16 +170,132 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
     v
 }
 
-/// Desenha o painel. Devolve a tela do cartão clicado.
-pub fn mostrar(ui: &mut egui::Ui, cartoes: &[Indicador]) -> Option<Tela> {
+/// O nome dos arquivos do painel na pasta de relatórios da unidade (sem a extensão).
+pub const ARQUIVO: &str = "painel_qualidade";
+
+/// O painel como documento: os cartões lado a lado, o que pede ação num destaque e a
+/// tabela com o valor, o detalhe e a situação de cada assunto.
+pub fn documento(cartoes: &[Indicador], unidade: &str, data: &str) -> Document {
+    let mut doc = Document {
+        title: tx("painel-painel_da_qualidade").into(),
+        subtitle: fx("painel-subtitulo", &[("u", vx(&unidade)), ("d", vx(&data))]),
+        app: crate::TITULO.into(),
+        ..Document::default()
+    };
+    doc.kpis(
+        cartoes
+            .iter()
+            .map(|c| Kpi {
+                label: c.titulo.into(),
+                value: c.valor.clone(),
+                note: c.detalhe.clone(),
+            })
+            .collect(),
+    );
+    let alertas: Vec<String> = cartoes
+        .iter()
+        .filter(|c| c.alerta)
+        .map(|c| format!("{}: {} ({})", c.titulo, c.valor, c.detalhe))
+        .collect();
+    if alertas.is_empty() {
+        doc.callout(
+            Tone::Ok,
+            tx("painel-pede_acao"),
+            tx("painel-nada_pede_acao"),
+        );
+    } else {
+        doc.callout(Tone::Warn, tx("painel-pede_acao"), &alertas.join("; "));
+    }
+    doc.table(
+        tx("painel-painel_da_qualidade"),
+        &[
+            tx("painel-assunto"),
+            tx("painel-valor"),
+            tx("painel-detalhe"),
+            tx("painel-situacao"),
+        ],
+        cartoes
+            .iter()
+            .map(|c| {
+                vec![
+                    c.titulo.into(),
+                    c.valor.clone(),
+                    c.detalhe.clone(),
+                    tx(if c.alerta {
+                        "painel-situacao_atencao"
+                    } else {
+                        "painel-situacao_em_dia"
+                    })
+                    .into(),
+                ]
+            })
+            .collect(),
+        &[3.0, 1.2, 4.0, 1.4],
+    );
+    doc
+}
+
+/// Grava o painel em HTML e PDF nos relatórios da unidade e avisa onde ficou.
+pub fn exportar(app: &mut App) -> bool {
+    let cartoes = indicadores(app);
+    let s = &mut app.sessao;
+    let Some(u) = s.unidade.as_ref() else {
+        return false;
+    };
+    let data = utsim_estudo::hoje();
+    let doc = documento(&cartoes, &u.manifesto.nome, &data);
+    let id = crate::identidade();
+    let t = utsim_estudo::relatorio::modelo_do_app(&id);
+    let emitido = format!("{}, {data}", u.autor());
+    let pdf = utsim_estudo::relatorio::pdf(&doc, &t, &emitido);
+    let html = utsim_estudo::relatorio::html(&doc, &t, &emitido);
+    let r = u
+        .gravar_relatorio(&format!("{ARQUIVO}.pdf"), &pdf)
+        .and_then(|_| u.gravar_relatorio(&format!("{ARQUIVO}.html"), html.as_bytes()));
+    match r {
+        Ok(p) => {
+            let pasta = p
+                .parent()
+                .map(|d| d.display().to_string())
+                .unwrap_or_default();
+            s.avisar(fx("painel-exportado_em", &[("p", vx(&pasta))]));
+            true
+        }
+        Err(e) => {
+            s.falhar(e.to_string());
+            false
+        }
+    }
+}
+
+/// O que o clique no painel pede.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Acao {
+    /// Abrir a tela do cartão.
+    Ir(Tela),
+    /// Gravar o painel em HTML e PDF.
+    Exportar,
+}
+
+/// Desenha o painel. Devolve o que foi pedido: a tela do cartão clicado ou a exportação.
+pub fn mostrar(ui: &mut egui::Ui, cartoes: &[Indicador]) -> Option<Acao> {
     let mut ir = None;
     ui.add_space(24.0);
-    ui.label(
-        egui::RichText::new(tx("painel-painel_da_qualidade").to_uppercase())
-            .size(12.0)
-            .strong()
-            .color(ui.visuals().weak_text_color()),
-    );
+    ui.horizontal(|ui| {
+        ui.label(
+            egui::RichText::new(tx("painel-painel_da_qualidade").to_uppercase())
+                .size(12.0)
+                .strong()
+                .color(ui.visuals().weak_text_color()),
+        );
+        if ui
+            .small_button(tx("painel-exportar"))
+            .on_hover_text(tx("painel-exportar_dica"))
+            .clicked()
+        {
+            ir = Some(Acao::Exportar);
+        }
+    });
     ui.add_space(6.0);
     // Quantos cartões cabem por linha, com a largura repartida entre eles.
     let espaco = 10.0;
@@ -190,7 +308,7 @@ pub fn mostrar(ui: &mut egui::Ui, cartoes: &[Indicador]) -> Option<Tela> {
             ui.spacing_mut().item_spacing.x = espaco;
             for c in linha {
                 if cartao(ui, c, interna).clicked() {
-                    ir = Some(c.tela);
+                    ir = Some(Acao::Ir(c.tela));
                 }
             }
         });

@@ -563,3 +563,17 @@ cep-no = Nó:
 cep-escolha_o_no = escolha o nó
 cep-no_da_caracteristica = nó { $no }
 cep-limites_do_no = Limites do nó { $no } do modelo do projeto.
+
+# Exportação do painel do Início (painel.rs)
+painel-exportar = Exportar HTML e PDF
+painel-exportar_dica = Grava o painel em HTML e PDF na pasta de relatórios da unidade.
+painel-exportado_em = Painel gravado em HTML e PDF em { $p }
+painel-subtitulo = Unidade { $u }, { $d }
+painel-pede_acao = Pede ação
+painel-nada_pede_acao = Nada pede ação agora.
+painel-assunto = Assunto
+painel-valor = Valor
+painel-detalhe = Detalhe
+painel-situacao = Situação
+painel-situacao_atencao = Atenção
+painel-situacao_em_dia = Em dia
