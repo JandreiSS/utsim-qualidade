@@ -6,6 +6,7 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 ## [Não lançado]
 
 ### Adicionado
+- O gêmeo na dispersão e na estratificação (família 0.18.0): a dispersão puxa duas tags da gravação (cada leitura do eixo Y faz par com a última do eixo X até o mesmo instante) e a estratificação puxa uma tag por nó, com o nó como estrato. A seção do gêmeo abre sozinha quando a gravação do projeto já está escolhida.
 - Painel do Início em HTML e PDF: "Exportar HTML e PDF" grava `relatorios/painel_qualidade.html` e `.pdf` na unidade, com os cartões, o que pede ação em destaque e a tabela com a situação de cada assunto.
 - 8D a partir de um sinal do CEP: "Abrir 8D" no cartão de reação da fase II começa um 8D com o problema descrito pela carta (característica, regra, subgrupo, dados com a origem e data dos limites congelados), o posto da linha do plano e a reação do plano como primeira ação de contenção. O cartão fica tratado.
 - Limites do CEP ligados ao modelo e ao nó: num projeto, "Congelar limites" guarda os limites com o modelo e o nó da característica, e uma característica que aparece em vários nós ganha um registro por nó, escolhido no menu "Nó". A fase II, a gravação do gêmeo, o 8D e a faixa "Na unidade" da tela Modelo usam os limites do nó; o estudo avulso usa os limites sem nó.
