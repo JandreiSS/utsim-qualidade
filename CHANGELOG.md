@@ -6,6 +6,12 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 ## [Não lançado]
 
 ### Adicionado
+- MSA completo nas Ferramentas: além do R&R, o estudo tipo 1 (viés com teste t, Cg e Cgk contra a tolerância, aceito a partir de 1,33), a linearidade e viés (viés por referência e a reta do viés ao longo da faixa) e a concordância por atributos (cada avaliador consigo e com o padrão, entre todos, kappa de Fleiss e de Cohen, com o avaliador que discorda do padrão em destaque). Cada um tem exemplo, importa CSV pelo cabeçalho e entra no relatório.
+
+### Alterado
+- Usa a família pela tag v0.15.0 (era a v0.13.0), que traz os novos estudos de MSA.
+
+### Adicionado
 - Painel da qualidade no Início, com a unidade aberta. Os cartões mostram as não conformidades abertas, os 8D abertos, as características com limites congelados no CEP, o menor Cpk da última simulação, o custo da qualidade e as linhas dos planos. Fica em âmbar o que pede ação: NC sem disposição, 8D com contenção atrasada, sinal do CEP sem tratamento e Cpk abaixo de 1,33. Clicar num cartão abre a tela dele.
 
 ### Adicionado
