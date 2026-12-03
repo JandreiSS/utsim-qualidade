@@ -6,6 +6,9 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 ## [Não lançado]
 
 ### Adicionado
+- A unidade no nó: na tela Modelo, a faixa "Na unidade" sob o editor mostra, do nó escolhido, os postos ligados a ele, as linhas do plano de controle, os limites congelados do CEP, as não conformidades abertas e os 8D abertos, com "Abrir" para a tela de cada parte e o 8D aberto direto pelo título.
+
+### Adicionado
 - Origem Gêmeo nas Ferramentas: histograma, capacidade, carta de controle e MSA tipo 1 puxam os valores de uma tag da gravação do gêmeo digital, como puxam da simulação, com a sessão, a tag e o SHA-256 da gravação na origem. Com o projeto Gêmeo digital, a gravação já vem escolhida.
 
 ### Alterado

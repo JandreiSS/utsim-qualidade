@@ -519,3 +519,23 @@ painel-custo_modelo = Ultimo calcolo: { $m }
 painel-custo_lancado = Inserito e da NC (senza il modello)
 painel-planos = Righe dei piani
 painel-planos_detalhe = { $c } di controllo · { $i } di ispezione
+
+# A unidade no nó, na tela Modelo (no.rs)
+no-na_unidade = Nell'unità
+no-sem_posto = nessuna postazione collegata a questo nodo
+no-postos = postazioni: { $p }
+no-plano_de_controle = Piano di controllo
+no-nenhuma_linha = Nessuna riga del nodo
+no-limites_do_cep = Limiti CEP
+no-limite = { $c }, congelato il { $d }
+no-nenhum_limite = Nessun limite congelato
+no-nc_abertas = NC aperte
+no-nc = { $d } · { $defeito } · { $n }
+no-nc_total = { $n ->
+    [one] 1 registrata, nessuna aperta
+   *[other] { $n } registrate, nessuna aperta
+}
+no-8d_abertos = 8D aperti
+no-nenhum_8d = Nessun 8D aperto
+no-abrir_o_8d = Apri l'8D
+no-abrir = Apri

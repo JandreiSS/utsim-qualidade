@@ -516,3 +516,23 @@ painel-custo_modelo = Last calculation: { $m }
 painel-custo_lancado = Entered and from NCs (without the model)
 painel-planos = Plan lines
 painel-planos_detalhe = { $c } control · { $i } inspection
+
+# A unidade no nó, na tela Modelo (no.rs)
+no-na_unidade = In the unit
+no-sem_posto = no work station linked to this node
+no-postos = work stations: { $p }
+no-plano_de_controle = Control plan
+no-nenhuma_linha = No line for this node
+no-limites_do_cep = SPC limits
+no-limite = { $c }, frozen on { $d }
+no-nenhum_limite = No frozen limits
+no-nc_abertas = Open NCs
+no-nc = { $d } · { $defeito } · { $n }
+no-nc_total = { $n ->
+    [one] 1 recorded, none open
+   *[other] { $n } recorded, none open
+}
+no-8d_abertos = Open 8Ds
+no-nenhum_8d = No open 8D
+no-abrir_o_8d = Open the 8D
+no-abrir = Open

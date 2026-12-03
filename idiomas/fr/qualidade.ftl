@@ -519,3 +519,23 @@ painel-custo_modelo = Dernier calcul : { $m }
 painel-custo_lancado = Saisi et des NC (sans le modèle)
 painel-planos = Lignes des plans
 painel-planos_detalhe = { $c } de contrôle · { $i } d’inspection
+
+# A unidade no nó, na tela Modelo (no.rs)
+no-na_unidade = Dans l'unité
+no-sem_posto = aucun poste lié à ce nœud
+no-postos = postes : { $p }
+no-plano_de_controle = Plan de surveillance
+no-nenhuma_linha = Aucune ligne pour ce nœud
+no-limites_do_cep = Limites MSP
+no-limite = { $c }, figé le { $d }
+no-nenhum_limite = Aucune limite figée
+no-nc_abertas = NC ouvertes
+no-nc = { $d } · { $defeito } · { $n }
+no-nc_total = { $n ->
+    [one] 1 enregistrée, aucune ouverte
+   *[other] { $n } enregistrées, aucune ouverte
+}
+no-8d_abertos = 8D ouverts
+no-nenhum_8d = Aucun 8D ouvert
+no-abrir_o_8d = Ouvrir le 8D
+no-abrir = Ouvrir

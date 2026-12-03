@@ -8,6 +8,7 @@ pub mod custos;
 pub mod gemeo;
 pub mod modelo;
 pub mod nc;
+pub mod no;
 pub mod oito_d;
 pub mod painel;
 pub mod planos;

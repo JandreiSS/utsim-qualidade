@@ -285,6 +285,19 @@ impl App {
                 self.abrir_projeto_no_modelo();
             }
         }
+        // Na tela Modelo, o que a unidade tem do nó escolhido, numa faixa sob o editor.
+        let mut ir_no = None;
+        if self.tela == Tela::Modelo
+            && self.sessao.unidade.is_some()
+            && self.modelo.aberto()
+            && !self.modelo.selecionado.is_empty()
+        {
+            let n = crate::no::do_no(&self.sessao, &self.modelo, &self.modelo.selecionado);
+            ir_no = egui::Panel::bottom("no_na_unidade")
+                .resizable(false)
+                .show(ui, |ui| crate::no::mostrar(ui, &n))
+                .inner;
+        }
         let mut pedido_nc = None;
         egui::CentralPanel::default().show(ui, |ui| {
             if self.tela == Tela::Ferramentas {
@@ -315,6 +328,11 @@ impl App {
         });
         if let Some(p) = pedido_nc {
             self.atender_nc(p);
+        }
+        match ir_no {
+            Some(crate::no::Ir::Tela(t)) => self.tela = t,
+            Some(crate::no::Ir::OitoD(id)) => self.atender_nc(crate::nc::Pedido::AbrirOitoD(id)),
+            None => {}
         }
     }
 }
