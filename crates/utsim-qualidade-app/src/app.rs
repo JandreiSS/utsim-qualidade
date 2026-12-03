@@ -29,6 +29,7 @@ pub enum Tela {
     OitoD,
     Cep,
     Nc,
+    Acoes,
 }
 
 pub struct App {
@@ -44,6 +45,7 @@ pub struct App {
     pub oito_d: TelaOitoD,
     pub cep: TelaCep,
     pub nc: crate::nc::TelaNc,
+    pub acoes: crate::acoes::TelaAcoes,
     /// A NC que abriu um 8D ainda não gravado: quando o 8D aparece na unidade, a NC passa a
     /// apontar para ele.
     nc_ligar: Option<(String, String)>,
@@ -93,6 +95,7 @@ impl App {
             oito_d: TelaOitoD::default(),
             cep: TelaCep::novo(),
             nc: crate::nc::TelaNc::default(),
+            acoes: crate::acoes::TelaAcoes::default(),
             nc_ligar: None,
         }
     }
@@ -218,6 +221,17 @@ impl App {
         }
     }
 
+    /// Abre a NC no formulário da tela Não conformidades, para editar.
+    pub fn editar_nc(&mut self, id: &str) {
+        if let Some(n) = crate::nc::lista(&self.sessao)
+            .into_iter()
+            .find(|n| n.id == id)
+        {
+            self.nc.nova = n;
+            self.tela = Tela::Nc;
+        }
+    }
+
     /// Liga a NC ao 8D que ela abriu, assim que o 8D é gravado.
     fn ligar_nc(&mut self) {
         let Some((nc, d)) = self.nc_ligar.clone() else {
@@ -308,6 +322,7 @@ impl App {
                 .inner;
         }
         let mut pedido_nc = None;
+        let mut ir_acao = None;
         egui::CentralPanel::default().show(ui, |ui| {
             if self.tela == Tela::Ferramentas {
                 // A tela tem as próprias barras de rolagem (lista e ferramenta).
@@ -333,10 +348,18 @@ impl App {
                 Tela::OitoD => self.oito_d.ui(ui, &mut self.sessao),
                 Tela::Cep => self.cep.ui(ui, &mut self.sessao),
                 Tela::Nc => pedido_nc = self.nc.ui(ui, &mut self.sessao, &self.projeto),
+                Tela::Acoes => ir_acao = self.acoes.ui(ui, &mut self.sessao),
             });
         });
         if let Some(p) = pedido_nc {
             self.atender_nc(p);
+        }
+        match ir_acao {
+            Some(crate::acoes::Ir::OitoD(id)) => {
+                self.atender_nc(crate::nc::Pedido::AbrirOitoD(id));
+            }
+            Some(crate::acoes::Ir::Nc(id)) => self.editar_nc(&id),
+            None => {}
         }
         // Medições lançadas pelo plano de controle: a fase II e os cartões vão para o CEP.
         if let Some(r) = self.planos.coleta.novo.take() {
@@ -393,6 +416,7 @@ impl App {
             Grupo {
                 titulo: Some(tx("app-acoes_e_registros")),
                 itens: vec![
+                    it(Tela::Acoes, tx("app-acoes_em_aberto")),
                     it(Tela::Nc, tx("app-nao_conformidades")),
                     it(Tela::Planos, tx("app-planos")),
                     it(Tela::OitoD, tx("app-8d")),

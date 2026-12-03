@@ -564,7 +564,7 @@ impl TelaOitoD {
                                 }
                             }
                             3 => causas_ui(ui, d),
-                            4 | 5 => acoes_ui(ui, d, i == 5),
+                            4 | 5 => acoes_ui(ui, d, i == 5, &hoje),
                             6 => {
                                 ui.checkbox(
                                     &mut d.prevencao.fmea_atualizado,
@@ -579,6 +579,30 @@ impl TelaOitoD {
                                     tx("oito-d-outros_processos"),
                                     &mut d.prevencao.outros_processos,
                                 );
+                                let mut tira = None;
+                                for (k, t) in d.prevencao.acoes.iter_mut().enumerate() {
+                                    ui.horizontal(|ui| {
+                                        let atrasada = crate::acoes::tarefa_atrasada(t, &hoje);
+                                        tarefa_ui(ui, t, atrasada);
+                                        if utsim_ui_tema::campos::botao_confirmado(
+                                            ui,
+                                            tx("oito-d-remover"),
+                                            ("preventiva_8d", k),
+                                        ) {
+                                            tira = Some(k);
+                                        }
+                                    });
+                                }
+                                if let Some(k) = tira {
+                                    d.prevencao.acoes.remove(k);
+                                }
+                                if ui
+                                    .button(tx("oito-d-incluir_acao_preventiva"))
+                                    .on_hover_text(tx("oito-d-incluir_acao_preventiva_dica"))
+                                    .clicked()
+                                {
+                                    d.prevencao.acoes.push(Tarefa::default());
+                                }
                             }
                             _ => {
                                 ui.label(tx("oito-d-licoes_aprendidas"));
@@ -763,11 +787,12 @@ fn nome_metodo(m: &str) -> &str {
 }
 
 /// D5 (ações) e D6 (a mesma lista com a verificação por dado).
-fn acoes_ui(ui: &mut egui::Ui, d: &mut OitoD, verificar: bool) {
+fn acoes_ui(ui: &mut egui::Ui, d: &mut OitoD, verificar: bool, hoje: &str) {
     let mut tira = None;
     for (k, a) in d.acoes.iter_mut().enumerate() {
         ui.group(|ui| {
-            tarefa_ui(ui, &mut a.tarefa, false);
+            let atrasada = crate::acoes::tarefa_atrasada(&a.tarefa, hoje);
+            tarefa_ui(ui, &mut a.tarefa, atrasada);
             if verificar {
                 let mut tem = a.verificacao.is_some();
                 if ui

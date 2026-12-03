@@ -636,3 +636,59 @@ nc-desde = depuis le { $d }
 nc-ate_dia = jusqu'au { $d }
 nc-de_ate = du { $a } au { $b }
 nc-o_maior_grupo_de = { $grupo } représente { $pct } % du total ({ $medida }).
+
+# Ações em aberto
+app-acoes_em_aberto = Actions en cours
+acoes-titulo = Actions en cours
+acoes-explicacao = Ce qui reste à faire dans les 8D (confinement, correctives et préventives) et dans les non-conformités ouvertes, avec échéance et responsable. Celle en retard apparaît en ambre.
+acoes-primeiro_passo = Aucune action en cours. Les actions viennent des 8D (tâches de confinement, actions correctives et préventives) et des non-conformités encore ouvertes ; donnez à chacune une échéance et un responsable.
+acoes-nenhuma_com_filtro = Aucune action avec ces filtres.
+acoes-tipo_contencao = Confinement
+acoes-tipo_corretiva = Corrective
+acoes-tipo_preventiva = Préventive
+acoes-tipo_disposicao = Décision sur la NC
+acoes-atrasada_ha = { $n ->
+    [one] en retard de 1 jour
+   *[other] en retard de { $n } jours
+}
+acoes-vence_hoje = échéance aujourd’hui
+acoes-vence_em = { $n ->
+    [one] échéance demain
+   *[other] échéance dans { $n } jours
+}
+acoes-sem_prazo = sans échéance
+acoes-sem_descricao = (sans description)
+acoes-origem_8d = 8D { $t }
+acoes-origem_nc = NC du { $data }, { $d }
+acoes-decidir_disposicao = Décider du traitement : { $d } ({ $n } pc)
+acoes-executar_disposicao = { $disp } : { $d } ({ $n } pc) et clôturer
+acoes-acao_feita = Action marquée comme faite.
+acoes-prazo = Échéance
+acoes-situacao = Situation
+acoes-acao = Action
+acoes-tipo = Type
+acoes-responsavel = Responsable
+acoes-origem = Origine
+acoes-posto = Poste
+acoes-sem_responsavel = sans responsable
+acoes-encerrar_nc = Clôturer la NC
+acoes-feita = Faite
+acoes-abrir = Ouvrir
+acoes-abrir_dica = Ouvre le 8D ou la NC d’où vient l’action, pour changer l’échéance, le responsable ou le texte
+acoes-em_aberto = En cours
+acoes-atrasadas = En retard
+acoes-nos_proximos_7_dias = Dans les 7 prochains jours
+acoes-sem_prazo_ou_responsavel = Sans échéance ou responsable
+acoes-todos = toutes
+acoes-so_as_atrasadas = seulement en retard
+nc-responsavel = Responsable
+nc-prazo = Échéance
+nc-prazo_dica = date limite de clôture (AAAA-MM-JJ)
+oito-d-incluir_acao_preventiva = Ajouter une action préventive
+oito-d-incluir_acao_preventiva_dica = Une action qui empêche le problème de revenir ici ou dans des processus semblables (standard, autre ligne, formation), avec échéance et responsable. La D7 n’est complète que lorsqu’elles sont toutes faites.
+painel-acoes_vencidas = Actions en retard
+painel-nenhuma_acao_aberta = Aucune action en cours
+painel-acoes_em_aberto = { $n ->
+    [one] sur 1 en cours
+   *[other] sur { $n } en cours
+}

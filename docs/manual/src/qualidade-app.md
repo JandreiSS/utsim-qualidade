@@ -30,6 +30,7 @@ Com uma unidade aberta, o Início mostra, abaixo das ações, o painel da qualid
 
 - **Não conformidades abertas**, com quantas estão sem disposição ou quantas peças somam;
 - **8D abertos**, com quantos têm contenção atrasada;
+- **Ações vencidas**, das ações em aberto (dos 8D e das NC) as que passaram do prazo;
 - **Limites congelados (CEP)**, com os sinais da última fase II ainda sem tratamento;
 - **Menor Cpk simulado**, da última simulação de qualidade desta sessão, e a característica e o nó dele;
 - **Custo da qualidade**, do último cálculo ou, antes de rodar, o que já está lançado e o custo das NC;
@@ -77,9 +78,15 @@ Desfazer e Refazer, na barra de baixo, valem em todas as telas que gravam na uni
 
 "Rodar e comparar" calcula um segundo modelo com os mesmos números aleatórios e mostra a diferença entre os totais e se ela é significativa. "Gravar HTML do custo da qualidade" escreve `relatorios/custo_qualidade.html`.
 
+## Ações em aberto
+
+A tela Ações em aberto junta numa lista o que ainda falta fazer: as tarefas de contenção (D3), as ações corretivas (D5 e D6) e as ações preventivas (D7) dos 8D abertos, e cada não conformidade aberta, que pede decidir a disposição e, depois, cumpri-la e encerrar. A lista vai pelo prazo, da mais antiga à mais nova, com as sem prazo no fim. Cada linha diz o prazo, a situação ("atrasada há 3 dias", "vence hoje", "vence em 5 dias"), a ação, o tipo, o responsável, a origem (o 8D ou a NC) e o posto. O que venceu, o que vence hoje e o que não tem prazo ou responsável saem em âmbar.
+
+No alto ficam quantas estão em aberto, quantas atrasadas, quantas vencem nos próximos 7 dias e quantas estão sem prazo ou responsável. Os filtros escolhem um responsável, um tipo ou só as atrasadas, para a conversa com cada pessoa. "Feita" marca a tarefa como feita e grava no 8D; numa NC, "Encerrar NC" encerra, e só fica ativo com a disposição decidida. "Abrir" leva ao 8D ou ao formulário da NC, para mudar o prazo, o responsável ou o texto. No Início, o cartão "Ações vencidas" conta as atrasadas e acende quando há alguma.
+
 ## Não conformidades
 
-A tela Não conformidades é o registro do que saiu fora do especificado. Cada não conformidade (NC) tem a data, o posto, o nó do modelo, a característica (quando é medida), o defeito, a quantidade de peças, a origem (interna, cliente ou fornecedor), a disposição (pendente, refugo, retrabalho, concessão ou devolução), o custo e uma descrição. Com um projeto aberto, o nó, a característica e o defeito também podem sair dos menus ao lado de cada campo, com o que o modelo tem. Sem projeto, digite.
+A tela Não conformidades é o registro do que saiu fora do especificado. Cada não conformidade (NC) tem a data, o posto, o nó do modelo, a característica (quando é medida), o defeito, a quantidade de peças, a origem (interna, cliente ou fornecedor), a disposição (pendente, refugo, retrabalho, concessão ou devolução), o custo, uma descrição e, para a lista de ações em aberto, o responsável e o prazo para encerrar. Com um projeto aberto, o nó, a característica e o defeito também podem sair dos menus ao lado de cada campo, com o que o modelo tem. Sem projeto, digite.
 
 No alto ficam as NC abertas, as peças, o custo total e as que ainda não têm disposição (em âmbar). "Registrar" grava a NC, e "Editar" numa linha traz a NC de volta ao formulário para corrigir. Uma NC só encerra com a disposição decidida, e "Reabrir" volta atrás. Remover pede confirmação, e Desfazer vale para tudo.
 
@@ -97,7 +104,7 @@ Ao editar uma linha de inspeção aparece o painel de amostragem por atributos. 
 
 ## 8D
 
-A tela 8D lista os 8D da unidade e abre um para edição. Há uma seção para cada uma das oito disciplinas, com o texto que explica o que ela pede, e a disciplina seguinte aparece em destaque. A contenção atrasada em relação a hoje é avisada em vermelho. Na causa raiz, cada causa tem a categoria dos 6M e a marca de confirmada por dado, e sob cada causa ficam os porquês. As ações têm verificação por dado (carta ou estudo no modelo) e a prevenção registra a atualização da FMEA e do plano de controle. O 8D só encerra quando D1 a D7 estão completas, e "Encerrar o 8D" já grava. As outras mudanças só vão para a unidade em "Gravar". Se o 8D gravado muda com o 8D aberto (Desfazer, Refazer ou outra pessoa), a tela recarrega quando não há mudanças por gravar. Quando há, o rascunho fica, um aviso em vermelho diz que gravar troca o gravado pela tela, e "Recarregar o gravado" descarta o rascunho. Desfazer a criação de um 8D aberto deixa o rascunho como um 8D novo, por gravar.
+A tela 8D lista os 8D da unidade e abre um para edição. Há uma seção para cada uma das oito disciplinas, com o texto que explica o que ela pede, e a disciplina seguinte aparece em destaque. A contenção atrasada em relação a hoje é avisada em vermelho. Na causa raiz, cada causa tem a categoria dos 6M e a marca de confirmada por dado, e sob cada causa ficam os porquês. As ações têm verificação por dado (carta ou estudo no modelo) e a prevenção registra a atualização da FMEA e do plano de controle e as ações preventivas (o mesmo padrão em outra linha, um treinamento), com prazo e responsável como as tarefas de contenção; a D7 só fica completa com todas feitas. Contenção, ações corretivas e preventivas vencidas aparecem em vermelho no 8D e na lista de ações em aberto. O 8D só encerra quando D1 a D7 estão completas, e "Encerrar o 8D" já grava. As outras mudanças só vão para a unidade em "Gravar". Se o 8D gravado muda com o 8D aberto (Desfazer, Refazer ou outra pessoa), a tela recarrega quando não há mudanças por gravar. Quando há, o rascunho fica, um aviso em vermelho diz que gravar troca o gravado pela tela, e "Recarregar o gravado" descarta o rascunho. Desfazer a criação de um 8D aberto deixa o rascunho como um 8D novo, por gravar.
 
 Quando a causa não aparece, o botão "Enviar para a carteira do UTSim LSS" pede a pasta da carteira, o nome e o e-mail, e cria uma ideia na carteira com o 8D anexado. O número da ideia fica guardado no 8D depois de você gravar. O 8D precisa estar gravado antes do envio.
 

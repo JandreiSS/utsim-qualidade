@@ -633,3 +633,59 @@ nc-desde = desde { $d }
 nc-ate_dia = até { $d }
 nc-de_ate = de { $a } a { $b }
 nc-o_maior_grupo_de = { $grupo } responde por { $pct } % do total ({ $medida }).
+
+# Ações em aberto
+app-acoes_em_aberto = Ações em aberto
+acoes-titulo = Ações em aberto
+acoes-explicacao = O que falta fazer nos 8D (contenção, corretivas e preventivas) e nas não conformidades abertas, com prazo e responsável. A vencida sai em âmbar.
+acoes-primeiro_passo = Nenhuma ação em aberto. As ações nascem nos 8D (tarefas de contenção, ações corretivas e preventivas) e nas não conformidades ainda abertas; dê a cada uma um prazo e um responsável.
+acoes-nenhuma_com_filtro = Nenhuma ação com estes filtros.
+acoes-tipo_contencao = Contenção
+acoes-tipo_corretiva = Corretiva
+acoes-tipo_preventiva = Preventiva
+acoes-tipo_disposicao = Disposição da NC
+acoes-atrasada_ha = { $n ->
+    [one] atrasada há 1 dia
+   *[other] atrasada há { $n } dias
+}
+acoes-vence_hoje = vence hoje
+acoes-vence_em = { $n ->
+    [one] vence amanhã
+   *[other] vence em { $n } dias
+}
+acoes-sem_prazo = sem prazo
+acoes-sem_descricao = (sem descrição)
+acoes-origem_8d = 8D { $t }
+acoes-origem_nc = NC de { $data }, { $d }
+acoes-decidir_disposicao = Decidir a disposição: { $d } ({ $n } pç)
+acoes-executar_disposicao = { $disp }: { $d } ({ $n } pç) e encerrar
+acoes-acao_feita = Ação marcada como feita.
+acoes-prazo = Prazo
+acoes-situacao = Situação
+acoes-acao = Ação
+acoes-tipo = Tipo
+acoes-responsavel = Responsável
+acoes-origem = Origem
+acoes-posto = Posto
+acoes-sem_responsavel = sem responsável
+acoes-encerrar_nc = Encerrar NC
+acoes-feita = Feita
+acoes-abrir = Abrir
+acoes-abrir_dica = Abre o 8D ou a NC de onde a ação veio, para mudar o prazo, o responsável ou o texto
+acoes-em_aberto = Em aberto
+acoes-atrasadas = Atrasadas
+acoes-nos_proximos_7_dias = Nos próximos 7 dias
+acoes-sem_prazo_ou_responsavel = Sem prazo ou responsável
+acoes-todos = todos
+acoes-so_as_atrasadas = só as atrasadas
+nc-responsavel = Responsável
+nc-prazo = Prazo
+nc-prazo_dica = até quando encerrar (AAAA-MM-DD)
+oito-d-incluir_acao_preventiva = Incluir ação preventiva
+oito-d-incluir_acao_preventiva_dica = Uma ação que impede a volta do problema aqui ou em processos parecidos (padrão, outra linha, treinamento), com prazo e responsável. A D7 só fica completa com todas feitas.
+painel-acoes_vencidas = Ações vencidas
+painel-nenhuma_acao_aberta = Nenhuma ação em aberto
+painel-acoes_em_aberto = { $n ->
+    [one] de 1 em aberto
+   *[other] de { $n } em aberto
+}

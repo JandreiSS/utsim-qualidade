@@ -6,6 +6,7 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 ## [Não lançado]
 
 ### Adicionado
+- Ações em aberto: uma tela nova lista o que falta fazer nos 8D abertos (contenção, corretivas e preventivas) e nas NC abertas (decidir a disposição, cumprir e encerrar), pelo prazo, com a situação de cada uma, a atrasada em âmbar, filtros por responsável, tipo e só as atrasadas, "Feita" (grava no 8D ou encerra a NC) e "Abrir". A NC ganhou responsável e prazo, o 8D ganhou as ações preventivas na D7 (família 0.19.0), e o painel do Início ganhou o cartão "Ações vencidas".
 - Pareto das NC por período: a tela Não conformidades escolhe o período (esta semana, este mês, mês passado, tudo ou um intervalo de datas), agrupa por defeito, posto, nó ou origem e soma peças ou custo, com % e % acumulado de cada grupo. "Exportar HTML e PDF" grava `relatorios/pareto_nc.html` e `.pdf` na unidade, com os números do período, o gráfico de Pareto e a tabela.
 - Coleta pelo plano de controle: "Lançar medições" em cada linha do plano recebe o subgrupo do turno digitado, guarda o lançamento na unidade (coleção `cep_medicoes`) e aplica os limites congelados da característica sobre todos os lançamentos da linha. O quadro mostra a carta; um sinal num subgrupo novo abre o cartão de reação com a reação da linha, vai para o CEP e acende o painel. Sem CSV.
 - O gêmeo na dispersão e na estratificação (família 0.18.0): a dispersão puxa duas tags da gravação (cada leitura do eixo Y faz par com a última do eixo X até o mesmo instante) e a estratificação puxa uma tag por nó, com o nó como estrato. A seção do gêmeo abre sozinha quando a gravação do projeto já está escolhida.
@@ -13,7 +14,11 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 - 8D a partir de um sinal do CEP: "Abrir 8D" no cartão de reação da fase II começa um 8D com o problema descrito pela carta (característica, regra, subgrupo, dados com a origem e data dos limites congelados), o posto da linha do plano e a reação do plano como primeira ação de contenção. O cartão fica tratado.
 - Limites do CEP ligados ao modelo e ao nó: num projeto, "Congelar limites" guarda os limites com o modelo e o nó da característica, e uma característica que aparece em vários nós ganha um registro por nó, escolhido no menu "Nó". A fase II, a gravação do gêmeo, o 8D e a faixa "Na unidade" da tela Modelo usam os limites do nó; o estudo avulso usa os limites sem nó.
 
+### Corrigido
+- O painel e a tela Não conformidades mostravam "-0,00" de custo quando não havia nenhum custo lançado.
+
 ### Alterado
+- Usa a família pela tag v0.19.0 (era a v0.18.0).
 - Ferramentas e Postos com o cabeçalho comum (título e uma linha sobre o que a tela faz), o mesmo das outras telas, que agora vem da família (`utsim_ui_tema::cabecalho`, família 0.17.0).
 - Sem as mensagens "Abra uma unidade na tela inicial": o app sempre tem a unidade em branco da abertura, e se ela faltar as telas voltam ao Início, que oferece abrir ou criar uma.
 - Acabamento das telas: Simulação de qualidade, Custo da qualidade, CEP, Planos, Não conformidades e 8D começam com o mesmo cabeçalho (título, selo "Simulado" quando os dados são do modelo e uma linha sobre o que a tela faz), e a tela ainda vazia mostra o "Primeiro passo". Na barra lateral, o Modelo fica no grupo Projeto e os Postos descem para o grupo Unidade, no fim.

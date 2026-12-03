@@ -117,6 +117,12 @@ pub struct NaoConformidade {
     pub custo: f64,
     #[serde(default)]
     pub encerrada: bool,
+    /// Quem cuida da disposição e do encerramento.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub responsavel: String,
+    /// Até quando a NC deve estar encerrada (`AAAA-MM-DD`).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub prazo: String,
     /// O 8D aberto a partir desta NC.
     #[serde(default)]
     pub oito_d: Option<String>,
@@ -626,6 +632,20 @@ impl TelaNc {
                         egui::TextEdit::singleline(&mut self.nova.descricao).desired_width(260.0),
                     );
                     ui.end_row();
+
+                    ui.label(tx("nc-responsavel"));
+                    ui.add(
+                        egui::TextEdit::singleline(&mut self.nova.responsavel).desired_width(140.0),
+                    );
+                    ui.label(tx("nc-prazo"));
+                    util::campo_data_com_dica(
+                        ui,
+                        &mut self.nova.prazo,
+                        None,
+                        110.0,
+                        tx("nc-prazo_dica"),
+                    );
+                    ui.end_row();
                 });
             ui.horizontal(|ui| {
                 let pronta = self.nova.valida();
@@ -1081,6 +1101,8 @@ fn texto_ou_menu(ui: &mut egui::Ui, id: &str, texto: &mut String, opcoes: &[Stri
 
 fn dinheiro(v: f64) -> String {
     if v.is_finite() {
+        // Somar 0,0 tira o sinal do -0,0 (a soma de uma lista vazia).
+        let v = v + 0.0;
         utsim_idiomas::marca_decimal(&format!("{v:.2}"))
     } else {
         "–".into()

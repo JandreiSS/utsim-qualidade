@@ -633,3 +633,59 @@ nc-desde = since { $d }
 nc-ate_dia = up to { $d }
 nc-de_ate = from { $a } to { $b }
 nc-o_maior_grupo_de = { $grupo } accounts for { $pct } % of the total ({ $medida }).
+
+# Ações em aberto
+app-acoes_em_aberto = Open actions
+acoes-titulo = Open actions
+acoes-explicacao = What is still to do in the 8Ds (containment, corrective and preventive) and in the open nonconformities, with deadline and owner. Overdue ones show in amber.
+acoes-primeiro_passo = No open actions. Actions come from the 8Ds (containment tasks, corrective and preventive actions) and from nonconformities still open; give each one a deadline and an owner.
+acoes-nenhuma_com_filtro = No actions with these filters.
+acoes-tipo_contencao = Containment
+acoes-tipo_corretiva = Corrective
+acoes-tipo_preventiva = Preventive
+acoes-tipo_disposicao = NC disposition
+acoes-atrasada_ha = { $n ->
+    [one] 1 day overdue
+   *[other] { $n } days overdue
+}
+acoes-vence_hoje = due today
+acoes-vence_em = { $n ->
+    [one] due tomorrow
+   *[other] due in { $n } days
+}
+acoes-sem_prazo = no deadline
+acoes-sem_descricao = (no description)
+acoes-origem_8d = 8D { $t }
+acoes-origem_nc = NC of { $data }, { $d }
+acoes-decidir_disposicao = Decide the disposition: { $d } ({ $n } pcs)
+acoes-executar_disposicao = { $disp }: { $d } ({ $n } pcs) and close
+acoes-acao_feita = Action marked as done.
+acoes-prazo = Deadline
+acoes-situacao = Status
+acoes-acao = Action
+acoes-tipo = Type
+acoes-responsavel = Owner
+acoes-origem = Source
+acoes-posto = Work station
+acoes-sem_responsavel = no owner
+acoes-encerrar_nc = Close NC
+acoes-feita = Done
+acoes-abrir = Open
+acoes-abrir_dica = Opens the 8D or the NC the action came from, to change the deadline, the owner or the text
+acoes-em_aberto = Open
+acoes-atrasadas = Overdue
+acoes-nos_proximos_7_dias = In the next 7 days
+acoes-sem_prazo_ou_responsavel = No deadline or owner
+acoes-todos = all
+acoes-so_as_atrasadas = overdue only
+nc-responsavel = Owner
+nc-prazo = Deadline
+nc-prazo_dica = when to close it by (YYYY-MM-DD)
+oito-d-incluir_acao_preventiva = Add preventive action
+oito-d-incluir_acao_preventiva_dica = An action that keeps the problem from coming back here or in similar processes (standard, other line, training), with deadline and owner. D7 is complete only when all are done.
+painel-acoes_vencidas = Overdue actions
+painel-nenhuma_acao_aberta = No open actions
+painel-acoes_em_aberto = { $n ->
+    [one] of 1 open
+   *[other] of { $n } open
+}

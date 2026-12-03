@@ -636,3 +636,59 @@ nc-desde = dal { $d }
 nc-ate_dia = fino al { $d }
 nc-de_ate = dal { $a } al { $b }
 nc-o_maior_grupo_de = { $grupo } rappresenta il { $pct } % del totale ({ $medida }).
+
+# Ações em aberto
+app-acoes_em_aberto = Azioni aperte
+acoes-titulo = Azioni aperte
+acoes-explicacao = Ciò che resta da fare negli 8D (contenimento, correttive e preventive) e nelle non conformità aperte, con scadenza e responsabile. Quella scaduta appare in ambra.
+acoes-primeiro_passo = Nessuna azione aperta. Le azioni nascono negli 8D (attività di contenimento, azioni correttive e preventive) e nelle non conformità ancora aperte; date a ciascuna una scadenza e un responsabile.
+acoes-nenhuma_com_filtro = Nessuna azione con questi filtri.
+acoes-tipo_contencao = Contenimento
+acoes-tipo_corretiva = Correttiva
+acoes-tipo_preventiva = Preventiva
+acoes-tipo_disposicao = Disposizione della NC
+acoes-atrasada_ha = { $n ->
+    [one] in ritardo di 1 giorno
+   *[other] in ritardo di { $n } giorni
+}
+acoes-vence_hoje = scade oggi
+acoes-vence_em = { $n ->
+    [one] scade domani
+   *[other] scade tra { $n } giorni
+}
+acoes-sem_prazo = senza scadenza
+acoes-sem_descricao = (senza descrizione)
+acoes-origem_8d = 8D { $t }
+acoes-origem_nc = NC del { $data }, { $d }
+acoes-decidir_disposicao = Decidere la disposizione: { $d } ({ $n } pz)
+acoes-executar_disposicao = { $disp }: { $d } ({ $n } pz) e chiudere
+acoes-acao_feita = Azione segnata come fatta.
+acoes-prazo = Scadenza
+acoes-situacao = Situazione
+acoes-acao = Azione
+acoes-tipo = Tipo
+acoes-responsavel = Responsabile
+acoes-origem = Origine
+acoes-posto = Postazione
+acoes-sem_responsavel = senza responsabile
+acoes-encerrar_nc = Chiudi NC
+acoes-feita = Fatta
+acoes-abrir = Apri
+acoes-abrir_dica = Apre lo 8D o la NC da cui viene l’azione, per cambiare la scadenza, il responsabile o il testo
+acoes-em_aberto = Aperte
+acoes-atrasadas = In ritardo
+acoes-nos_proximos_7_dias = Nei prossimi 7 giorni
+acoes-sem_prazo_ou_responsavel = Senza scadenza o responsabile
+acoes-todos = tutti
+acoes-so_as_atrasadas = solo quelle in ritardo
+nc-responsavel = Responsabile
+nc-prazo = Scadenza
+nc-prazo_dica = entro quando chiuderla (AAAA-MM-GG)
+oito-d-incluir_acao_preventiva = Aggiungi azione preventiva
+oito-d-incluir_acao_preventiva_dica = Un’azione che impedisce al problema di tornare qui o in processi simili (standard, altra linea, formazione), con scadenza e responsabile. La D7 è completa solo quando sono tutte fatte.
+painel-acoes_vencidas = Azioni scadute
+painel-nenhuma_acao_aberta = Nessuna azione aperta
+painel-acoes_em_aberto = { $n ->
+    [one] su 1 aperta
+   *[other] su { $n } aperte
+}

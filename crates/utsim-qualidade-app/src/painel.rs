@@ -27,6 +27,8 @@ pub struct Indicador {
 }
 
 fn dinheiro(v: f64) -> String {
+    // A soma de uma lista vazia é -0,0: somar 0,0 tira o sinal.
+    let v = v + 0.0;
     utsim_idiomas::marca_decimal(&format!("{v:.2}"))
 }
 
@@ -78,6 +80,21 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
             tx("painel-8d_em_dia").to_string()
         },
         alerta: atrasados > 0,
+    });
+
+    // Ações em aberto: as vencidas pedem ação.
+    let acoes = crate::acoes::da_unidade(s);
+    let (abertas_acoes, vencidas) = crate::acoes::contagem(&acoes, &hoje);
+    v.push(Indicador {
+        tela: Tela::Acoes,
+        titulo: tx("painel-acoes_vencidas"),
+        valor: vencidas.to_string(),
+        detalhe: if abertas_acoes == 0 {
+            tx("painel-nenhuma_acao_aberta").to_string()
+        } else {
+            fx("painel-acoes_em_aberto", &[("n", vx(&abertas_acoes))])
+        },
+        alerta: vencidas > 0,
     });
 
     // CEP.
