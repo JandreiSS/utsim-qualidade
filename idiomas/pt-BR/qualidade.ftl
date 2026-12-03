@@ -557,3 +557,9 @@ cep-8d_o_que = { $c } fora de controle na carta { $painel } ({ $regra })
 cep-8d_quanto = Subgrupo { $subgrupo } { $dados }
 cep-8d_dados = de { $nome } (origem { $origem })
 cep-8d_como = Carta de controle, fase II, com os limites congelados em { $data }
+
+# CEP: limites ligados ao modelo e ao nó (cep.rs)
+cep-no = Nó:
+cep-escolha_o_no = escolha o nó
+cep-no_da_caracteristica = nó { $no }
+cep-limites_do_no = Limites do nó { $no } do modelo do projeto.

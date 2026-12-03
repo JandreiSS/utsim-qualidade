@@ -30,6 +30,24 @@ pub struct LimitesCongelados {
     pub hash: String,
     pub congelado_em: String,
     pub limites: Limits,
+    /// O modelo do projeto e o nó da característica, quando os limites foram congelados
+    /// num projeto (vazios no estudo avulso e nos limites de versões anteriores).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub modelo: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub objeto: String,
+}
+
+impl LimitesCongelados {
+    /// O id na unidade: a característica, e o nó quando há (uma característica de mesmo
+    /// nome em dois nós guarda dois limites).
+    pub fn chave(&self) -> String {
+        if self.objeto.is_empty() {
+            self.caracteristica.clone()
+        } else {
+            format!("{}@{}", self.caracteristica, self.objeto)
+        }
+    }
 }
 
 #[derive(Default)]
@@ -63,6 +81,9 @@ pub struct TelaCep {
     pub tag: String,
     /// O 8D que um cartão de reação pediu para abrir (o app o leva à tela 8D).
     pub pedido_oito_d: Option<OitoD>,
+    /// O nó do modelo escolhido para a característica (quando ela existe em mais de um nó)
+    /// ou o nó da tag do gêmeo.
+    pub objeto: String,
 }
 
 fn ler_conjunto(caminho: &str, subgrupo: usize) -> Result<Conjunto, String> {
@@ -125,12 +146,7 @@ impl TelaCep {
                 &[("nome", vx(&d.nome)), ("origem", vx(&d.origem.nome()))],
             )
         });
-        let congelado = Self::congelados(s)
-            .into_iter()
-            .filter(|l| l.caracteristica == caracteristica)
-            .map(|l| l.congelado_em)
-            .max()
-            .unwrap_or_default();
+        let congelado = self.vigentes(s).map(|l| l.congelado_em).unwrap_or_default();
         let mut contencao = Vec::new();
         if !c.reacao.trim().is_empty() {
             contencao.push(Tarefa {
@@ -164,6 +180,63 @@ impl TelaCep {
             },
             contencao,
             ..OitoD::default()
+        }
+    }
+
+    /// Os nós do modelo do projeto que medem a característica digitada.
+    pub fn nos_da_caracteristica(&self) -> Vec<String> {
+        let nome = self.caracteristica.trim();
+        let mut v: Vec<String> = self
+            .caracteristicas
+            .iter()
+            .filter(|c| c.nome == nome)
+            .map(|c| c.objeto.clone())
+            .collect();
+        v.dedup();
+        v
+    }
+
+    /// O nó da característica: o escolhido entre os do modelo, o único deles, ou o da tag do
+    /// gêmeo. Vazio no estudo avulso ou quando há vários nós e nenhum foi escolhido.
+    pub fn no(&self) -> String {
+        if self.modelo.trim().is_empty() {
+            return String::new();
+        }
+        let nos = self.nos_da_caracteristica();
+        if nos.is_empty() || nos.contains(&self.objeto) {
+            self.objeto.clone()
+        } else if let [n] = nos.as_slice() {
+            n.clone()
+        } else {
+            String::new()
+        }
+    }
+
+    /// Os limites congelados que valem para a característica agora: os do mesmo nó e modelo
+    /// do projeto; sem nó, os sem nó (estudo avulso ou de versões anteriores) ou, se só
+    /// houver um registro da característica, esse.
+    pub fn vigentes(&self, s: &Sessao) -> Option<LimitesCongelados> {
+        let nome = self.caracteristica.trim();
+        let todos: Vec<LimitesCongelados> = Self::congelados(s)
+            .into_iter()
+            .filter(|r| r.caracteristica == nome)
+            .collect();
+        let no = self.no();
+        if !no.is_empty() {
+            let modelo = self.modelo.trim();
+            if let Some(r) = todos
+                .iter()
+                .find(|r| r.objeto == no && (r.modelo.is_empty() || r.modelo == modelo))
+            {
+                return Some(r.clone());
+            }
+        }
+        if let Some(r) = todos.iter().find(|r| r.objeto.is_empty()) {
+            return Some(r.clone());
+        }
+        match todos.as_slice() {
+            [r] if no.is_empty() => Some(r.clone()),
+            _ => None,
         }
     }
 
@@ -221,6 +294,7 @@ impl TelaCep {
             s.falhar(tx("cep-calcule_a_carta_de_fase"));
             return false;
         };
+        let objeto = self.no();
         let reg = LimitesCongelados {
             id: String::new(),
             caracteristica: self.caracteristica.trim().to_string(),
@@ -228,8 +302,14 @@ impl TelaCep {
             hash: c.hash.clone(),
             congelado_em: util::hoje(),
             limites: l,
+            modelo: if objeto.is_empty() {
+                String::new()
+            } else {
+                self.modelo.trim().to_string()
+            },
+            objeto,
         };
-        let id = reg.caracteristica.clone();
+        let id = reg.chave();
         let Some(u) = s.unidade.as_mut() else {
             return false;
         };
@@ -240,10 +320,7 @@ impl TelaCep {
 
     /// Fase II: aplica os limites congelados da característica aos dados novos.
     pub fn calcular_fase2(&mut self, s: &mut Sessao) -> bool {
-        let Some(reg) = Self::congelados(s)
-            .into_iter()
-            .find(|r| r.caracteristica == self.caracteristica.trim())
-        else {
+        let Some(reg) = self.vigentes(s) else {
             s.falhar(tx("cep-nao_ha_limites_congelados_para"));
             return false;
         };
@@ -294,6 +371,15 @@ impl TelaCep {
                 if self.caracteristica.trim().is_empty() {
                     self.caracteristica = self.tag.clone();
                 }
+                // O nó a que o mapeamento do gêmeo liga a tag vale para os limites.
+                if let Some(o) = self
+                    .tags
+                    .iter()
+                    .find(|t| t.tag == self.tag)
+                    .and_then(|t| t.objeto.clone())
+                {
+                    self.objeto = o;
+                }
                 self.conjunto = Some(c);
             }
             Err(e) => {
@@ -307,10 +393,7 @@ impl TelaCep {
 
     /// Fase II: os limites congelados da característica sobre a gravação do gêmeo.
     pub fn fase2_gemeo(&mut self, s: &mut Sessao) -> bool {
-        let Some(reg) = Self::congelados(s)
-            .into_iter()
-            .find(|r| r.caracteristica == self.caracteristica.trim())
-        else {
+        let Some(reg) = self.vigentes(s) else {
             s.falhar(tx("cep-nao_ha_limites_congelados_para"));
             return false;
         };
@@ -426,6 +509,28 @@ impl TelaCep {
         ui.horizontal(|ui| {
             ui.label(tx("cep-caracteristica"));
             ui.add(egui::TextEdit::singleline(&mut self.caracteristica).desired_width(160.0));
+            // No projeto, o nó da característica: escolhido quando ela está em mais de um.
+            let nos = self.nos_da_caracteristica();
+            if nos.len() > 1 {
+                ui.label(tx("cep-no"));
+                let atual = self.no();
+                egui::ComboBox::from_id_salt("no_cep")
+                    .selected_text(if atual.is_empty() {
+                        tx("cep-escolha_o_no").to_string()
+                    } else {
+                        atual
+                    })
+                    .show_ui(ui, |ui| {
+                        for n in &nos {
+                            ui.selectable_value(&mut self.objeto, n.clone(), n);
+                        }
+                    });
+            } else {
+                let no = self.no();
+                if !no.is_empty() {
+                    ui.weak(fx("cep-no_da_caracteristica", &[("no", vx(&no))]));
+                }
+            }
             ui.label(tx("cep-linha_do_plano_de_controle"));
             let linhas = Self::linhas(s);
             let nome = linhas
@@ -485,11 +590,7 @@ impl TelaCep {
                 self.congelar(s);
             }
         }
-        let congelados = Self::congelados(s);
-        if let Some(r) = congelados
-            .iter()
-            .find(|r| r.caracteristica == self.caracteristica.trim())
-        {
+        if let Some(r) = self.vigentes(s) {
             ui.label(fx(
                 "cep-limites_congelados_de_em_dados",
                 &[
@@ -498,6 +599,9 @@ impl TelaCep {
                     ("dados", vx(&r.dados)),
                 ],
             ));
+            if !r.objeto.is_empty() {
+                ui.weak(fx("cep-limites_do_no", &[("no", vx(&r.objeto))]));
+            }
         }
 
         // Fase II.

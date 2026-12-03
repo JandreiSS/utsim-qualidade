@@ -86,6 +86,28 @@ fn unidade(dir: &std::path::Path) -> App {
                 lcl: 24.99,
                 ucl: 25.01,
             },
+            modelo: String::new(),
+            objeto: String::new(),
+        },
+    )
+    .unwrap();
+    // Limites da mesma característica guardados para outro nó não são do torno.
+    u.gravar(
+        LIMITES,
+        "diametro@fresa",
+        &LimitesCongelados {
+            id: String::new(),
+            caracteristica: "diametro".into(),
+            dados: "fresa.csv".into(),
+            hash: String::new(),
+            congelado_em: "2026-11-21".into(),
+            limites: utsim_quality::Limits::Fixed {
+                center: 12.0,
+                lcl: 11.99,
+                ucl: 12.01,
+            },
+            modelo: "linha.ron".into(),
+            objeto: "fresa".into(),
         },
     )
     .unwrap();
@@ -153,7 +175,11 @@ fn o_no_mostra_o_que_a_unidade_tem_dele() {
 
     // Outro nó não leva nada do torno.
     let fresa = no::do_no(&app.sessao, &app.modelo, "fresa");
-    assert!(fresa.controle.is_empty() && fresa.limites.is_empty() && fresa.oito_d.is_empty());
+    assert!(fresa.controle.is_empty() && fresa.oito_d.is_empty());
+    // A fresa vê os limites guardados para ela, e o torno não.
+    assert_eq!(fresa.limites.len(), 1);
+    assert_eq!(fresa.limites[0].dados, "fresa.csv");
+    assert_eq!(n.limites[0].dados, "diametro.csv");
     assert_eq!(fresa.ncs.len(), 1);
 
     // A faixa aparece a partir do segundo quadro (o primeiro abre o painel).

@@ -557,3 +557,9 @@ cep-8d_o_que = { $c } out of control on the { $painel } chart ({ $regra })
 cep-8d_quanto = Subgroup { $subgrupo } { $dados }
 cep-8d_dados = of { $nome } (origin { $origem })
 cep-8d_como = Control chart, phase II, with the limits frozen on { $data }
+
+# CEP: limites ligados ao modelo e ao nó (cep.rs)
+cep-no = Node:
+cep-escolha_o_no = choose the node
+cep-no_da_caracteristica = node { $no }
+cep-limites_do_no = Limits of node { $no } of the project model.

@@ -76,9 +76,18 @@ pub fn do_no(s: &Sessao, modelo: &TelaModelo, no: &str) -> NoNaUnidade {
         .into_iter()
         .filter(|l| ids.contains(&l.posto.as_str()) || caracteristicas.contains(&l.caracteristica))
         .collect();
+    // Os limites deste nó (e deste modelo, quando guardado), e os sem nó das
+    // características dele (estudo avulso ou versões anteriores).
     r.limites = TelaCep::congelados(s)
         .into_iter()
-        .filter(|l| caracteristicas.contains(&l.caracteristica))
+        .filter(|l| {
+            if l.objeto.is_empty() {
+                caracteristicas.contains(&l.caracteristica)
+            } else {
+                let m = (!l.modelo.is_empty()).then(|| l.modelo.clone());
+                l.objeto == no && mesmo_modelo(&m)
+            }
+        })
         .collect();
     r.ncs = nc::lista(s)
         .into_iter()
