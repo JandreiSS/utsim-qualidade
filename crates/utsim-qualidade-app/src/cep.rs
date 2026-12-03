@@ -345,7 +345,15 @@ impl TelaCep {
                 }
             }
         }
-        ui.heading(tx("cep-controle_estatistico_do_processo"));
+        crate::comum::cabecalho(
+            ui,
+            tx("cep-controle_estatistico_do_processo"),
+            tx("cabecalho-cep"),
+            None,
+        );
+        if self.conjunto.is_none() && Self::congelados(s).is_empty() {
+            crate::comum::primeiro_passo(ui, tx("passo-cep"));
+        }
         ui.horizontal(|ui| {
             ui.label(tx("cep-caracteristica"));
             ui.add(egui::TextEdit::singleline(&mut self.caracteristica).desired_width(160.0));

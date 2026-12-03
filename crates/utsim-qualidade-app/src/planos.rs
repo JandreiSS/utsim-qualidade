@@ -330,9 +330,14 @@ impl TelaPlanos {
             return;
         };
         let postos = u.postos();
-        ui.heading(tx("planos-planos_de_controle_e_de"));
+        crate::comum::cabecalho(
+            ui,
+            tx("planos-planos_de_controle_e_de"),
+            tx("cabecalho-planos"),
+            None,
+        );
         if postos.is_empty() {
-            ui.label(tx("planos-crie_ou_importe_postos_na"));
+            crate::comum::primeiro_passo(ui, tx("planos-crie_ou_importe_postos_na"));
             return;
         }
         if !postos.iter().any(|p| p.id == self.posto) {

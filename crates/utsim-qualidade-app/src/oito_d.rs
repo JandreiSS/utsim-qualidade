@@ -321,7 +321,7 @@ impl TelaOitoD {
             ui.label(tx("oito-d-abra_uma_unidade_na_tela"));
             return;
         }
-        ui.heading(tx("oito-d-8d"));
+        crate::comum::cabecalho(ui, tx("oito-d-8d"), tx("cabecalho-8d"), None);
         self.sincronizar(s);
         if self.conflito {
             ui.horizontal_wrapped(|ui| {
@@ -346,8 +346,8 @@ impl TelaOitoD {
         if ui.button(tx("oito-d-novo_8d")).clicked() {
             self.novo(postos.first().map_or("", |p| p.id.as_str()));
         }
-        if lista.is_empty() {
-            ui.weak(tx("oito-d-nenhum_8d_nesta_unidade"));
+        if lista.is_empty() && self.atual.is_none() {
+            crate::comum::primeiro_passo(ui, tx("passo-8d"));
         }
         let mut abrir = None;
         egui::Grid::new("lista_8d").striped(true).show(ui, |ui| {

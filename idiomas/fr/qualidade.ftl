@@ -6,7 +6,6 @@
 
 app-abra_uma_unidade_no_inicio = Ouvrez une unité dans Accueil.
 app-inicio = Accueil
-app-modelo_e_postos = Modèle et postes
 app-modelo = Modèle
 app-postos = Postes
 app-ferramentas_e_estudos = Outils et études
@@ -139,7 +138,6 @@ oito-d-informe_a_pasta_da_carteira = Indiquez le dossier du portefeuille UTSim L
 oito-d-abra_uma_unidade_na_tela = Ouvrez une unité sur l'écran d'accueil.
 oito-d-8d = 8D
 oito-d-novo_8d = Nouveau 8D
-oito-d-nenhum_8d_nesta_unidade = Aucun 8D dans cette unité.
 oito-d-titulo = Titre
 oito-d-posto = Poste
 oito-d-aberto_em = Ouvert le
@@ -288,7 +286,6 @@ simulacao-simulando = Simulation...
 simulacao-abra_uma_unidade_na_tela = Ouvrez une unité sur l'écran d'accueil.
 simulacao-simulacao_concluida = Simulation terminée.
 simulacao-simulacao_de_qualidade = Simulation qualité
-simulacao-origem_simulado_resultado_do_modelo = Origine : Simulé (résultat du modèle, pas une mesure de l'usine)
 simulacao-replicacoes = Réplications :
 simulacao-rodar = Lancer
 simulacao-simulando-2 = simulation...
@@ -539,3 +536,18 @@ no-8d_abertos = 8D ouverts
 no-nenhum_8d = Aucun 8D ouvert
 no-abrir_o_8d = Ouvrir le 8D
 no-abrir = Ouvrir
+
+# Acabamento: cabeçalho comum, primeiro passo e grupos da barra (comum.rs)
+app-grupo_projeto = Projet
+app-grupo_unidade = Unité
+comum-primeiro_passo = Première étape
+cabecalho-simulado = Simulé
+cabecalho-simulacao = Exécute le modèle du projet plusieurs fois : défauts, rendement, rebut, échappement et capabilité, avec intervalle de confiance. C'est un résultat du modèle, pas une mesure de l'usine.
+cabecalho-custos = Prévention, évaluation, défaillance interne et externe : ce que le modèle simule, les saisies et le coût des non-conformités.
+cabecalho-cep = La phase I estime et fige les limites ; la phase II suit les nouvelles données et ouvre la fiche de réaction. Les données viennent d’un CSV, de l’enregistrement du jumeau ou du modèle.
+cabecalho-planos = Le plan de surveillance et d'inspection de chaque poste : caractéristiques, limites, méthode, carte, fréquence et réaction, avec échantillonnage par attributs.
+cabecalho-8d = La résolution de problèmes en huit disciplines, de l'équipe à la prévention, avec confinement, causes et vérification. Elle part de zéro, d'une NC ou d'un signal MSP.
+passo-simulacao = Choisissez les réplications et utilisez « Lancer ». Le résumé, le Pareto et la capabilité apparaissent ici.
+passo-custos = Utilisez « Lancer » pour voir les quatre catégories du modèle ; les saisies et les NC entrent dans le total.
+passo-cep = Importez le CSV d'une caractéristique ou lisez l'enregistrement du jumeau et calculez la phase I. Puis figez les limites.
+passo-8d = Aucun 8D dans cette unité. Utilisez « Nouveau 8D » ou ouvrez-en un depuis une non-conformité.

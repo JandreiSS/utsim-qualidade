@@ -3,7 +3,6 @@
 
 app-abra_uma_unidade_no_inicio = Abra uma unidade no Início.
 app-inicio = Início
-app-modelo_e_postos = Modelo e postos
 app-modelo = Modelo
 app-postos = Postos
 app-ferramentas_e_estudos = Ferramentas e estudos
@@ -136,7 +135,6 @@ oito-d-informe_a_pasta_da_carteira = Informe a pasta da carteira do UTSim LSS.
 oito-d-abra_uma_unidade_na_tela = Abra uma unidade na tela inicial.
 oito-d-8d = 8D
 oito-d-novo_8d = Novo 8D
-oito-d-nenhum_8d_nesta_unidade = Nenhum 8D nesta unidade.
 oito-d-titulo = Título
 oito-d-posto = Posto
 oito-d-aberto_em = Aberto em
@@ -285,7 +283,6 @@ simulacao-simulando = Simulando...
 simulacao-abra_uma_unidade_na_tela = Abra uma unidade na tela inicial.
 simulacao-simulacao_concluida = Simulação concluída.
 simulacao-simulacao_de_qualidade = Simulação de qualidade
-simulacao-origem_simulado_resultado_do_modelo = Origem: Simulado (resultado do modelo, não é medição da fábrica)
 simulacao-replicacoes = Replicações:
 simulacao-rodar = Rodar
 simulacao-simulando-2 = simulando...
@@ -536,3 +533,18 @@ no-8d_abertos = 8D abertos
 no-nenhum_8d = Nenhum 8D aberto
 no-abrir_o_8d = Abrir o 8D
 no-abrir = Abrir
+
+# Acabamento: cabeçalho comum, primeiro passo e grupos da barra (comum.rs)
+app-grupo_projeto = Projeto
+app-grupo_unidade = Unidade
+comum-primeiro_passo = Primeiro passo
+cabecalho-simulado = Simulado
+cabecalho-simulacao = Roda o modelo do projeto várias vezes: defeitos, rendimento, refugo, escape e capacidade, com intervalo de confiança. É resultado do modelo, não medição da fábrica.
+cabecalho-custos = Prevenção, avaliação, falha interna e falha externa: o que o modelo simula, os lançamentos digitados e o custo das não conformidades.
+cabecalho-cep = Fase I estima e congela os limites; a fase II acompanha os dados novos e abre o cartão de reação. Os dados vêm de CSV, da gravação do gêmeo ou do modelo.
+cabecalho-planos = O plano de controle e o de inspeção de cada posto: características, limites, método, carta, frequência e reação, com amostragem por atributos.
+cabecalho-8d = A solução de problemas em oito disciplinas, da equipe à prevenção, com contenção, causas e verificação. Nasce do zero, de uma NC ou de um sinal do CEP.
+passo-simulacao = Escolha as replicações e use "Rodar". O resumo, o Pareto e a capacidade aparecem aqui.
+passo-custos = Use "Rodar" para ver as quatro categorias do modelo; os lançamentos e as NC entram no total.
+passo-cep = Importe o CSV de uma característica ou leia a gravação do gêmeo e calcule a fase I. Depois congele os limites.
+passo-8d = Nenhum 8D nesta unidade. Use "Novo 8D" ou abra um a partir de uma não conformidade.

@@ -3,7 +3,6 @@
 
 app-abra_uma_unidade_no_inicio = Open a unit on Home.
 app-inicio = Home
-app-modelo_e_postos = Model and workstations
 app-modelo = Model
 app-postos = Workstations
 app-ferramentas_e_estudos = Tools and studies
@@ -136,7 +135,6 @@ oito-d-informe_a_pasta_da_carteira = Enter the UTSim LSS portfolio folder.
 oito-d-abra_uma_unidade_na_tela = Open a unit on the Home screen.
 oito-d-8d = 8D
 oito-d-novo_8d = New 8D
-oito-d-nenhum_8d_nesta_unidade = No 8D in this unit.
 oito-d-titulo = Title
 oito-d-posto = Workstation
 oito-d-aberto_em = Opened on
@@ -285,7 +283,6 @@ simulacao-simulando = Simulating...
 simulacao-abra_uma_unidade_na_tela = Open a unit on the Home screen.
 simulacao-simulacao_concluida = Simulation complete.
 simulacao-simulacao_de_qualidade = Quality simulation
-simulacao-origem_simulado_resultado_do_modelo = Origin: Simulated (model result, not a factory measurement)
 simulacao-replicacoes = Replications:
 simulacao-rodar = Run
 simulacao-simulando-2 = simulating...
@@ -536,3 +533,18 @@ no-8d_abertos = Open 8Ds
 no-nenhum_8d = No open 8D
 no-abrir_o_8d = Open the 8D
 no-abrir = Open
+
+# Acabamento: cabeçalho comum, primeiro passo e grupos da barra (comum.rs)
+app-grupo_projeto = Project
+app-grupo_unidade = Unit
+comum-primeiro_passo = First step
+cabecalho-simulado = Simulated
+cabecalho-simulacao = Runs the project model several times: defects, yield, scrap, escape and capability, with confidence intervals. It is a model result, not a factory measurement.
+cabecalho-custos = Prevention, appraisal, internal and external failure: what the model simulates, the entries typed in and the cost of the nonconformities.
+cabecalho-cep = Phase I estimates and freezes the limits; phase II follows new data and opens the reaction card. Data come from CSV, the twin recording or the model.
+cabecalho-planos = The control and inspection plans of each work station: characteristics, limits, method, chart, frequency and reaction, with attribute sampling.
+cabecalho-8d = Problem solving in eight disciplines, from the team to prevention, with containment, causes and verification. It starts blank, from an NC or from an SPC signal.
+passo-simulacao = Choose the replications and use "Run". The summary, Pareto and capability appear here.
+passo-custos = Use "Run" to see the four categories of the model; the entries and NCs go into the total.
+passo-cep = Import the CSV of a characteristic or read the twin recording and compute phase I. Then freeze the limits.
+passo-8d = No 8D in this unit. Use "New 8D" or open one from a nonconformity.

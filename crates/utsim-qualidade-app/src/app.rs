@@ -351,11 +351,10 @@ impl App {
                 itens: vec![Item::novo(Tela::Inicial, tx("app-inicio"))],
             },
             Grupo {
-                titulo: Some(tx("app-modelo_e_postos")),
+                titulo: Some(tx("app-grupo_projeto")),
                 itens: vec![
                     Item::novo(Tela::Modelo, tx("app-modelo"))
                         .bloqueado_se(sem && !self.modelo.aberto(), motivo),
-                    it(Tela::Postos, tx("app-postos")),
                 ],
             },
             Grupo {
@@ -377,6 +376,10 @@ impl App {
                     it(Tela::Planos, tx("app-planos")),
                     it(Tela::OitoD, tx("app-8d")),
                 ],
+            },
+            Grupo {
+                titulo: Some(tx("app-grupo_unidade")),
+                itens: vec![it(Tela::Postos, tx("app-postos"))],
             },
         ];
         let linhas = utsim_posto_ui::linhas_da_barra(&self.sessao, &self.modelo);

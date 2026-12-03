@@ -356,9 +356,7 @@ impl TelaNc {
             .into_iter()
             .map(|d| d.id)
             .collect();
-        ui.heading(tx("nc-nao_conformidades"));
-        ui.label(egui::RichText::new(tx("nc-explicacao")).color(ui.visuals().weak_text_color()));
-        ui.add_space(4.0);
+        crate::comum::cabecalho(ui, tx("nc-nao_conformidades"), tx("nc-explicacao"), None);
         self.indicadores(ui, &todas);
         ui.add_space(6.0);
         self.formulario(ui, s, &postos, projeto);

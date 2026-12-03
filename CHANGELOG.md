@@ -5,6 +5,9 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 
 ## [Não lançado]
 
+### Alterado
+- Acabamento das telas: Simulação de qualidade, Custo da qualidade, CEP, Planos, Não conformidades e 8D começam com o mesmo cabeçalho (título, selo "Simulado" quando os dados são do modelo e uma linha sobre o que a tela faz), e a tela ainda vazia mostra o "Primeiro passo". Na barra lateral, o Modelo fica no grupo Projeto e os Postos descem para o grupo Unidade, no fim.
+
 ### Adicionado
 - A unidade no nó: na tela Modelo, a faixa "Na unidade" sob o editor mostra, do nó escolhido, os postos ligados a ele, as linhas do plano de controle, os limites congelados do CEP, as não conformidades abertas e os 8D abertos, com "Abrir" para a tela de cada parte e o 8D aberto direto pelo título.
 

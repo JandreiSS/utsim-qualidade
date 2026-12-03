@@ -87,10 +87,11 @@ impl TelaSimulacao {
                 None => s.avisar(tx("simulacao-simulacao_concluida")),
             }
         }
-        ui.heading(tx("simulacao-simulacao_de_qualidade"));
-        ui.colored_label(
-            egui::Color32::from_rgb(230, 160, 40),
-            tx("simulacao-origem_simulado_resultado_do_modelo"),
+        crate::comum::cabecalho(
+            ui,
+            tx("simulacao-simulacao_de_qualidade"),
+            tx("cabecalho-simulacao"),
+            Some((tx("cabecalho-simulado"), crate::comum::SIMULADO)),
         );
         // O modelo vem do projeto (a faixa do alto).
         if self.modelo.trim().is_empty() {
@@ -114,6 +115,8 @@ impl TelaSimulacao {
         let Some(r) = self.trabalho.ok() else {
             if let Some(e) = self.trabalho.erro() {
                 ui.colored_label(egui::Color32::from_rgb(230, 90, 80), e);
+            } else if !self.trabalho.ocupado() && !self.modelo.trim().is_empty() {
+                crate::comum::primeiro_passo(ui, tx("passo-simulacao"));
             }
             return;
         };
