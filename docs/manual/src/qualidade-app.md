@@ -22,7 +22,7 @@ O app abre no Início. Dali dá para seguir de três jeitos:
 - **Projeto simulado:** "Abrir modelo do UTSim" escolhe o `.ron` do simulador como o projeto do app. A tela Modelo edita a qualidade de cada nó, e as telas de análise rodam esse modelo.
 - **Continuar** na unidade aberta: vai para a tela Modelo quando há modelo aberto, senão para as Ferramentas.
 
-A barra lateral separa as telas em grupos: Projeto (Modelo), Ferramentas e estudos, Análises (Simulação de qualidade, Custo da qualidade, CEP), Ações e registros (Não conformidades, Planos, 8D) e Unidade (Postos). Toda tela começa igual: o título, o selo da origem quando os dados vêm todos do modelo ("Simulado") e uma linha sobre o que ela faz. Uma tela ainda vazia mostra o "Primeiro passo".
+A barra lateral separa as telas em grupos: Projeto (Modelo), Ferramentas e estudos, Análises (Simulação de qualidade, Custo da qualidade, CEP), Ações e registros (Não conformidades, Planos, 8D) e Unidade (Postos). Toda tela começa igual, Ferramentas e Postos inclusive: o título, o selo da origem quando os dados vêm todos do modelo ("Simulado") e uma linha sobre o que ela faz. Uma tela ainda vazia mostra o "Primeiro passo". O app abre sempre com uma unidade em branco, que vai para uma pasta no primeiro Salvar; por isso as telas não pedem para abrir uma unidade.
 
 ### O painel da qualidade
 

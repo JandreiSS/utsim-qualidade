@@ -135,8 +135,8 @@ impl TelaCustos {
     }
 
     pub fn ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao) {
+        // Sem unidade o app volta ao Início (`App::telas`).
         if s.unidade.is_none() {
-            ui.label(tx("custos-abra_uma_unidade_na_tela"));
             return;
         }
         for (ocupado_antes, msg) in [

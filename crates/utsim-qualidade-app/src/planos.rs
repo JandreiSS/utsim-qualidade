@@ -325,8 +325,8 @@ impl TelaPlanos {
     }
 
     pub fn ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao) {
+        // Sem unidade o app volta ao Início (`App::telas`).
         let Some(u) = s.unidade.as_ref() else {
-            ui.label(tx("planos-abra_uma_unidade_na_tela"));
             return;
         };
         let postos = u.postos();

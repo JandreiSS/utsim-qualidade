@@ -17,33 +17,9 @@ pub fn opcional(ui: &mut egui::Ui, rotulo: &str, v: &mut Option<f64>) {
 pub const SIMULADO: egui::Color32 = AMBAR;
 
 /// O cabeçalho igual em todas as telas: o título, o selo da origem dos dados (quando a tela
-/// tem uma só) e uma linha sobre o que a tela faz.
-pub fn cabecalho(
-    ui: &mut egui::Ui,
-    titulo: &str,
-    explicacao: &str,
-    selo: Option<(&str, egui::Color32)>,
-) {
-    ui.horizontal(|ui| {
-        ui.heading(titulo);
-        if let Some((texto, cor)) = selo {
-            egui::Frame::new()
-                .stroke(egui::Stroke::new(1.0, cor))
-                .corner_radius(4)
-                .inner_margin(egui::Margin::symmetric(6, 1))
-                .show(ui, |ui| {
-                    ui.label(
-                        egui::RichText::new(texto.to_uppercase())
-                            .small()
-                            .strong()
-                            .color(cor),
-                    );
-                });
-        }
-    });
-    ui.label(egui::RichText::new(explicacao).color(ui.visuals().weak_text_color()));
-    ui.add_space(6.0);
-}
+/// tem uma só) e uma linha sobre o que a tela faz. É o da família, o mesmo de Ferramentas e
+/// Postos.
+pub use utsim_ui_tema::cabecalho::tela as cabecalho;
 
 /// O estado vazio de uma tela: o que fazer primeiro, num quadro discreto.
 pub fn primeiro_passo(ui: &mut egui::Ui, texto: &str) {

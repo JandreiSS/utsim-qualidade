@@ -317,8 +317,8 @@ impl TelaOitoD {
     }
 
     pub fn ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao) {
+        // Sem unidade o app volta ao Início (`App::telas`).
         if s.unidade.is_none() {
-            ui.label(tx("oito-d-abra_uma_unidade_na_tela"));
             return;
         }
         crate::comum::cabecalho(ui, tx("oito-d-8d"), tx("cabecalho-8d"), None);

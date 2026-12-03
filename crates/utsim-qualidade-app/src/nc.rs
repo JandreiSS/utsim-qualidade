@@ -346,10 +346,8 @@ impl TelaNc {
     }
 
     pub fn ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao, projeto: &Projeto) -> Option<Pedido> {
-        if s.unidade.is_none() {
-            ui.label(tx("nc-abra_uma_unidade"));
-            return None;
-        }
+        // Sem unidade o app volta ao Início (`App::telas`).
+        s.unidade.as_ref()?;
         let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
         let todas = lista(s);
         let oito_ds: Vec<String> = crate::oito_d::TelaOitoD::lista(s)

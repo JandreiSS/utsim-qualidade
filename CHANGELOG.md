@@ -11,6 +11,8 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 - Limites do CEP ligados ao modelo e ao nó: num projeto, "Congelar limites" guarda os limites com o modelo e o nó da característica, e uma característica que aparece em vários nós ganha um registro por nó, escolhido no menu "Nó". A fase II, a gravação do gêmeo, o 8D e a faixa "Na unidade" da tela Modelo usam os limites do nó; o estudo avulso usa os limites sem nó.
 
 ### Alterado
+- Ferramentas e Postos com o cabeçalho comum (título e uma linha sobre o que a tela faz), o mesmo das outras telas, que agora vem da família (`utsim_ui_tema::cabecalho`, família 0.17.0).
+- Sem as mensagens "Abra uma unidade na tela inicial": o app sempre tem a unidade em branco da abertura, e se ela faltar as telas voltam ao Início, que oferece abrir ou criar uma.
 - Acabamento das telas: Simulação de qualidade, Custo da qualidade, CEP, Planos, Não conformidades e 8D começam com o mesmo cabeçalho (título, selo "Simulado" quando os dados são do modelo e uma linha sobre o que a tela faz), e a tela ainda vazia mostra o "Primeiro passo". Na barra lateral, o Modelo fica no grupo Projeto e os Postos descem para o grupo Unidade, no fim.
 
 ### Adicionado

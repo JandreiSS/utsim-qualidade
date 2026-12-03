@@ -244,6 +244,15 @@ impl App {
 
     fn telas(&mut self, ui: &mut egui::Ui) {
         self.sessao.atualizar_se_preciso(ui.ctx());
+        // O app sempre tem uma unidade (a em branco, sem pasta, desde a abertura). Se ela
+        // faltar, as telas que gravam nela voltam ao Início, que oferece abrir ou criar uma;
+        // o Modelo segue com o arquivo aberto.
+        if self.sessao.unidade.is_none()
+            && self.tela != Tela::Inicial
+            && !(self.tela == Tela::Modelo && self.modelo.aberto())
+        {
+            self.tela = Tela::Inicial;
+        }
         self.acompanhar_projeto();
         self.ligar_nc();
         egui::Panel::left("navegacao")

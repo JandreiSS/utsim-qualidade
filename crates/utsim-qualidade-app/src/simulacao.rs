@@ -77,8 +77,8 @@ impl TelaSimulacao {
     }
 
     pub fn ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao) {
+        // Sem unidade o app volta ao Início (`App::telas`).
         if s.unidade.is_none() {
-            ui.label(tx("simulacao-abra_uma_unidade_na_tela"));
             return;
         }
         if self.trabalho.sondar(ui.ctx()) {

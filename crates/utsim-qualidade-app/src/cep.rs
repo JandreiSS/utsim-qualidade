@@ -480,8 +480,8 @@ impl TelaCep {
     }
 
     pub fn ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao) {
+        // Sem unidade o app volta ao Início (`App::telas`).
         if s.unidade.is_none() {
-            ui.label(tx("cep-abra_uma_unidade_na_tela"));
             return;
         }
         if self.replicacoes == 0 {

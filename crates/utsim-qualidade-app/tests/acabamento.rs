@@ -40,6 +40,8 @@ fn acabamento_picture() {
         (Tela::Planos, "planos"),
         (Tela::Nc, "nc"),
         (Tela::OitoD, "8d"),
+        (Tela::Ferramentas, "ferramentas"),
+        (Tela::Postos, "postos"),
     ] {
         app.tela = tela;
         salvar(&mut cap, &mut app, nome);
@@ -85,6 +87,8 @@ fn cabecalho_primeiro_passo_e_grupos() {
         (Tela::Planos, "Crie ou importe postos"),
         (Tela::OitoD, "Nenhum 8D nesta unidade"),
         (Tela::Nc, "Não conformidades"),
+        (Tela::Ferramentas, "Cada estudo reúne ferramentas"),
+        (Tela::Postos, "Os postos de trabalho da unidade"),
     ] {
         app.tela = tela;
         let t = texto(&mut app, &ctx);
