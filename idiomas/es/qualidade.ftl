@@ -548,3 +548,12 @@ passo-simulacao = Elija las réplicas y use "Ejecutar". El resumen, el Pareto y 
 passo-custos = Use "Ejecutar" para ver las cuatro categorías del modelo; los registros y las NC entran en el total.
 passo-cep = Importe el CSV de una característica o lea la grabación del gemelo y calcule la fase I. Después congele los límites.
 passo-8d = Ningún 8D en esta unidad. Use "Nuevo 8D" o abra uno a partir de una no conformidad.
+
+# CEP: 8D a partir de um sinal (cep.rs)
+cep-abrir_8d = Abrir 8D
+cep-abrir_8d_dica = Inicia un 8D con la señal ya descrita y la reacción del plan como contención; la tarjeta queda tratada.
+cep-8d_titulo = Señal en el CEP: { $c }
+cep-8d_o_que = { $c } fuera de control en la carta { $painel } ({ $regra })
+cep-8d_quanto = Subgrupo { $subgrupo } { $dados }
+cep-8d_dados = de { $nome } (origen { $origem })
+cep-8d_como = Carta de control, fase II, con los límites congelados el { $data }

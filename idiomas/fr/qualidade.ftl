@@ -551,3 +551,12 @@ passo-simulacao = Choisissez les réplications et utilisez « Lancer ». Le rés
 passo-custos = Utilisez « Lancer » pour voir les quatre catégories du modèle ; les saisies et les NC entrent dans le total.
 passo-cep = Importez le CSV d'une caractéristique ou lisez l'enregistrement du jumeau et calculez la phase I. Puis figez les limites.
 passo-8d = Aucun 8D dans cette unité. Utilisez « Nouveau 8D » ou ouvrez-en un depuis une non-conformité.
+
+# CEP: 8D a partir de um sinal (cep.rs)
+cep-abrir_8d = Ouvrir un 8D
+cep-abrir_8d_dica = Démarre un 8D avec le signal déjà décrit et la réaction du plan comme confinement ; la fiche est marquée traitée.
+cep-8d_titulo = Signal MSP : { $c }
+cep-8d_o_que = { $c } hors contrôle sur la carte { $painel } ({ $regra })
+cep-8d_quanto = Sous-groupe { $subgrupo } { $dados }
+cep-8d_dados = de { $nome } (origine { $origem })
+cep-8d_como = Carte de contrôle, phase II, avec les limites figées le { $data }

@@ -548,3 +548,12 @@ passo-simulacao = Choose the replications and use "Run". The summary, Pareto and
 passo-custos = Use "Run" to see the four categories of the model; the entries and NCs go into the total.
 passo-cep = Import the CSV of a characteristic or read the twin recording and compute phase I. Then freeze the limits.
 passo-8d = No 8D in this unit. Use "New 8D" or open one from a nonconformity.
+
+# CEP: 8D a partir de um sinal (cep.rs)
+cep-abrir_8d = Open 8D
+cep-abrir_8d_dica = Starts an 8D with the signal already described and the plan reaction as containment; the card is marked handled.
+cep-8d_titulo = SPC signal: { $c }
+cep-8d_o_que = { $c } out of control on the { $painel } chart ({ $regra })
+cep-8d_quanto = Subgroup { $subgrupo } { $dados }
+cep-8d_dados = of { $nome } (origin { $origem })
+cep-8d_como = Control chart, phase II, with the limits frozen on { $data }

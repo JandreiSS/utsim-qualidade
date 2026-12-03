@@ -329,6 +329,11 @@ impl App {
         if let Some(p) = pedido_nc {
             self.atender_nc(p);
         }
+        // Um sinal do CEP abriu um 8D: vai para a tela 8D com ele, ainda não gravado.
+        if let Some(d) = self.cep.pedido_oito_d.take() {
+            self.oito_d.abrir_rascunho(d);
+            self.tela = Tela::OitoD;
+        }
         match ir_no {
             Some(crate::no::Ir::Tela(t)) => self.tela = t,
             Some(crate::no::Ir::OitoD(id)) => self.atender_nc(crate::nc::Pedido::AbrirOitoD(id)),

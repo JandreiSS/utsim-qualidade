@@ -5,6 +5,9 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 
 ## [Não lançado]
 
+### Adicionado
+- 8D a partir de um sinal do CEP: "Abrir 8D" no cartão de reação da fase II começa um 8D com o problema descrito pela carta (característica, regra, subgrupo, dados com a origem e data dos limites congelados), o posto da linha do plano e a reação do plano como primeira ação de contenção. O cartão fica tratado.
+
 ### Alterado
 - Acabamento das telas: Simulação de qualidade, Custo da qualidade, CEP, Planos, Não conformidades e 8D começam com o mesmo cabeçalho (título, selo "Simulado" quando os dados são do modelo e uma linha sobre o que a tela faz), e a tela ainda vazia mostra o "Primeiro passo". Na barra lateral, o Modelo fica no grupo Projeto e os Postos descem para o grupo Unidade, no fim.
 

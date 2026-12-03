@@ -10,6 +10,7 @@ use utsim_posto_ui::{Sessao, Trabalho, util};
 use utsim_qualidade_core::cep::{
     Cartao, Comparacao, Conjunto, Origem, cartoes, comparar, fase1, fase2,
 };
+use utsim_qualidade_core::oito_d::{OitoD, Problema, Tarefa};
 use utsim_qualidade_core::planos::{CONTROLE, LinhaControle};
 use utsim_quality::{Chart, Limits, RuleSet};
 
@@ -60,6 +61,8 @@ pub struct TelaCep {
     pub gravacao: String,
     pub tags: Vec<crate::gemeo::Tag>,
     pub tag: String,
+    /// O 8D que um cartão de reação pediu para abrir (o app o leva à tela 8D).
+    pub pedido_oito_d: Option<OitoD>,
 }
 
 fn ler_conjunto(caminho: &str, subgrupo: usize) -> Result<Conjunto, String> {
@@ -96,6 +99,72 @@ impl TelaCep {
             .as_ref()
             .map(|u| u.estado().lista(LIMITES))
             .unwrap_or_default()
+    }
+
+    /// O 8D de um sinal da fase II: o problema descrito pela carta (característica, regra,
+    /// subgrupo, dados e limites), o posto da linha do plano e a reação do plano como a
+    /// primeira ação de contenção.
+    pub fn oito_d_do_sinal(&self, s: &Sessao, c: &Cartao) -> OitoD {
+        let linha = Self::linhas(s).into_iter().find(|l| l.id == self.linha);
+        let caracteristica = if self.caracteristica.trim().is_empty() {
+            linha
+                .as_ref()
+                .map_or(String::new(), |l| l.caracteristica.clone())
+        } else {
+            self.caracteristica.trim().to_string()
+        };
+        let posto = linha.as_ref().map_or(String::new(), |l| l.posto.clone());
+        let onde = s
+            .unidade
+            .as_ref()
+            .and_then(|u| u.postos().into_iter().find(|p| p.id == posto))
+            .map_or(String::new(), |p| p.nome);
+        let dados = self.conjunto2.as_ref().map_or(String::new(), |d| {
+            fx(
+                "cep-8d_dados",
+                &[("nome", vx(&d.nome)), ("origem", vx(&d.origem.nome()))],
+            )
+        });
+        let congelado = Self::congelados(s)
+            .into_iter()
+            .filter(|l| l.caracteristica == caracteristica)
+            .map(|l| l.congelado_em)
+            .max()
+            .unwrap_or_default();
+        let mut contencao = Vec::new();
+        if !c.reacao.trim().is_empty() {
+            contencao.push(Tarefa {
+                acao: c.reacao.trim().to_string(),
+                prazo: util::hoje(),
+                ..Tarefa::default()
+            });
+        }
+        OitoD {
+            id: utsim_posto::pasta::novo_id(),
+            titulo: fx("cep-8d_titulo", &[("c", vx(&caracteristica))]),
+            posto,
+            origem: "carta".into(),
+            aberto_em: util::hoje(),
+            problema: Problema {
+                o_que: fx(
+                    "cep-8d_o_que",
+                    &[
+                        ("c", vx(&caracteristica)),
+                        ("regra", vx(&c.regra)),
+                        ("painel", vx(&c.painel)),
+                    ],
+                ),
+                onde,
+                quando: util::hoje(),
+                quanto: fx(
+                    "cep-8d_quanto",
+                    &[("subgrupo", vx(&c.subgrupo)), ("dados", vx(&dados))],
+                ),
+                como_percebido: fx("cep-8d_como", &[("data", vx(&congelado))]),
+            },
+            contencao,
+            ..OitoD::default()
+        }
     }
 
     fn reacao(&self, s: &Sessao) -> String {
@@ -463,7 +532,8 @@ impl TelaCep {
         if !self.cartoes.is_empty() {
             ui.separator();
             ui.strong(tx("cep-cartoes_de_reacao"));
-            for c in &mut self.cartoes {
+            let mut abrir = None;
+            for (i, c) in self.cartoes.iter_mut().enumerate() {
                 ui.horizontal(|ui| {
                     ui.colored_label(
                         VERMELHO,
@@ -482,7 +552,19 @@ impl TelaCep {
                         c.reacao.as_str()
                     });
                     ui.checkbox(&mut c.tratado, tx("cep-tratado"));
+                    if ui
+                        .button(tx("cep-abrir_8d"))
+                        .on_hover_text(tx("cep-abrir_8d_dica"))
+                        .clicked()
+                    {
+                        abrir = Some(i);
+                    }
                 });
+            }
+            if let Some(i) = abrir {
+                let d = self.oito_d_do_sinal(s, &self.cartoes[i]);
+                self.cartoes[i].tratado = true;
+                self.pedido_oito_d = Some(d);
             }
         }
 
