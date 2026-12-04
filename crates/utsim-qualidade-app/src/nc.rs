@@ -128,7 +128,34 @@ pub struct NaoConformidade {
     pub oito_d: Option<String>,
     #[serde(default)]
     pub autor: String,
+    /// Reclamação de cliente: o cliente.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub cliente: String,
+    /// O número da reclamação no sistema do cliente.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub reclamacao: String,
+    /// Em quantos dias o cliente quer a resposta com o 8D (0: o padrão, [`RESPOSTA_DIAS`]).
+    #[serde(default, skip_serializing_if = "e_zero")]
+    pub dias_resposta: u32,
+    /// Quando a resposta foi enviada ao cliente (`AAAA-MM-DD`).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub respondida_em: String,
+    /// NC de fornecedor: o fornecedor.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub fornecedor: String,
+    /// O lote recebido do fornecedor.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub lote: String,
 }
+
+fn e_zero(n: &u32) -> bool {
+    *n == 0
+}
+
+/// Dias para a contenção de uma reclamação de cliente (as 24 h de costume).
+pub const CONTENCAO_DIAS: i64 = 1;
+/// Dias para responder ao cliente com o 8D, quando a reclamação não diz outro.
+pub const RESPOSTA_DIAS: u32 = 10;
 
 impl NaoConformidade {
     /// Pronta para gravar: tem defeito, data e quantidade.
@@ -143,6 +170,94 @@ impl NaoConformidade {
             return Err(tx("nc-custo_invalido"));
         }
         Ok(())
+    }
+
+    /// A data `dias` depois da data da NC.
+    fn depois(&self, dias: i64) -> Option<String> {
+        dias_de_data(&self.data).map(|d| util::data_de_dias(d + dias))
+    }
+
+    /// Reclamação de cliente: até quando conter (24 h depois da data da NC).
+    pub fn prazo_contencao(&self) -> Option<String> {
+        (self.origem == Origem::Cliente)
+            .then(|| self.depois(CONTENCAO_DIAS))
+            .flatten()
+    }
+
+    /// Os dias para responder ao cliente (o da reclamação ou o padrão).
+    pub fn dias_para_responder(&self) -> u32 {
+        if self.dias_resposta == 0 {
+            RESPOSTA_DIAS
+        } else {
+            self.dias_resposta
+        }
+    }
+
+    /// Reclamação de cliente: até quando responder com o 8D.
+    pub fn prazo_resposta(&self) -> Option<String> {
+        (self.origem == Origem::Cliente)
+            .then(|| self.depois(i64::from(self.dias_para_responder())))
+            .flatten()
+    }
+
+    /// A reclamação ainda espera a resposta ao cliente.
+    pub fn resposta_pendente(&self) -> bool {
+        self.origem == Origem::Cliente && self.respondida_em.trim().is_empty()
+    }
+
+    /// A resposta ao cliente passou do prazo em `hoje`.
+    pub fn resposta_atrasada(&self, hoje: &str) -> bool {
+        self.resposta_pendente() && self.prazo_resposta().is_some_and(|p| p.as_str() < hoje)
+    }
+
+    /// A origem por extenso: o cliente e a reclamação, ou o fornecedor e o lote.
+    pub fn origem_por_extenso(&self) -> String {
+        let (quem, chave, extra, chave_extra) = match self.origem {
+            Origem::Interna => return self.origem.nome().to_string(),
+            Origem::Cliente => (
+                &self.cliente,
+                "nc-origem_cliente_de",
+                &self.reclamacao,
+                "nc-reclamacao_n",
+            ),
+            Origem::Fornecedor => (
+                &self.fornecedor,
+                "nc-origem_fornecedor_de",
+                &self.lote,
+                "nc-lote_n",
+            ),
+        };
+        let mut t = if quem.is_empty() {
+            self.origem.nome().to_string()
+        } else {
+            fx(chave, &[("q", vx(quem))])
+        };
+        if !extra.is_empty() {
+            t = format!("{t} · {}", fx(chave_extra, &[("n", vx(extra))]));
+        }
+        t
+    }
+
+    /// Tira os campos que não são da origem escolhida.
+    fn limpar_origem(&mut self) {
+        if self.origem != Origem::Cliente {
+            self.cliente.clear();
+            self.reclamacao.clear();
+            self.dias_resposta = 0;
+            self.respondida_em.clear();
+        }
+        if self.origem != Origem::Fornecedor {
+            self.fornecedor.clear();
+            self.lote.clear();
+        }
+        for t in [
+            &mut self.cliente,
+            &mut self.reclamacao,
+            &mut self.fornecedor,
+            &mut self.lote,
+        ] {
+            *t = t.trim().to_string();
+        }
     }
 
     /// Onde aconteceu, para ler: o posto e o nó.
@@ -360,7 +475,10 @@ pub fn oito_d_da_nc(n: &NaoConformidade, postos: &[Posto]) -> OitoD {
                 "nc-quanto",
                 &[("n", vx(&n.quantidade)), ("origem", vx(&n.origem.nome()))],
             ),
-            como_percebido: String::new(),
+            como_percebido: match n.origem {
+                Origem::Interna => String::new(),
+                _ => n.origem_por_extenso(),
+            },
         },
         ..OitoD::default()
     }
@@ -418,6 +536,7 @@ impl TelaNc {
         if self.nova.autor.is_empty() {
             self.nova.autor = s.config.autor.clone();
         }
+        self.nova.limpar_origem();
         let Some(u) = s.unidade.as_mut() else {
             return false;
         };
@@ -483,7 +602,7 @@ impl TelaNc {
         crate::comum::cabecalho(ui, tx("nc-nao_conformidades"), tx("nc-explicacao"), None);
         self.indicadores(ui, &todas);
         ui.add_space(6.0);
-        self.formulario(ui, s, &postos, projeto);
+        self.formulario(ui, s, &postos, projeto, &todas);
         ui.add_space(8.0);
         if todas.is_empty() {
             ui.weak(tx("nc-nenhuma_nc_nesta_unidade"));
@@ -538,8 +657,21 @@ impl TelaNc {
         s: &mut Sessao,
         postos: &[Posto],
         projeto: &Projeto,
+        todas: &[NaoConformidade],
     ) {
         let editando = !self.nova.id.is_empty();
+        let conhecidos = |f: fn(&NaoConformidade) -> &String| {
+            let mut v: Vec<String> = todas
+                .iter()
+                .map(|n| f(n).clone())
+                .filter(|x| !x.is_empty())
+                .collect();
+            v.sort();
+            v.dedup();
+            v
+        };
+        let clientes = conhecidos(|n| &n.cliente);
+        let fornecedores = conhecidos(|n| &n.fornecedor);
         egui::Frame::group(ui.style()).show(ui, |ui| {
             ui.strong(if editando {
                 tx("nc-editar_nc")
@@ -646,6 +778,71 @@ impl TelaNc {
                         tx("nc-prazo_dica"),
                     );
                     ui.end_row();
+
+                    match self.nova.origem {
+                        Origem::Cliente => {
+                            ui.label(tx("nc-cliente"));
+                            texto_ou_menu(ui, "nc_cliente", &mut self.nova.cliente, &clientes);
+                            ui.label(tx("nc-reclamacao"));
+                            ui.add(
+                                egui::TextEdit::singleline(&mut self.nova.reclamacao)
+                                    .hint_text(tx("nc-reclamacao_dica"))
+                                    .desired_width(140.0),
+                            );
+                            ui.end_row();
+
+                            ui.label(tx("nc-responder_em"));
+                            ui.horizontal(|ui| {
+                                let mut dias = self.nova.dias_para_responder();
+                                if ui
+                                    .add(
+                                        egui::DragValue::new(&mut dias)
+                                            .range(1..=90)
+                                            .suffix(format!(" {}", tx("nc-dias"))),
+                                    )
+                                    .on_hover_text(tx("nc-responder_em_dica"))
+                                    .changed()
+                                {
+                                    self.nova.dias_resposta =
+                                        if dias == RESPOSTA_DIAS { 0 } else { dias };
+                                }
+                                if let (Some(c), Some(r)) =
+                                    (self.nova.prazo_contencao(), self.nova.prazo_resposta())
+                                {
+                                    ui.weak(fx(
+                                        "nc-prazos_da_reclamacao",
+                                        &[("c", vx(&c)), ("r", vx(&r))],
+                                    ));
+                                }
+                            });
+                            ui.label(tx("nc-respondida_em"));
+                            util::campo_data_com_dica(
+                                ui,
+                                &mut self.nova.respondida_em,
+                                None,
+                                110.0,
+                                tx("nc-respondida_em_dica"),
+                            );
+                            ui.end_row();
+                        }
+                        Origem::Fornecedor => {
+                            ui.label(tx("nc-fornecedor"));
+                            texto_ou_menu(
+                                ui,
+                                "nc_fornecedor",
+                                &mut self.nova.fornecedor,
+                                &fornecedores,
+                            );
+                            ui.label(tx("nc-lote"));
+                            ui.add(
+                                egui::TextEdit::singleline(&mut self.nova.lote)
+                                    .hint_text(tx("nc-lote_dica"))
+                                    .desired_width(140.0),
+                            );
+                            ui.end_row();
+                        }
+                        Origem::Interna => {}
+                    }
                 });
             ui.horizontal(|ui| {
                 let pronta = self.nova.valida();
@@ -713,7 +910,21 @@ impl TelaNc {
                     };
                     ui.label(defeito).on_hover_text(&n.descricao);
                     ui.label(n.quantidade.to_string());
-                    ui.label(n.origem.nome());
+                    let origem = n.origem_por_extenso();
+                    if n.resposta_atrasada(&util::hoje()) {
+                        ui.colored_label(AMBAR, origem)
+                    } else {
+                        ui.label(origem)
+                    }
+                    .on_hover_text(
+                        match (n.prazo_resposta(), n.respondida_em.is_empty()) {
+                            (Some(r), true) => fx("nc-responder_ate", &[("r", vx(&r))]),
+                            (Some(_), false) => {
+                                fx("nc-respondida_em_dia", &[("d", vx(&n.respondida_em))])
+                            }
+                            (None, _) => String::new(),
+                        },
+                    );
                     if n.disposicao == Disposicao::Pendente && !n.encerrada {
                         ui.colored_label(AMBAR, n.disposicao.nome());
                     } else {

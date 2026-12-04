@@ -964,3 +964,42 @@ producao-por_posto = By station
 producao-apontamentos = Entries in the period
 producao-sem_producao_no_periodo = No production recorded in the period.
 producao-resumo = { $r } scrapped and { $t } reworked out of { $p } produced.
+
+# Reclamação de cliente e NC de fornecedor
+nc-origem_cliente_de = Customer { $q }
+nc-origem_fornecedor_de = Supplier { $q }
+nc-reclamacao_n = complaint { $n }
+nc-lote_n = lot { $n }
+nc-cliente = Customer
+nc-reclamacao = Complaint
+nc-reclamacao_dica = customer's number
+nc-responder_em = Reply within
+nc-responder_em_dica = Customer deadline for the 8D, counted from the opening. Without an agreement, 10 days.
+nc-dias = days
+nc-prazos_da_reclamacao = Containment by { $c }, reply by { $r }.
+nc-respondida_em = Replied on
+nc-respondida_em_dica = empty: not replied yet
+nc-fornecedor = Supplier
+nc-lote = Lot received
+nc-lote_dica = lot or invoice number
+nc-responder_ate = Reply to the customer by { $r }.
+nc-respondida_em_dia = Replied to the customer on { $d }.
+acoes-tipo_resposta = Customer reply
+acoes-responder_cliente = Reply to the complaint: { $c }
+acoes-respondida = Replied
+oito-d-reclamacao = Complaint: { $c }
+oito-d-contencao_ate = Containment by { $d }
+oito-d-contencao_feita = done
+oito-d-contencao_vencida = overdue
+oito-d-resposta_ate = Reply by { $d } ({ $n } days)
+oito-d-respondida_em = replied on { $d }
+painel-reclamacoes = Unanswered complaints
+painel-nenhuma_reclamacao = No customer complaints
+painel-respostas_vencidas = { $n ->
+    [one] { $n } reply overdue
+   *[other] { $n } replies overdue
+}
+painel-reclamacoes_no_total = { $n ->
+    [one] of { $n } complaint
+   *[other] of { $n } complaints
+}

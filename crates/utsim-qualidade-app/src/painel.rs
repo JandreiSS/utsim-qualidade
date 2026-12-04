@@ -64,8 +64,29 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
         alerta: sem_disposicao > 0,
     });
 
-    // 8D.
+    // Reclamações de cliente: as que esperam a resposta, com as vencidas em âmbar.
     let hoje = utsim_posto_ui::util::hoje();
+    let reclamacoes = ncs
+        .iter()
+        .filter(|n| n.origem == nc::Origem::Cliente)
+        .count();
+    let pendentes = ncs.iter().filter(|n| n.resposta_pendente()).count();
+    let vencidas = ncs.iter().filter(|n| n.resposta_atrasada(&hoje)).count();
+    v.push(Indicador {
+        tela: Tela::Nc,
+        titulo: tx("painel-reclamacoes"),
+        valor: pendentes.to_string(),
+        detalhe: if reclamacoes == 0 {
+            tx("painel-nenhuma_reclamacao").to_string()
+        } else if vencidas > 0 {
+            fx("painel-respostas_vencidas", &[("n", vx(&vencidas))])
+        } else {
+            fx("painel-reclamacoes_no_total", &[("n", vx(&reclamacoes))])
+        },
+        alerta: vencidas > 0,
+    });
+
+    // 8D.
     let oito: Vec<_> = TelaOitoD::lista(s)
         .into_iter()
         .filter(|d| d.encerrado_em.is_empty())

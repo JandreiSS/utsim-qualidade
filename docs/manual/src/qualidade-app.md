@@ -29,6 +29,7 @@ A barra lateral separa as telas em grupos: Projeto (Modelo), Ferramentas e estud
 Com uma unidade aberta, o Início mostra, abaixo das ações, o painel da qualidade. Cada cartão traz um número e uma linha de detalhe:
 
 - **Não conformidades abertas**, com quantas estão sem disposição ou quantas peças somam;
+- **Reclamações sem resposta**, as reclamações de cliente ainda sem resposta, com quantas passaram do prazo (em âmbar);
 - **8D abertos**, com quantos têm contenção atrasada;
 - **Ações vencidas**, das ações em aberto (dos 8D e das NC) as que passaram do prazo;
 - **Instrumentos vencidos**, com a calibração ou o MSA vencido, ou com o MSA reprovado;
@@ -38,7 +39,7 @@ Com uma unidade aberta, o Início mostra, abaixo das ações, o painel da qualid
 - **PFMEA: AP alta**, os modos de falha de prioridade alta, com as lacunas no plano de controle ou os 8D encerrados a revisar (em âmbar);
 - **Linhas dos planos**, de controle e de inspeção.
 
-O que pede ação fica em âmbar: NC sem disposição, 8D com contenção atrasada, sinal do CEP sem tratamento e Cpk abaixo de 1,33. Clicar num cartão abre a tela dele.
+O que pede ação fica em âmbar: NC sem disposição, reclamação com a resposta vencida, 8D com contenção atrasada, sinal do CEP sem tratamento e Cpk abaixo de 1,33. Clicar num cartão abre a tela dele.
 
 Abaixo, a faixa **No período** conta o que aconteceu no período escolhido (esta semana, este mês, mês passado, tudo ou um intervalo de datas; de saída, este mês) e compara com o período anterior de mesmo tamanho:
 
@@ -97,7 +98,7 @@ Desfazer e Refazer, na barra de baixo, valem em todas as telas que gravam na uni
 
 ## Ações em aberto
 
-A tela Ações em aberto junta numa lista o que ainda falta fazer: as tarefas de contenção (D3), as ações corretivas (D5 e D6) e as ações preventivas (D7) dos 8D abertos, e cada não conformidade aberta, que pede decidir a disposição e, depois, cumpri-la e encerrar. A lista vai pelo prazo, da mais antiga à mais nova, com as sem prazo no fim. Cada linha diz o prazo, a situação ("atrasada há 3 dias", "vence hoje", "vence em 5 dias"), a ação, o tipo, o responsável, a origem (o 8D ou a NC) e o posto. O que venceu, o que vence hoje e o que não tem prazo ou responsável saem em âmbar.
+A tela Ações em aberto junta numa lista o que ainda falta fazer: as tarefas de contenção (D3), as ações corretivas (D5 e D6) e as ações preventivas (D7) dos 8D abertos, e cada não conformidade aberta, que pede decidir a disposição e, depois, cumpri-la e encerrar, e cada reclamação de cliente ainda sem resposta, com o prazo do cliente. A lista vai pelo prazo, da mais antiga à mais nova, com as sem prazo no fim. Cada linha diz o prazo, a situação ("atrasada há 3 dias", "vence hoje", "vence em 5 dias"), a ação, o tipo, o responsável, a origem (o 8D ou a NC) e o posto. O que venceu, o que vence hoje e o que não tem prazo ou responsável saem em âmbar.
 
 No alto ficam quantas estão em aberto, quantas atrasadas, quantas vencem nos próximos 7 dias e quantas estão sem prazo ou responsável. Os filtros escolhem um responsável, um tipo ou só as atrasadas, para a conversa com cada pessoa. "Feita" marca a tarefa como feita e grava no 8D; numa NC, "Encerrar NC" encerra, e só fica ativo com a disposição decidida. "Abrir" leva ao 8D ou ao formulário da NC, para mudar o prazo, o responsável ou o texto. No Início, o cartão "Ações vencidas" conta as atrasadas e acende quando há alguma.
 
@@ -105,11 +106,13 @@ No alto ficam quantas estão em aberto, quantas atrasadas, quantas vencem nos pr
 
 A tela Não conformidades é o registro do que saiu fora do especificado. Cada não conformidade (NC) tem a data, o posto, o nó do modelo, a característica (quando é medida), o defeito, a quantidade de peças, a origem (interna, cliente ou fornecedor), a disposição (pendente, refugo, retrabalho, concessão ou devolução), o custo, uma descrição e, para a lista de ações em aberto, o responsável e o prazo para encerrar. Com um projeto aberto, o nó, a característica e o defeito também podem sair dos menus ao lado de cada campo, com o que o modelo tem. Sem projeto, digite.
 
+A origem externa ganha campos próprios. Uma **reclamação de cliente** guarda o cliente, o número da reclamação, em quantos dias o cliente quer a resposta (sem acordo, 10) e a data em que foi respondida. O formulário mostra os dois prazos que contam da data da NC: a contenção em 24 h e a resposta com o 8D. A resposta pendente entra nas Ações em aberto, com o prazo, e "Respondida" lá grava a data de hoje; na tabela das NC, a origem diz o cliente e a reclamação e fica em âmbar quando a resposta venceu. Uma **NC de fornecedor** guarda o fornecedor e o lote recebido. Os clientes e os fornecedores já usados aparecem no menu ao lado do campo.
+
 No alto ficam as NC abertas, as peças, o custo total e as que ainda não têm disposição (em âmbar). "Registrar" grava a NC, e "Editar" numa linha traz a NC de volta ao formulário para corrigir. Uma NC só encerra com a disposição decidida, e "Reabrir" volta atrás. Remover pede confirmação, e Desfazer vale para tudo.
 
 Abaixo do registro, o Pareto das NC mostra onde agir primeiro. Escolha o período (esta semana, este mês, o mês passado, todo o histórico ou um intervalo de datas), o agrupamento (por defeito, por posto, por nó ou por origem) e o que somar (peças ou custo). Ao lado do gráfico, a tabela dá o valor, a % e a % acumulada de cada grupo, com os grupos até 80 % em destaque, e a linha de baixo diz quanto o maior grupo representa. "Exportar HTML e PDF" grava `relatorios/pareto_nc.html` e `relatorios/pareto_nc.pdf` na unidade, com as NC, as peças e o custo do período, o gráfico com a curva acumulada e a tabela, para levar à reunião da semana ou do mês.
 
-"Abrir 8D" começa um 8D com o problema já descrito: o defeito, onde, quando e quantas peças. Quando o 8D é gravado, a NC passa a apontar para ele, e o botão vira "Ver 8D". O custo das NC entra no Custo da qualidade na próxima vez que você rodar: a reclamação do cliente como falha externa e o resto como falha interna.
+"Abrir 8D" começa um 8D com o problema já descrito: o defeito, onde, quando e quantas peças. Numa reclamação de cliente ou NC de fornecedor, o "como foi percebido" já vem com o cliente e a reclamação, ou o fornecedor e o lote. Quando o 8D é gravado, a NC passa a apontar para ele, e o botão vira "Ver 8D". O custo das NC entra no Custo da qualidade na próxima vez que você rodar: a reclamação do cliente como falha externa e o resto como falha interna.
 
 ## Produção
 
@@ -148,7 +151,7 @@ Os indicadores no alto contam os modos de falha, os de AP alta e as lacunas no p
 
 ## 8D
 
-A tela 8D lista os 8D da unidade e abre um para edição. Há uma seção para cada uma das oito disciplinas, com o texto que explica o que ela pede, e a disciplina seguinte aparece em destaque. A contenção atrasada em relação a hoje é avisada em vermelho. Na causa raiz, cada causa tem a categoria dos 6M e a marca de confirmada por dado, e sob cada causa ficam os porquês. As ações têm verificação por dado (carta ou estudo no modelo) e a prevenção registra a atualização da FMEA e do plano de controle e as ações preventivas (o mesmo padrão em outra linha, um treinamento), com prazo e responsável como as tarefas de contenção; a D7 só fica completa com todas feitas. Contenção, ações corretivas e preventivas vencidas aparecem em vermelho no 8D e na lista de ações em aberto.
+A tela 8D lista os 8D da unidade e abre um para edição. Há uma seção para cada uma das oito disciplinas, com o texto que explica o que ela pede, e a disciplina seguinte aparece em destaque. A contenção atrasada em relação a hoje é avisada em vermelho. O 8D aberto de uma reclamação de cliente mostra no alto a reclamação e os dois prazos dela: a contenção até 24 h depois (feita quando todas as tarefas da D3 estão feitas, vencida em vermelho) e a resposta ao cliente até o prazo combinado, com a situação ("atrasada há 2 dias", "vence hoje") ou a data em que foi respondida. Na causa raiz, cada causa tem a categoria dos 6M e a marca de confirmada por dado, e sob cada causa ficam os porquês. As ações têm verificação por dado (carta ou estudo no modelo) e a prevenção registra a atualização da FMEA e do plano de controle e as ações preventivas (o mesmo padrão em outra linha, um treinamento), com prazo e responsável como as tarefas de contenção; a D7 só fica completa com todas feitas. Contenção, ações corretivas e preventivas vencidas aparecem em vermelho no 8D e na lista de ações em aberto.
 
 Na D6, uma ação com verificação por "carta de controle" pode ser conferida pelo CEP. Escolha a característica (com o nó) entre as que têm medições lançadas pelo plano de controle e limites congelados, e a data em que a ação passou a valer (vazia, vale o prazo da ação). "Verificar com o CEP" divide as medições nessa data e passa os dois lados pela fase II com os mesmos limites congelados: a tabela mostra, antes e depois, os subgrupos, a média, quantos subgrupos têm sinal e o Cpk contra a especificação da linha do plano. A ação é dada como eficaz quando o Cpk sobe e chega a 1,33; sem LIE nem LSE no plano, quando cai a fração de subgrupos com sinal. O resultado preenche o indicador, o antes, o depois e a marca de melhora confirmada, que você ainda pode mudar, e vai para a unidade com "Gravar". São precisos ao menos 2 subgrupos de cada lado. Se a ação melhorou e ainda há sinais depois dela com os limites de antes, o processo mudou: a tela lembra de congelar limites novos no CEP. O 8D só encerra quando D1 a D7 estão completas, e "Encerrar o 8D" já grava. As outras mudanças só vão para a unidade em "Gravar". Se o 8D gravado muda com o 8D aberto (Desfazer, Refazer ou outra pessoa), a tela recarrega quando não há mudanças por gravar. Quando há, o rascunho fica, um aviso em vermelho diz que gravar troca o gravado pela tela, e "Recarregar o gravado" descarta o rascunho. Desfazer a criação de um 8D aberto deixa o rascunho como um 8D novo, por gravar.
 

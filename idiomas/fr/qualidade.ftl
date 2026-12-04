@@ -967,3 +967,42 @@ producao-por_posto = Par poste
 producao-apontamentos = Saisies de la période
 producao-sem_producao_no_periodo = Aucune production saisie sur la période.
 producao-resumo = { $r } rebutées et { $t } retouchées sur { $p } produites.
+
+# Reclamação de cliente e NC de fornecedor
+nc-origem_cliente_de = Client { $q }
+nc-origem_fornecedor_de = Fournisseur { $q }
+nc-reclamacao_n = réclamation { $n }
+nc-lote_n = lot { $n }
+nc-cliente = Client
+nc-reclamacao = Réclamation
+nc-reclamacao_dica = numéro du client
+nc-responder_em = Répondre sous
+nc-responder_em_dica = Délai du client pour recevoir le 8D, compté depuis l'ouverture. Sans accord, 10 jours.
+nc-dias = jours
+nc-prazos_da_reclamacao = Confinement avant le { $c }, réponse avant le { $r }.
+nc-respondida_em = Répondu le
+nc-respondida_em_dica = vide : pas encore de réponse
+nc-fornecedor = Fournisseur
+nc-lote = Lot reçu
+nc-lote_dica = numéro du lot ou du bon
+nc-responder_ate = Répondre au client avant le { $r }.
+nc-respondida_em_dia = Réponse envoyée au client le { $d }.
+acoes-tipo_resposta = Réponse au client
+acoes-responder_cliente = Répondre à la réclamation : { $c }
+acoes-respondida = Répondu
+oito-d-reclamacao = Réclamation : { $c }
+oito-d-contencao_ate = Confinement avant le { $d }
+oito-d-contencao_feita = faite
+oito-d-contencao_vencida = en retard
+oito-d-resposta_ate = Réponse avant le { $d } ({ $n } jours)
+oito-d-respondida_em = répondu le { $d }
+painel-reclamacoes = Réclamations sans réponse
+painel-nenhuma_reclamacao = Aucune réclamation client
+painel-respostas_vencidas = { $n ->
+    [one] { $n } réponse en retard
+   *[other] { $n } réponses en retard
+}
+painel-reclamacoes_no_total = { $n ->
+    [one] sur { $n } réclamation
+   *[other] sur { $n } réclamations
+}

@@ -441,6 +441,17 @@ impl TelaOitoD {
         let enviar;
         let pares = crate::eficacia::pares(s);
         let mut pedido_cep: Option<usize> = None;
+        // A reclamação de cliente que abriu este 8D: os prazos do cliente no alto.
+        let reclamacao = self.atual.as_ref().and_then(|d| {
+            (!d.id.is_empty())
+                .then(|| {
+                    crate::nc::lista(s).into_iter().find(|n| {
+                        n.oito_d.as_deref() == Some(d.id.as_str())
+                            && n.origem == crate::nc::Origem::Cliente
+                    })
+                })
+                .flatten()
+        });
         {
             let Some(d) = self.atual.as_mut() else {
                 return;
@@ -497,6 +508,9 @@ impl TelaOitoD {
                     &[("origem", vx(&d.origem)), ("aberto_em", vx(&d.aberto_em))],
                 ));
             });
+            if let Some(n) = &reclamacao {
+                reclamacao_ui(ui, n, d, &hoje);
+            }
             match prox {
                 Some(i) => {
                     ui.colored_label(
@@ -1007,4 +1021,61 @@ fn cep_ui(
         "eficacia-conferido",
         &[("d", vx(&c.conferido_em)), ("l", vx(&c.limites_de))],
     ));
+}
+
+/// Os prazos da reclamação de cliente no 8D: a contenção em 24 h e a resposta com o 8D no
+/// prazo do cliente, cada um com a situação.
+fn reclamacao_ui(
+    ui: &mut egui::Ui,
+    n: &crate::nc::NaoConformidade,
+    d: &utsim_qualidade_core::oito_d::OitoD,
+    hoje: &str,
+) {
+    use crate::acoes::{Situacao, situacao};
+    egui::Frame::group(ui.style()).show(ui, |ui| {
+        ui.strong(fx(
+            "oito-d-reclamacao",
+            &[("c", vx(&n.origem_por_extenso()))],
+        ));
+        ui.horizontal_wrapped(|ui| {
+            let c = n.prazo_contencao().unwrap_or_default();
+            let t = fx("oito-d-contencao_ate", &[("d", vx(&c))]);
+            if !d.contencao.is_empty() && d.contencao.iter().all(|x| x.feita) {
+                ui.label(format!("{t} · {}", tx("oito-d-contencao_feita")));
+            } else if situacao(&c, hoje).atrasada() {
+                ui.colored_label(
+                    VERMELHO,
+                    format!("{t} · {}", tx("oito-d-contencao_vencida")),
+                );
+            } else {
+                ui.colored_label(AMBAR, t);
+            }
+            ui.separator();
+            let r = n.prazo_resposta().unwrap_or_default();
+            let t = fx(
+                "oito-d-resposta_ate",
+                &[("d", vx(&r)), ("n", vx(&n.dias_para_responder()))],
+            );
+            if !n.respondida_em.is_empty() {
+                ui.label(format!(
+                    "{t} · {}",
+                    fx("oito-d-respondida_em", &[("d", vx(&n.respondida_em))])
+                ));
+            } else {
+                let sit = situacao(&r, hoje);
+                let txt = format!("{t} · {}", sit.texto());
+                match sit {
+                    Situacao::Atrasada(_) => {
+                        ui.colored_label(VERMELHO, txt);
+                    }
+                    Situacao::VenceHoje => {
+                        ui.colored_label(AMBAR, txt);
+                    }
+                    _ => {
+                        ui.label(txt);
+                    }
+                }
+            }
+        });
+    });
 }

@@ -964,3 +964,42 @@ producao-por_posto = Por puesto
 producao-apontamentos = Registros del período
 producao-sem_producao_no_periodo = Ninguna producción registrada en el período.
 producao-resumo = { $r } desechadas y { $t } retrabajadas de { $p } producidas.
+
+# Reclamação de cliente e NC de fornecedor
+nc-origem_cliente_de = Cliente { $q }
+nc-origem_fornecedor_de = Proveedor { $q }
+nc-reclamacao_n = reclamo { $n }
+nc-lote_n = lote { $n }
+nc-cliente = Cliente
+nc-reclamacao = Reclamo
+nc-reclamacao_dica = número del cliente
+nc-responder_em = Responder en
+nc-responder_em_dica = Plazo del cliente para recibir el 8D, contado desde la apertura. Sin acuerdo, 10 días.
+nc-dias = días
+nc-prazos_da_reclamacao = Contención hasta { $c }, respuesta hasta { $r }.
+nc-respondida_em = Respondida el
+nc-respondida_em_dica = vacía: aún sin respuesta
+nc-fornecedor = Proveedor
+nc-lote = Lote recibido
+nc-lote_dica = número del lote o de la factura
+nc-responder_ate = Responder al cliente hasta { $r }.
+nc-respondida_em_dia = Respondida al cliente el { $d }.
+acoes-tipo_resposta = Respuesta al cliente
+acoes-responder_cliente = Responder el reclamo: { $c }
+acoes-respondida = Respondida
+oito-d-reclamacao = Reclamo: { $c }
+oito-d-contencao_ate = Contención hasta { $d }
+oito-d-contencao_feita = hecha
+oito-d-contencao_vencida = vencida
+oito-d-resposta_ate = Respuesta hasta { $d } ({ $n } días)
+oito-d-respondida_em = respondida el { $d }
+painel-reclamacoes = Reclamos sin respuesta
+painel-nenhuma_reclamacao = Ningún reclamo de cliente
+painel-respostas_vencidas = { $n ->
+    [one] { $n } respuesta vencida
+   *[other] { $n } respuestas vencidas
+}
+painel-reclamacoes_no_total = { $n ->
+    [one] de { $n } reclamo
+   *[other] de { $n } reclamos
+}

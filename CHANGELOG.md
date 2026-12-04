@@ -6,10 +6,9 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 ## [Não lançado]
 
 ### Adicionado
+- Reclamação de cliente e NC de fornecedor: a NC de origem Cliente guarda o cliente, o número da reclamação, o prazo de resposta combinado (sem acordo, 10 dias) e a data em que foi respondida; a de origem Fornecedor guarda o fornecedor e o lote recebido. A reclamação mostra a contenção até 24 h depois e a resposta até o prazo; a resposta entra nas Ações em aberto ("Respondida" grava a data), o 8D aberto dela mostra os dois prazos com a situação e o "como foi percebido" já vem com o cliente e a reclamação, e o painel do Início ganhou o cartão "Reclamações sem resposta", em âmbar com resposta vencida.
 - PPM e taxa de refugo: a tela nova Produção (grupo Ações e registros) aponta, por posto e dia (ou turno), as peças produzidas, o refugo e o retrabalho, e mostra no período o PPM interno, o refugo e o retrabalho em %, a primeira passada (FPY) e a tabela por posto. A faixa "No período" do Início ganhou as peças produzidas, o PPM, o refugo e o retrabalho, comparados com o período anterior (as taxas em pontos percentuais), também no relatório do painel. Fica na coleção `producao` da unidade.
 
-### Corrigido
-- Textos com plural que diziam "1" com zero (por exemplo "de 1 subgrupo" sem nenhum lançado) e os inteiros do "No período" sem o separador de milhar.
 - PFMEA, etapa 2: o 8D encerrado pede revisar a PFMEA do posto dele ("Revisar", "Novo modo pelo 8D" com o problema e a causa raiz, "Revisada" na linha sem mudança); a linha guarda o 8D e a data, e o 8D fica com a FMEA atualizada. "Importar da FMEA das Ferramentas" traz a FMEA de um estudo para o posto escolhido, sem repetir linhas. "Exportar HTML e PDF" grava `relatorios/pfmea.html` e `.pdf`. O painel do Início ganhou o cartão "PFMEA: AP alta", em âmbar com lacunas no plano ou 8D a revisar.
 - PFMEA ligada ao plano de controle: a tela nova PFMEA (grupo Ações e registros) registra, por posto, os modos de falha com efeito, causa, controles de prevenção e de detecção, S, O e D, a prioridade de ação (AP, pela tabela da família) e o NPR, e a ação recomendada com responsável e prazo. Cada modo marca as linhas do plano de controle que o detectam; a cobertura mostra em âmbar a linha do plano sem modo de falha ("Novo modo" já preenche o posto, a característica e o controle) e o modo de severidade 9 ou 10 (ou AP alta) sem controle no plano. Fica na coleção `pfmea` da unidade.
 - Painel por período: a faixa "No período" do Início escolhe o período (esta semana, este mês, mês passado, tudo ou um intervalo) e conta as NC registradas, as peças e o custo delas, os subgrupos do CEP com sinal (dos lançamentos pelo plano de controle, contra os limites congelados) e os 8D abertos e encerrados, cada um com o número do período anterior de mesmo tamanho e a diferença; o que subiu fica em âmbar. O relatório do painel (HTML e PDF) leva a mesma comparação, com a tabela período, anterior e variação.
@@ -24,6 +23,7 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 - Limites do CEP ligados ao modelo e ao nó: num projeto, "Congelar limites" guarda os limites com o modelo e o nó da característica, e uma característica que aparece em vários nós ganha um registro por nó, escolhido no menu "Nó". A fase II, a gravação do gêmeo, o 8D e a faixa "Na unidade" da tela Modelo usam os limites do nó; o estudo avulso usa os limites sem nó.
 
 ### Corrigido
+- Textos com plural que diziam "1" com zero (por exemplo "de 1 subgrupo" sem nenhum lançado) e os inteiros do "No período" sem o separador de milhar.
 - O painel e a tela Não conformidades mostravam "-0,00" de custo quando não havia nenhum custo lançado.
 
 ### Alterado

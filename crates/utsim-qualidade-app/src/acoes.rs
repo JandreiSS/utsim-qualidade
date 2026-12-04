@@ -1,6 +1,6 @@
 //! Ações em aberto: numa lista só, o que ainda falta fazer nos 8D (contenção, corretivas e
 //! preventivas) e nas não conformidades (a disposição e o encerramento), com prazo e
-//! responsável. A ação vencida sai em âmbar; "Feita" grava no 8D ou encerra a NC, e "Abrir"
+//! responsável, e a resposta devida ao cliente nas reclamações. A ação vencida sai em âmbar; "Feita" grava no 8D ou encerra a NC, e "Abrir"
 //! leva ao registro de onde a ação veio.
 
 use eframe::egui;
@@ -23,14 +23,17 @@ pub enum Tipo {
     Preventiva,
     /// A NC aberta: decidir a disposição e encerrar.
     Disposicao,
+    /// A reclamação de cliente: responder com o 8D no prazo do cliente.
+    Resposta,
 }
 
 impl Tipo {
-    pub const TODOS: [Tipo; 4] = [
+    pub const TODOS: [Tipo; 5] = [
         Tipo::Contencao,
         Tipo::Corretiva,
         Tipo::Preventiva,
         Tipo::Disposicao,
+        Tipo::Resposta,
     ];
 
     pub fn nome(self) -> &'static str {
@@ -39,6 +42,7 @@ impl Tipo {
             Tipo::Corretiva => tx("acoes-tipo_corretiva"),
             Tipo::Preventiva => tx("acoes-tipo_preventiva"),
             Tipo::Disposicao => tx("acoes-tipo_disposicao"),
+            Tipo::Resposta => tx("acoes-tipo_resposta"),
         }
     }
 }
@@ -193,6 +197,29 @@ pub fn em_aberto(oitos: &[OitoD], ncs: &[NaoConformidade], postos: &[Posto]) -> 
             pode_fechar: !pendente,
         });
     }
+    // A resposta ao cliente, até ser enviada (mesmo com a NC já encerrada).
+    for n in ncs.iter().filter(|n| n.resposta_pendente()) {
+        v.push(Acao {
+            tipo: Tipo::Resposta,
+            onde: Onde::Nc(n.id.clone()),
+            acao: fx(
+                "acoes-responder_cliente",
+                &[("c", vx(&n.origem_por_extenso()))],
+            ),
+            responsavel: n.responsavel.clone(),
+            prazo: n.prazo_resposta().unwrap_or_default(),
+            origem: fx(
+                "acoes-origem_nc",
+                &[("data", vx(&n.data)), ("d", vx(&n.defeito))],
+            ),
+            posto: if n.posto.is_empty() {
+                String::new()
+            } else {
+                nome_do_posto(postos, &n.posto)
+            },
+            pode_fechar: true,
+        });
+    }
     // Sem prazo depois de todas as datas.
     v.sort_by(|a, b| {
         (a.prazo.trim().is_empty(), a.prazo.trim())
@@ -231,7 +258,7 @@ pub fn marcar_feita(s: &mut Sessao, a: &Acao) -> bool {
                 Tipo::Contencao => d.contencao.get_mut(*indice),
                 Tipo::Corretiva => d.acoes.get_mut(*indice).map(|x| &mut x.tarefa),
                 Tipo::Preventiva => d.prevencao.acoes.get_mut(*indice),
-                Tipo::Disposicao => None,
+                Tipo::Disposicao | Tipo::Resposta => None,
             };
             let Some(t) = t else {
                 return false;
@@ -243,11 +270,14 @@ pub fn marcar_feita(s: &mut Sessao, a: &Acao) -> bool {
             let Some(mut n) = u.estado().um::<NaoConformidade>(nc::COLECAO, id) else {
                 return false;
             };
-            if n.disposicao == Disposicao::Pendente {
+            if a.tipo == Tipo::Resposta {
+                n.respondida_em = util::hoje();
+            } else if n.disposicao == Disposicao::Pendente {
                 s.falhar(tx("nc-decida_a_disposicao_antes"));
                 return false;
+            } else {
+                n.encerrada = true;
             }
-            n.encerrada = true;
             u.gravar(nc::COLECAO, id, &n).map(|_| ())
         }
     };
@@ -356,10 +386,10 @@ impl TelaAcoes {
                         let b = ui
                             .add_enabled(
                                 a.pode_fechar,
-                                egui::Button::new(if a.tipo == Tipo::Disposicao {
-                                    tx("acoes-encerrar_nc")
-                                } else {
-                                    tx("acoes-feita")
+                                egui::Button::new(match a.tipo {
+                                    Tipo::Disposicao => tx("acoes-encerrar_nc"),
+                                    Tipo::Resposta => tx("acoes-respondida"),
+                                    _ => tx("acoes-feita"),
                                 })
                                 .small(),
                             )
