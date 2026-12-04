@@ -46,11 +46,14 @@ Abaixo, a faixa **No período** conta o que aconteceu no período escolhido (est
 - **NC registradas**, **Peças não conformes** e **Custo das NC**, pela data da NC;
 - **Subgrupos do CEP com sinal**, dos lançamentos feitos pelo plano de controle no período, contra os limites congelados da característica, com quantos subgrupos foram lançados;
 - **8D abertos** e **8D encerrados**, pela data de abertura e de encerramento;
-- **Peças produzidas**, **PPM interno**, **Refugo** e **Retrabalho** (em %), da produção apontada no período (veja Produção). Sem produção, a taxa fica "–".
+- **Peças produzidas**, **PPM interno**, **Refugo** e **Retrabalho** (em %), da produção apontada no período (veja Produção). Sem produção, a taxa fica "–";
+- **Reclamações de cliente**, **PPM de cliente** e **NC de fornecedor**. O PPM de cliente são as peças das reclamações por milhão de peças produzidas no período (da produção apontada; o app não registra as peças expedidas a cada cliente).
 
-O anterior de "esta semana" é a semana anterior até o mesmo dia; o de "este mês", o mês anterior até o mesmo dia (ou até o fim dele, quando é mais curto); o de "mês passado", o mês antes dele; o de um intervalo, os mesmos dias logo antes. Cada cartão diz o número do anterior e a diferença (nas taxas em %, em pontos percentuais); NC, peças, custo, sinais, PPM, refugo e retrabalho que subiram ficam em âmbar. "Tudo" não tem anterior.
+Quando há reclamações ou NC de fornecedor no período, vêm abaixo duas tabelas. **Por cliente**: as reclamações, as peças, a parte das peças reclamadas, o custo e quantas foram respondidas depois do prazo ou estão vencidas sem resposta (em âmbar). **Por fornecedor**: as NC, os lotes distintos com NC, as peças, a parte das peças e o custo. A NC sem o nome do cliente ou do fornecedor entra como "(sem nome)". As duas tabelas vão da maior quantidade de peças para a menor.
 
-"Exportar HTML e PDF", ao lado do título do painel, grava `relatorios/painel_qualidade.html` e `relatorios/painel_qualidade.pdf` na unidade: os mesmos cartões, um destaque com o que pede ação e uma tabela com o valor, o detalhe e a situação (Atenção ou Em dia) de cada assunto. Depois vem o período escolhido: os cartões dele, um destaque com o que subiu em relação ao anterior e a tabela com o indicador, o valor no período, no anterior e a variação. O PDF é feito pelo próprio programa, sem navegador, e o rodapé diz quem gravou e quando.
+O anterior de "esta semana" é a semana anterior até o mesmo dia; o de "este mês", o mês anterior até o mesmo dia (ou até o fim dele, quando é mais curto); o de "mês passado", o mês antes dele; o de um intervalo, os mesmos dias logo antes. Cada cartão diz o número do anterior e a diferença (nas taxas em %, em pontos percentuais); NC, peças, custo, sinais, PPM, refugo, retrabalho, reclamações, PPM de cliente e NC de fornecedor que subiram ficam em âmbar. "Tudo" não tem anterior.
+
+"Exportar HTML e PDF", ao lado do título do painel, grava `relatorios/painel_qualidade.html` e `relatorios/painel_qualidade.pdf` na unidade: os mesmos cartões, um destaque com o que pede ação e uma tabela com o valor, o detalhe e a situação (Atenção ou Em dia) de cada assunto. Depois vem o período escolhido: os cartões dele, um destaque com o que subiu em relação ao anterior e a tabela com o indicador, o valor no período, no anterior e a variação, e as tabelas por cliente e por fornecedor, quando há. O PDF é feito pelo próprio programa, sem navegador, e o rodapé diz quem gravou e quando.
 
 ### O projeto
 

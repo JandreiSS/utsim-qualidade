@@ -1003,3 +1003,20 @@ painel-reclamacoes_no_total = { $n ->
     [one] of { $n } complaint
    *[other] of { $n } complaints
 }
+
+# Clientes e fornecedores no período do painel
+painel-p_reclamacoes = Customer complaints
+painel-p_ppm_cliente = Customer PPM
+painel-p_ncs_fornecedor = Supplier NCs
+painel-sem_nome = (no name)
+painel-por_cliente = By customer
+painel-por_fornecedor = By supplier
+painel-cliente = Customer
+painel-fornecedor = Supplier
+painel-reclamacoes_col = Complaints
+painel-ncs_col = NCs
+painel-lotes_col = Lots
+painel-pecas_col = Parts
+painel-pct_pecas = % of parts
+painel-custo_col = Cost
+painel-fora_do_prazo = Late

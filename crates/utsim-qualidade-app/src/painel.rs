@@ -2,8 +2,9 @@
 //! capacidade, custo da qualidade e planos), com o número que importa, uma linha de
 //! detalhe e o alerta em âmbar quando pede ação. Clicar no cartão abre a tela dele.
 //! Abaixo, a faixa "No período" conta o que aconteceu no período escolhido (NC registradas,
-//! peças, custo, subgrupos do CEP com sinal, 8D abertos e encerrados) e compara com o
-//! período anterior de mesmo tamanho. "Exportar HTML e PDF" grava o painel e o período nos
+//! peças, custo, subgrupos do CEP com sinal, 8D, produção, reclamações e NC de
+//! fornecedor) e compara com o período anterior de mesmo tamanho, com as tabelas por cliente
+//! e por fornecedor. "Exportar HTML e PDF" grava o painel e o período nos
 //! relatórios da unidade, pelo gerador comum.
 
 use eframe::egui;
@@ -315,6 +316,93 @@ pub struct Numeros {
     pub encerrados_8d: usize,
     /// A produção apontada no período (peças, refugo e retrabalho).
     pub producao: crate::producao::Taxas,
+    /// Reclamações de cliente (NC de origem cliente) e as peças delas.
+    pub reclamacoes: usize,
+    pub pecas_reclamadas: u32,
+    /// NC de fornecedor.
+    pub ncs_fornecedor: usize,
+}
+
+impl Numeros {
+    /// Peças reclamadas pelos clientes por milhão de peças produzidas (apontadas).
+    pub fn ppm_cliente(&self) -> Option<f64> {
+        (self.producao.produzidas > 0)
+            .then(|| f64::from(self.pecas_reclamadas) / f64::from(self.producao.produzidas) * 1e6)
+    }
+}
+
+/// Um cliente ou um fornecedor no período: as NC dele, as peças, o custo e, conforme o
+/// lado, as respostas vencidas (cliente) ou os lotes distintos (fornecedor).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Externo {
+    pub nome: String,
+    pub ncs: usize,
+    pub pecas: u32,
+    pub custo: f64,
+    /// Cliente: as reclamações respondidas depois do prazo ou ainda sem resposta e vencidas.
+    pub fora_do_prazo: usize,
+    /// Fornecedor: os lotes distintos com NC.
+    pub lotes: usize,
+}
+
+/// Por cliente e por fornecedor, as NC do período `[de, ate]`, da maior quantidade de
+/// peças para a menor. `hoje` decide as respostas vencidas.
+pub fn externos(
+    ncs: &[nc::NaoConformidade],
+    de: &str,
+    ate: &str,
+    hoje: &str,
+) -> (Vec<Externo>, Vec<Externo>) {
+    let ncs = nc::no_periodo(ncs, de, ate);
+    let juntar = |origem: nc::Origem| {
+        let mut v: Vec<Externo> = Vec::new();
+        let mut lotes: Vec<(String, String)> = Vec::new();
+        for n in ncs.iter().filter(|n| n.origem == origem) {
+            let quem = if origem == nc::Origem::Cliente {
+                &n.cliente
+            } else {
+                &n.fornecedor
+            };
+            let nome = match quem.trim() {
+                "" => tx("painel-sem_nome").to_string(),
+                q => q.to_string(),
+            };
+            let i = match v.iter().position(|e| e.nome == nome) {
+                Some(i) => i,
+                None => {
+                    v.push(Externo {
+                        nome: nome.clone(),
+                        ..Externo::default()
+                    });
+                    v.len() - 1
+                }
+            };
+            let e = &mut v[i];
+            e.ncs += 1;
+            e.pecas += n.quantidade;
+            if n.custo.is_finite() {
+                e.custo += n.custo;
+            }
+            if origem == nc::Origem::Cliente {
+                let prazo = n.prazo_resposta().unwrap_or_default();
+                let fora = if n.respondida_em.trim().is_empty() {
+                    n.resposta_atrasada(hoje)
+                } else {
+                    !prazo.is_empty() && n.respondida_em.trim() > prazo.as_str()
+                };
+                e.fora_do_prazo += usize::from(fora);
+            } else if !n.lote.trim().is_empty() {
+                let par = (nome, n.lote.trim().to_string());
+                if !lotes.contains(&par) {
+                    lotes.push(par);
+                    e.lotes += 1;
+                }
+            }
+        }
+        v.sort_by(|a, b| b.pecas.cmp(&a.pecas).then_with(|| a.nome.cmp(&b.nome)));
+        v
+    };
+    (juntar(nc::Origem::Cliente), juntar(nc::Origem::Fornecedor))
 }
 
 fn no_intervalo(data: &str, de: &str, ate: &str) -> bool {
@@ -347,6 +435,19 @@ pub fn numeros(s: &utsim_posto_ui::Sessao, de: &str, ate: &str) -> Numeros {
             .filter(|d| no_intervalo(&d.encerrado_em, de, ate))
             .count(),
         producao: crate::producao::somar(&crate::producao::da_unidade(s), de, ate),
+        reclamacoes: ncs
+            .iter()
+            .filter(|n| n.origem == nc::Origem::Cliente)
+            .count(),
+        pecas_reclamadas: ncs
+            .iter()
+            .filter(|n| n.origem == nc::Origem::Cliente)
+            .map(|n| n.quantidade)
+            .sum(),
+        ncs_fornecedor: ncs
+            .iter()
+            .filter(|n| n.origem == nc::Origem::Fornecedor)
+            .count(),
     }
 }
 
@@ -358,6 +459,9 @@ pub struct Comparativo {
     pub atual: Numeros,
     /// O período anterior (início, fim e números); todo o histórico não tem.
     pub anterior: Option<(String, String, Numeros)>,
+    /// O período escolhido por cliente e por fornecedor.
+    pub clientes: Vec<Externo>,
+    pub fornecedores: Vec<Externo>,
 }
 
 /// Os números do período escolhido e do anterior, contados a partir de `hoje`.
@@ -367,11 +471,14 @@ pub fn comparativo(s: &utsim_posto_ui::Sessao, e: &EstadoPainel, hoje: &str) -> 
         let n = numeros(s, &a, &b);
         (a, b, n)
     });
+    let (clientes, fornecedores) = externos(&nc::lista(s), &de, &ate, hoje);
     Comparativo {
         atual: numeros(s, &de, &ate),
         de,
         ate,
         anterior,
+        clientes,
+        fornecedores,
     }
 }
 
@@ -435,7 +542,7 @@ impl Comparativo {
     pub fn linhas(&self) -> Vec<LinhaPeriodo> {
         let ant = self.anterior.as_ref().map(|(_, _, n)| n);
         use Formato::{Dinheiro, Inteiro, Pct, Ppm};
-        let campos: [Campo; 10] = [
+        let campos: [Campo; 13] = [
             (
                 Tela::Nc,
                 "painel-p_ncs",
@@ -506,6 +613,27 @@ impl Comparativo {
                 true,
                 Pct,
             ),
+            (
+                Tela::Nc,
+                "painel-p_reclamacoes",
+                |n| Some(n.reclamacoes as f64),
+                true,
+                Inteiro,
+            ),
+            (
+                Tela::Nc,
+                "painel-p_ppm_cliente",
+                Numeros::ppm_cliente,
+                true,
+                Ppm,
+            ),
+            (
+                Tela::Nc,
+                "painel-p_ncs_fornecedor",
+                |n| Some(n.ncs_fornecedor as f64),
+                true,
+                Inteiro,
+            ),
         ];
         let traco = || "–".to_string();
         campos
@@ -529,6 +657,63 @@ impl Comparativo {
                 }
             })
             .collect()
+    }
+
+    /// A tabela por cliente: o cabeçalho e as linhas (reclamações, peças, % das peças
+    /// reclamadas, custo e respostas fora do prazo).
+    pub fn tabela_clientes(&self) -> (Vec<String>, Vec<Vec<String>>) {
+        let total: u32 = self.clientes.iter().map(|e| e.pecas).sum();
+        let cab = [
+            "painel-cliente",
+            "painel-reclamacoes_col",
+            "painel-pecas_col",
+            "painel-pct_pecas",
+            "painel-custo_col",
+            "painel-fora_do_prazo",
+        ];
+        let linhas = self
+            .clientes
+            .iter()
+            .map(|e| {
+                vec![
+                    e.nome.clone(),
+                    e.ncs.to_string(),
+                    crate::producao::milhar(u64::from(e.pecas)),
+                    pct(e.pecas, total),
+                    dinheiro(e.custo),
+                    e.fora_do_prazo.to_string(),
+                ]
+            })
+            .collect();
+        (cab.iter().map(|k| tx(k).to_string()).collect(), linhas)
+    }
+
+    /// A tabela por fornecedor: NC, lotes com NC, peças, % das peças e custo.
+    pub fn tabela_fornecedores(&self) -> (Vec<String>, Vec<Vec<String>>) {
+        let total: u32 = self.fornecedores.iter().map(|e| e.pecas).sum();
+        let cab = [
+            "painel-fornecedor",
+            "painel-ncs_col",
+            "painel-lotes_col",
+            "painel-pecas_col",
+            "painel-pct_pecas",
+            "painel-custo_col",
+        ];
+        let linhas = self
+            .fornecedores
+            .iter()
+            .map(|e| {
+                vec![
+                    e.nome.clone(),
+                    e.ncs.to_string(),
+                    e.lotes.to_string(),
+                    crate::producao::milhar(u64::from(e.pecas)),
+                    pct(e.pecas, total),
+                    dinheiro(e.custo),
+                ]
+            })
+            .collect();
+        (cab.iter().map(|k| tx(k).to_string()).collect(), linhas)
     }
 
     /// Os cartões da faixa "No período".
@@ -556,6 +741,14 @@ impl Comparativo {
             })
             .collect()
     }
+}
+
+/// A parte `p` de `total` em %, com uma casa.
+fn pct(p: u32, total: u32) -> String {
+    if total == 0 {
+        return "–".into();
+    }
+    crate::producao::texto_pct(Some(f64::from(p) / f64::from(total) * 100.0))
 }
 
 /// Um número do período, para a tela e para a tabela do relatório.
@@ -694,6 +887,24 @@ pub fn documento(
             .collect(),
         &[3.0, 1.4, 1.4, 1.4],
     );
+    if !periodo.clientes.is_empty() {
+        let (cab, linhas) = periodo.tabela_clientes();
+        doc.table(
+            tx("painel-por_cliente"),
+            &cab.iter().map(String::as_str).collect::<Vec<_>>(),
+            linhas,
+            &[3.0, 1.3, 1.2, 1.2, 1.4, 1.4],
+        );
+    }
+    if !periodo.fornecedores.is_empty() {
+        let (cab, linhas) = periodo.tabela_fornecedores();
+        doc.table(
+            tx("painel-por_fornecedor"),
+            &cab.iter().map(String::as_str).collect::<Vec<_>>(),
+            linhas,
+            &[3.0, 1.0, 1.2, 1.2, 1.2, 1.4],
+        );
+    }
     doc
 }
 
@@ -787,7 +998,68 @@ pub fn mostrar(
     ui.weak(periodo.texto());
     ui.add_space(6.0);
     grade(ui, &periodo.cartoes(), &mut ir);
+    if !periodo.clientes.is_empty() || !periodo.fornecedores.is_empty() {
+        ui.add_space(8.0);
+        ui.horizontal_top(|ui| {
+            if !periodo.clientes.is_empty() {
+                let (cab, linhas) = periodo.tabela_clientes();
+                tabela(
+                    ui,
+                    "painel_clientes",
+                    tx("painel-por_cliente"),
+                    &cab,
+                    &linhas,
+                    Some(5),
+                );
+                ui.add_space(24.0);
+            }
+            if !periodo.fornecedores.is_empty() {
+                let (cab, linhas) = periodo.tabela_fornecedores();
+                tabela(
+                    ui,
+                    "painel_fornecedores",
+                    tx("painel-por_fornecedor"),
+                    &cab,
+                    &linhas,
+                    None,
+                );
+            }
+        });
+    }
     ir
+}
+
+/// Uma tabela pequena do período; a coluna `alerta`, quando passa de zero, sai em âmbar.
+fn tabela(
+    ui: &mut egui::Ui,
+    id: &str,
+    t: &str,
+    cab: &[String],
+    linhas: &[Vec<String>],
+    alerta: Option<usize>,
+) {
+    ui.vertical(|ui| {
+        titulo(ui, t);
+        egui::Grid::new(id)
+            .striped(true)
+            .spacing([14.0, 3.0])
+            .show(ui, |ui| {
+                for c in cab {
+                    ui.strong(c);
+                }
+                ui.end_row();
+                for l in linhas {
+                    for (i, c) in l.iter().enumerate() {
+                        if Some(i) == alerta && c != "0" {
+                            ui.colored_label(AMBAR, c);
+                        } else {
+                            ui.label(c);
+                        }
+                    }
+                    ui.end_row();
+                }
+            });
+    });
 }
 
 fn titulo(ui: &mut egui::Ui, t: &str) {

@@ -245,3 +245,176 @@ fn reclamacao_picture() {
             .unwrap();
     }
 }
+
+#[test]
+fn por_cliente_e_por_fornecedor_no_periodo() {
+    utsim_idiomas::definir(utsim_idiomas::Idioma::PtBr);
+    let n = |data: &str, origem, quem: &str, extra: &str, q, custo, resp: &str| {
+        let mut n = NaoConformidade {
+            data: data.into(),
+            defeito: "x".into(),
+            quantidade: q,
+            origem,
+            custo,
+            ..NaoConformidade::default()
+        };
+        if origem == Origem::Cliente {
+            n.cliente = quem.into();
+            n.reclamacao = extra.into();
+            n.respondida_em = resp.into();
+        } else {
+            n.fornecedor = quem.into();
+            n.lote = extra.into();
+        }
+        n
+    };
+    let v = [
+        // Respondida no prazo, respondida atrasada, sem resposta e vencida.
+        n(
+            "2026-11-02",
+            Origem::Cliente,
+            "Montadora Sul",
+            "R-1",
+            40,
+            100.0,
+            "2026-11-05",
+        ),
+        n(
+            "2026-11-03",
+            Origem::Cliente,
+            "Montadora Sul",
+            "R-2",
+            10,
+            0.0,
+            "2026-11-20",
+        ),
+        n(
+            "2026-11-10",
+            Origem::Cliente,
+            "Tratores Norte",
+            "R-9",
+            60,
+            50.0,
+            "",
+        ),
+        n(
+            "2026-11-04",
+            Origem::Fornecedor,
+            "Aços Lima",
+            "L-1",
+            300,
+            450.0,
+            "",
+        ),
+        n(
+            "2026-11-05",
+            Origem::Fornecedor,
+            "Aços Lima",
+            "L-1",
+            20,
+            0.0,
+            "",
+        ),
+        n(
+            "2026-11-06",
+            Origem::Fornecedor,
+            "Aços Lima",
+            "L-2",
+            5,
+            0.0,
+            "",
+        ),
+        n("2026-11-07", Origem::Fornecedor, "", "", 2, 0.0, ""),
+        // Fora do período.
+        n(
+            "2026-10-30",
+            Origem::Cliente,
+            "Montadora Sul",
+            "R-0",
+            99,
+            0.0,
+            "",
+        ),
+    ];
+    let (c, f) = painel::externos(&v, "2026-11-01", "2026-11-30", "2026-12-04");
+    assert_eq!(c.len(), 2);
+    assert_eq!(c[0].nome, "Tratores Norte");
+    assert_eq!((c[0].ncs, c[0].pecas, c[0].fora_do_prazo), (1, 60, 1));
+    assert_eq!(c[1].nome, "Montadora Sul");
+    assert_eq!((c[1].ncs, c[1].pecas, c[1].fora_do_prazo), (2, 50, 1));
+    assert!((c[1].custo - 100.0).abs() < 1e-9);
+    assert_eq!(f.len(), 2);
+    assert_eq!(
+        (f[0].nome.as_str(), f[0].ncs, f[0].lotes, f[0].pecas),
+        ("Aços Lima", 3, 2, 325)
+    );
+    assert_eq!(f[1].nome, "(sem nome)");
+    assert_eq!(f[1].lotes, 0);
+}
+
+#[test]
+fn o_painel_e_o_relatorio_por_cliente_e_fornecedor() {
+    utsim_idiomas::definir(utsim_idiomas::Idioma::PtBr);
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = com_reclamacao(dir.path());
+    // A produção apontada dá a base do PPM de cliente.
+    app.producao.novo = utsim_qualidade_app::producao::Apontamento {
+        data: dia(-3),
+        produzidas: 20_000,
+        ..Default::default()
+    };
+    assert!(app.producao.gravar(&mut app.sessao));
+    app.painel = painel::EstadoPainel {
+        periodo: nc::Periodo::Intervalo,
+        de: dia(-13),
+        ate: dia(0),
+    };
+    let c = painel::comparativo(&app.sessao, &app.painel, &hoje());
+    assert_eq!(c.atual.reclamacoes, 1);
+    assert_eq!(c.atual.ncs_fornecedor, 1);
+    assert_eq!(c.atual.ppm_cliente(), Some(2000.0));
+    let l = c.linhas();
+    let ppm = l.iter().find(|x| x.titulo == "PPM de cliente").unwrap();
+    assert_eq!(ppm.valor, "2.000");
+    let (cab, linhas) = c.tabela_clientes();
+    assert_eq!(cab[0], "Cliente");
+    assert_eq!(
+        linhas[0],
+        ["Montadora Sul", "1", "40", "100,0 %", "0,00", "1"]
+    );
+    let (_, linhas) = c.tabela_fornecedores();
+    assert_eq!(
+        linhas[0],
+        ["Aços Lima", "1", "1", "300", "100,0 %", "450,00"]
+    );
+
+    let cartoes = painel::indicadores(&app);
+    let doc = painel::documento(&cartoes, &c, "Fábrica", "2026-12-04");
+    let t = doc.tables();
+    assert_eq!(t.len(), 4);
+    assert_eq!(t[2].0, "Por cliente");
+    assert_eq!(t[3].0, "Por fornecedor");
+
+    // O Início com as duas tabelas e o relatório exportado.
+    app.tela = Tela::Inicial;
+    let mut cap = Captura::new(Context::default(), vec2(1440.0, 1360.0));
+    let inicio = cap.imagem(3, |ui| app.draw(ui));
+    assert!(painel::exportar(&mut app));
+    let raiz = app.sessao.unidade.as_ref().unwrap().raiz().to_path_buf();
+    let rel = raiz.join("relatorios");
+    assert!(rel.join("painel_qualidade.pdf").exists(), "{rel:?}");
+    if let Some(d) = std::env::var_os("UTSIM_CAPTURAS") {
+        let d = std::path::PathBuf::from(d);
+        std::fs::create_dir_all(&d).unwrap();
+        inicio
+            .salvar_png(&d.join("qualidade_reclamacao_painel.png"))
+            .unwrap();
+        for ext in ["pdf", "html"] {
+            std::fs::copy(
+                rel.join(format!("painel_qualidade.{ext}")),
+                d.join(format!("qualidade_reclamacao_painel.{ext}")),
+            )
+            .unwrap();
+        }
+    }
+}
