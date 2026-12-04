@@ -33,6 +33,7 @@ pub enum Tela {
     Instrumentos,
     Pfmea,
     Producao,
+    Auditorias,
 }
 
 pub struct App {
@@ -52,6 +53,7 @@ pub struct App {
     pub instrumentos: crate::instrumentos::TelaInstrumentos,
     pub pfmea: crate::pfmea::TelaPfmea,
     pub producao: crate::producao::TelaProducao,
+    pub auditorias: crate::auditorias::TelaAuditorias,
     /// O período da faixa "No período" do painel.
     pub painel: crate::painel::EstadoPainel,
     /// A NC que abriu um 8D ainda não gravado: quando o 8D aparece na unidade, a NC passa a
@@ -107,6 +109,7 @@ impl App {
             instrumentos: crate::instrumentos::TelaInstrumentos::default(),
             pfmea: crate::pfmea::TelaPfmea::default(),
             producao: crate::producao::TelaProducao::default(),
+            auditorias: crate::auditorias::TelaAuditorias::default(),
             painel: crate::painel::EstadoPainel::default(),
             nc_ligar: None,
         }
@@ -335,6 +338,7 @@ impl App {
         }
         let mut pedido_nc = None;
         let mut ir_acao = None;
+        let mut ir_auditoria = None;
         let mut ir_instrumento = None;
         egui::CentralPanel::default().show(ui, |ui| {
             if self.tela == Tela::Ferramentas {
@@ -367,6 +371,7 @@ impl App {
                 }
                 Tela::Pfmea => self.pfmea.ui(ui, &mut self.sessao),
                 Tela::Producao => self.producao.ui(ui, &mut self.sessao),
+                Tela::Auditorias => ir_auditoria = self.auditorias.ui(ui, &mut self.sessao),
             });
         });
         if let Some(p) = pedido_nc {
@@ -378,6 +383,9 @@ impl App {
             }
             Some(crate::acoes::Ir::Nc(id)) => self.editar_nc(&id),
             None => {}
+        }
+        if let Some(crate::auditorias::Ir::Nc(id)) = ir_auditoria {
+            self.editar_nc(&id);
         }
         if let Some(crate::instrumentos::Ir::Estudo { estudo, aplicacao }) = ir_instrumento {
             self.ferramentas.sincronizar(&self.sessao);
@@ -444,6 +452,7 @@ impl App {
                     it(Tela::Nc, tx("app-nao_conformidades")),
                     it(Tela::Producao, tx("app-producao")),
                     it(Tela::Planos, tx("app-planos")),
+                    it(Tela::Auditorias, tx("app-auditorias")),
                     it(Tela::Pfmea, tx("app-pfmea")),
                     it(Tela::OitoD, tx("app-8d")),
                 ],

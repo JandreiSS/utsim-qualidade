@@ -238,6 +238,21 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
         alerta: modos > 0 && (lacunas > 0 || revisar > 0),
     });
 
+    // Auditorias em camadas: as atrasadas da agenda.
+    let ag = crate::auditorias::agenda_da_unidade(s, &hoje);
+    let atrasadas = ag.iter().filter(|d| d.situacao.atrasada()).count();
+    v.push(Indicador {
+        tela: Tela::Auditorias,
+        titulo: tx("painel-auditorias"),
+        valor: atrasadas.to_string(),
+        detalhe: if ag.is_empty() {
+            tx("painel-auditorias_sem_plano").to_string()
+        } else {
+            fx("painel-auditorias_previstas", &[("n", vx(&ag.len()))])
+        },
+        alerta: atrasadas > 0,
+    });
+
     v.push(Indicador {
         tela: Tela::Planos,
         titulo: tx("painel-planos"),

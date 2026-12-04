@@ -22,7 +22,7 @@ O app abre no Início. Dali dá para seguir de três jeitos:
 - **Projeto simulado:** "Abrir modelo do UTSim" escolhe o `.ron` do simulador como o projeto do app. A tela Modelo edita a qualidade de cada nó, e as telas de análise rodam esse modelo.
 - **Continuar** na unidade aberta: vai para a tela Modelo quando há modelo aberto, senão para as Ferramentas.
 
-A barra lateral separa as telas em grupos: Projeto (Modelo), Ferramentas e estudos, Análises (Simulação de qualidade, Custo da qualidade, CEP), Ações e registros (Ações em aberto, Não conformidades, Produção, Planos, PFMEA, 8D) e Unidade (Postos). Toda tela começa igual, Ferramentas e Postos inclusive: o título, o selo da origem quando os dados vêm todos do modelo ("Simulado") e uma linha sobre o que ela faz. Uma tela ainda vazia mostra o "Primeiro passo". O app abre sempre com uma unidade em branco, que vai para uma pasta no primeiro Salvar; por isso as telas não pedem para abrir uma unidade.
+A barra lateral separa as telas em grupos: Projeto (Modelo), Ferramentas e estudos, Análises (Simulação de qualidade, Custo da qualidade, CEP), Ações e registros (Ações em aberto, Não conformidades, Produção, Planos, Auditorias em camadas, PFMEA, 8D) e Unidade (Postos). Toda tela começa igual, Ferramentas e Postos inclusive: o título, o selo da origem quando os dados vêm todos do modelo ("Simulado") e uma linha sobre o que ela faz. Uma tela ainda vazia mostra o "Primeiro passo". O app abre sempre com uma unidade em branco, que vai para uma pasta no primeiro Salvar; por isso as telas não pedem para abrir uma unidade.
 
 ### O painel da qualidade
 
@@ -37,6 +37,7 @@ Com uma unidade aberta, o Início mostra, abaixo das ações, o painel da qualid
 - **Menor Cpk simulado**, da última simulação de qualidade desta sessão, e a característica e o nó dele;
 - **Custo da qualidade**, do último cálculo ou, antes de rodar, o que já está lançado e o custo das NC;
 - **PFMEA: AP alta**, os modos de falha de prioridade alta, com as lacunas no plano de controle ou os 8D encerrados a revisar (em âmbar);
+- **Auditorias atrasadas**, da agenda das auditorias em camadas, com quantas estão previstas;
 - **Linhas dos planos**, de controle e de inspeção.
 
 O que pede ação fica em âmbar: NC sem disposição, reclamação com a resposta vencida, 8D com contenção atrasada, sinal do CEP sem tratamento e Cpk abaixo de 1,33. Clicar num cartão abre a tela dele.
@@ -136,6 +137,14 @@ A tela Planos guarda, por posto, o plano de controle (característica, limites, 
 Num sinal, o quadro e o cartão de reação no CEP dizem os **lotes suspeitos**: os lotes dos subgrupos depois do último subgrupo sem sinal antes dele até o último lançado, por exemplo "Lotes suspeitos: L-0103 (subgrupos 3 a 4)". É a resposta para "quais lotes foram afetados entre o último subgrupo bom e o sinal". "Abrir 8D" no cartão leva esses lotes ao 8D: a contenção ganha "Segregar os lotes", depois da reação do plano, e o "Quanto" da D2 diz os lotes. Os subgrupos lançados sem lote não entram na lista.
 
 Ao editar uma linha de inspeção aparece o painel de amostragem por atributos. Você pode projetar o plano pelos quatro números (p1, alfa, p2 e beta, simples ou duplo) ou digitar n e c. A tela mostra a probabilidade de aceitação em p1 e em p2, o AOQL para o lote informado e a curva característica de operação. "Usar este plano na linha" leva o plano para a linha, e "Gravar HTML da amostragem" escreve `relatorios/plano_amostragem.html`. Planos de uma tabela que a empresa tenha o direito de usar entram por CSV (`nome;n;c` ou `nome;n1;c1;r1;n2;c2`).
+
+## Auditorias em camadas
+
+A tela Auditorias em camadas confere, no chão de fábrica, que o plano de controle está sendo seguido. Cada posto com plano de controle é auditado em três camadas: o **operador**, o **líder** e o **gerente**, cada uma na sua frequência (de saída, todo dia, toda semana e todo mês; mude os dias no alto da tela e use "Gravar as frequências").
+
+A **agenda** traz, para cada posto e camada, a última auditoria, a próxima (a última mais a frequência; quem nunca auditou, hoje) e a situação. A atrasada fica em âmbar e entra no cartão "Auditorias atrasadas" do Início. "Auditar" começa a auditoria de hoje com a lista de verificação do posto: um item por linha do plano de controle, que pergunta se a característica está sendo medida com o método, na frequência e na amostra do plano e registrada, e lembra a reação da linha, para o auditor conferir que o operador sabe o que fazer. Cada item fica conforme, não conforme ou não se aplica, com uma observação. O auditor de saída é o autor da unidade, e a data pode ser mudada para lançar uma auditoria feita em papel.
+
+Abaixo vêm as **auditorias feitas**, com quantos itens ficaram conformes (os que não se aplicam não contam), e os **itens não conformes**. "Abrir NC" num item registra a não conformidade com o posto, a característica, o defeito "Controle não seguido" e a observação, e abre o formulário dela para completar; o item fica ligado à NC, e o botão vira "Ver NC".
 
 ## PFMEA
 

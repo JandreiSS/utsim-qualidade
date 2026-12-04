@@ -1,0 +1,733 @@
+//! As auditorias de processo em camadas: cada posto com plano de controle é auditado pelo
+//! operador, pelo líder e pelo gerente, cada camada na sua frequência. A lista de
+//! verificação sai das linhas do plano de controle do posto (o controle é feito como o plano
+//! diz, com o método, a frequência e a reação de cada uma). Cada item fica conforme, não
+//! conforme ou não se aplica, e o item não conforme abre uma não conformidade. A agenda diz
+//! quando cada camada audita cada posto, e o painel conta as atrasadas.
+
+use eframe::egui;
+use serde::{Deserialize, Serialize};
+use utsim_posto::Posto;
+use utsim_posto_ui::{Sessao, util};
+use utsim_qualidade_core::planos::LinhaControle;
+
+use crate::acoes::{Situacao, situacao};
+use crate::comum::{AMBAR, VERMELHO};
+use crate::nc::{self, NaoConformidade, dias_de_data};
+use crate::texto::{fx, tx, vx};
+
+/// Coleção das auditorias feitas.
+pub const COLECAO: &str = "auditorias";
+/// Coleção das frequências por camada (um registro só, [`ID_FREQUENCIAS`]).
+pub const FREQUENCIAS: &str = "auditoria_frequencias";
+pub const ID_FREQUENCIAS: &str = "camadas";
+
+/// Quem audita.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Camada {
+    #[default]
+    Operador,
+    Lider,
+    Gerente,
+}
+
+impl Camada {
+    pub const TODAS: [Camada; 3] = [Camada::Operador, Camada::Lider, Camada::Gerente];
+
+    pub fn nome(self) -> &'static str {
+        match self {
+            Camada::Operador => tx("auditorias-camada_operador"),
+            Camada::Lider => tx("auditorias-camada_lider"),
+            Camada::Gerente => tx("auditorias-camada_gerente"),
+        }
+    }
+}
+
+/// De quantos em quantos dias cada camada audita cada posto.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Frequencias {
+    pub operador: u32,
+    pub lider: u32,
+    pub gerente: u32,
+}
+
+impl Default for Frequencias {
+    /// Todo dia, toda semana e todo mês.
+    fn default() -> Self {
+        Frequencias {
+            operador: 1,
+            lider: 7,
+            gerente: 30,
+        }
+    }
+}
+
+impl Frequencias {
+    pub fn dias(&self, c: Camada) -> u32 {
+        match c {
+            Camada::Operador => self.operador,
+            Camada::Lider => self.lider,
+            Camada::Gerente => self.gerente,
+        }
+        .max(1)
+    }
+
+    fn dias_mut(&mut self, c: Camada) -> &mut u32 {
+        match c {
+            Camada::Operador => &mut self.operador,
+            Camada::Lider => &mut self.lider,
+            Camada::Gerente => &mut self.gerente,
+        }
+    }
+}
+
+/// A resposta de um item.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Resposta {
+    #[default]
+    Conforme,
+    NaoConforme,
+    NaoSeAplica,
+}
+
+impl Resposta {
+    pub const TODAS: [Resposta; 3] = [
+        Resposta::Conforme,
+        Resposta::NaoConforme,
+        Resposta::NaoSeAplica,
+    ];
+
+    pub fn nome(self) -> &'static str {
+        match self {
+            Resposta::Conforme => tx("auditorias-conforme"),
+            Resposta::NaoConforme => tx("auditorias-nao_conforme"),
+            Resposta::NaoSeAplica => tx("auditorias-nao_se_aplica"),
+        }
+    }
+}
+
+/// Um item da lista de verificação, tirado de uma linha do plano de controle.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Item {
+    /// Id da linha do plano de controle.
+    #[serde(default)]
+    pub linha: String,
+    pub caracteristica: String,
+    /// O que verificar (texto feito da linha na hora da auditoria).
+    pub pergunta: String,
+    /// A reação do plano, para o auditor conferir que o operador sabe o que fazer.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub reacao: String,
+    #[serde(default)]
+    pub resposta: Resposta,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub observacao: String,
+    /// A NC aberta a partir do item não conforme (id na coleção `nc`).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub nc: String,
+}
+
+/// Uma auditoria feita.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Auditoria {
+    #[serde(default)]
+    pub id: String,
+    /// `AAAA-MM-DD`.
+    pub data: String,
+    pub posto: String,
+    pub camada: Camada,
+    #[serde(default)]
+    pub auditor: String,
+    pub itens: Vec<Item>,
+}
+
+impl Auditoria {
+    /// Quantos itens valem (fora os que não se aplicam) e quantos deles estão conformes.
+    pub fn conformes(&self) -> (usize, usize) {
+        let validos = self
+            .itens
+            .iter()
+            .filter(|i| i.resposta != Resposta::NaoSeAplica);
+        let n = validos.clone().count();
+        let ok = validos.filter(|i| i.resposta == Resposta::Conforme).count();
+        (ok, n)
+    }
+
+    pub fn reprovados(&self) -> usize {
+        self.itens
+            .iter()
+            .filter(|i| i.resposta == Resposta::NaoConforme)
+            .count()
+    }
+}
+
+/// A lista de verificação de um posto: um item por linha do plano de controle dele.
+pub fn lista_do_posto(linhas: &[LinhaControle], posto: &str) -> Vec<Item> {
+    linhas
+        .iter()
+        .filter(|l| l.posto == posto)
+        .map(|l| {
+            let traco = |t: &str| {
+                if t.trim().is_empty() {
+                    "–".to_string()
+                } else {
+                    t.trim().to_string()
+                }
+            };
+            Item {
+                linha: l.id.clone(),
+                caracteristica: l.caracteristica.clone(),
+                pergunta: fx(
+                    "auditorias-pergunta",
+                    &[
+                        ("c", vx(&l.caracteristica)),
+                        ("m", vx(&traco(&l.metodo))),
+                        ("f", vx(&traco(&l.frequencia))),
+                        ("n", vx(&l.tamanho_amostra.max(1))),
+                    ],
+                ),
+                reacao: l.reacao.trim().to_string(),
+                ..Item::default()
+            }
+        })
+        .collect()
+}
+
+/// Quando uma camada audita um posto: a última auditoria, a próxima e a situação.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Devida {
+    pub posto: String,
+    pub camada: Camada,
+    /// A data da última auditoria (vazia: nunca).
+    pub ultima: String,
+    /// A data da próxima: a última mais a frequência; nunca auditado, hoje.
+    pub proxima: String,
+    pub situacao: Situacao,
+}
+
+/// A agenda: para cada posto com plano de controle e cada camada, a próxima auditoria, das
+/// atrasadas há mais tempo para as que vencem depois.
+pub fn agenda(
+    postos: &[String],
+    auditorias: &[Auditoria],
+    f: &Frequencias,
+    hoje: &str,
+) -> Vec<Devida> {
+    let mut v = Vec::new();
+    for p in postos {
+        for c in Camada::TODAS {
+            let ultima = auditorias
+                .iter()
+                .filter(|a| &a.posto == p && a.camada == c)
+                .map(|a| a.data.clone())
+                .max()
+                .unwrap_or_default();
+            let proxima = match dias_de_data(&ultima) {
+                Some(d) => util::data_de_dias(d + i64::from(f.dias(c))),
+                None => hoje.to_string(),
+            };
+            v.push(Devida {
+                posto: p.clone(),
+                camada: c,
+                situacao: situacao(&proxima, hoje),
+                ultima,
+                proxima,
+            });
+        }
+    }
+    v.sort_by(|a, b| a.proxima.cmp(&b.proxima).then(a.posto.cmp(&b.posto)));
+    v
+}
+
+/// As auditorias da unidade, da mais recente para a mais antiga.
+pub fn da_unidade(s: &Sessao) -> Vec<Auditoria> {
+    let mut v: Vec<Auditoria> = s
+        .unidade
+        .as_ref()
+        .map(|u| u.estado().lista(COLECAO))
+        .unwrap_or_default();
+    v.sort_by(|a, b| b.data.cmp(&a.data).then(a.posto.cmp(&b.posto)));
+    v
+}
+
+/// As frequências gravadas na unidade (ou as de costume).
+pub fn frequencias(s: &Sessao) -> Frequencias {
+    s.unidade
+        .as_ref()
+        .and_then(|u| u.estado().um(FREQUENCIAS, ID_FREQUENCIAS))
+        .unwrap_or_default()
+}
+
+/// Os postos com alguma linha no plano de controle, na ordem do cadastro de postos.
+pub fn postos_com_plano(s: &Sessao) -> Vec<String> {
+    let linhas = crate::cep::TelaCep::linhas(s);
+    let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
+    postos
+        .into_iter()
+        .map(|p| p.id)
+        .filter(|id| linhas.iter().any(|l| &l.posto == id))
+        .collect()
+}
+
+/// A agenda da unidade em `hoje`.
+pub fn agenda_da_unidade(s: &Sessao, hoje: &str) -> Vec<Devida> {
+    agenda(&postos_com_plano(s), &da_unidade(s), &frequencias(s), hoje)
+}
+
+/// A NC de um item não conforme: o posto, a característica e o que o auditor viu.
+pub fn nc_do_item(a: &Auditoria, item: &Item) -> NaoConformidade {
+    let mut descricao = fx(
+        "auditorias-nc_descricao",
+        &[("camada", vx(&a.camada.nome())), ("data", vx(&a.data))],
+    );
+    if !item.observacao.trim().is_empty() {
+        descricao = format!("{descricao} {}", item.observacao.trim());
+    }
+    NaoConformidade {
+        data: a.data.clone(),
+        posto: a.posto.clone(),
+        caracteristica: item.caracteristica.clone(),
+        defeito: fx("auditorias-nc_defeito", &[("c", vx(&item.caracteristica))]),
+        descricao,
+        quantidade: 1,
+        responsavel: a.auditor.clone(),
+        ..NaoConformidade::default()
+    }
+}
+
+/// Abre a NC do item `i` da auditoria gravada `id` e liga o item a ela. Devolve o id da NC.
+pub fn abrir_nc(s: &mut Sessao, id: &str, i: usize) -> Option<String> {
+    let u = s.unidade.as_mut()?;
+    let mut a: Auditoria = u.estado().um(COLECAO, id)?;
+    let item = a.itens.get(i)?.clone();
+    if !item.nc.is_empty() || item.resposta != Resposta::NaoConforme {
+        return None;
+    }
+    let mut n = nc_do_item(&a, &item);
+    n.autor = u.autor().to_string();
+    let r = u.gravar(nc::COLECAO, "", &n);
+    let nid = match r {
+        Ok(x) => x,
+        Err(e) => {
+            s.falhar(e.to_string());
+            return None;
+        }
+    };
+    a.itens[i].nc = nid.clone();
+    let r = u.gravar(COLECAO, id, &a).map(|_| ());
+    s.resultado(r, tx("auditorias-nc_aberta"));
+    Some(nid)
+}
+
+fn nome_do_posto(postos: &[Posto], id: &str) -> String {
+    postos
+        .iter()
+        .find(|p| p.id == id)
+        .map_or_else(|| id.to_string(), |p| p.nome.clone())
+}
+
+/// O que a tela pede ao app.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Ir {
+    /// Abrir a NC no formulário.
+    Nc(String),
+}
+
+#[derive(Default)]
+pub struct TelaAuditorias {
+    /// A auditoria em preenchimento (id vazio: nova).
+    pub aberta: Option<Auditoria>,
+    /// As frequências na tela, antes de gravar.
+    pub frequencias: Option<Frequencias>,
+}
+
+impl TelaAuditorias {
+    /// Começa a auditoria de hoje de uma camada num posto, com a lista do plano.
+    pub fn auditar(&mut self, s: &Sessao, posto: &str, camada: Camada) {
+        let linhas = crate::cep::TelaCep::linhas(s);
+        let auditor = s
+            .unidade
+            .as_ref()
+            .map(|u| u.autor().to_string())
+            .unwrap_or_default();
+        self.aberta = Some(Auditoria {
+            data: util::hoje(),
+            posto: posto.to_string(),
+            camada,
+            auditor,
+            itens: lista_do_posto(&linhas, posto),
+            ..Auditoria::default()
+        });
+    }
+
+    /// Grava a auditoria aberta. Devolve se gravou.
+    pub fn gravar(&mut self, s: &mut Sessao) -> bool {
+        let Some(a) = self.aberta.as_mut() else {
+            return false;
+        };
+        a.data = a.data.trim().to_string();
+        if dias_de_data(&a.data).is_none() {
+            s.falhar(tx("auditorias-data_invalida"));
+            return false;
+        }
+        if a.itens.is_empty() {
+            s.falhar(tx("auditorias-sem_itens"));
+            return false;
+        }
+        let Some(u) = s.unidade.as_mut() else {
+            return false;
+        };
+        let a = a.clone();
+        let r = u.gravar(COLECAO, &a.id, &a).map(|_| ());
+        let ok = r.is_ok();
+        let msg = if a.reprovados() == 0 {
+            tx("auditorias-gravada").to_string()
+        } else {
+            fx(
+                "auditorias-gravada_com_reprovados",
+                &[("n", vx(&a.reprovados()))],
+            )
+        };
+        s.resultado(r, &msg);
+        if ok {
+            self.aberta = None;
+        }
+        ok
+    }
+
+    /// Grava as frequências da tela.
+    pub fn gravar_frequencias(&mut self, s: &mut Sessao) -> bool {
+        let Some(f) = self.frequencias else {
+            return false;
+        };
+        let Some(u) = s.unidade.as_mut() else {
+            return false;
+        };
+        let r = u.gravar(FREQUENCIAS, ID_FREQUENCIAS, &f).map(|_| ());
+        let ok = r.is_ok();
+        s.resultado(r, tx("auditorias-frequencias_gravadas"));
+        if ok {
+            self.frequencias = None;
+        }
+        ok
+    }
+
+    pub fn ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao) -> Option<Ir> {
+        s.unidade.as_ref()?;
+        crate::comum::cabecalho(
+            ui,
+            tx("auditorias-titulo"),
+            tx("auditorias-explicacao"),
+            None,
+        );
+        let hoje = util::hoje();
+        let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
+        let com_plano = postos_com_plano(s);
+        if com_plano.is_empty() {
+            crate::comum::primeiro_passo(ui, tx("auditorias-primeiro_passo"));
+            return None;
+        }
+        let mut ir = None;
+
+        // As frequências por camada.
+        let gravadas = frequencias(s);
+        let f = self.frequencias.get_or_insert(gravadas);
+        ui.horizontal_wrapped(|ui| {
+            ui.label(tx("auditorias-frequencias"));
+            for c in Camada::TODAS {
+                ui.label(c.nome());
+                ui.add(
+                    egui::DragValue::new(f.dias_mut(c))
+                        .range(1..=365)
+                        .custom_formatter(|v, _| fx("auditorias-n_dias", &[("n", vx(&(v as u32)))]))
+                        .custom_parser(|t| {
+                            t.chars()
+                                .filter(char::is_ascii_digit)
+                                .collect::<String>()
+                                .parse::<f64>()
+                                .ok()
+                        }),
+                );
+            }
+        });
+        let mudou = self.frequencias.is_some_and(|f| {
+            (f.operador, f.lider, f.gerente)
+                != (gravadas.operador, gravadas.lider, gravadas.gerente)
+        });
+        if mudou && ui.button(tx("auditorias-gravar_frequencias")).clicked() {
+            self.gravar_frequencias(s);
+        }
+        ui.add_space(8.0);
+
+        // A auditoria em preenchimento.
+        if self.aberta.is_some() {
+            self.formulario(ui, s, &postos);
+            ui.add_space(8.0);
+        }
+
+        // A agenda.
+        let auditorias = da_unidade(s);
+        let ag = agenda(&com_plano, &auditorias, &frequencias(s), &hoje);
+        let atrasadas = ag.iter().filter(|d| d.situacao.atrasada()).count();
+        ui.horizontal(|ui| {
+            ui.strong(tx("auditorias-agenda"));
+            if atrasadas > 0 {
+                ui.colored_label(
+                    AMBAR,
+                    fx("auditorias-atrasadas_n", &[("n", vx(&atrasadas))]),
+                );
+            }
+        });
+        let mut auditar = None;
+        egui::Grid::new("auditorias_agenda")
+            .striped(true)
+            .spacing([14.0, 4.0])
+            .show(ui, |ui| {
+                for c in [
+                    tx("auditorias-posto"),
+                    tx("auditorias-camada"),
+                    tx("auditorias-ultima"),
+                    tx("auditorias-proxima"),
+                    tx("auditorias-situacao"),
+                    "",
+                ] {
+                    ui.strong(c);
+                }
+                ui.end_row();
+                for d in &ag {
+                    ui.label(nome_do_posto(&postos, &d.posto));
+                    ui.label(d.camada.nome());
+                    ui.label(if d.ultima.is_empty() {
+                        tx("auditorias-nunca").to_string()
+                    } else {
+                        d.ultima.clone()
+                    });
+                    ui.label(&d.proxima);
+                    match d.situacao {
+                        Situacao::Atrasada(_) => {
+                            ui.colored_label(AMBAR, d.situacao.texto());
+                        }
+                        _ => {
+                            ui.label(d.situacao.texto());
+                        }
+                    }
+                    if ui
+                        .add_enabled(
+                            self.aberta.is_none(),
+                            egui::Button::new(tx("auditorias-auditar")),
+                        )
+                        .clicked()
+                    {
+                        auditar = Some((d.posto.clone(), d.camada));
+                    }
+                    ui.end_row();
+                }
+            });
+        if let Some((p, c)) = auditar {
+            self.auditar(s, &p, c);
+        }
+        ui.add_space(8.0);
+
+        // As auditorias feitas e os itens não conformes.
+        if auditorias.is_empty() {
+            return ir;
+        }
+        ui.strong(tx("auditorias-feitas"));
+        let mut editar = None;
+        egui::Grid::new("auditorias_feitas")
+            .striped(true)
+            .spacing([14.0, 4.0])
+            .show(ui, |ui| {
+                for c in [
+                    "",
+                    tx("auditorias-data"),
+                    tx("auditorias-posto"),
+                    tx("auditorias-camada"),
+                    tx("auditorias-auditor"),
+                    tx("auditorias-resultado"),
+                ] {
+                    ui.strong(c);
+                }
+                ui.end_row();
+                for a in &auditorias {
+                    if ui
+                        .add_enabled(
+                            self.aberta.is_none(),
+                            egui::Button::new(tx("auditorias-editar")).small(),
+                        )
+                        .clicked()
+                    {
+                        editar = Some(a.clone());
+                    }
+                    ui.label(&a.data);
+                    ui.label(nome_do_posto(&postos, &a.posto));
+                    ui.label(a.camada.nome());
+                    ui.label(&a.auditor);
+                    let (ok, n) = a.conformes();
+                    let t = fx("auditorias-conformes_de", &[("c", vx(&ok)), ("n", vx(&n))]);
+                    if ok < n {
+                        ui.colored_label(AMBAR, t);
+                    } else {
+                        ui.label(t);
+                    }
+                    ui.end_row();
+                }
+            });
+        if let Some(a) = editar {
+            self.aberta = Some(a);
+        }
+
+        let reprovados: Vec<(&Auditoria, usize, &Item)> = auditorias
+            .iter()
+            .flat_map(|a| {
+                a.itens
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, i)| i.resposta == Resposta::NaoConforme)
+                    .map(move |(k, i)| (a, k, i))
+            })
+            .collect();
+        if !reprovados.is_empty() {
+            ui.add_space(8.0);
+            ui.strong(tx("auditorias-itens_nao_conformes"));
+            let mut abrir = None;
+            egui::Grid::new("auditorias_reprovados")
+                .striped(true)
+                .spacing([14.0, 4.0])
+                .show(ui, |ui| {
+                    for c in [
+                        tx("auditorias-data"),
+                        tx("auditorias-posto"),
+                        tx("auditorias-item"),
+                        tx("auditorias-observacao"),
+                        "",
+                    ] {
+                        ui.strong(c);
+                    }
+                    ui.end_row();
+                    for (a, k, i) in &reprovados {
+                        ui.label(&a.data);
+                        ui.label(nome_do_posto(&postos, &a.posto));
+                        ui.colored_label(VERMELHO, &i.caracteristica);
+                        ui.label(&i.observacao);
+                        if i.nc.is_empty() {
+                            if ui
+                                .button(tx("auditorias-abrir_nc"))
+                                .on_hover_text(tx("auditorias-abrir_nc_dica"))
+                                .clicked()
+                            {
+                                abrir = Some((a.id.clone(), *k));
+                            }
+                        } else if ui.button(tx("auditorias-ver_nc")).clicked() {
+                            ir = Some(Ir::Nc(i.nc.clone()));
+                        }
+                        ui.end_row();
+                    }
+                });
+            if let Some((id, k)) = abrir
+                && let Some(n) = abrir_nc(s, &id, k)
+            {
+                ir = Some(Ir::Nc(n));
+            }
+        }
+        ir
+    }
+
+    fn formulario(&mut self, ui: &mut egui::Ui, s: &mut Sessao, postos: &[Posto]) {
+        let mut gravar = false;
+        let mut cancelar = false;
+        let mut remover = false;
+        let Some(a) = self.aberta.as_mut() else {
+            return;
+        };
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            ui.strong(fx(
+                "auditorias-auditoria_de",
+                &[
+                    ("camada", vx(&a.camada.nome())),
+                    ("posto", vx(&nome_do_posto(postos, &a.posto))),
+                ],
+            ));
+            ui.horizontal(|ui| {
+                ui.label(tx("auditorias-data"));
+                util::campo_data(ui, &mut a.data, None, 100.0);
+                ui.label(tx("auditorias-auditor"));
+                ui.add(egui::TextEdit::singleline(&mut a.auditor).desired_width(150.0));
+            });
+            if a.itens.is_empty() {
+                ui.colored_label(AMBAR, tx("auditorias-sem_itens"));
+            }
+            egui::Grid::new("auditorias_itens")
+                .striped(true)
+                .spacing([12.0, 4.0])
+                .show(ui, |ui| {
+                    for c in [
+                        tx("auditorias-item"),
+                        tx("auditorias-resposta"),
+                        tx("auditorias-observacao"),
+                    ] {
+                        ui.strong(c);
+                    }
+                    ui.end_row();
+                    for (k, i) in a.itens.iter_mut().enumerate() {
+                        ui.vertical(|ui| {
+                            ui.set_max_width(560.0);
+                            ui.label(&i.pergunta);
+                            if !i.reacao.is_empty() {
+                                ui.weak(fx("auditorias-reacao", &[("r", vx(&i.reacao))]));
+                            }
+                        });
+                        ui.horizontal(|ui| {
+                            for r in Resposta::TODAS {
+                                ui.push_id(k, |ui| {
+                                    ui.radio_value(&mut i.resposta, r, r.nome());
+                                });
+                            }
+                        });
+                        ui.add_sized(
+                            [240.0, 20.0],
+                            egui::TextEdit::singleline(&mut i.observacao)
+                                .hint_text(tx("auditorias-observacao_dica")),
+                        );
+                        ui.end_row();
+                    }
+                });
+            ui.horizontal(|ui| {
+                if ui
+                    .add_enabled(
+                        !a.itens.is_empty(),
+                        egui::Button::new(tx("auditorias-gravar")),
+                    )
+                    .clicked()
+                {
+                    gravar = true;
+                }
+                if ui.button(tx("auditorias-cancelar")).clicked() {
+                    cancelar = true;
+                }
+                if !a.id.is_empty()
+                    && utsim_ui_tema::campos::botao_confirmado(
+                        ui,
+                        tx("auditorias-remover"),
+                        ("auditoria", &a.id),
+                    )
+                {
+                    remover = true;
+                }
+            });
+        });
+        if gravar {
+            self.gravar(s);
+        } else if cancelar {
+            self.aberta = None;
+        } else if remover
+            && let Some(a) = self.aberta.take()
+            && let Some(u) = s.unidade.as_mut()
+        {
+            let r = u.remover(COLECAO, &a.id);
+            s.resultado(r, tx("auditorias-removida"));
+        }
+    }
+}

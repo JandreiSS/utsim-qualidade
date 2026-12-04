@@ -1032,3 +1032,71 @@ coleta-lote_ajuda = El lote o la orden de producción de las piezas medidas. Que
 coleta-lotes_suspeitos = Lotes sospechosos: { $l } (subgrupos { $a } a { $b })
 cep-8d_segregar_lotes = Segregar los lotes { $l } (subgrupos { $a } a { $b })
 cep-8d_lotes = lotes sospechosos { $l }
+
+# Auditorias em camadas (auditorias.rs)
+app-auditorias = Auditorías por niveles
+auditorias-titulo = Auditorías de proceso por niveles
+auditorias-explicacao = El operador, el líder y el gerente verifican, cada uno con su frecuencia, que los controles del plan se cumplen en el puesto. El ítem no conforme abre una NC.
+auditorias-primeiro_passo = Registre el plan de control de un puesto (pantalla Planes): la lista de verificación sale de sus líneas.
+auditorias-camada_operador = Operador
+auditorias-camada_lider = Líder
+auditorias-camada_gerente = Gerente
+auditorias-conforme = Conforme
+auditorias-nao_conforme = No conforme
+auditorias-nao_se_aplica = N/A
+auditorias-pergunta = { $c }: ¿medido con { $m }, { $f }, muestra de { $n }, y registrado?
+auditorias-reacao = El operador conoce la reacción: { $r }
+auditorias-frequencias = Frecuencia por nivel:
+auditorias-n_dias = { $n ->
+    [one] { $n } día
+   *[other] { $n } días
+}
+auditorias-gravar_frequencias = Guardar las frecuencias
+auditorias-frequencias_gravadas = Frecuencias guardadas.
+auditorias-agenda = Agenda
+auditorias-posto = Puesto
+auditorias-camada = Nivel
+auditorias-ultima = Última
+auditorias-proxima = Próxima
+auditorias-situacao = Situación
+auditorias-nunca = nunca
+auditorias-auditar = Auditar
+auditorias-auditoria_de = Auditoría de { $camada } en { $posto }
+auditorias-data = Fecha
+auditorias-auditor = Auditor
+auditorias-item = Ítem
+auditorias-resposta = Respuesta
+auditorias-observacao = Observación
+auditorias-observacao_dica = lo que se vio
+auditorias-gravar = Guardar la auditoría
+auditorias-cancelar = Cancelar
+auditorias-remover = Eliminar
+auditorias-removida = Auditoría eliminada.
+auditorias-editar = Editar
+auditorias-gravada = Auditoría guardada, todo conforme.
+auditorias-data_invalida = La fecha debe ser AAAA-MM-DD.
+auditorias-sem_itens = El puesto no tiene líneas en el plan de control.
+auditorias-feitas = Auditorías hechas
+auditorias-resultado = Resultado
+auditorias-conformes_de = { $c } de { $n } conformes
+auditorias-itens_nao_conformes = Ítems no conformes
+auditorias-abrir_nc = Abrir NC
+auditorias-abrir_nc_dica = Registra la no conformidad con el puesto, la característica y la observación, y abre su formulario.
+auditorias-ver_nc = Ver NC
+auditorias-nc_aberta = No conformidad abierta desde la auditoría.
+auditorias-nc_defeito = Control no seguido: { $c }
+auditorias-nc_descricao = Auditoría por niveles ({ $camada }, { $data }).
+painel-auditorias = Auditorías atrasadas
+painel-auditorias_sem_plano = Ningún puesto con plan de control
+auditorias-atrasadas_n = { $n ->
+    [one] { $n } atrasada
+   *[other] { $n } atrasadas
+}
+auditorias-gravada_com_reprovados = { $n ->
+    [one] Auditoría guardada, { $n } ítem no conforme.
+   *[other] Auditoría guardada, { $n } ítems no conformes.
+}
+painel-auditorias_previstas = { $n ->
+    [one] de { $n } prevista
+   *[other] de { $n } previstas
+}

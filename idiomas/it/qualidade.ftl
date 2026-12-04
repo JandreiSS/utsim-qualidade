@@ -1035,3 +1035,71 @@ coleta-lote_ajuda = Il lotto o l'ordine di produzione dei pezzi misurati. Resta 
 coleta-lotes_suspeitos = Lotti sospetti: { $l } (sottogruppi da { $a } a { $b })
 cep-8d_segregar_lotes = Segregare i lotti { $l } (sottogruppi da { $a } a { $b })
 cep-8d_lotes = lotti sospetti { $l }
+
+# Auditorias em camadas (auditorias.rs)
+app-auditorias = Audit a livelli
+auditorias-titulo = Audit di processo a livelli
+auditorias-explicacao = L'operatore, il capoturno e il responsabile verificano, ciascuno con la propria frequenza, che i controlli del piano siano applicati alla postazione. La voce non conforme apre una NC.
+auditorias-primeiro_passo = Crea il piano di controllo di una postazione (schermata Piani): la lista di controllo nasce dalle sue righe.
+auditorias-camada_operador = Operatore
+auditorias-camada_lider = Capoturno
+auditorias-camada_gerente = Responsabile
+auditorias-conforme = Conforme
+auditorias-nao_conforme = Non conforme
+auditorias-nao_se_aplica = N/A
+auditorias-pergunta = { $c }: misurato con { $m }, { $f }, campione di { $n }, e registrato?
+auditorias-reacao = L'operatore conosce la reazione: { $r }
+auditorias-frequencias = Frequenza per livello:
+auditorias-n_dias = { $n ->
+    [one] { $n } giorno
+   *[other] { $n } giorni
+}
+auditorias-gravar_frequencias = Salva le frequenze
+auditorias-frequencias_gravadas = Frequenze salvate.
+auditorias-agenda = Calendario
+auditorias-posto = Postazione
+auditorias-camada = Livello
+auditorias-ultima = Ultimo
+auditorias-proxima = Prossimo
+auditorias-situacao = Stato
+auditorias-nunca = mai
+auditorias-auditar = Esegui audit
+auditorias-auditoria_de = Audit { $camada } su { $posto }
+auditorias-data = Data
+auditorias-auditor = Auditor
+auditorias-item = Voce
+auditorias-resposta = Risposta
+auditorias-observacao = Osservazione
+auditorias-observacao_dica = cosa è stato visto
+auditorias-gravar = Salva l'audit
+auditorias-cancelar = Annulla
+auditorias-remover = Rimuovi
+auditorias-removida = Audit rimosso.
+auditorias-editar = Modifica
+auditorias-gravada = Audit salvato, tutto conforme.
+auditorias-data_invalida = La data deve essere AAAA-MM-GG.
+auditorias-sem_itens = La postazione non ha righe nel piano di controllo.
+auditorias-feitas = Audit eseguiti
+auditorias-resultado = Risultato
+auditorias-conformes_de = { $c } su { $n } conformi
+auditorias-itens_nao_conformes = Voci non conformi
+auditorias-abrir_nc = Apri NC
+auditorias-abrir_nc_dica = Registra la non conformità con la postazione, la caratteristica e l'osservazione, e ne apre il modulo.
+auditorias-ver_nc = Vedi NC
+auditorias-nc_aberta = Non conformità aperta dall'audit.
+auditorias-nc_defeito = Controllo non seguito: { $c }
+auditorias-nc_descricao = Audit a livelli ({ $camada }, { $data }).
+painel-auditorias = Audit in ritardo
+painel-auditorias_sem_plano = Nessuna postazione con piano di controllo
+auditorias-atrasadas_n = { $n ->
+    [one] { $n } in ritardo
+   *[other] { $n } in ritardo
+}
+auditorias-gravada_com_reprovados = { $n ->
+    [one] Audit salvato, { $n } voce non conforme.
+   *[other] Audit salvato, { $n } voci non conformi.
+}
+painel-auditorias_previstas = { $n ->
+    [one] su { $n } previsto
+   *[other] su { $n } previsti
+}

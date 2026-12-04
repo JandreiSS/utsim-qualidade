@@ -1035,3 +1035,71 @@ coleta-lote_ajuda = Le lot ou l'ordre de fabrication des pièces mesurées. Il r
 coleta-lotes_suspeitos = Lots suspects : { $l } (sous-groupes { $a } à { $b })
 cep-8d_segregar_lotes = Isoler les lots { $l } (sous-groupes { $a } à { $b })
 cep-8d_lotes = lots suspects { $l }
+
+# Auditorias em camadas (auditorias.rs)
+app-auditorias = Audits par niveaux
+auditorias-titulo = Audits de processus par niveaux
+auditorias-explicacao = L'opérateur, le chef d'équipe et le responsable vérifient, chacun à sa fréquence, que les contrôles du plan sont appliqués au poste. Un point non conforme ouvre une NC.
+auditorias-primeiro_passo = Créez le plan de surveillance d'un poste (écran Plans) : la liste de contrôle vient de ses lignes.
+auditorias-camada_operador = Opérateur
+auditorias-camada_lider = Chef d'équipe
+auditorias-camada_gerente = Responsable
+auditorias-conforme = Conforme
+auditorias-nao_conforme = Non conforme
+auditorias-nao_se_aplica = N/A
+auditorias-pergunta = { $c } : mesuré avec { $m }, { $f }, échantillon de { $n }, et enregistré ?
+auditorias-reacao = L'opérateur connaît la réaction : { $r }
+auditorias-frequencias = Fréquence par niveau :
+auditorias-n_dias = { $n ->
+    [one] { $n } jour
+   *[other] { $n } jours
+}
+auditorias-gravar_frequencias = Enregistrer les fréquences
+auditorias-frequencias_gravadas = Fréquences enregistrées.
+auditorias-agenda = Planning
+auditorias-posto = Poste
+auditorias-camada = Niveau
+auditorias-ultima = Dernier
+auditorias-proxima = Prochain
+auditorias-situacao = Situation
+auditorias-nunca = jamais
+auditorias-auditar = Auditer
+auditorias-auditoria_de = Audit { $camada } au poste { $posto }
+auditorias-data = Date
+auditorias-auditor = Auditeur
+auditorias-item = Point
+auditorias-resposta = Réponse
+auditorias-observacao = Remarque
+auditorias-observacao_dica = ce qui a été constaté
+auditorias-gravar = Enregistrer l'audit
+auditorias-cancelar = Annuler
+auditorias-remover = Supprimer
+auditorias-removida = Audit supprimé.
+auditorias-editar = Modifier
+auditorias-gravada = Audit enregistré, tout conforme.
+auditorias-data_invalida = La date doit être AAAA-MM-JJ.
+auditorias-sem_itens = Le poste n'a pas de lignes dans le plan de surveillance.
+auditorias-feitas = Audits réalisés
+auditorias-resultado = Résultat
+auditorias-conformes_de = { $c } sur { $n } conformes
+auditorias-itens_nao_conformes = Points non conformes
+auditorias-abrir_nc = Ouvrir une NC
+auditorias-abrir_nc_dica = Enregistre la non-conformité avec le poste, la caractéristique et la remarque, et ouvre son formulaire.
+auditorias-ver_nc = Voir la NC
+auditorias-nc_aberta = Non-conformité ouverte depuis l'audit.
+auditorias-nc_defeito = Contrôle non appliqué : { $c }
+auditorias-nc_descricao = Audit par niveaux ({ $camada }, { $data }).
+painel-auditorias = Audits en retard
+painel-auditorias_sem_plano = Aucun poste avec plan de surveillance
+auditorias-atrasadas_n = { $n ->
+    [one] { $n } en retard
+   *[other] { $n } en retard
+}
+auditorias-gravada_com_reprovados = { $n ->
+    [one] Audit enregistré, { $n } point non conforme.
+   *[other] Audit enregistré, { $n } points non conformes.
+}
+painel-auditorias_previstas = { $n ->
+    [one] sur { $n } prévu
+   *[other] sur { $n } prévus
+}

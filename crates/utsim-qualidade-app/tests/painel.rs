@@ -34,7 +34,7 @@ fn o_painel_resume_a_unidade() {
             .criar(&dir.path().join("unidade"), "Fábrica", "Ana")
     );
     let v = painel::indicadores(&app);
-    assert_eq!(v.len(), 10);
+    assert_eq!(v.len(), 11);
     assert_eq!(cartao(&v, Tela::Nc).valor, "0");
     assert!(!v.iter().any(|c| c.alerta));
     assert_eq!(cartao(&v, Tela::Simulacao).valor, "–");

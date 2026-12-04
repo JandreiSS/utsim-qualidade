@@ -1032,3 +1032,71 @@ coleta-lote_ajuda = The lot or work order of the measured parts. It stays for th
 coleta-lotes_suspeitos = Suspect lots: { $l } (subgroups { $a } to { $b })
 cep-8d_segregar_lotes = Segregate lots { $l } (subgroups { $a } to { $b })
 cep-8d_lotes = suspect lots { $l }
+
+# Auditorias em camadas (auditorias.rs)
+app-auditorias = Layered audits
+auditorias-titulo = Layered process audits
+auditorias-explicacao = The operator, the team leader and the manager check, each at their own frequency, that the control plan is being followed at the station. A nonconforming item opens an NC.
+auditorias-primeiro_passo = Create a station's control plan (Plans screen): the checklist comes from its lines.
+auditorias-camada_operador = Operator
+auditorias-camada_lider = Team leader
+auditorias-camada_gerente = Manager
+auditorias-conforme = OK
+auditorias-nao_conforme = Not OK
+auditorias-nao_se_aplica = N/A
+auditorias-pergunta = { $c }: measured with { $m }, { $f }, sample of { $n }, and recorded?
+auditorias-reacao = The operator knows the reaction: { $r }
+auditorias-frequencias = Frequency per layer:
+auditorias-n_dias = { $n ->
+    [one] { $n } day
+   *[other] { $n } days
+}
+auditorias-gravar_frequencias = Save the frequencies
+auditorias-frequencias_gravadas = Frequencies saved.
+auditorias-agenda = Schedule
+auditorias-posto = Station
+auditorias-camada = Layer
+auditorias-ultima = Last
+auditorias-proxima = Next
+auditorias-situacao = Status
+auditorias-nunca = never
+auditorias-auditar = Audit
+auditorias-auditoria_de = { $camada } audit at { $posto }
+auditorias-data = Date
+auditorias-auditor = Auditor
+auditorias-item = Item
+auditorias-resposta = Answer
+auditorias-observacao = Note
+auditorias-observacao_dica = what was seen
+auditorias-gravar = Save the audit
+auditorias-cancelar = Cancel
+auditorias-remover = Remove
+auditorias-removida = Audit removed.
+auditorias-editar = Edit
+auditorias-gravada = Audit saved, all OK.
+auditorias-data_invalida = The date must be YYYY-MM-DD.
+auditorias-sem_itens = The station has no control plan lines.
+auditorias-feitas = Audits done
+auditorias-resultado = Result
+auditorias-conformes_de = { $c } of { $n } OK
+auditorias-itens_nao_conformes = Nonconforming items
+auditorias-abrir_nc = Open NC
+auditorias-abrir_nc_dica = Records the nonconformity with the station, the characteristic and the note, and opens its form.
+auditorias-ver_nc = View NC
+auditorias-nc_aberta = Nonconformity opened from the audit.
+auditorias-nc_defeito = Control not followed: { $c }
+auditorias-nc_descricao = Layered audit ({ $camada }, { $data }).
+painel-auditorias = Overdue audits
+painel-auditorias_sem_plano = No station with a control plan
+auditorias-atrasadas_n = { $n ->
+    [one] { $n } overdue
+   *[other] { $n } overdue
+}
+auditorias-gravada_com_reprovados = { $n ->
+    [one] Audit saved, { $n } item not OK.
+   *[other] Audit saved, { $n } items not OK.
+}
+painel-auditorias_previstas = { $n ->
+    [one] of { $n } scheduled
+   *[other] of { $n } scheduled
+}
