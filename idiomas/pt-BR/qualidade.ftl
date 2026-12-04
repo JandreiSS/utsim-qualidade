@@ -1222,3 +1222,31 @@ painel-p_ppm_fornecedor = PPM de fornecedor
 painel-expedidas_col = Expedidas
 painel-recebidas_col = Recebidas
 painel-ppm_col = PPM
+remessas-ficha = Ficha
+remessas-ficha_dica = Grava a ficha do fornecedor no período (HTML e PDF), para a reunião com ele.
+remessas-ficha_titulo = Ficha do fornecedor: { $f }
+remessas-ficha_subtitulo = { $u } · { $p } · emitida em { $d }
+remessas-ficha_n_recebimentos = { $n ->
+    [one] { $n } recebimento
+   *[other] { $n } recebimentos
+}
+remessas-ficha_antes = Antes: { $v }
+remessas-ficha_ncs = NC
+remessas-ficha_pecas_com_nc = { $n } peças com NC
+remessas-ficha_lotes_com_nc = Lotes com NC
+remessas-ficha_custo = Custo das NC
+remessas-ficha_tendencia = Tendência do PPM
+remessas-ficha_subiu = O PPM subiu de { $a } para { $b } em relação ao período anterior.
+remessas-ficha_nao_subiu = O PPM não subiu: era { $a }, agora { $b }.
+remessas-ficha_sem_recebimento = Sem recebimento apontado no período: o PPM fica sem base.
+remessas-ficha_sem_anterior = Sem período anterior para comparar.
+remessas-ficha_8d_aberto = { $t } (aberto)
+remessas-ficha_8d_encerrado = { $t } (encerrado em { $d })
+remessas-ficha_ncs_do_periodo = NC do período
+remessas-ficha_defeito = Defeito
+remessas-ficha_disposicao = Disposição
+remessas-ficha_8d = 8D
+remessas-ficha_recebimentos = Lotes recebidos
+remessas-ficha_com_nc = NC no lote
+remessas-ficha_sim = sim
+remessas-ficha_gravada = Ficha gravada em { $p }.

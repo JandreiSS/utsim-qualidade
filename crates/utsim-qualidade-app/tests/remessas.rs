@@ -261,3 +261,100 @@ fn remessas_picture() {
         }
     }
 }
+
+/// A Aços Lima no período anterior (um lote sem NC) e o 8D aberto da NC dela.
+fn com_historico(dir: &std::path::Path) -> App {
+    let mut app = com_remessas(dir);
+    assert!(apontar(
+        &mut app,
+        Sentido::Recebimento,
+        -20,
+        "Aços Lima",
+        "L-70",
+        50_000
+    ));
+    let u = app.sessao.unidade.as_mut().unwrap();
+    let mut n = u
+        .estado()
+        .lista::<NaoConformidade>(utsim_qualidade_app::nc::COLECAO)
+        .into_iter()
+        .find(|n| n.fornecedor == "Aços Lima")
+        .unwrap();
+    let mut d = utsim_qualidade_app::nc::oito_d_da_nc(&n, &[]);
+    d.titulo = "Dureza baixa no eixo 20".into();
+    u.gravar(utsim_qualidade_core::oito_d::COLECAO, &d.id, &d)
+        .unwrap();
+    n.oito_d = Some(d.id.clone());
+    u.gravar(utsim_qualidade_app::nc::COLECAO, &n.id.clone(), &n)
+        .unwrap();
+    app.sessao.mudou();
+    app
+}
+
+#[test]
+fn a_ficha_do_fornecedor() {
+    utsim_idiomas::definir(utsim_idiomas::Idioma::PtBr);
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = com_historico(dir.path());
+    let p = app.painel.clone();
+    let f = remessas::ficha(&app.sessao, "aços lima", &p, &hoje());
+    assert_eq!(f.nome, "Aços Lima");
+    assert_eq!((f.recebidas(), f.pecas_com_nc()), (100_000, 300));
+    assert_eq!(f.ppm(), Some(3000.0));
+    // O anterior: 50.000 recebidas sem NC.
+    assert_eq!(f.ppm_anterior(), Some(0.0));
+    assert_eq!(f.lotes_com_nc(), ["L-77"]);
+    assert_eq!(f.oito_d.len(), 1);
+    assert!((f.custo() - 450.0).abs() < 1e-9);
+
+    let doc = remessas::documento_ficha(&f, "Fábrica", "04/12/2026");
+    let t = doc.tables();
+    assert_eq!(t.len(), 2);
+    assert_eq!(t[0].0, "NC do período");
+    assert_eq!(t[0].2[0][6], "Dureza baixa no eixo 20 (aberto)");
+    assert_eq!(t[1].0, "Lotes recebidos");
+    assert_eq!(t[1].2[0][1], "L-77");
+    assert_eq!(t[1].2[0][4], "sim");
+    let texto = doc.plain_text();
+    assert!(texto.contains("O PPM subiu de 0 para 3.000"), "{texto}");
+
+    // Gravada nos relatórios da unidade.
+    assert_eq!(
+        remessas::arquivo_da_ficha(" Aços Lima S/A "),
+        "ficha_fornecedor_aços_lima_s_a"
+    );
+    assert!(remessas::exportar_ficha(&mut app.sessao, "Aços Lima", &p));
+    let rel = app
+        .sessao
+        .unidade
+        .as_ref()
+        .unwrap()
+        .raiz()
+        .join("relatorios");
+    let h = std::fs::read_to_string(rel.join("ficha_fornecedor_aços_lima.html")).unwrap();
+    assert!(h.contains("Ficha do fornecedor: Aços Lima"));
+    assert!(rel.join("ficha_fornecedor_aços_lima.pdf").is_file());
+
+    // Sem recebimento: o PPM sem base.
+    let f = remessas::ficha(&app.sessao, "Ninguém", &p, &hoje());
+    assert_eq!((f.recebidas(), f.ppm()), (0, None));
+    if let Some(d) = std::env::var_os("UTSIM_CAPTURAS") {
+        let d = std::path::PathBuf::from(d);
+        std::fs::create_dir_all(&d).unwrap();
+        for ext in ["pdf", "html"] {
+            std::fs::copy(
+                rel.join(format!("ficha_fornecedor_aços_lima.{ext}")),
+                d.join(format!("qualidade_ficha_fornecedor.{ext}")),
+            )
+            .unwrap();
+        }
+        app.remessas.lado = Sentido::Recebimento;
+        app.remessas.nova = Remessa::default();
+        app.remessas.periodo = app.painel.clone();
+        app.tela = Tela::Remessas;
+        let mut cap = Captura::new(Context::default(), vec2(1440.0, 600.0));
+        cap.imagem(3, |ui| app.draw(ui))
+            .salvar_png(&d.join("qualidade_ficha_recebimento.png"))
+            .unwrap();
+    }
+}

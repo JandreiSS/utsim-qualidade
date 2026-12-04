@@ -6,13 +6,14 @@
 
 use eframe::egui;
 use serde::{Deserialize, Serialize};
+use utsim_ferramentas::relatorios::{Document, Kpi, Tone};
 use utsim_posto_ui::{Sessao, util};
 
 use crate::comum::AMBAR;
 use crate::nc::{self, Periodo, dias_de_data, limites_do_periodo, texto_periodo};
 use crate::painel::EstadoPainel;
 use crate::producao::{milhar, texto_ppm};
-use crate::texto::{fx, tx, vx};
+use crate::texto::{Nome, fx, tx, vx};
 
 /// Coleção das expedições na unidade.
 pub const EXPEDICAO: &str = "expedicao";
@@ -354,6 +355,7 @@ impl TelaRemessas {
             Sentido::Expedicao => tx("remessas-por_cliente"),
             Sentido::Recebimento => tx("remessas-por_fornecedor"),
         });
+        let mut pedir_ficha: Option<String> = None;
         egui::Grid::new("remessas_por_quem")
             .striped(true)
             .spacing([14.0, 4.0])
@@ -375,6 +377,9 @@ impl TelaRemessas {
                 ] {
                     ui.strong(c);
                 }
+                if self.lado == Sentido::Recebimento {
+                    ui.label("");
+                }
                 ui.end_row();
                 for (q, p) in &pq {
                     let r = ruins(q);
@@ -388,10 +393,22 @@ impl TelaRemessas {
                     } else {
                         ui.label(texto_ppm(x));
                     }
+                    if self.lado == Sentido::Recebimento
+                        && ui
+                            .small_button(tx("remessas-ficha"))
+                            .on_hover_text(tx("remessas-ficha_dica"))
+                            .clicked()
+                    {
+                        pedir_ficha = Some(q.clone());
+                    }
                     ui.end_row();
                 }
             });
         ui.weak(fx("remessas-ppm_geral", &[("p", vx(&texto_ppm(geral)))]));
+        if let Some(nome) = pedir_ficha {
+            let p = self.periodo.clone();
+            exportar_ficha(s, &nome, &p);
+        }
         ui.add_space(8.0);
 
         ui.strong(tx("remessas-lista"));
@@ -510,5 +527,336 @@ impl TelaRemessas {
                 }
             });
         });
+    }
+}
+
+/// A ficha de um fornecedor num período: o que se recebeu dele, as NC dele, o PPM e o do
+/// período anterior, para a reunião com o fornecedor.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Ficha {
+    /// O nome como foi digitado no primeiro recebimento (ou na NC).
+    pub nome: String,
+    pub de: String,
+    pub ate: String,
+    /// Os recebimentos do período, do mais antigo para o mais recente.
+    pub recebimentos: Vec<Remessa>,
+    /// As NC dele no período, das mais novas para as mais antigas.
+    pub ncs: Vec<nc::NaoConformidade>,
+    /// Os 8D das NC dele: (id, título, encerrado em).
+    pub oito_d: Vec<(String, String, String)>,
+    /// O período anterior: início, fim, recebidas e peças com NC.
+    pub anterior: Option<(String, String, u64, u64)>,
+}
+
+impl Ficha {
+    pub fn recebidas(&self) -> u64 {
+        self.recebimentos.iter().map(|r| u64::from(r.pecas)).sum()
+    }
+
+    pub fn pecas_com_nc(&self) -> u64 {
+        self.ncs.iter().map(|n| u64::from(n.quantidade)).sum()
+    }
+
+    pub fn ppm(&self) -> Option<f64> {
+        ppm(self.pecas_com_nc(), self.recebidas())
+    }
+
+    pub fn ppm_anterior(&self) -> Option<f64> {
+        self.anterior.as_ref().and_then(|(_, _, r, p)| ppm(*p, *r))
+    }
+
+    pub fn custo(&self) -> f64 {
+        self.ncs
+            .iter()
+            .map(|n| n.custo)
+            .filter(|c| c.is_finite())
+            .sum::<f64>()
+            + 0.0
+    }
+
+    /// Os lotes distintos com NC.
+    pub fn lotes_com_nc(&self) -> Vec<String> {
+        let mut v: Vec<String> = Vec::new();
+        for n in &self.ncs {
+            let l = n.lote.trim();
+            if !l.is_empty() && !v.iter().any(|x| x == l) {
+                v.push(l.to_string());
+            }
+        }
+        v
+    }
+}
+
+fn do_fornecedor(
+    ncs: &[nc::NaoConformidade],
+    nome: &str,
+    de: &str,
+    ate: &str,
+) -> Vec<nc::NaoConformidade> {
+    nc::no_periodo(ncs, de, ate)
+        .into_iter()
+        .filter(|n| n.origem == nc::Origem::Fornecedor && chave(&n.fornecedor) == chave(nome))
+        .collect()
+}
+
+/// A ficha do fornecedor `nome` no período `p` (com o anterior de mesmo tamanho), contado de
+/// `hoje`.
+pub fn ficha(s: &Sessao, nome: &str, p: &EstadoPainel, hoje: &str) -> Ficha {
+    let (de, ate) = limites_do_periodo(p.periodo, hoje, &p.de, &p.ate);
+    let todos = da_unidade(s, Sentido::Recebimento);
+    let ncs = nc::lista(s);
+    let k = chave(nome);
+    let dele = |de: &str, ate: &str| -> Vec<Remessa> {
+        let mut v: Vec<Remessa> = todos
+            .iter()
+            .filter(|r| chave(&r.quem) == k && no_intervalo(&r.data, de, ate))
+            .cloned()
+            .collect();
+        v.sort_by(|a, b| a.data.cmp(&b.data));
+        v
+    };
+    let recebimentos = dele(&de, &ate);
+    let do_periodo = do_fornecedor(&ncs, nome, &de, &ate);
+    let anterior = crate::painel::anterior(p.periodo, &de, &ate).map(|(a, b)| {
+        let r: u64 = dele(&a, &b).iter().map(|x| u64::from(x.pecas)).sum();
+        let pc: u64 = do_fornecedor(&ncs, nome, &a, &b)
+            .iter()
+            .map(|n| u64::from(n.quantidade))
+            .sum();
+        (a, b, r, pc)
+    });
+    let oitos = crate::oito_d::TelaOitoD::lista(s);
+    let oito_d = do_periodo
+        .iter()
+        .filter_map(|n| n.oito_d.as_deref())
+        .filter_map(|id| oitos.iter().find(|d| d.id == id))
+        .map(|d| (d.id.clone(), d.titulo.clone(), d.encerrado_em.clone()))
+        .collect();
+    let nome = recebimentos
+        .first()
+        .map(|r| r.quem.clone())
+        .or_else(|| do_periodo.last().map(|n| n.fornecedor.trim().to_string()))
+        .unwrap_or_else(|| nome.trim().to_string());
+    Ficha {
+        nome,
+        de,
+        ate,
+        recebimentos,
+        ncs: do_periodo,
+        oito_d,
+        anterior,
+    }
+}
+
+/// A ficha como documento (HTML e PDF).
+pub fn documento_ficha(f: &Ficha, unidade: &str, data: &str) -> Document {
+    let mut doc = Document {
+        title: fx("remessas-ficha_titulo", &[("f", vx(&f.nome))]),
+        subtitle: fx(
+            "remessas-ficha_subtitulo",
+            &[
+                ("u", vx(&unidade)),
+                ("p", vx(&texto_periodo(&f.de, &f.ate))),
+                ("d", vx(&data)),
+            ],
+        ),
+        app: crate::TITULO.into(),
+        ..Document::default()
+    };
+    let ppm_ant = f.ppm_anterior();
+    let lotes = f.lotes_com_nc();
+    doc.kpis(vec![
+        Kpi {
+            label: tx("remessas-recebidas").into(),
+            value: milhar(f.recebidas()),
+            note: fx(
+                "remessas-ficha_n_recebimentos",
+                &[("n", vx(&f.recebimentos.len()))],
+            ),
+        },
+        Kpi {
+            label: tx("remessas-ppm").into(),
+            value: texto_ppm(f.ppm()),
+            note: match &f.anterior {
+                Some(_) => fx("remessas-ficha_antes", &[("v", vx(&texto_ppm(ppm_ant)))]),
+                None => String::new(),
+            },
+        },
+        Kpi {
+            label: tx("remessas-ficha_ncs").into(),
+            value: f.ncs.len().to_string(),
+            note: fx(
+                "remessas-ficha_pecas_com_nc",
+                &[("n", vx(&milhar(f.pecas_com_nc())))],
+            ),
+        },
+        Kpi {
+            label: tx("remessas-ficha_lotes_com_nc").into(),
+            value: lotes.len().to_string(),
+            note: lotes.join(", "),
+        },
+        Kpi {
+            label: tx("remessas-ficha_custo").into(),
+            value: crate::painel::dinheiro(f.custo()),
+            note: String::new(),
+        },
+    ]);
+    // A tendência do PPM.
+    match (f.ppm(), ppm_ant) {
+        (Some(a), Some(b)) if a > b => doc.callout(
+            Tone::Warn,
+            tx("remessas-ficha_tendencia"),
+            &fx(
+                "remessas-ficha_subiu",
+                &[
+                    ("a", vx(&texto_ppm(Some(b)))),
+                    ("b", vx(&texto_ppm(Some(a)))),
+                ],
+            ),
+        ),
+        (Some(a), Some(b)) => doc.callout(
+            Tone::Ok,
+            tx("remessas-ficha_tendencia"),
+            &fx(
+                "remessas-ficha_nao_subiu",
+                &[
+                    ("a", vx(&texto_ppm(Some(b)))),
+                    ("b", vx(&texto_ppm(Some(a)))),
+                ],
+            ),
+        ),
+        (None, _) => doc.callout(
+            Tone::Info,
+            tx("remessas-ficha_tendencia"),
+            tx("remessas-ficha_sem_recebimento"),
+        ),
+        (Some(_), None) => doc.callout(
+            Tone::Info,
+            tx("remessas-ficha_tendencia"),
+            tx("remessas-ficha_sem_anterior"),
+        ),
+    };
+    if !f.ncs.is_empty() {
+        let oito = |n: &nc::NaoConformidade| -> String {
+            let Some(id) = n.oito_d.as_deref() else {
+                return "–".into();
+            };
+            match f.oito_d.iter().find(|d| d.0 == id) {
+                Some((_, t, enc)) if enc.is_empty() => {
+                    fx("remessas-ficha_8d_aberto", &[("t", vx(t))])
+                }
+                Some((_, t, enc)) => fx(
+                    "remessas-ficha_8d_encerrado",
+                    &[("t", vx(t)), ("d", vx(enc))],
+                ),
+                None => "–".into(),
+            }
+        };
+        doc.heading(tx("remessas-ficha_ncs_do_periodo"));
+        doc.table(
+            tx("remessas-ficha_ncs_do_periodo"),
+            &[
+                tx("remessas-data"),
+                tx("remessas-lote"),
+                tx("remessas-ficha_defeito"),
+                tx("remessas-pecas"),
+                tx("remessas-ficha_disposicao"),
+                tx("remessas-ficha_custo"),
+                tx("remessas-ficha_8d"),
+            ],
+            f.ncs
+                .iter()
+                .map(|n| {
+                    vec![
+                        n.data.clone(),
+                        n.lote.clone(),
+                        n.defeito.clone(),
+                        milhar(u64::from(n.quantidade)),
+                        n.disposicao.nome().to_string(),
+                        crate::painel::dinheiro(n.custo),
+                        oito(n),
+                    ]
+                })
+                .collect(),
+            &[1.1, 1.0, 2.0, 0.8, 1.1, 1.0, 2.2],
+        );
+    }
+    if !f.recebimentos.is_empty() {
+        doc.heading(tx("remessas-ficha_recebimentos"));
+        doc.table(
+            tx("remessas-ficha_recebimentos"),
+            &[
+                tx("remessas-data"),
+                tx("remessas-lote"),
+                tx("remessas-pecas"),
+                tx("remessas-documento"),
+                tx("remessas-ficha_com_nc"),
+            ],
+            f.recebimentos
+                .iter()
+                .map(|r| {
+                    let com_nc = !r.lote.is_empty() && lotes.contains(&r.lote);
+                    vec![
+                        r.data.clone(),
+                        r.lote.clone(),
+                        milhar(u64::from(r.pecas)),
+                        r.documento.clone(),
+                        if com_nc {
+                            tx("remessas-ficha_sim").to_string()
+                        } else {
+                            String::new()
+                        },
+                    ]
+                })
+                .collect(),
+            &[1.1, 1.2, 1.0, 1.6, 0.8],
+        );
+    }
+    doc
+}
+
+/// O nome do arquivo da ficha: `ficha_fornecedor_<nome>` em minúsculas, sem espaços nem
+/// pontuação.
+pub fn arquivo_da_ficha(nome: &str) -> String {
+    let mut t = String::new();
+    for c in nome.trim().to_lowercase().chars() {
+        if c.is_alphanumeric() {
+            t.push(c);
+        } else if !t.ends_with('_') {
+            t.push('_');
+        }
+    }
+    format!("ficha_fornecedor_{}", t.trim_matches('_'))
+}
+
+/// Grava a ficha do fornecedor `nome` no período `p` em HTML e PDF nos relatórios da
+/// unidade e avisa onde ficou.
+pub fn exportar_ficha(s: &mut Sessao, nome: &str, p: &EstadoPainel) -> bool {
+    let data = utsim_estudo::hoje();
+    let f = ficha(s, nome, p, &util::hoje());
+    let Some(u) = s.unidade.as_ref() else {
+        return false;
+    };
+    let doc = documento_ficha(&f, &u.manifesto.nome, &data);
+    let t = utsim_estudo::relatorio::modelo_do_app(&crate::identidade());
+    let emitido = format!("{}, {data}", u.autor());
+    let pdf = utsim_estudo::relatorio::pdf(&doc, &t, &emitido);
+    let html = utsim_estudo::relatorio::html(&doc, &t, &emitido);
+    let arquivo = arquivo_da_ficha(&f.nome);
+    let r = u
+        .gravar_relatorio(&format!("{arquivo}.pdf"), &pdf)
+        .and_then(|_| u.gravar_relatorio(&format!("{arquivo}.html"), html.as_bytes()));
+    match r {
+        Ok(p) => {
+            s.avisar(fx(
+                "remessas-ficha_gravada",
+                &[("p", vx(&p.with_extension("pdf").display()))],
+            ));
+            true
+        }
+        Err(e) => {
+            s.falhar(e.to_string());
+            false
+        }
     }
 }

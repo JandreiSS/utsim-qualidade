@@ -1225,3 +1225,31 @@ painel-p_ppm_fornecedor = PPM fournisseur
 painel-expedidas_col = Expédiées
 painel-recebidas_col = Reçues
 painel-ppm_col = PPM
+remessas-ficha = Fiche
+remessas-ficha_dica = Enregistre la fiche du fournisseur sur la période (HTML et PDF), pour la réunion avec lui.
+remessas-ficha_titulo = Fiche fournisseur : { $f }
+remessas-ficha_subtitulo = { $u } · { $p } · émise le { $d }
+remessas-ficha_n_recebimentos = { $n ->
+    [one] { $n } réception
+   *[other] { $n } réceptions
+}
+remessas-ficha_antes = Avant : { $v }
+remessas-ficha_ncs = NC
+remessas-ficha_pecas_com_nc = { $n } pièces avec NC
+remessas-ficha_lotes_com_nc = Lots avec NC
+remessas-ficha_custo = Coût des NC
+remessas-ficha_tendencia = Tendance du PPM
+remessas-ficha_subiu = Le PPM est passé de { $a } à { $b } par rapport à la période précédente.
+remessas-ficha_nao_subiu = Le PPM n'a pas augmenté : il était de { $a }, maintenant { $b }.
+remessas-ficha_sem_recebimento = Aucune réception saisie sur la période : le PPM n'a pas de base.
+remessas-ficha_sem_anterior = Pas de période précédente pour comparer.
+remessas-ficha_8d_aberto = { $t } (ouvert)
+remessas-ficha_8d_encerrado = { $t } (clos le { $d })
+remessas-ficha_ncs_do_periodo = NC de la période
+remessas-ficha_defeito = Défaut
+remessas-ficha_disposicao = Décision
+remessas-ficha_8d = 8D
+remessas-ficha_recebimentos = Lots reçus
+remessas-ficha_com_nc = NC sur le lot
+remessas-ficha_sim = oui
+remessas-ficha_gravada = Fiche enregistrée dans { $p }.

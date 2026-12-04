@@ -31,7 +31,7 @@ pub struct Indicador {
     pub alerta: bool,
 }
 
-fn dinheiro(v: f64) -> String {
+pub fn dinheiro(v: f64) -> String {
     // A soma de uma lista vazia é -0,0: somar 0,0 tira o sinal.
     let v = v + 0.0;
     utsim_idiomas::marca_decimal(&format!("{v:.2}"))

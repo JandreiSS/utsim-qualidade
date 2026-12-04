@@ -138,6 +138,8 @@ A tela Expedição e recebimento (grupo Ações e registros, depois de Produçã
 
 No período escolhido, a tela mostra a tabela por cliente (expedidas, peças reclamadas e PPM) ou por fornecedor (recebidas, peças com NC e PPM), com quem está acima do PPM do período em âmbar, e a lista das remessas, cada uma com "Editar". As remessas dão a base do PPM de cliente e do de fornecedor no painel do Início e no relatório dele.
 
+No lado Recebimento, "Ficha" em cada fornecedor grava `relatorios/ficha_fornecedor_<nome>.html` e `.pdf` na unidade, para a reunião com ele. A ficha traz, no período escolhido: as peças recebidas, o PPM e o do período anterior, as NC e as peças delas, os lotes com NC e o custo; um destaque com a tendência do PPM (em âmbar quando subiu); a tabela das NC do período, com o lote, o defeito, a disposição, o custo e o 8D de cada uma (aberto ou encerrado); e a tabela dos lotes recebidos, com os que tiveram NC marcados.
+
 ## Planos
 
 A tela Planos guarda, por posto, o plano de controle (característica, limites, método de medição, frequência, carta e a reação ao sinal) e o plano de inspeção (o que, como, quando e quem). Cada linha pode ser incluída, editada e removida. A carta é escolhida num menu com as cartas que o CEP e as ferramentas leem (I-MR, X̄-R, X̄-S, p, np, c, u), e os limites e o alvo aparecem com a vírgula decimal da língua. O botão "Sugerir do modelo" lê o modelo do projeto e propõe uma linha de controle para cada característica com limites e uma linha de inspeção para cada estação de inspeção, ligadas ao posto pelo objeto. As sugestões só vão para a unidade quando você clica em "Gravar as sugestões".
