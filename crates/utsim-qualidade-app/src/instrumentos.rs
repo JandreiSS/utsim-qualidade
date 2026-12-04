@@ -4,148 +4,23 @@
 //! resultado do último estudo; o vencido sai em âmbar e acende o cartão do painel.
 
 use eframe::egui;
-use serde::{Deserialize, Serialize};
-use utsim_estudo::calculo::calcular;
-use utsim_estudo::{ESTUDOS, Estudo, Ferramenta};
+use utsim_estudo::{ESTUDOS, Estudo};
 use utsim_ferramentas::relatorios::Tone;
 use utsim_posto::Posto;
 use utsim_posto_ui::{Sessao, util};
 
 use crate::comum::{AMBAR, VERMELHO};
-use crate::nc::dias_de_data;
-use crate::texto::{fx, tx, vx};
+use crate::texto::{Texto, fx, tx, vx};
 
-/// Coleção dos instrumentos na unidade.
-pub const COLECAO: &str = "instrumentos";
+// O cadastro, os estudos de MSA de cada instrumento, os prazos e as linhas ficam no núcleo
+// da família (o simulador lê os mesmos instrumentos); os textos ficam aqui.
+pub use utsim_qualidade_core::datas::somar_dias;
+pub use utsim_qualidade_core::instrumentos::{
+    AVISO_DIAS, COLECAO, Instrumento, Linha, Msa, Prazo, chave, linhas, msas_dos_estudos,
+};
 
-/// Dias até vencer, quando o aviso começa.
-pub const AVISO_DIAS: i64 = 30;
-
-fn ano() -> u32 {
-    365
-}
-
-/// Um instrumento de medição.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Instrumento {
-    #[serde(default)]
-    pub id: String,
-    /// O código (ou nome) que os estudos de MSA usam.
-    pub codigo: String,
-    #[serde(default)]
-    pub descricao: String,
-    /// O posto onde fica (id na unidade), se houver.
-    #[serde(default)]
-    pub posto: String,
-    /// A última calibração (`AAAA-MM-DD`).
-    #[serde(default)]
-    pub calibrado_em: String,
-    /// De quantos em quantos dias calibrar.
-    #[serde(default = "ano")]
-    pub intervalo_calibracao: u32,
-    /// Por quantos dias um estudo de MSA vale.
-    #[serde(default = "ano")]
-    pub validade_msa: u32,
-}
-
-impl Default for Instrumento {
-    fn default() -> Self {
-        Instrumento {
-            id: String::new(),
-            codigo: String::new(),
-            descricao: String::new(),
-            posto: String::new(),
-            calibrado_em: String::new(),
-            intervalo_calibracao: ano(),
-            validade_msa: ano(),
-        }
-    }
-}
-
-/// Um estudo de MSA de um instrumento.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Msa {
-    /// O id do estudo nas Ferramentas.
-    pub estudo: String,
-    /// O id da aplicação de MSA no estudo.
-    pub aplicacao: String,
-    pub titulo: String,
-    pub ferramenta: Ferramenta,
-    pub instrumento: String,
-    /// `AAAA-MM-DD`.
-    pub data: String,
-    /// O veredito do estudo: `Ok` aprovado, `Warn` condicional, `Danger` reprovado.
-    pub veredito: Option<Tone>,
-}
-
-/// O código como chave: sem espaços nas pontas e sem diferença de maiúsculas.
-fn chave(codigo: &str) -> String {
-    codigo.trim().to_lowercase()
-}
-
-/// Os estudos de MSA que dizem o instrumento, de todos os estudos da unidade.
-pub fn msas_dos_estudos(estudos: &[Estudo]) -> Vec<Msa> {
-    let mut v = Vec::new();
-    for e in estudos {
-        for a in e.aplicacoes.iter().filter(|a| a.ferramenta.e_msa()) {
-            let p = &a.parametros;
-            if p.instrumento.trim().is_empty() {
-                continue;
-            }
-            v.push(Msa {
-                estudo: e.id.clone(),
-                aplicacao: a.id.clone(),
-                titulo: if a.titulo.trim().is_empty() {
-                    e.titulo.clone()
-                } else {
-                    format!("{}: {}", e.titulo, a.titulo)
-                },
-                ferramenta: a.ferramenta,
-                instrumento: p.instrumento.trim().to_string(),
-                data: p.data_msa.trim().to_string(),
-                veredito: calcular(a, &e.assunto.problema).veredito(),
-            });
-        }
-    }
-    v
-}
-
-/// A data `dias` depois de `data` (vazia quando a data não é válida).
-pub fn somar_dias(data: &str, dias: u32) -> String {
-    dias_de_data(data.trim())
-        .map(|d| util::data_de_dias(d + i64::from(dias)))
-        .unwrap_or_default()
-}
-
-/// Quanto falta para um vencimento.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Prazo {
-    Vencido(i64),
-    VenceHoje,
-    Vence(i64),
-    SemData,
-}
-
-impl Prazo {
-    pub fn de(vencimento: &str, hoje: &str) -> Prazo {
-        match (dias_de_data(vencimento.trim()), dias_de_data(hoje)) {
-            (Some(v), Some(h)) if v < h => Prazo::Vencido(h - v),
-            (Some(v), Some(h)) if v == h => Prazo::VenceHoje,
-            (Some(v), Some(h)) => Prazo::Vence(v - h),
-            _ => Prazo::SemData,
-        }
-    }
-
-    pub fn vencido(self) -> bool {
-        matches!(self, Prazo::Vencido(_))
-    }
-
-    /// Vence hoje ou nos próximos [`AVISO_DIAS`] dias.
-    pub fn a_vencer(self) -> bool {
-        matches!(self, Prazo::VenceHoje) || matches!(self, Prazo::Vence(n) if n <= AVISO_DIAS)
-    }
-
-    pub fn texto(self) -> String {
+impl Texto for Prazo {
+    fn texto(self) -> String {
         match self {
             Prazo::Vencido(n) => fx("instrumentos-vencido_ha", &[("n", vx(&n))]),
             Prazo::VenceHoje => tx("instrumentos-vence_hoje").into(),
@@ -153,97 +28,6 @@ impl Prazo {
             Prazo::SemData => tx("instrumentos-sem_data").into(),
         }
     }
-}
-
-/// Um instrumento na tela: o cadastro (se houver) e o último estudo de MSA dele.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Linha {
-    pub instrumento: Instrumento,
-    /// Está no cadastro (senão, só apareceu num estudo de MSA).
-    pub cadastrado: bool,
-    pub ultimo_msa: Option<Msa>,
-    /// Próxima calibração (`AAAA-MM-DD`, vazia sem calibração registrada).
-    pub calibrar_ate: String,
-    /// Até quando o último MSA vale (vazia sem MSA com data).
-    pub msa_ate: String,
-}
-
-impl Linha {
-    pub fn calibracao(&self, hoje: &str) -> Prazo {
-        Prazo::de(&self.calibrar_ate, hoje)
-    }
-
-    pub fn msa(&self, hoje: &str) -> Prazo {
-        Prazo::de(&self.msa_ate, hoje)
-    }
-
-    /// O último MSA reprovou o instrumento.
-    pub fn reprovado(&self) -> bool {
-        self.ultimo_msa
-            .as_ref()
-            .is_some_and(|m| m.veredito == Some(Tone::Danger))
-    }
-
-    /// Pede ação: calibração ou MSA vencido, ou o MSA reprovado.
-    pub fn alerta(&self, hoje: &str) -> bool {
-        self.calibracao(hoje).vencido() || self.msa(hoje).vencido() || self.reprovado()
-    }
-
-    /// Vence nos próximos dias (sem estar vencido).
-    pub fn a_vencer(&self, hoje: &str) -> bool {
-        !self.alerta(hoje) && (self.calibracao(hoje).a_vencer() || self.msa(hoje).a_vencer())
-    }
-}
-
-/// Os instrumentos do cadastro e os que só aparecem nos estudos de MSA, pelo código, com o
-/// último MSA de cada um (o de data mais recente).
-pub fn linhas(cadastro: &[Instrumento], msas: &[Msa]) -> Vec<Linha> {
-    let mut v: Vec<Linha> = cadastro
-        .iter()
-        .map(|i| Linha {
-            instrumento: i.clone(),
-            cadastrado: true,
-            ultimo_msa: None,
-            calibrar_ate: String::new(),
-            msa_ate: String::new(),
-        })
-        .collect();
-    for m in msas {
-        if !v
-            .iter()
-            .any(|l| chave(&l.instrumento.codigo) == chave(&m.instrumento))
-        {
-            v.push(Linha {
-                instrumento: Instrumento {
-                    codigo: m.instrumento.clone(),
-                    ..Instrumento::default()
-                },
-                cadastrado: false,
-                ultimo_msa: None,
-                calibrar_ate: String::new(),
-                msa_ate: String::new(),
-            });
-        }
-    }
-    for l in &mut v {
-        let k = chave(&l.instrumento.codigo);
-        l.ultimo_msa = msas
-            .iter()
-            .filter(|m| chave(&m.instrumento) == k)
-            .max_by(|a, b| a.data.cmp(&b.data))
-            .cloned();
-        l.calibrar_ate = somar_dias(
-            &l.instrumento.calibrado_em,
-            l.instrumento.intervalo_calibracao,
-        );
-        l.msa_ate = l
-            .ultimo_msa
-            .as_ref()
-            .map(|m| somar_dias(&m.data, l.instrumento.validade_msa))
-            .unwrap_or_default();
-    }
-    v.sort_by_key(|l| chave(&l.instrumento.codigo));
-    v
 }
 
 /// As linhas da unidade.

@@ -10,7 +10,6 @@ use std::collections::BTreeMap;
 
 use eframe::egui;
 use egui_plot::{Bar, BarChart, Plot};
-use serde::{Deserialize, Serialize};
 use utsim_ferramentas::relatorios::{Chart, ChartKind, Document, Kpi, Tone};
 use utsim_posto::Posto;
 use utsim_posto_ui::{Sessao, util};
@@ -19,28 +18,17 @@ use utsim_qualidade_core::oito_d::{OitoD, Problema};
 
 use crate::comum::{AMBAR, VERMELHO};
 use crate::projeto::Projeto;
-use crate::texto::{dx, fx, tx, vx};
+use crate::texto::{Nome, dx, fx, tx, vx};
 
-/// A coleção das não conformidades na unidade.
-pub const COLECAO: &str = "nao_conformidades";
+// O registro da NC, as regras de aberta e os prazos da reclamação ficam no núcleo da família
+// (o simulador lê as mesmas NC); os nomes e os textos ficam aqui.
+pub use utsim_qualidade_core::datas::dias_de_data;
+pub use utsim_qualidade_core::nc::{
+    COLECAO, CONTENCAO_DIAS, Disposicao, NaoConformidade, Origem, RESPOSTA_DIAS,
+};
 
-/// Onde a não conformidade foi encontrada.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Origem {
-    /// Na própria fábrica (inspeção, processo).
-    #[default]
-    Interna,
-    /// Reclamação ou devolução do cliente.
-    Cliente,
-    /// Material recebido do fornecedor.
-    Fornecedor,
-}
-
-impl Origem {
-    pub const TODAS: [Origem; 3] = [Origem::Interna, Origem::Cliente, Origem::Fornecedor];
-
-    pub fn nome(self) -> &'static str {
+impl Nome for Origem {
+    fn nome(self) -> &'static str {
         match self {
             Origem::Interna => tx("nc-origem_interna"),
             Origem::Cliente => tx("nc-origem_cliente"),
@@ -49,31 +37,8 @@ impl Origem {
     }
 }
 
-/// O que se fez com as peças não conformes.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Disposicao {
-    /// Ainda sem decisão.
-    #[default]
-    Pendente,
-    Refugo,
-    Retrabalho,
-    /// Usar como está, com a concessão do cliente ou da engenharia.
-    Concessao,
-    /// Devolver ao fornecedor.
-    Devolucao,
-}
-
-impl Disposicao {
-    pub const TODAS: [Disposicao; 5] = [
-        Disposicao::Pendente,
-        Disposicao::Refugo,
-        Disposicao::Retrabalho,
-        Disposicao::Concessao,
-        Disposicao::Devolucao,
-    ];
-
-    pub fn nome(self) -> &'static str {
+impl Nome for Disposicao {
+    fn nome(self) -> &'static str {
         match self {
             Disposicao::Pendente => tx("nc-disposicao_pendente"),
             Disposicao::Refugo => tx("nc-disposicao_refugo"),
@@ -84,83 +49,19 @@ impl Disposicao {
     }
 }
 
-/// Uma não conformidade.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct NaoConformidade {
-    #[serde(default)]
-    pub id: String,
-    /// `AAAA-MM-DD`.
-    #[serde(default)]
-    pub data: String,
-    /// O posto da unidade (id), se houver.
-    #[serde(default)]
-    pub posto: String,
-    /// O nó do modelo, se houver.
-    #[serde(default)]
-    pub objeto: String,
-    /// A característica fora da especificação, se for medida.
-    #[serde(default)]
-    pub caracteristica: String,
-    /// O tipo de defeito (rebarba, risco, diâmetro fora...).
-    pub defeito: String,
-    #[serde(default)]
-    pub descricao: String,
-    /// Peças não conformes.
-    #[serde(default)]
-    pub quantidade: u32,
-    #[serde(default)]
-    pub origem: Origem,
-    #[serde(default)]
-    pub disposicao: Disposicao,
-    /// O custo da não conformidade (peças, retrabalho, frete, garantia).
-    #[serde(default)]
-    pub custo: f64,
-    #[serde(default)]
-    pub encerrada: bool,
-    /// Quem cuida da disposição e do encerramento.
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub responsavel: String,
-    /// Até quando a NC deve estar encerrada (`AAAA-MM-DD`).
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub prazo: String,
-    /// O 8D aberto a partir desta NC.
-    #[serde(default)]
-    pub oito_d: Option<String>,
-    #[serde(default)]
-    pub autor: String,
-    /// Reclamação de cliente: o cliente.
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub cliente: String,
-    /// O número da reclamação no sistema do cliente.
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub reclamacao: String,
-    /// Em quantos dias o cliente quer a resposta com o 8D (0: o padrão, [`RESPOSTA_DIAS`]).
-    #[serde(default, skip_serializing_if = "e_zero")]
-    pub dias_resposta: u32,
-    /// Quando a resposta foi enviada ao cliente (`AAAA-MM-DD`).
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub respondida_em: String,
-    /// NC de fornecedor: o fornecedor.
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub fornecedor: String,
-    /// O lote das peças: o recebido do fornecedor ou, nas outras origens, o lote ou a ordem
-    /// de produção.
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub lote: String,
-}
-
-fn e_zero(n: &u32) -> bool {
-    *n == 0
-}
-
-/// Dias para a contenção de uma reclamação de cliente (as 24 h de costume).
-pub const CONTENCAO_DIAS: i64 = 1;
-/// Dias para responder ao cliente com o 8D, quando a reclamação não diz outro.
-pub const RESPOSTA_DIAS: u32 = 10;
-
-impl NaoConformidade {
+/// Os textos da NC na língua de agora.
+pub trait TextosNc {
     /// Pronta para gravar: tem defeito, data e quantidade.
-    pub fn valida(&self) -> Result<(), &'static str> {
+    fn valida(&self) -> Result<(), &'static str>;
+    /// A origem por extenso: o cliente e a reclamação, ou o fornecedor e o lote.
+    fn origem_por_extenso(&self) -> String;
+    /// O posto e o nó, por nome.
+    fn onde(&self, postos: &[Posto]) -> String;
+}
+
+impl TextosNc for NaoConformidade {
+    /// Pronta para gravar: tem defeito, data e quantidade.
+    fn valida(&self) -> Result<(), &'static str> {
         if self.defeito.trim().is_empty() {
             return Err(tx("nc-informe_o_defeito"));
         }
@@ -173,46 +74,8 @@ impl NaoConformidade {
         Ok(())
     }
 
-    /// A data `dias` depois da data da NC.
-    fn depois(&self, dias: i64) -> Option<String> {
-        dias_de_data(&self.data).map(|d| util::data_de_dias(d + dias))
-    }
-
-    /// Reclamação de cliente: até quando conter (24 h depois da data da NC).
-    pub fn prazo_contencao(&self) -> Option<String> {
-        (self.origem == Origem::Cliente)
-            .then(|| self.depois(CONTENCAO_DIAS))
-            .flatten()
-    }
-
-    /// Os dias para responder ao cliente (o da reclamação ou o padrão).
-    pub fn dias_para_responder(&self) -> u32 {
-        if self.dias_resposta == 0 {
-            RESPOSTA_DIAS
-        } else {
-            self.dias_resposta
-        }
-    }
-
-    /// Reclamação de cliente: até quando responder com o 8D.
-    pub fn prazo_resposta(&self) -> Option<String> {
-        (self.origem == Origem::Cliente)
-            .then(|| self.depois(i64::from(self.dias_para_responder())))
-            .flatten()
-    }
-
-    /// A reclamação ainda espera a resposta ao cliente.
-    pub fn resposta_pendente(&self) -> bool {
-        self.origem == Origem::Cliente && self.respondida_em.trim().is_empty()
-    }
-
-    /// A resposta ao cliente passou do prazo em `hoje`.
-    pub fn resposta_atrasada(&self, hoje: &str) -> bool {
-        self.resposta_pendente() && self.prazo_resposta().is_some_and(|p| p.as_str() < hoje)
-    }
-
     /// A origem por extenso: o cliente e a reclamação, ou o fornecedor e o lote.
-    pub fn origem_por_extenso(&self) -> String {
+    fn origem_por_extenso(&self) -> String {
         let (quem, chave, extra, chave_extra) = match self.origem {
             Origem::Interna => (&String::new(), "", &self.lote, "nc-lote_n"),
             Origem::Cliente => (
@@ -243,29 +106,8 @@ impl NaoConformidade {
         t
     }
 
-    /// Tira os campos que não são da origem escolhida.
-    fn limpar_origem(&mut self) {
-        if self.origem != Origem::Cliente {
-            self.cliente.clear();
-            self.reclamacao.clear();
-            self.dias_resposta = 0;
-            self.respondida_em.clear();
-        }
-        if self.origem != Origem::Fornecedor {
-            self.fornecedor.clear();
-        }
-        for t in [
-            &mut self.cliente,
-            &mut self.reclamacao,
-            &mut self.fornecedor,
-            &mut self.lote,
-        ] {
-            *t = t.trim().to_string();
-        }
-    }
-
     /// Onde aconteceu, para ler: o posto e o nó.
-    pub fn onde(&self, postos: &[Posto]) -> String {
+    fn onde(&self, postos: &[Posto]) -> String {
         let posto = nome_do_posto(postos, &self.posto);
         match (posto.is_empty(), self.objeto.is_empty()) {
             (false, false) => format!("{posto} · {}", self.objeto),
@@ -273,6 +115,27 @@ impl NaoConformidade {
             (true, false) => self.objeto.clone(),
             (true, true) => String::new(),
         }
+    }
+}
+
+/// Tira os campos que não são da origem escolhida.
+fn limpar_origem(n: &mut NaoConformidade) {
+    if n.origem != Origem::Cliente {
+        n.cliente.clear();
+        n.reclamacao.clear();
+        n.dias_resposta = 0;
+        n.respondida_em.clear();
+    }
+    if n.origem != Origem::Fornecedor {
+        n.fornecedor.clear();
+    }
+    for t in [
+        &mut n.cliente,
+        &mut n.reclamacao,
+        &mut n.fornecedor,
+        &mut n.lote,
+    ] {
+        *t = t.trim().to_string();
     }
 }
 
@@ -290,7 +153,7 @@ pub fn lista(s: &Sessao) -> Vec<NaoConformidade> {
         .as_ref()
         .map(|u| u.estado().lista(COLECAO))
         .unwrap_or_default();
-    v.sort_by(|a, b| b.data.cmp(&a.data).then(b.id.cmp(&a.id)));
+    utsim_qualidade_core::nc::ordenar(&mut v);
     v
 }
 
@@ -326,24 +189,6 @@ pub enum Periodo {
     MesPassado,
     /// As datas escolhidas (`de` e `ate`, qualquer uma vazia fica aberta).
     Intervalo,
-}
-
-/// Dias desde 1970-01-01 de uma data `AAAA-MM-DD` (calendário civil).
-pub fn dias_de_data(d: &str) -> Option<i64> {
-    let mut p = d.trim().splitn(3, '-');
-    let y: i64 = p.next()?.parse().ok()?;
-    let m: i64 = p.next()?.parse().ok()?;
-    let dd: i64 = p.next()?.parse().ok()?;
-    if !(1..=12).contains(&m) || !(1..=31).contains(&dd) {
-        return None;
-    }
-    let y = if m <= 2 { y - 1 } else { y };
-    let era = y.div_euclid(400);
-    let yoe = y.rem_euclid(400);
-    let mp = if m > 2 { m - 3 } else { m + 9 };
-    let doy = (153 * mp + 2) / 5 + dd - 1;
-    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    Some(era * 146_097 + doe - 719_468)
 }
 
 /// O começo e o fim do período (inclusivos, `AAAA-MM-DD`; vazio é aberto), contados a
@@ -551,7 +396,7 @@ impl TelaNc {
         if self.nova.autor.is_empty() {
             self.nova.autor = s.config.autor.clone();
         }
-        self.nova.limpar_origem();
+        limpar_origem(&mut self.nova);
         let Some(u) = s.unidade.as_mut() else {
             return false;
         };

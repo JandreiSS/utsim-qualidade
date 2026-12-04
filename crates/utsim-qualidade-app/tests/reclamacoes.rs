@@ -8,7 +8,7 @@
 use eframe::egui::{self, Context, vec2};
 use utsim_posto_ui::util::{data_de_dias, hoje};
 use utsim_qualidade_app::acoes::{self, Tipo};
-use utsim_qualidade_app::nc::{self, NaoConformidade, Origem, dias_de_data};
+use utsim_qualidade_app::nc::{self, NaoConformidade, Origem, TextosNc, dias_de_data};
 use utsim_qualidade_app::{App, Tela, painel};
 use utsim_ui_tema::captura::Captura;
 

@@ -10,13 +10,12 @@
 use eframe::egui;
 use utsim_posto_ui::{Sessao, TelaModelo};
 use utsim_qualidade_core::oito_d::OitoD;
-use utsim_qualidade_core::planos::{CONTROLE, LinhaControle};
+use utsim_qualidade_core::planos::LinhaControle;
 
 use crate::app::Tela;
-use crate::cep::{LimitesCongelados, TelaCep};
+use crate::cep::LimitesCongelados;
 use crate::comum::AMBAR;
-use crate::nc::{self, NaoConformidade};
-use crate::oito_d::TelaOitoD;
+use crate::nc::NaoConformidade;
 use crate::texto::{fx, tx, vx};
 
 /// O que a unidade tem do nó.
@@ -39,68 +38,30 @@ pub enum Ir {
     OitoD(String),
 }
 
-/// Junta o que a unidade tem do nó `no` do modelo aberto na tela Modelo.
+/// Junta o que a unidade tem do nó `no` do modelo aberto na tela Modelo, pelas regras do
+/// núcleo ([`utsim_qualidade_core::no::do_no`]).
 pub fn do_no(s: &Sessao, modelo: &TelaModelo, no: &str) -> NoNaUnidade {
-    let mut r = NoNaUnidade {
-        no: no.to_string(),
-        ..NoNaUnidade::default()
-    };
     let Some(u) = s.unidade.as_ref() else {
-        return r;
+        return NoNaUnidade {
+            no: no.to_string(),
+            ..NoNaUnidade::default()
+        };
     };
-    if no.is_empty() {
-        return r;
-    }
-    let arquivo = modelo
-        .arquivo()
-        .map(|a| utsim_posto_ui::util::caminho_na_unidade(u, a));
-    let mesmo_modelo = |m: &Option<String>| match (m.as_deref().map(str::trim), &arquivo) {
-        (None | Some(""), _) | (_, None) => true,
-        (Some(m), Some(a)) => m == a || u.caminho_modelo(m) == u.caminho_modelo(a),
-    };
-    let postos: Vec<_> = u
-        .postos()
-        .into_iter()
-        .filter(|p| p.objeto.as_deref() == Some(no) && mesmo_modelo(&p.modelo))
-        .collect();
-    let ids: Vec<&str> = postos.iter().map(|p| p.id.as_str()).collect();
     let caracteristicas: Vec<String> = modelo
         .documento()
         .and_then(|d| d.model().objects.iter().find(|o| o.name == no).cloned())
         .and_then(|o| o.quality)
         .map(|q| q.characteristics.into_iter().map(|c| c.name).collect())
         .unwrap_or_default();
-    r.controle = u
-        .estado()
-        .lista::<LinhaControle>(CONTROLE)
-        .into_iter()
-        .filter(|l| ids.contains(&l.posto.as_str()) || caracteristicas.contains(&l.caracteristica))
-        .collect();
-    // Os limites deste nó (e deste modelo, quando guardado), e os sem nó das
-    // características dele (estudo avulso ou versões anteriores).
-    r.limites = TelaCep::congelados(s)
-        .into_iter()
-        .filter(|l| {
-            if l.objeto.is_empty() {
-                caracteristicas.contains(&l.caracteristica)
-            } else {
-                let m = (!l.modelo.is_empty()).then(|| l.modelo.clone());
-                l.objeto == no && mesmo_modelo(&m)
-            }
-        })
-        .collect();
-    r.ncs = nc::lista(s)
-        .into_iter()
-        .filter(|n| n.objeto == no || ids.contains(&n.posto.as_str()))
-        .collect();
-    let das_ncs: Vec<&str> = r.ncs.iter().filter_map(|n| n.oito_d.as_deref()).collect();
-    r.oito_d = TelaOitoD::lista(s)
-        .into_iter()
-        .filter(|d| d.encerrado_em.is_empty())
-        .filter(|d| ids.contains(&d.posto.as_str()) || das_ncs.contains(&d.id.as_str()))
-        .collect();
-    r.postos = postos.into_iter().map(|p| p.nome).collect();
-    r
+    let r = utsim_qualidade_core::no::do_no(u, modelo.arquivo(), no, &caracteristicas);
+    NoNaUnidade {
+        no: r.no,
+        postos: r.postos.into_iter().map(|p| p.nome).collect(),
+        controle: r.controle,
+        limites: r.limites,
+        ncs: r.ncs,
+        oito_d: r.oito_d,
+    }
 }
 
 /// A faixa do nó. Devolve o que a pessoa pediu para abrir.

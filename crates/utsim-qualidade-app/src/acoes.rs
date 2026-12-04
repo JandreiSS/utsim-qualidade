@@ -6,37 +6,18 @@
 use eframe::egui;
 use utsim_posto::Posto;
 use utsim_posto_ui::{Sessao, util};
-use utsim_qualidade_core::oito_d::{self, OitoD, Tarefa};
+use utsim_qualidade_core::oito_d::{self, OitoD};
 
 use crate::comum::AMBAR;
-use crate::nc::{self, Disposicao, NaoConformidade};
-use crate::texto::{fx, tx, vx};
+use crate::nc::{self, Disposicao, NaoConformidade, TextosNc};
+use crate::texto::{Nome, Texto, fx, tx, vx};
 
-/// De onde a ação vem.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Tipo {
-    /// D3 do 8D.
-    Contencao,
-    /// D5 e D6 do 8D.
-    Corretiva,
-    /// D7 do 8D.
-    Preventiva,
-    /// A NC aberta: decidir a disposição e encerrar.
-    Disposicao,
-    /// A reclamação de cliente: responder com o 8D no prazo do cliente.
-    Resposta,
-}
+// O tipo, o lugar e a situação da ação, e a lista das ações em aberto, ficam no núcleo da
+// família (o simulador lê as mesmas ações); os textos ficam aqui.
+pub use utsim_qualidade_core::acoes::{Onde, Situacao, Tipo, situacao, tarefa_atrasada};
 
-impl Tipo {
-    pub const TODOS: [Tipo; 5] = [
-        Tipo::Contencao,
-        Tipo::Corretiva,
-        Tipo::Preventiva,
-        Tipo::Disposicao,
-        Tipo::Resposta,
-    ];
-
-    pub fn nome(self) -> &'static str {
+impl Nome for Tipo {
+    fn nome(self) -> &'static str {
         match self {
             Tipo::Contencao => tx("acoes-tipo_contencao"),
             Tipo::Corretiva => tx("acoes-tipo_corretiva"),
@@ -47,13 +28,15 @@ impl Tipo {
     }
 }
 
-/// O registro onde a ação está gravada.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Onde {
-    /// A tarefa `indice` da lista do `tipo` no 8D `id`.
-    OitoD { id: String, indice: usize },
-    /// A não conformidade `id`.
-    Nc(String),
+impl Texto for Situacao {
+    fn texto(self) -> String {
+        match self {
+            Situacao::Atrasada(n) => fx("acoes-atrasada_ha", &[("n", vx(&n))]),
+            Situacao::VenceHoje => tx("acoes-vence_hoje").into(),
+            Situacao::NoPrazo(n) => fx("acoes-vence_em", &[("n", vx(&n))]),
+            Situacao::SemPrazo => tx("acoes-sem_prazo").into(),
+        }
+    }
 }
 
 /// Uma ação em aberto.
@@ -74,47 +57,6 @@ pub struct Acao {
     pub pode_fechar: bool,
 }
 
-/// Quanto falta para o prazo.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Situacao {
-    /// Vencida há tantos dias.
-    Atrasada(i64),
-    VenceHoje,
-    /// Vence em tantos dias.
-    NoPrazo(i64),
-    SemPrazo,
-}
-
-impl Situacao {
-    pub fn atrasada(self) -> bool {
-        matches!(self, Situacao::Atrasada(_))
-    }
-
-    pub fn texto(self) -> String {
-        match self {
-            Situacao::Atrasada(n) => fx("acoes-atrasada_ha", &[("n", vx(&n))]),
-            Situacao::VenceHoje => tx("acoes-vence_hoje").into(),
-            Situacao::NoPrazo(n) => fx("acoes-vence_em", &[("n", vx(&n))]),
-            Situacao::SemPrazo => tx("acoes-sem_prazo").into(),
-        }
-    }
-}
-
-/// A situação de um prazo (`AAAA-MM-DD`) em `hoje`.
-pub fn situacao(prazo: &str, hoje: &str) -> Situacao {
-    match (nc::dias_de_data(prazo.trim()), nc::dias_de_data(hoje)) {
-        (Some(p), Some(h)) if p < h => Situacao::Atrasada(h - p),
-        (Some(p), Some(h)) if p == h => Situacao::VenceHoje,
-        (Some(p), Some(h)) => Situacao::NoPrazo(p - h),
-        _ => Situacao::SemPrazo,
-    }
-}
-
-/// A tarefa passou do prazo em `hoje` e não foi feita.
-pub fn tarefa_atrasada(t: &Tarefa, hoje: &str) -> bool {
-    !t.feita && situacao(&t.prazo, hoje).atrasada()
-}
-
 fn nome_do_posto(postos: &[Posto], id: &str) -> String {
     postos
         .iter()
@@ -123,109 +65,56 @@ fn nome_do_posto(postos: &[Posto], id: &str) -> String {
 }
 
 /// As ações em aberto dos 8D abertos e das NC abertas, pelo prazo (a mais antiga primeiro,
-/// as sem prazo no fim).
+/// as sem prazo no fim): as do núcleo ([`utsim_qualidade_core::acoes::em_aberto`]) com o
+/// texto da ação, a origem e o nome do posto.
 pub fn em_aberto(oitos: &[OitoD], ncs: &[NaoConformidade], postos: &[Posto]) -> Vec<Acao> {
-    let mut v = Vec::new();
-    for d in oitos.iter().filter(|d| d.encerrado_em.is_empty()) {
-        let posto = if d.posto.is_empty() {
-            String::new()
-        } else {
-            nome_do_posto(postos, &d.posto)
-        };
-        let listas: [(Tipo, Vec<&Tarefa>); 3] = [
-            (Tipo::Contencao, d.contencao.iter().collect()),
-            (Tipo::Corretiva, d.acoes.iter().map(|a| &a.tarefa).collect()),
-            (Tipo::Preventiva, d.prevencao.acoes.iter().collect()),
-        ];
-        for (tipo, tarefas) in listas {
-            for (indice, t) in tarefas.into_iter().enumerate() {
-                if t.feita {
-                    continue;
-                }
-                v.push(Acao {
-                    tipo,
-                    onde: Onde::OitoD {
-                        id: d.id.clone(),
-                        indice,
-                    },
-                    acao: if t.acao.trim().is_empty() {
-                        tx("acoes-sem_descricao").into()
-                    } else {
-                        t.acao.clone()
-                    },
-                    responsavel: t.responsavel.clone(),
-                    prazo: t.prazo.clone(),
-                    origem: fx("acoes-origem_8d", &[("t", vx(&d.titulo))]),
-                    posto: posto.clone(),
-                    pode_fechar: true,
-                });
+    utsim_qualidade_core::acoes::em_aberto(oitos, ncs)
+        .into_iter()
+        .map(|a| {
+            let n = a.nc.and_then(|i| ncs.get(i));
+            let acao = match (a.tipo, n) {
+                (Tipo::Disposicao, Some(n)) if n.disposicao == Disposicao::Pendente => fx(
+                    "acoes-decidir_disposicao",
+                    &[("d", vx(&n.defeito)), ("n", vx(&n.quantidade))],
+                ),
+                (Tipo::Disposicao, Some(n)) => fx(
+                    "acoes-executar_disposicao",
+                    &[
+                        ("disp", vx(&n.disposicao.nome())),
+                        ("d", vx(&n.defeito)),
+                        ("n", vx(&n.quantidade)),
+                    ],
+                ),
+                (Tipo::Resposta, Some(n)) => fx(
+                    "acoes-responder_cliente",
+                    &[("c", vx(&n.origem_por_extenso()))],
+                ),
+                _ if a.tarefa.trim().is_empty() => tx("acoes-sem_descricao").into(),
+                _ => a.tarefa.clone(),
+            };
+            let origem = match n {
+                Some(n) => fx(
+                    "acoes-origem_nc",
+                    &[("data", vx(&n.data)), ("d", vx(&n.defeito))],
+                ),
+                None => fx("acoes-origem_8d", &[("t", vx(&a.titulo))]),
+            };
+            Acao {
+                tipo: a.tipo,
+                posto: if a.posto.is_empty() {
+                    String::new()
+                } else {
+                    nome_do_posto(postos, &a.posto)
+                },
+                onde: a.onde,
+                acao,
+                responsavel: a.responsavel,
+                prazo: a.prazo,
+                origem,
+                pode_fechar: a.pode_fechar,
             }
-        }
-    }
-    for n in ncs.iter().filter(|n| !n.encerrada) {
-        let pendente = n.disposicao == Disposicao::Pendente;
-        let acao = if pendente {
-            fx(
-                "acoes-decidir_disposicao",
-                &[("d", vx(&n.defeito)), ("n", vx(&n.quantidade))],
-            )
-        } else {
-            fx(
-                "acoes-executar_disposicao",
-                &[
-                    ("disp", vx(&n.disposicao.nome())),
-                    ("d", vx(&n.defeito)),
-                    ("n", vx(&n.quantidade)),
-                ],
-            )
-        };
-        v.push(Acao {
-            tipo: Tipo::Disposicao,
-            onde: Onde::Nc(n.id.clone()),
-            acao,
-            responsavel: n.responsavel.clone(),
-            prazo: n.prazo.clone(),
-            origem: fx(
-                "acoes-origem_nc",
-                &[("data", vx(&n.data)), ("d", vx(&n.defeito))],
-            ),
-            posto: if n.posto.is_empty() {
-                String::new()
-            } else {
-                nome_do_posto(postos, &n.posto)
-            },
-            pode_fechar: !pendente,
-        });
-    }
-    // A resposta ao cliente, até ser enviada (mesmo com a NC já encerrada).
-    for n in ncs.iter().filter(|n| n.resposta_pendente()) {
-        v.push(Acao {
-            tipo: Tipo::Resposta,
-            onde: Onde::Nc(n.id.clone()),
-            acao: fx(
-                "acoes-responder_cliente",
-                &[("c", vx(&n.origem_por_extenso()))],
-            ),
-            responsavel: n.responsavel.clone(),
-            prazo: n.prazo_resposta().unwrap_or_default(),
-            origem: fx(
-                "acoes-origem_nc",
-                &[("data", vx(&n.data)), ("d", vx(&n.defeito))],
-            ),
-            posto: if n.posto.is_empty() {
-                String::new()
-            } else {
-                nome_do_posto(postos, &n.posto)
-            },
-            pode_fechar: true,
-        });
-    }
-    // Sem prazo depois de todas as datas.
-    v.sort_by(|a, b| {
-        (a.prazo.trim().is_empty(), a.prazo.trim())
-            .cmp(&(b.prazo.trim().is_empty(), b.prazo.trim()))
-    });
-    v
+        })
+        .collect()
 }
 
 /// As ações em aberto da unidade.

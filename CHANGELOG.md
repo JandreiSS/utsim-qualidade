@@ -33,7 +33,8 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 - O painel e a tela Não conformidades mostravam "-0,00" de custo quando não havia nenhum custo lançado.
 
 ### Alterado
-- Usa a família pela tag v0.21.0 (era a v0.18.0).
+- Usa a família pela tag v0.22.0 (era a v0.18.0).
+- As regras do que o app grava na unidade foram para o núcleo da família (0.22.0), para o simulador ler com as mesmas regras: o registro da NC e o que está aberto, as ações em aberto, os limites congelados e os lançamentos do CEP (os limites da linha e o corte em subgrupos), os instrumentos e o que a unidade tem de um nó. O formato gravado não muda.
 - Ferramentas e Postos com o cabeçalho comum (título e uma linha sobre o que a tela faz), o mesmo das outras telas, que agora vem da família (`utsim_ui_tema::cabecalho`, família 0.17.0).
 - Sem as mensagens "Abra uma unidade na tela inicial": o app sempre tem a unidade em branco da abertura, e se ela faltar as telas voltam ao Início, que oferece abrir ou criar uma.
 - Acabamento das telas: Simulação de qualidade, Custo da qualidade, CEP, Planos, Não conformidades e 8D começam com o mesmo cabeçalho (título, selo "Simulado" quando os dados são do modelo e uma linha sobre o que a tela faz), e a tela ainda vazia mostra o "Primeiro passo". Na barra lateral, o Modelo fica no grupo Projeto e os Postos descem para o grupo Unidade, no fim.

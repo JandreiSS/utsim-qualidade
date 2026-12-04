@@ -5,7 +5,6 @@
 use crate::texto::{dx, fx, tx, vx};
 use eframe::egui;
 use egui_plot::{Line, Plot, PlotPoints};
-use serde::{Deserialize, Serialize};
 use utsim_posto_ui::{Sessao, Trabalho, util};
 use utsim_qualidade_core::cep::{
     Cartao, Comparacao, Conjunto, Origem, cartoes, comparar, fase1, fase2,
@@ -16,39 +15,8 @@ use utsim_quality::{Chart, Limits, RuleSet};
 
 use crate::comum::{AMBAR, VERMELHO};
 
-/// Coleção dos limites congelados.
-pub const LIMITES: &str = "cep_limites";
-
-/// Limites de uma fase I guardados na unidade.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct LimitesCongelados {
-    #[serde(default)]
-    pub id: String,
-    pub caracteristica: String,
-    /// Arquivo (ou nome) dos dados do estudo e o SHA-256 deles.
-    pub dados: String,
-    pub hash: String,
-    pub congelado_em: String,
-    pub limites: Limits,
-    /// O modelo do projeto e o nó da característica, quando os limites foram congelados
-    /// num projeto (vazios no estudo avulso e nos limites de versões anteriores).
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub modelo: String,
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub objeto: String,
-}
-
-impl LimitesCongelados {
-    /// O id na unidade: a característica, e o nó quando há (uma característica de mesmo
-    /// nome em dois nós guarda dois limites).
-    pub fn chave(&self) -> String {
-        if self.objeto.is_empty() {
-            self.caracteristica.clone()
-        } else {
-            format!("{}@{}", self.caracteristica, self.objeto)
-        }
-    }
-}
+// Os limites congelados (o registro e a chave) ficam no núcleo da família, com a coleta.
+pub use utsim_qualidade_core::coleta::{LIMITES, LimitesCongelados};
 
 #[derive(Default)]
 pub struct TelaCep {

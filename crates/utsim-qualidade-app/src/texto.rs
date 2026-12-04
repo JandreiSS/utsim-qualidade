@@ -46,3 +46,14 @@ pub fn dx(s: String) -> Valor<'static> {
 pub fn sx(s: String) -> Valor<'static> {
     s.into()
 }
+
+/// O nome de um valor do núcleo na língua de agora (origem e disposição da NC, tipo da
+/// ação): o núcleo guarda o valor, o app dá o nome.
+pub trait Nome {
+    fn nome(self) -> &'static str;
+}
+
+/// O texto de uma situação do núcleo na língua de agora (prazo de ação ou de instrumento).
+pub trait Texto {
+    fn texto(self) -> String;
+}

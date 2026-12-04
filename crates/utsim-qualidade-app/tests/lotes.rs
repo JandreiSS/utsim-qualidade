@@ -8,7 +8,7 @@
 use eframe::egui::{self, Context, vec2};
 use utsim_posto::Posto;
 use utsim_qualidade_app::coleta::{self, Lancamento, ler_valores, suspeitos};
-use utsim_qualidade_app::nc::{self, NaoConformidade, Origem};
+use utsim_qualidade_app::nc::{self, NaoConformidade, Origem, TextosNc};
 use utsim_qualidade_app::{App, Tela};
 use utsim_qualidade_core::planos::{CONTROLE, LinhaControle};
 use utsim_ui_tema::captura::Captura;

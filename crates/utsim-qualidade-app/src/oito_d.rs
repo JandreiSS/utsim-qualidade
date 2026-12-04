@@ -1,6 +1,7 @@
 //! Tela do 8D: lista, edição das oito disciplinas e envio para a carteira do Seis Sigma.
 
-use crate::texto::{fx, tx, vx};
+use crate::nc::TextosNc;
+use crate::texto::{Texto, fx, tx, vx};
 use std::path::Path;
 
 use eframe::egui::{self, RichText};

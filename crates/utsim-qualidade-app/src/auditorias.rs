@@ -14,7 +14,7 @@ use utsim_qualidade_core::planos::LinhaControle;
 use crate::acoes::{Situacao, situacao};
 use crate::comum::{AMBAR, VERMELHO};
 use crate::nc::{self, NaoConformidade, dias_de_data};
-use crate::texto::{fx, tx, vx};
+use crate::texto::{Texto, fx, tx, vx};
 
 /// Coleção das auditorias feitas.
 pub const COLECAO: &str = "auditorias";
