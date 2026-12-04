@@ -175,6 +175,38 @@ pub fn comparar(
     Ok(c)
 }
 
+/// Os subgrupos lançados entre `de` e `ate` (inclusivos; vazio fica aberto) em todas as
+/// características com limites congelados, e quantos deles têm sinal com esses limites:
+/// (subgrupos, com sinal).
+pub fn sinais_no_periodo(s: &Sessao, de: &str, ate: &str) -> (usize, usize) {
+    let ls = todos_os_lancamentos(s);
+    let dentro = |l: &Lancamento| {
+        let d = l.quando.get(..10).unwrap_or("");
+        (de.is_empty() || d >= de) && (ate.is_empty() || d <= ate)
+    };
+    let mut total = (0, 0);
+    for reg in TelaCep::congelados(s) {
+        let Some(n) = coleta::tamanho(&reg.limites) else {
+            continue;
+        };
+        let da: Vec<&Lancamento> = ls
+            .iter()
+            .filter(|l| {
+                l.caracteristica == reg.caracteristica && l.objeto == reg.objeto && dentro(l)
+            })
+            .collect();
+        let g = subgrupos(&da, n);
+        if g.is_empty() {
+            continue;
+        }
+        if let Ok(k) = sinais(&reg.limites, &g) {
+            total.0 += g.len();
+            total.1 += k;
+        }
+    }
+    total
+}
+
 /// A ação foi eficaz: com Cpk, ele subiu e chegou ao mínimo; sem Cpk, a fração de
 /// subgrupos com sinal caiu.
 pub fn eficaz(c: &ComparacaoCep) -> bool {

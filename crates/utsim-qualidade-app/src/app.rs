@@ -48,6 +48,8 @@ pub struct App {
     pub nc: crate::nc::TelaNc,
     pub acoes: crate::acoes::TelaAcoes,
     pub instrumentos: crate::instrumentos::TelaInstrumentos,
+    /// O período da faixa "No período" do painel.
+    pub painel: crate::painel::EstadoPainel,
     /// A NC que abriu um 8D ainda não gravado: quando o 8D aparece na unidade, a NC passa a
     /// apontar para ele.
     nc_ligar: Option<(String, String)>,
@@ -99,6 +101,7 @@ impl App {
             nc: crate::nc::TelaNc::default(),
             acoes: crate::acoes::TelaAcoes::default(),
             instrumentos: crate::instrumentos::TelaInstrumentos::default(),
+            painel: crate::painel::EstadoPainel::default(),
             nc_ligar: None,
         }
     }
@@ -466,17 +469,22 @@ impl App {
             tx("app-estudo_avulso_dica"),
         )];
         // O painel da qualidade, abaixo das ações, com a unidade aberta.
-        let cartoes = if self.sessao.unidade.is_some() {
-            crate::painel::indicadores(self)
+        let (cartoes, periodo) = if self.sessao.unidade.is_some() {
+            let hoje = utsim_posto_ui::util::hoje();
+            (
+                crate::painel::indicadores(self),
+                crate::painel::comparativo(&self.sessao, &self.painel, &hoje),
+            )
         } else {
-            Vec::new()
+            Default::default()
         };
         let mut ir = None;
+        let estado = &mut self.painel;
         let saida = self
             .inicial
             .ui_com(ui, &mut self.sessao, &marca(), &extras, |ui| {
                 if !cartoes.is_empty() {
-                    ir = crate::painel::mostrar(ui, &cartoes);
+                    ir = crate::painel::mostrar(ui, &cartoes, &periodo, estado);
                 }
             });
         match ir {

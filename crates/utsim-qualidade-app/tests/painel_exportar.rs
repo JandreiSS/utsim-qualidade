@@ -65,11 +65,13 @@ fn o_painel_vira_html_e_pdf() {
 
     // O documento: o que pede ação em destaque e a tabela com a situação.
     let v = painel::indicadores(&app);
-    let doc = painel::documento(&v, "Fábrica", "03/12/2026");
+    let periodo = painel::comparativo(&app.sessao, &app.painel, "2026-12-03");
+    let doc = painel::documento(&v, &periodo, "Fábrica", "03/12/2026");
     assert_eq!(doc.title, "Painel da qualidade");
     assert_eq!(doc.subtitle, "Unidade Fábrica, 03/12/2026");
     let tabelas = doc.tables();
-    assert_eq!(tabelas.len(), 1);
+    // O painel e, depois, o período comparado com o anterior.
+    assert_eq!(tabelas.len(), 2);
     assert_eq!(tabelas[0].2.len(), v.len());
     assert!(tabelas[0].2.iter().any(|l| l[3] == "Atenção"));
 

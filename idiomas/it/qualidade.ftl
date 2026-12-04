@@ -791,3 +791,28 @@ painel-instrumentos_de = { $n ->
     [one] su 1 strumento
    *[other] su { $n } strumenti
 }
+
+# Cruscotto per periodo
+painel-p_faixa = Nel periodo
+painel-periodo_comparado = { $p }, rispetto a { $a }
+painel-igual = uguale
+painel-p_ncs = NC registrate
+painel-p_pecas = Pezzi non conformi
+painel-p_custo = Costo delle NC
+painel-p_sinais = Sottogruppi SPC con segnale
+painel-p_8d_abertos = 8D aperti
+painel-p_8d_encerrados = 8D chiusi
+painel-p_anterior = Prima: { $v } ({ $d })
+painel-p_sem_anterior = Tutto lo storico, senza confronto
+painel-p_de_subgrupos = { $n ->
+    [one] su 1 sottogruppo
+   *[other] su { $n } sottogruppi
+}
+painel-p_titulo = Nel periodo: { $p }
+painel-p_comparacao = Confronto con il periodo precedente
+painel-p_nada_piorou = Nessun numero è peggiorato rispetto al periodo precedente.
+painel-p_piorou = In aumento rispetto al periodo precedente: { $l }.
+painel-p_indicador = Indicatore
+painel-p_no_periodo = Nel periodo
+painel-p_no_anterior = Precedente
+painel-p_variacao = Variazione

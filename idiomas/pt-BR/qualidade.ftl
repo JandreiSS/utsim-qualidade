@@ -788,3 +788,28 @@ painel-instrumentos_de = { $n ->
     [one] de 1 instrumento
    *[other] de { $n } instrumentos
 }
+
+# Painel por período
+painel-p_faixa = No período
+painel-periodo_comparado = { $p }, comparado com { $a }
+painel-igual = igual
+painel-p_ncs = NC registradas
+painel-p_pecas = Peças não conformes
+painel-p_custo = Custo das NC
+painel-p_sinais = Subgrupos do CEP com sinal
+painel-p_8d_abertos = 8D abertos
+painel-p_8d_encerrados = 8D encerrados
+painel-p_anterior = Antes: { $v } ({ $d })
+painel-p_sem_anterior = Todo o histórico, sem comparação
+painel-p_de_subgrupos = { $n ->
+    [one] de 1 subgrupo
+   *[other] de { $n } subgrupos
+}
+painel-p_titulo = No período: { $p }
+painel-p_comparacao = Comparação com o período anterior
+painel-p_nada_piorou = Nenhum número piorou em relação ao período anterior.
+painel-p_piorou = Subiu em relação ao período anterior: { $l }.
+painel-p_indicador = Indicador
+painel-p_no_periodo = No período
+painel-p_no_anterior = No anterior
+painel-p_variacao = Variação

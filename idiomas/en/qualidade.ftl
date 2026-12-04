@@ -788,3 +788,28 @@ painel-instrumentos_de = { $n ->
     [one] of 1 instrument
    *[other] of { $n } instruments
 }
+
+# Dashboard by period
+painel-p_faixa = In the period
+painel-periodo_comparado = { $p }, compared with { $a }
+painel-igual = same
+painel-p_ncs = NCs recorded
+painel-p_pecas = Nonconforming parts
+painel-p_custo = Cost of NCs
+painel-p_sinais = SPC subgroups with a signal
+painel-p_8d_abertos = 8Ds opened
+painel-p_8d_encerrados = 8Ds closed
+painel-p_anterior = Before: { $v } ({ $d })
+painel-p_sem_anterior = Whole history, no comparison
+painel-p_de_subgrupos = { $n ->
+    [one] of 1 subgroup
+   *[other] of { $n } subgroups
+}
+painel-p_titulo = In the period: { $p }
+painel-p_comparacao = Comparison with the previous period
+painel-p_nada_piorou = No figure got worse than in the previous period.
+painel-p_piorou = Went up from the previous period: { $l }.
+painel-p_indicador = Indicator
+painel-p_no_periodo = In the period
+painel-p_no_anterior = Previous
+painel-p_variacao = Change

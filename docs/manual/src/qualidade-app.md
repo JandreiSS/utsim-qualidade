@@ -39,7 +39,15 @@ Com uma unidade aberta, o Início mostra, abaixo das ações, o painel da qualid
 
 O que pede ação fica em âmbar: NC sem disposição, 8D com contenção atrasada, sinal do CEP sem tratamento e Cpk abaixo de 1,33. Clicar num cartão abre a tela dele.
 
-"Exportar HTML e PDF", ao lado do título do painel, grava `relatorios/painel_qualidade.html` e `relatorios/painel_qualidade.pdf` na unidade: os mesmos cartões, um destaque com o que pede ação e uma tabela com o valor, o detalhe e a situação (Atenção ou Em dia) de cada assunto. O PDF é feito pelo próprio programa, sem navegador, e o rodapé diz quem gravou e quando.
+Abaixo, a faixa **No período** conta o que aconteceu no período escolhido (esta semana, este mês, mês passado, tudo ou um intervalo de datas; de saída, este mês) e compara com o período anterior de mesmo tamanho:
+
+- **NC registradas**, **Peças não conformes** e **Custo das NC**, pela data da NC;
+- **Subgrupos do CEP com sinal**, dos lançamentos feitos pelo plano de controle no período, contra os limites congelados da característica, com quantos subgrupos foram lançados;
+- **8D abertos** e **8D encerrados**, pela data de abertura e de encerramento.
+
+O anterior de "esta semana" é a semana anterior até o mesmo dia; o de "este mês", o mês anterior até o mesmo dia (ou até o fim dele, quando é mais curto); o de "mês passado", o mês antes dele; o de um intervalo, os mesmos dias logo antes. Cada cartão diz o número do anterior e a diferença; NC, peças, custo e sinais que subiram ficam em âmbar. "Tudo" não tem anterior.
+
+"Exportar HTML e PDF", ao lado do título do painel, grava `relatorios/painel_qualidade.html` e `relatorios/painel_qualidade.pdf` na unidade: os mesmos cartões, um destaque com o que pede ação e uma tabela com o valor, o detalhe e a situação (Atenção ou Em dia) de cada assunto. Depois vem o período escolhido: os cartões dele, um destaque com o que subiu em relação ao anterior e a tabela com o indicador, o valor no período, no anterior e a variação. O PDF é feito pelo próprio programa, sem navegador, e o rodapé diz quem gravou e quando.
 
 ### O projeto
 

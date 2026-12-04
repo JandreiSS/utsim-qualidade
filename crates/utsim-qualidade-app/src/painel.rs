@@ -1,16 +1,20 @@
 //! O painel da qualidade no Início: um cartão por assunto (não conformidades, 8D, CEP,
 //! capacidade, custo da qualidade e planos), com o número que importa, uma linha de
 //! detalhe e o alerta em âmbar quando pede ação. Clicar no cartão abre a tela dele.
-//! "Exportar HTML e PDF" grava o painel nos relatórios da unidade, pelo gerador comum.
+//! Abaixo, a faixa "No período" conta o que aconteceu no período escolhido (NC registradas,
+//! peças, custo, subgrupos do CEP com sinal, 8D abertos e encerrados) e compara com o
+//! período anterior de mesmo tamanho. "Exportar HTML e PDF" grava o painel e o período nos
+//! relatórios da unidade, pelo gerador comum.
 
 use eframe::egui;
 use utsim_ferramentas::relatorios::{Document, Kpi, Tone};
 
 use crate::app::{App, Tela};
 use crate::comum::AMBAR;
-use crate::nc::{self, Disposicao};
+use crate::nc::{self, Disposicao, Periodo, dias_de_data};
 use crate::oito_d::TelaOitoD;
 use crate::texto::{fx, tx, vx};
+use utsim_posto_ui::util::{self, data_de_dias};
 
 /// O Cpk mínimo aceito no painel (o usual para processo existente).
 pub const CPK_MINIMO: f64 = 1.33;
@@ -204,12 +208,252 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
     v
 }
 
+/// O período escolhido no painel: este mês, de saída.
+#[derive(Clone, Debug, PartialEq)]
+pub struct EstadoPainel {
+    pub periodo: Periodo,
+    /// As datas do intervalo (`AAAA-MM-DD`), quando o período é um intervalo.
+    pub de: String,
+    pub ate: String,
+}
+
+impl Default for EstadoPainel {
+    fn default() -> Self {
+        Self {
+            periodo: Periodo::Mes,
+            de: String::new(),
+            ate: String::new(),
+        }
+    }
+}
+
+/// O período anterior, de mesmo tamanho, ao período `[de, ate]`: a semana anterior, o
+/// mês anterior (até o mesmo dia, quando o mês está correndo) ou os mesmos dias logo antes
+/// do intervalo. Todo o histórico, ou um intervalo aberto, não tem anterior.
+pub fn anterior(p: Periodo, de: &str, ate: &str) -> Option<(String, String)> {
+    let (a, b) = (dias_de_data(de)?, dias_de_data(ate)?);
+    if b < a {
+        return None;
+    }
+    match p {
+        Periodo::Tudo => None,
+        Periodo::Mes | Periodo::MesPassado => {
+            let fim = data_de_dias(a - 1);
+            let inicio = format!("{}-01", &fim[..7]);
+            if p == Periodo::MesPassado {
+                Some((inicio, fim))
+            } else {
+                let dia = (dias_de_data(&inicio)? + (b - a)).min(a - 1);
+                Some((inicio, data_de_dias(dia)))
+            }
+        }
+        Periodo::Semana | Periodo::Intervalo => {
+            let n = b - a + 1;
+            Some((data_de_dias(a - n), data_de_dias(a - 1)))
+        }
+    }
+}
+
+/// O que aconteceu num período.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Numeros {
+    /// NC registradas (pela data da NC).
+    pub ncs: usize,
+    /// Peças dessas NC.
+    pub pecas: u32,
+    /// Custo dessas NC.
+    pub custo: f64,
+    /// Subgrupos lançados pelo plano de controle com limites congelados.
+    pub subgrupos: usize,
+    /// Desses, os com sinal de alguma regra.
+    pub sinais: usize,
+    /// 8D abertos no período.
+    pub abertos_8d: usize,
+    /// 8D encerrados no período.
+    pub encerrados_8d: usize,
+}
+
+fn no_intervalo(data: &str, de: &str, ate: &str) -> bool {
+    let d = data.get(..10).unwrap_or(data);
+    !d.is_empty() && (de.is_empty() || d >= de) && (ate.is_empty() || d <= ate)
+}
+
+/// Os números do período `[de, ate]` (inclusivos; vazio fica aberto).
+pub fn numeros(s: &utsim_posto_ui::Sessao, de: &str, ate: &str) -> Numeros {
+    let ncs = nc::no_periodo(&nc::lista(s), de, ate);
+    let (subgrupos, sinais) = crate::eficacia::sinais_no_periodo(s, de, ate);
+    let oitos = TelaOitoD::lista(s);
+    Numeros {
+        ncs: ncs.len(),
+        pecas: ncs.iter().map(|n| n.quantidade).sum(),
+        custo: ncs
+            .iter()
+            .map(|n| n.custo)
+            .filter(|c| c.is_finite())
+            .sum::<f64>()
+            + 0.0,
+        subgrupos,
+        sinais,
+        abertos_8d: oitos
+            .iter()
+            .filter(|d| no_intervalo(&d.aberto_em, de, ate))
+            .count(),
+        encerrados_8d: oitos
+            .iter()
+            .filter(|d| no_intervalo(&d.encerrado_em, de, ate))
+            .count(),
+    }
+}
+
+/// O período escolhido e o anterior, com os números de cada um.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Comparativo {
+    pub de: String,
+    pub ate: String,
+    pub atual: Numeros,
+    /// O período anterior (início, fim e números); todo o histórico não tem.
+    pub anterior: Option<(String, String, Numeros)>,
+}
+
+/// Os números do período escolhido e do anterior, contados a partir de `hoje`.
+pub fn comparativo(s: &utsim_posto_ui::Sessao, e: &EstadoPainel, hoje: &str) -> Comparativo {
+    let (de, ate) = nc::limites_do_periodo(e.periodo, hoje, &e.de, &e.ate);
+    let anterior = anterior(e.periodo, &de, &ate).map(|(a, b)| {
+        let n = numeros(s, &a, &b);
+        (a, b, n)
+    });
+    Comparativo {
+        atual: numeros(s, &de, &ate),
+        de,
+        ate,
+        anterior,
+    }
+}
+
+/// Um número do período: a tela, a chave do título, como ler dos números, se subir é ruim
+/// e se é dinheiro.
+type Campo = (Tela, &'static str, fn(&Numeros) -> f64, bool, bool);
+
+impl Comparativo {
+    /// O período por extenso, com o anterior quando há.
+    pub fn texto(&self) -> String {
+        let p = nc::texto_periodo(&self.de, &self.ate);
+        match &self.anterior {
+            Some((a, b, _)) => fx(
+                "painel-periodo_comparado",
+                &[("p", vx(&p)), ("a", vx(&nc::texto_periodo(a, b)))],
+            ),
+            None => p,
+        }
+    }
+
+    /// Uma linha por número: o assunto, o valor no período, no anterior, a variação e se
+    /// piorou (subir é ruim, salvo nos 8D encerrados).
+    pub fn linhas(&self) -> Vec<LinhaPeriodo> {
+        let ant = self.anterior.as_ref().map(|(_, _, n)| n);
+        let inteiro = |x: f64| format!("{x:.0}");
+        let campos: [Campo; 6] = [
+            (Tela::Nc, "painel-p_ncs", |n| n.ncs as f64, true, false),
+            (Tela::Nc, "painel-p_pecas", |n| n.pecas as f64, true, false),
+            (Tela::Nc, "painel-p_custo", |n| n.custo, true, true),
+            (
+                Tela::Cep,
+                "painel-p_sinais",
+                |n| n.sinais as f64,
+                true,
+                false,
+            ),
+            (
+                Tela::OitoD,
+                "painel-p_8d_abertos",
+                |n| n.abertos_8d as f64,
+                false,
+                false,
+            ),
+            (
+                Tela::OitoD,
+                "painel-p_8d_encerrados",
+                |n| n.encerrados_8d as f64,
+                false,
+                false,
+            ),
+        ];
+        campos
+            .into_iter()
+            .map(|(tela, chave, f, subir_e_ruim, moeda)| {
+                let fmt = |x: f64| if moeda { dinheiro(x) } else { inteiro(x) };
+                let v = f(&self.atual);
+                let a = ant.map(f);
+                LinhaPeriodo {
+                    tela,
+                    titulo: tx(chave),
+                    valor: fmt(v),
+                    anterior: a.map(fmt),
+                    variacao: a.map(|a| {
+                        if (v - a).abs() < 1e-9 {
+                            tx("painel-igual").to_string()
+                        } else if v > a {
+                            format!("+{}", fmt(v - a))
+                        } else {
+                            format!("-{}", fmt(a - v))
+                        }
+                    }),
+                    piorou: subir_e_ruim && a.is_some_and(|a| v > a + 1e-9),
+                }
+            })
+            .collect()
+    }
+
+    /// Os cartões da faixa "No período".
+    pub fn cartoes(&self) -> Vec<Indicador> {
+        self.linhas()
+            .into_iter()
+            .map(|l| {
+                let mut detalhe = match (&l.anterior, &l.variacao) {
+                    (Some(a), Some(v)) => fx("painel-p_anterior", &[("v", vx(a)), ("d", vx(v))]),
+                    _ => tx("painel-p_sem_anterior").to_string(),
+                };
+                if l.tela == Tela::Cep {
+                    detalhe = format!(
+                        "{} · {detalhe}",
+                        fx("painel-p_de_subgrupos", &[("n", vx(&self.atual.subgrupos))])
+                    );
+                }
+                Indicador {
+                    tela: l.tela,
+                    titulo: l.titulo,
+                    valor: l.valor,
+                    detalhe,
+                    alerta: l.piorou,
+                }
+            })
+            .collect()
+    }
+}
+
+/// Um número do período, para a tela e para a tabela do relatório.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LinhaPeriodo {
+    pub tela: Tela,
+    pub titulo: &'static str,
+    pub valor: String,
+    pub anterior: Option<String>,
+    pub variacao: Option<String>,
+    pub piorou: bool,
+}
+
 /// O nome dos arquivos do painel na pasta de relatórios da unidade (sem a extensão).
 pub const ARQUIVO: &str = "painel_qualidade";
 
-/// O painel como documento: os cartões lado a lado, o que pede ação num destaque e a
-/// tabela com o valor, o detalhe e a situação de cada assunto.
-pub fn documento(cartoes: &[Indicador], unidade: &str, data: &str) -> Document {
+/// O painel como documento: os cartões lado a lado, o que pede ação num destaque, a
+/// tabela com o valor, o detalhe e a situação de cada assunto e, por fim, o período
+/// escolhido comparado com o anterior.
+pub fn documento(
+    cartoes: &[Indicador],
+    periodo: &Comparativo,
+    unidade: &str,
+    data: &str,
+) -> Document {
     let mut doc = Document {
         title: tx("painel-painel_da_qualidade").into(),
         subtitle: fx("painel-subtitulo", &[("u", vx(&unidade)), ("d", vx(&data))]),
@@ -266,18 +510,76 @@ pub fn documento(cartoes: &[Indicador], unidade: &str, data: &str) -> Document {
             .collect(),
         &[3.0, 1.2, 4.0, 1.4],
     );
+    let titulo = fx("painel-p_titulo", &[("p", vx(&periodo.texto()))]);
+    doc.heading(&titulo);
+    doc.kpis(
+        periodo
+            .cartoes()
+            .into_iter()
+            .map(|c| Kpi {
+                label: c.titulo.into(),
+                value: c.valor,
+                note: c.detalhe,
+            })
+            .collect(),
+    );
+    let piorou: Vec<&str> = periodo
+        .linhas()
+        .iter()
+        .filter(|l| l.piorou)
+        .map(|l| l.titulo)
+        .collect();
+    if periodo.anterior.is_some() {
+        if piorou.is_empty() {
+            doc.callout(
+                Tone::Ok,
+                tx("painel-p_comparacao"),
+                tx("painel-p_nada_piorou"),
+            );
+        } else {
+            doc.callout(
+                Tone::Warn,
+                tx("painel-p_comparacao"),
+                &fx("painel-p_piorou", &[("l", vx(&piorou.join(", ")))]),
+            );
+        }
+    }
+    let traco = || "–".to_string();
+    doc.table(
+        &titulo,
+        &[
+            tx("painel-p_indicador"),
+            tx("painel-p_no_periodo"),
+            tx("painel-p_no_anterior"),
+            tx("painel-p_variacao"),
+        ],
+        periodo
+            .linhas()
+            .into_iter()
+            .map(|l| {
+                vec![
+                    l.titulo.into(),
+                    l.valor,
+                    l.anterior.unwrap_or_else(traco),
+                    l.variacao.unwrap_or_else(traco),
+                ]
+            })
+            .collect(),
+        &[3.0, 1.4, 1.4, 1.4],
+    );
     doc
 }
 
 /// Grava o painel em HTML e PDF nos relatórios da unidade e avisa onde ficou.
 pub fn exportar(app: &mut App) -> bool {
     let cartoes = indicadores(app);
+    let periodo = comparativo(&app.sessao, &app.painel, &util::hoje());
     let s = &mut app.sessao;
     let Some(u) = s.unidade.as_ref() else {
         return false;
     };
     let data = utsim_estudo::hoje();
-    let doc = documento(&cartoes, &u.manifesto.nome, &data);
+    let doc = documento(&cartoes, &periodo, &u.manifesto.nome, &data);
     let id = crate::identidade();
     let t = utsim_estudo::relatorio::modelo_do_app(&id);
     let emitido = format!("{}, {data}", u.autor());
@@ -311,17 +613,18 @@ pub enum Acao {
     Exportar,
 }
 
-/// Desenha o painel. Devolve o que foi pedido: a tela do cartão clicado ou a exportação.
-pub fn mostrar(ui: &mut egui::Ui, cartoes: &[Indicador]) -> Option<Acao> {
+/// Desenha o painel e a faixa do período. Devolve o que foi pedido: a tela do cartão
+/// clicado ou a exportação.
+pub fn mostrar(
+    ui: &mut egui::Ui,
+    cartoes: &[Indicador],
+    periodo: &Comparativo,
+    estado: &mut EstadoPainel,
+) -> Option<Acao> {
     let mut ir = None;
     ui.add_space(24.0);
     ui.horizontal(|ui| {
-        ui.label(
-            egui::RichText::new(tx("painel-painel_da_qualidade").to_uppercase())
-                .size(12.0)
-                .strong()
-                .color(ui.visuals().weak_text_color()),
-        );
+        titulo(ui, tx("painel-painel_da_qualidade"));
         if ui
             .small_button(tx("painel-exportar"))
             .on_hover_text(tx("painel-exportar_dica"))
@@ -331,7 +634,46 @@ pub fn mostrar(ui: &mut egui::Ui, cartoes: &[Indicador]) -> Option<Acao> {
         }
     });
     ui.add_space(6.0);
-    // Quantos cartões cabem por linha, com a largura repartida entre eles.
+    grade(ui, cartoes, &mut ir);
+
+    ui.add_space(8.0);
+    ui.horizontal_wrapped(|ui| {
+        titulo(ui, tx("painel-p_faixa"));
+        ui.label(tx("nc-periodo"));
+        for (p, nome) in [
+            (Periodo::Semana, tx("nc-esta_semana")),
+            (Periodo::Mes, tx("nc-este_mes")),
+            (Periodo::MesPassado, tx("nc-mes_passado")),
+            (Periodo::Tudo, tx("nc-tudo")),
+            (Periodo::Intervalo, tx("nc-intervalo")),
+        ] {
+            ui.selectable_value(&mut estado.periodo, p, nome);
+        }
+        if estado.periodo == Periodo::Intervalo {
+            ui.label(tx("nc-de"));
+            util::campo_data(ui, &mut estado.de, None, 100.0);
+            ui.label(tx("nc-ate"));
+            let de = estado.de.clone();
+            util::campo_data(ui, &mut estado.ate, Some(&de), 100.0);
+        }
+    });
+    ui.weak(periodo.texto());
+    ui.add_space(6.0);
+    grade(ui, &periodo.cartoes(), &mut ir);
+    ir
+}
+
+fn titulo(ui: &mut egui::Ui, t: &str) {
+    ui.label(
+        egui::RichText::new(t.to_uppercase())
+            .size(12.0)
+            .strong()
+            .color(ui.visuals().weak_text_color()),
+    );
+}
+
+/// Os cartões em linhas, com a largura repartida entre eles.
+fn grade(ui: &mut egui::Ui, cartoes: &[Indicador], ir: &mut Option<Acao>) {
     let espaco = 10.0;
     let margem = 2.0 * 10.0 + 2.0;
     let largura = ui.available_width().max(200.0);
@@ -342,13 +684,12 @@ pub fn mostrar(ui: &mut egui::Ui, cartoes: &[Indicador]) -> Option<Acao> {
             ui.spacing_mut().item_spacing.x = espaco;
             for c in linha {
                 if cartao(ui, c, interna).clicked() {
-                    ir = Some(Acao::Ir(c.tela));
+                    *ir = Some(Acao::Ir(c.tela));
                 }
             }
         });
         ui.add_space(espaco);
     }
-    ir
 }
 
 fn cartao(ui: &mut egui::Ui, c: &Indicador, largura: f32) -> egui::Response {

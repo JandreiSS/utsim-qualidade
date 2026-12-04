@@ -1073,7 +1073,7 @@ fn pct(v: f64) -> String {
 }
 
 /// O período por extenso: as duas datas, uma só ou "todo o histórico".
-fn texto_periodo(de: &str, ate: &str) -> String {
+pub fn texto_periodo(de: &str, ate: &str) -> String {
     match (de.is_empty(), ate.is_empty()) {
         (true, true) => tx("nc-todo_o_historico").to_string(),
         (false, true) => fx("nc-desde", &[("d", vx(&de))]),
