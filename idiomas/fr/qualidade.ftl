@@ -1253,3 +1253,26 @@ remessas-ficha_recebimentos = Lots reçus
 remessas-ficha_com_nc = NC sur le lot
 remessas-ficha_sim = oui
 remessas-ficha_gravada = Fiche enregistrée dans { $p }.
+gemeo-sem_mapeamento = L'enregistrement n'a pas le fichier du jumeau (sessao.json) : sans le mappage, on ne sait pas à quel nœud appartient chaque compteur.
+gemeo-sem_contadores_de_producao = L'enregistrement n'a pas de compteurs de production : mappez les Sorties de chaque nœud et, s'il y en a, le Rebut et la Retouche.
+gemeo-medida_saidas = Sorties
+gemeo-medida_refugo = Rebut
+gemeo-medida_retrabalho = Retouche
+producao-do_gemeo = Production lue du jumeau
+producao-real = Réel
+producao-real_dica = Lu de l'enregistrement du jumeau : pas modifiable ici. Pour ce poste et ce jour, les saisies manuelles sont écartées.
+producao-do_gemeo_explicacao = Les pièces de chaque nœud par jour, lues des compteurs { $saidas } (produites), { $refugo } et { $retrabalho }. Rien n'est enregistré dans la production saisie ; pour un poste et un jour mesurés par le jumeau, c'est lui qui compte.
+producao-gravacao_lida = session { $sessao } : { $nos ->
+    [one] 1 poste ou nœud
+   *[other] { $nos } postes ou nœuds
+} sur { $dias ->
+    [one] 1 jour
+   *[other] { $dias } jours
+}
+producao-nos_sem_posto = Nœuds sans poste lié : { $nos }
+producao-gravacao_nao_encontrada = Enregistrement introuvable.
+producao-gravacao_acrescentada = Enregistrement ajouté.
+producao-gravacao_tirada = Enregistrement retiré de la liste (les fichiers restent).
+producao-tirar = Retirer
+producao-acrescentar = Ajouter
+producao-gravacao_dica = dossier de l'enregistrement du jumeau

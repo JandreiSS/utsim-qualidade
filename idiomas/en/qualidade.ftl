@@ -1250,3 +1250,26 @@ remessas-ficha_recebimentos = Lots received
 remessas-ficha_com_nc = NC on the lot
 remessas-ficha_sim = yes
 remessas-ficha_gravada = Sheet saved in { $p }.
+gemeo-sem_mapeamento = The recording has no twin file (sessao.json): without the mapping it is unknown which node each counter belongs to.
+gemeo-sem_contadores_de_producao = The recording has no production counters: map the Outputs of each node and, if any, the Scrap and the Rework.
+gemeo-medida_saidas = Outputs
+gemeo-medida_refugo = Scrap
+gemeo-medida_retrabalho = Rework
+producao-do_gemeo = Production read from the twin
+producao-real = Real
+producao-real_dica = Read from the twin recording: not edited here. On this station and day, the manual entries are left out.
+producao-do_gemeo_explicacao = The parts of each node per day, read from the counters { $saidas } (produced), { $refugo } and { $retrabalho }. Nothing is saved in the entered production; on a station and day the twin measured, the twin counts.
+producao-gravacao_lida = session { $sessao }: { $nos ->
+    [one] 1 station or node
+   *[other] { $nos } stations or nodes
+} over { $dias ->
+    [one] 1 day
+   *[other] { $dias } days
+}
+producao-nos_sem_posto = Nodes without a linked station: { $nos }
+producao-gravacao_nao_encontrada = Recording not found.
+producao-gravacao_acrescentada = Recording added.
+producao-gravacao_tirada = Recording removed from the list (the files stay).
+producao-tirar = Remove
+producao-acrescentar = Add
+producao-gravacao_dica = twin recording folder

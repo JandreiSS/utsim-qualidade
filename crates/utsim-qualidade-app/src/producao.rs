@@ -3,9 +3,15 @@
 //! (peças com defeito por milhão produzido), o refugo e o retrabalho em % e o rendimento de
 //! primeira passada (FPY). A tela mostra as taxas do período, por posto, e o painel compara
 //! o período com o anterior.
+//!
+//! A produção também é lida das gravações do gêmeo que a unidade lista (coleção
+//! [`GRAVACOES`]): as peças de cada nó por dia, com o selo Real, sem gravar nada em
+//! [`COLECAO`]. Num posto e dia que a linha mediu, o gêmeo vale e os apontamentos à mão
+//! daquele posto e dia ficam de fora da soma ([`da_linha`]).
 
 use eframe::egui;
 use serde::{Deserialize, Serialize};
+use utsim_gemeo::Recording;
 use utsim_posto::Posto;
 use utsim_posto_ui::{Sessao, util};
 
@@ -38,6 +44,42 @@ pub struct Apontamento {
     /// Das produzidas, as retrabalhadas.
     #[serde(default)]
     pub retrabalho: u32,
+    /// Lido da gravação do gêmeo (selo Real); nunca é gravado.
+    #[serde(skip)]
+    pub real: bool,
+}
+
+/// Coleção das gravações do gêmeo de onde a produção é lida.
+pub const GRAVACOES: &str = "producao_gemeo";
+
+/// Uma gravação do gêmeo de onde a produção é lida.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct GravacaoProducao {
+    #[serde(default)]
+    pub id: String,
+    /// A pasta da sessão, a pasta das sessões (vale a mais recente) ou um `.jsonl`;
+    /// relativa à pasta da unidade ou absoluta.
+    pub caminho: String,
+}
+
+/// O que se leu de uma gravação.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Lida {
+    /// A pasta da sessão lida.
+    pub sessao: String,
+    /// Um por nó e dia, com o selo Real.
+    pub apontamentos: Vec<Apontamento>,
+    /// Os nós sem posto ligado na unidade.
+    pub nos_sem_posto: Vec<String>,
+    /// A sessão ainda está sendo gravada.
+    pub em_gravacao: bool,
+}
+
+/// Uma gravação e o resultado da leitura.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Leitura {
+    pub gravacao: GravacaoProducao,
+    pub resultado: Result<Lida, String>,
 }
 
 /// A soma de apontamentos, com as taxas.
@@ -135,6 +177,135 @@ pub fn da_unidade(s: &Sessao) -> Vec<Apontamento> {
     v
 }
 
+/// As gravações do gêmeo da unidade, por caminho.
+pub fn gravacoes(s: &Sessao) -> Vec<GravacaoProducao> {
+    let mut v: Vec<GravacaoProducao> = s
+        .unidade
+        .as_ref()
+        .map(|u| u.estado().lista(GRAVACOES))
+        .unwrap_or_default();
+    v.sort_by(|a, b| a.caminho.cmp(&b.caminho));
+    v
+}
+
+/// O caminho de uma gravação: relativo à pasta da unidade, ou absoluto.
+fn caminho_da_gravacao(s: &Sessao, caminho: &str) -> std::path::PathBuf {
+    let p = std::path::PathBuf::from(caminho.trim());
+    match s.unidade.as_ref() {
+        Some(u) if p.is_relative() => u.raiz().join(p),
+        _ => p,
+    }
+}
+
+/// O tamanho e a hora dos arquivos da gravação: muda quando o gêmeo grava mais.
+fn marca(p: &std::path::Path) -> Option<(u64, std::time::SystemTime)> {
+    let pasta = if p.is_file() {
+        return std::fs::metadata(p)
+            .ok()
+            .map(|m| (m.len(), m.modified().unwrap_or(std::time::UNIX_EPOCH)));
+    } else {
+        utsim_gemeo::record::sessions(p).ok()?.pop()?
+    };
+    let mut tam = 0;
+    let mut hora = std::time::UNIX_EPOCH;
+    for e in std::fs::read_dir(&pasta).ok()?.flatten() {
+        if let Ok(m) = e.metadata() {
+            tam += m.len();
+            hora = hora.max(m.modified().unwrap_or(std::time::UNIX_EPOCH));
+        }
+    }
+    Some((tam, hora))
+}
+
+type Cache = std::collections::HashMap<
+    (std::path::PathBuf, Vec<String>),
+    ((u64, std::time::SystemTime), Result<Lida, String>),
+>;
+
+/// As leituras guardadas: a gravação só é lida de novo quando os arquivos mudam.
+static LIDAS: std::sync::Mutex<Option<Cache>> = std::sync::Mutex::new(None);
+
+/// Lê uma gravação (ou a pega da memória, se os arquivos não mudaram).
+fn ler(p: &std::path::Path, postos: &[Posto]) -> Result<Lida, String> {
+    let Some(m) = marca(p) else {
+        return Err(fx("producao-gravacao_nao_encontrada", &[]));
+    };
+    let chave_postos: Vec<String> = postos
+        .iter()
+        .map(|x| format!("{}|{:?}|{:?}", x.id, x.objeto, x.modelo))
+        .collect();
+    let chave = (p.to_path_buf(), chave_postos);
+    let mut cache = LIDAS.lock().unwrap_or_else(|e| e.into_inner());
+    let cache = cache.get_or_insert_with(Cache::new);
+    if let Some((mm, r)) = cache.get(&chave)
+        && *mm == m
+    {
+        return r.clone();
+    }
+    let r = Recording::open(p)
+        .map_err(|e| e.to_string())
+        .and_then(|rec| {
+            let (apontamentos, nos_sem_posto) = crate::gemeo::producao(&rec, postos)?;
+            Ok(Lida {
+                sessao: rec
+                    .session
+                    .file_name()
+                    .map_or(String::new(), |n| n.to_string_lossy().to_string()),
+                apontamentos,
+                nos_sem_posto,
+                em_gravacao: rec.truncated,
+            })
+        });
+    cache.insert(chave, (m, r.clone()));
+    r
+}
+
+/// Cada gravação da unidade e o que se leu dela.
+pub fn leituras(s: &Sessao) -> Vec<Leitura> {
+    let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
+    gravacoes(s)
+        .into_iter()
+        .map(|g| {
+            let resultado = ler(&caminho_da_gravacao(s, &g.caminho), &postos);
+            Leitura {
+                gravacao: g,
+                resultado,
+            }
+        })
+        .collect()
+}
+
+/// Os apontamentos à mão e os lidos do gêmeo juntos: num posto e dia que o gêmeo mediu, os
+/// apontamentos à mão daquele posto e dia saem. Do mais recente para o mais antigo.
+pub fn mesclar(manuais: Vec<Apontamento>, lidos: Vec<Apontamento>) -> Vec<Apontamento> {
+    let medidos: std::collections::BTreeSet<(String, String)> = lidos
+        .iter()
+        .map(|a| (a.posto.clone(), a.data.clone()))
+        .collect();
+    let mut v: Vec<Apontamento> = manuais
+        .into_iter()
+        .filter(|a| !medidos.contains(&(a.posto.clone(), a.data.clone())))
+        .chain(lidos)
+        .collect();
+    v.sort_by(|a, b| {
+        b.data
+            .cmp(&a.data)
+            .then(a.posto.cmp(&b.posto))
+            .then(a.turno.cmp(&b.turno))
+    });
+    v
+}
+
+/// A produção da linha: a apontada à mão e a lida das gravações do gêmeo ([`mesclar`]).
+pub fn da_linha(s: &Sessao) -> Vec<Apontamento> {
+    let lidos: Vec<Apontamento> = leituras(s)
+        .into_iter()
+        .filter_map(|l| l.resultado.ok())
+        .flat_map(|l| l.apontamentos)
+        .collect();
+    mesclar(da_unidade(s), lidos)
+}
+
 /// O PPM com o separador de milhar da língua, sem casas.
 pub fn texto_ppm(v: Option<f64>) -> String {
     v.map_or_else(|| "–".into(), |x| milhar(x.round() as u64))
@@ -181,6 +352,8 @@ pub struct TelaProducao {
     pub novo: Apontamento,
     /// O período das taxas (este mês, de saída).
     pub periodo: EstadoPainel,
+    /// O caminho da gravação do gêmeo a acrescentar.
+    pub nova_gravacao: String,
 }
 
 impl Default for TelaProducao {
@@ -191,6 +364,7 @@ impl Default for TelaProducao {
                 periodo: Periodo::Mes,
                 ..EstadoPainel::default()
             },
+            nova_gravacao: String::new(),
         }
     }
 }
@@ -242,6 +416,116 @@ impl TelaProducao {
         }
     }
 
+    /// Acrescenta à unidade a gravação do campo. Devolve se gravou.
+    pub fn acrescentar_gravacao(&mut self, s: &mut Sessao) -> bool {
+        let caminho = self.nova_gravacao.trim().to_string();
+        if caminho.is_empty() || gravacoes(s).iter().any(|g| g.caminho == caminho) {
+            return false;
+        }
+        let Some(u) = s.unidade.as_mut() else {
+            return false;
+        };
+        let g = GravacaoProducao {
+            id: String::new(),
+            caminho,
+        };
+        let r = u.gravar(GRAVACOES, "", &g).map(|_| ());
+        let ok = r.is_ok();
+        s.resultado(r, tx("producao-gravacao_acrescentada"));
+        if ok {
+            self.nova_gravacao.clear();
+        }
+        ok
+    }
+
+    /// Tira a gravação da lista da unidade (os arquivos do gêmeo ficam).
+    pub fn tirar_gravacao(&mut self, s: &mut Sessao, id: &str) {
+        if let Some(u) = s.unidade.as_mut() {
+            let r = u.remover(GRAVACOES, id);
+            s.resultado(r, tx("producao-gravacao_tirada"));
+        }
+    }
+
+    fn gemeo(&mut self, ui: &mut egui::Ui, s: &mut Sessao, leituras: &[Leitura]) {
+        let mut tirar = None;
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.colored_label(crate::projeto::GEMEO, tx("producao-do_gemeo"));
+                crate::projeto::selo(ui, tx("producao-real"), crate::projeto::GEMEO);
+            });
+            ui.weak(fx(
+                "producao-do_gemeo_explicacao",
+                &[
+                    ("saidas", vx(&tx("gemeo-medida_saidas"))),
+                    ("refugo", vx(&tx("gemeo-medida_refugo"))),
+                    ("retrabalho", vx(&tx("gemeo-medida_retrabalho"))),
+                ],
+            ));
+            for l in leituras {
+                ui.horizontal_wrapped(|ui| {
+                    ui.monospace(&l.gravacao.caminho);
+                    match &l.resultado {
+                        Ok(r) => {
+                            let nos: std::collections::BTreeSet<&str> =
+                                r.apontamentos.iter().map(|a| a.posto.as_str()).collect();
+                            let dias: std::collections::BTreeSet<&str> =
+                                r.apontamentos.iter().map(|a| a.data.as_str()).collect();
+                            ui.weak(fx(
+                                "producao-gravacao_lida",
+                                &[
+                                    ("sessao", vx(&r.sessao)),
+                                    ("nos", vx(&nos.len())),
+                                    ("dias", vx(&dias.len())),
+                                ],
+                            ));
+                            if r.em_gravacao {
+                                ui.colored_label(AMBAR, tx("gemeo-sessao_em_gravacao"));
+                            }
+                            if !r.nos_sem_posto.is_empty() {
+                                ui.colored_label(
+                                    AMBAR,
+                                    fx(
+                                        "producao-nos_sem_posto",
+                                        &[("nos", vx(&r.nos_sem_posto.join(", ")))],
+                                    ),
+                                );
+                            }
+                        }
+                        Err(e) => {
+                            ui.colored_label(AMBAR, e);
+                        }
+                    }
+                    if utsim_ui_tema::campos::botao_confirmado(
+                        ui,
+                        tx("producao-tirar"),
+                        ("producao_gemeo", &l.gravacao.id),
+                    ) {
+                        tirar = Some(l.gravacao.id.clone());
+                    }
+                });
+            }
+            ui.horizontal(|ui| {
+                ui.add(
+                    egui::TextEdit::singleline(&mut self.nova_gravacao)
+                        .hint_text(tx("producao-gravacao_dica"))
+                        .desired_width(320.0),
+                );
+                if ui
+                    .add_enabled(
+                        !self.nova_gravacao.trim().is_empty(),
+                        egui::Button::new(tx("producao-acrescentar")),
+                    )
+                    .clicked()
+                {
+                    self.acrescentar_gravacao(s);
+                }
+            });
+        });
+        if let Some(id) = tirar {
+            self.tirar_gravacao(s, &id);
+        }
+    }
+
     pub fn ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao) {
         // Sem unidade o app volta ao Início (`App::telas`).
         if s.unidade.is_none() {
@@ -249,8 +533,16 @@ impl TelaProducao {
         }
         crate::comum::cabecalho(ui, tx("producao-titulo"), tx("producao-explicacao"), None);
         let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
-        let todos = da_unidade(s);
+        let leituras = leituras(s);
+        let lidos: Vec<Apontamento> = leituras
+            .iter()
+            .filter_map(|l| l.resultado.as_ref().ok())
+            .flat_map(|l| l.apontamentos.iter().cloned())
+            .collect();
+        let todos = mesclar(da_unidade(s), lidos);
         self.formulario(ui, s, &postos);
+        ui.add_space(8.0);
+        self.gemeo(ui, s, &leituras);
         ui.add_space(8.0);
         if todos.is_empty() {
             crate::comum::primeiro_passo(ui, tx("producao-primeiro_passo"));
@@ -355,7 +647,10 @@ impl TelaProducao {
                 }
                 ui.end_row();
                 for a in todos.iter().filter(|a| no_intervalo(&a.data, &de, &ate)) {
-                    if ui.small_button(tx("producao-editar")).clicked() {
+                    if a.real {
+                        crate::projeto::selo(ui, tx("producao-real"), crate::projeto::GEMEO)
+                            .on_hover_text(tx("producao-real_dica"));
+                    } else if ui.small_button(tx("producao-editar")).clicked() {
                         editar = Some(a.clone());
                     }
                     ui.label(&a.data);

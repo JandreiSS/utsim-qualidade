@@ -232,7 +232,7 @@ impl Projeto {
 pub const GEMEO: egui::Color32 = egui::Color32::from_rgb(70, 180, 150);
 
 /// O selo do modo: texto em maiúsculas com borda na cor dele.
-fn selo(ui: &mut egui::Ui, texto: &str, cor: egui::Color32) -> egui::Response {
+pub fn selo(ui: &mut egui::Ui, texto: &str, cor: egui::Color32) -> egui::Response {
     egui::Frame::new()
         .stroke(egui::Stroke::new(1.0, cor.gamma_multiply(0.75)))
         .corner_radius(3.0)

@@ -92,3 +92,62 @@ pub fn conjunto(rec: &Recording, tag: &str, subgrupo: usize) -> Result<Conjunto,
         avisos,
     })
 }
+
+/// A produção de cada nó lida da gravação, por dia (UTC), como apontamentos com o selo Real:
+/// as saídas do nó são as produzidas, e os contadores de refugo e de retrabalho do nó dão as
+/// perdas. O posto é o posto da unidade ligado ao nó (o do mesmo modelo, quando há mais de
+/// um); sem posto ligado, o apontamento fica com o nome do nó. Devolve também os nós sem
+/// posto.
+pub fn producao(
+    rec: &Recording,
+    postos: &[utsim_posto::Posto],
+) -> Result<(Vec<crate::producao::Apontamento>, Vec<String>), String> {
+    let mapa = rec.mapping().map_err(|_| fx("gemeo-sem_mapeamento", &[]))?;
+    let contagens = utsim_gemeo::production(rec, &mapa);
+    if contagens.is_empty() {
+        return Err(fx("gemeo-sem_contadores_de_producao", &[]));
+    }
+    let arquivo = |m: &str| {
+        Path::new(m.trim())
+            .file_name()
+            .map(|n| n.to_string_lossy().to_lowercase())
+    };
+    let modelo = rec
+        .header
+        .as_ref()
+        .and_then(|h| arquivo(&h.modelo))
+        .or_else(|| arquivo(&mapa.model));
+    let mut sem_posto: Vec<String> = Vec::new();
+    let mut v = Vec::new();
+    for c in contagens {
+        let do_no: Vec<&utsim_posto::Posto> = postos
+            .iter()
+            .filter(|p| p.objeto.as_deref() == Some(c.object.as_str()))
+            .collect();
+        let posto = do_no
+            .iter()
+            .find(|p| p.modelo.as_deref().and_then(arquivo) == modelo)
+            .or(do_no.first())
+            .map(|p| p.id.clone());
+        let posto = match posto {
+            Some(id) => id,
+            None => {
+                if !sem_posto.contains(&c.object) {
+                    sem_posto.push(c.object.clone());
+                }
+                c.object.clone()
+            }
+        };
+        let n = |x: f64| x.round().clamp(0.0, f64::from(u32::MAX)) as u32;
+        v.push(crate::producao::Apontamento {
+            data: c.day,
+            posto,
+            produzidas: n(c.outputs),
+            refugo: n(c.scrap),
+            retrabalho: n(c.rework),
+            real: true,
+            ..Default::default()
+        });
+    }
+    Ok((v, sem_posto))
+}

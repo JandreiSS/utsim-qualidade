@@ -132,6 +132,8 @@ A tela Produção (grupo Ações e registros) recebe o apontamento de cada posto
 
 A tela escolhe o período (o mesmo seletor do painel) e mostra as taxas dele, a tabela por posto (do maior PPM para o menor, com o posto acima do PPM do período em âmbar) e os apontamentos do período, cada um com "Editar". A faixa "No período" do Início compara as taxas com o período anterior.
 
+**Produção lida do gêmeo.** Na seção "Produção lida do gêmeo", "Acrescentar" guarda o caminho de uma gravação do gêmeo digital (a pasta da sessão, a pasta das sessões, que dá a mais recente, ou um `.jsonl`; relativo à pasta da unidade ou absoluto). Da gravação saem, por nó e por dia, as peças produzidas (o contador `Outputs` do nó), o refugo (`Scrap`) e o retrabalho (`Rework`), com o selo Real e sem gravar nada nos apontamentos. Cada nó vai para o posto da unidade ligado a ele; o nó sem posto aparece pelo nome, com aviso. Num posto e dia que o gêmeo mediu, ele vale: os apontamentos à mão daquele posto e dia saem da soma, na tela e no painel. A gravação é lida de novo quando os arquivos mudam, então uma sessão em andamento vai somando. "Tirar" tira a gravação da lista, e os arquivos ficam.
+
 ## Expedição e recebimento
 
 A tela Expedição e recebimento (grupo Ações e registros, depois de Produção) tem dois lados. Na **Expedição**, cada remessa diz o dia, o cliente, as peças expedidas e, se quiser, a nota ou o romaneio. No **Recebimento**, o dia, o fornecedor, o lote recebido, as peças e o documento. Sem data, vale hoje; o menu "já usados" ao lado do nome traz os clientes ou fornecedores já digitados, para não escrever o mesmo de dois jeitos.

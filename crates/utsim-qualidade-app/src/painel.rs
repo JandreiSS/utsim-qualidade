@@ -539,7 +539,7 @@ pub fn numeros(s: &utsim_posto_ui::Sessao, de: &str, ate: &str) -> Numeros {
             .iter()
             .filter(|d| no_intervalo(&d.encerrado_em, de, ate))
             .count(),
-        producao: crate::producao::somar(&crate::producao::da_unidade(s), de, ate),
+        producao: crate::producao::somar(&crate::producao::da_linha(s), de, ate),
         reclamacoes: ncs
             .iter()
             .filter(|n| n.origem == nc::Origem::Cliente)

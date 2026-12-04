@@ -1253,3 +1253,26 @@ remessas-ficha_recebimentos = Lotti ricevuti
 remessas-ficha_com_nc = NC sul lotto
 remessas-ficha_sim = sì
 remessas-ficha_gravada = Scheda salvata in { $p }.
+gemeo-sem_mapeamento = La registrazione non ha il file del gemello (sessao.json): senza la mappatura non si sa di quale nodo è ogni contatore.
+gemeo-sem_contadores_de_producao = La registrazione non ha contatori di produzione: mappare le Uscite di ogni nodo e, se ci sono, lo Scarto e la Rilavorazione.
+gemeo-medida_saidas = Uscite
+gemeo-medida_refugo = Scarto
+gemeo-medida_retrabalho = Rilavorazione
+producao-do_gemeo = Produzione letta dal gemello
+producao-real = Reale
+producao-real_dica = Letto dalla registrazione del gemello: non si modifica qui. In questa postazione e giorno, le registrazioni manuali sono escluse.
+producao-do_gemeo_explicacao = I pezzi di ogni nodo per giorno, letti dai contatori { $saidas } (prodotti), { $refugo } e { $retrabalho }. Nulla viene salvato nella produzione registrata; in una postazione e giorno misurati dal gemello, vale il gemello.
+producao-gravacao_lida = sessione { $sessao }: { $nos ->
+    [one] 1 postazione o nodo
+   *[other] { $nos } postazioni o nodi
+} in { $dias ->
+    [one] 1 giorno
+   *[other] { $dias } giorni
+}
+producao-nos_sem_posto = Nodi senza postazione collegata: { $nos }
+producao-gravacao_nao_encontrada = Registrazione non trovata.
+producao-gravacao_acrescentada = Registrazione aggiunta.
+producao-gravacao_tirada = Registrazione tolta dall'elenco (i file restano).
+producao-tirar = Togli
+producao-acrescentar = Aggiungi
+producao-gravacao_dica = cartella della registrazione del gemello
