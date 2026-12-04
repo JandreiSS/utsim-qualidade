@@ -31,6 +31,7 @@ pub enum Tela {
     Nc,
     Acoes,
     Instrumentos,
+    Pfmea,
 }
 
 pub struct App {
@@ -48,6 +49,7 @@ pub struct App {
     pub nc: crate::nc::TelaNc,
     pub acoes: crate::acoes::TelaAcoes,
     pub instrumentos: crate::instrumentos::TelaInstrumentos,
+    pub pfmea: crate::pfmea::TelaPfmea,
     /// O período da faixa "No período" do painel.
     pub painel: crate::painel::EstadoPainel,
     /// A NC que abriu um 8D ainda não gravado: quando o 8D aparece na unidade, a NC passa a
@@ -101,6 +103,7 @@ impl App {
             nc: crate::nc::TelaNc::default(),
             acoes: crate::acoes::TelaAcoes::default(),
             instrumentos: crate::instrumentos::TelaInstrumentos::default(),
+            pfmea: crate::pfmea::TelaPfmea::default(),
             painel: crate::painel::EstadoPainel::default(),
             nc_ligar: None,
         }
@@ -359,6 +362,7 @@ impl App {
                 Tela::Instrumentos => {
                     ir_instrumento = self.instrumentos.ui(ui, &mut self.sessao);
                 }
+                Tela::Pfmea => self.pfmea.ui(ui, &mut self.sessao),
             });
         });
         if let Some(p) = pedido_nc {
@@ -435,6 +439,7 @@ impl App {
                     it(Tela::Acoes, tx("app-acoes_em_aberto")),
                     it(Tela::Nc, tx("app-nao_conformidades")),
                     it(Tela::Planos, tx("app-planos")),
+                    it(Tela::Pfmea, tx("app-pfmea")),
                     it(Tela::OitoD, tx("app-8d")),
                 ],
             },

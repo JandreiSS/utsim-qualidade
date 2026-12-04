@@ -22,7 +22,7 @@ O app abre no Início. Dali dá para seguir de três jeitos:
 - **Projeto simulado:** "Abrir modelo do UTSim" escolhe o `.ron` do simulador como o projeto do app. A tela Modelo edita a qualidade de cada nó, e as telas de análise rodam esse modelo.
 - **Continuar** na unidade aberta: vai para a tela Modelo quando há modelo aberto, senão para as Ferramentas.
 
-A barra lateral separa as telas em grupos: Projeto (Modelo), Ferramentas e estudos, Análises (Simulação de qualidade, Custo da qualidade, CEP), Ações e registros (Não conformidades, Planos, 8D) e Unidade (Postos). Toda tela começa igual, Ferramentas e Postos inclusive: o título, o selo da origem quando os dados vêm todos do modelo ("Simulado") e uma linha sobre o que ela faz. Uma tela ainda vazia mostra o "Primeiro passo". O app abre sempre com uma unidade em branco, que vai para uma pasta no primeiro Salvar; por isso as telas não pedem para abrir uma unidade.
+A barra lateral separa as telas em grupos: Projeto (Modelo), Ferramentas e estudos, Análises (Simulação de qualidade, Custo da qualidade, CEP), Ações e registros (Ações em aberto, Não conformidades, Planos, PFMEA, 8D) e Unidade (Postos). Toda tela começa igual, Ferramentas e Postos inclusive: o título, o selo da origem quando os dados vêm todos do modelo ("Simulado") e uma linha sobre o que ela faz. Uma tela ainda vazia mostra o "Primeiro passo". O app abre sempre com uma unidade em branco, que vai para uma pasta no primeiro Salvar; por isso as telas não pedem para abrir uma unidade.
 
 ### O painel da qualidade
 
@@ -116,6 +116,17 @@ A tela Planos guarda, por posto, o plano de controle (característica, limites, 
 **Lançar medições** em cada linha do plano de controle é a coleta do dia a dia. Digite o subgrupo do turno (os valores separados por espaço ou ponto e vírgula, com vírgula ou ponto decimal) e use "Lançar": o lançamento fica guardado na unidade e os limites congelados da característica no CEP são aplicados na hora, sobre todos os lançamentos da linha em ordem (fase II). O quadro mostra a carta, e um sinal num subgrupo novo aparece em vermelho com a reação da linha, abre o cartão de reação na tela CEP e acende o painel do Início. Os limites usados são os do nó da linha (o do modelo de onde ela veio ou o do posto) e, sem esses, os sem nó. O número de valores tem de fechar subgrupos inteiros do tamanho dos limites. Sem limites congelados, o quadro pede para congelá-los na tela CEP; uma característica com carta por atributos não se lança por valores. "Ver a carta no CEP" leva à tela CEP com a carta e os cartões.
 
 Ao editar uma linha de inspeção aparece o painel de amostragem por atributos. Você pode projetar o plano pelos quatro números (p1, alfa, p2 e beta, simples ou duplo) ou digitar n e c. A tela mostra a probabilidade de aceitação em p1 e em p2, o AOQL para o lote informado e a curva característica de operação. "Usar este plano na linha" leva o plano para a linha, e "Gravar HTML da amostragem" escreve `relatorios/plano_amostragem.html`. Planos de uma tabela que a empresa tenha o direito de usar entram por CSV (`nome;n;c` ou `nome;n1;c1;r1;n2;c2`).
+
+## PFMEA
+
+A tela PFMEA (grupo Ações e registros) é a FMEA de processo da unidade, ligada ao plano de controle. Cada linha é um modo de falha de um posto, com a etapa, a característica, o efeito e a severidade (S), a causa e a ocorrência (O), o controle de prevenção, o controle de detecção e a detecção (D), e a ação recomendada com responsável e prazo. Com S, O e D de 1 a 10, a tela calcula a prioridade de ação (AP: alta, média ou baixa, pela tabela AIAG-VDA da família, a mesma da ferramenta FMEA) e o NPR (S × O × D). A lista vem por posto, com a AP alta e o maior NPR primeiro; a AP alta sai em vermelho e a média em âmbar.
+
+Em "Controles do plano", o modo marca as linhas do plano de controle do posto que fazem a detecção dele. A cobertura, em âmbar, mostra o que falta nessa ligação:
+
+- **linha do plano sem modo de falha**: nenhum modo aponta para ela. "Novo modo" começa um modo com o posto, a característica, o método da linha como controle de detecção e a linha já marcada;
+- **modo sem controle no plano**: severidade 9 ou 10, ou AP alta, sem nenhuma linha do plano que o detecte.
+
+Os indicadores no alto contam os modos de falha, os de AP alta e as lacunas no plano.
 
 ## 8D
 
