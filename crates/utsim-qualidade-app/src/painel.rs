@@ -292,6 +292,8 @@ pub struct Numeros {
     pub abertos_8d: usize,
     /// 8D encerrados no período.
     pub encerrados_8d: usize,
+    /// A produção apontada no período (peças, refugo e retrabalho).
+    pub producao: crate::producao::Taxas,
 }
 
 fn no_intervalo(data: &str, de: &str, ate: &str) -> bool {
@@ -323,6 +325,7 @@ pub fn numeros(s: &utsim_posto_ui::Sessao, de: &str, ate: &str) -> Numeros {
             .iter()
             .filter(|d| no_intervalo(&d.encerrado_em, de, ate))
             .count(),
+        producao: crate::producao::somar(&crate::producao::da_unidade(s), de, ate),
     }
 }
 
@@ -351,9 +354,47 @@ pub fn comparativo(s: &utsim_posto_ui::Sessao, e: &EstadoPainel, hoje: &str) -> 
     }
 }
 
-/// Um número do período: a tela, a chave do título, como ler dos números, se subir é ruim
-/// e se é dinheiro.
-type Campo = (Tela, &'static str, fn(&Numeros) -> f64, bool, bool);
+/// Como um número do período sai escrito.
+#[derive(Clone, Copy, PartialEq)]
+enum Formato {
+    Inteiro,
+    Dinheiro,
+    Ppm,
+    /// Em %, e a variação em pontos percentuais.
+    Pct,
+}
+
+impl Formato {
+    fn valor(self, x: f64) -> String {
+        match self {
+            Formato::Inteiro => crate::producao::milhar(x.round().max(0.0) as u64),
+            Formato::Dinheiro => dinheiro(x),
+            Formato::Ppm => crate::producao::texto_ppm(Some(x)),
+            Formato::Pct => crate::producao::texto_pct(Some(x)),
+        }
+    }
+
+    fn diferenca(self, x: f64) -> String {
+        match self {
+            Formato::Pct => format!(
+                "{} {}",
+                utsim_idiomas::marca_decimal(&format!("{:.1}", x + 0.0)),
+                tx("painel-pp")
+            ),
+            f => f.valor(x),
+        }
+    }
+}
+
+/// Um número do período: a tela, a chave do título, como ler dos números (sem valor quando
+/// não há base, como a taxa sem produção), se subir é ruim e como escrever.
+type Campo = (
+    Tela,
+    &'static str,
+    fn(&Numeros) -> Option<f64>,
+    bool,
+    Formato,
+);
 
 impl Comparativo {
     /// O período por extenso, com o anterior quando há.
@@ -372,54 +413,98 @@ impl Comparativo {
     /// piorou (subir é ruim, salvo nos 8D encerrados).
     pub fn linhas(&self) -> Vec<LinhaPeriodo> {
         let ant = self.anterior.as_ref().map(|(_, _, n)| n);
-        let inteiro = |x: f64| format!("{x:.0}");
-        let campos: [Campo; 6] = [
-            (Tela::Nc, "painel-p_ncs", |n| n.ncs as f64, true, false),
-            (Tela::Nc, "painel-p_pecas", |n| n.pecas as f64, true, false),
-            (Tela::Nc, "painel-p_custo", |n| n.custo, true, true),
+        use Formato::{Dinheiro, Inteiro, Pct, Ppm};
+        let campos: [Campo; 10] = [
+            (
+                Tela::Nc,
+                "painel-p_ncs",
+                |n| Some(n.ncs as f64),
+                true,
+                Inteiro,
+            ),
+            (
+                Tela::Nc,
+                "painel-p_pecas",
+                |n| Some(f64::from(n.pecas)),
+                true,
+                Inteiro,
+            ),
+            (
+                Tela::Nc,
+                "painel-p_custo",
+                |n| Some(n.custo),
+                true,
+                Dinheiro,
+            ),
             (
                 Tela::Cep,
                 "painel-p_sinais",
-                |n| n.sinais as f64,
+                |n| Some(n.sinais as f64),
                 true,
-                false,
+                Inteiro,
             ),
             (
                 Tela::OitoD,
                 "painel-p_8d_abertos",
-                |n| n.abertos_8d as f64,
+                |n| Some(n.abertos_8d as f64),
                 false,
-                false,
+                Inteiro,
             ),
             (
                 Tela::OitoD,
                 "painel-p_8d_encerrados",
-                |n| n.encerrados_8d as f64,
+                |n| Some(n.encerrados_8d as f64),
                 false,
+                Inteiro,
+            ),
+            (
+                Tela::Producao,
+                "painel-p_produzidas",
+                |n| Some(f64::from(n.producao.produzidas)),
                 false,
+                Inteiro,
+            ),
+            (
+                Tela::Producao,
+                "painel-p_ppm",
+                |n| n.producao.ppm(),
+                true,
+                Ppm,
+            ),
+            (
+                Tela::Producao,
+                "painel-p_refugo",
+                |n| n.producao.refugo_pct(),
+                true,
+                Pct,
+            ),
+            (
+                Tela::Producao,
+                "painel-p_retrabalho",
+                |n| n.producao.retrabalho_pct(),
+                true,
+                Pct,
             ),
         ];
+        let traco = || "–".to_string();
         campos
             .into_iter()
-            .map(|(tela, chave, f, subir_e_ruim, moeda)| {
-                let fmt = |x: f64| if moeda { dinheiro(x) } else { inteiro(x) };
+            .map(|(tela, chave, f, subir_e_ruim, formato)| {
                 let v = f(&self.atual);
                 let a = ant.map(f);
+                let ambos = v.zip(a.flatten());
                 LinhaPeriodo {
                     tela,
                     titulo: tx(chave),
-                    valor: fmt(v),
-                    anterior: a.map(fmt),
-                    variacao: a.map(|a| {
-                        if (v - a).abs() < 1e-9 {
-                            tx("painel-igual").to_string()
-                        } else if v > a {
-                            format!("+{}", fmt(v - a))
-                        } else {
-                            format!("-{}", fmt(a - v))
-                        }
+                    valor: v.map_or_else(traco, |x| formato.valor(x)),
+                    anterior: a.map(|a| a.map_or_else(traco, |x| formato.valor(x))),
+                    variacao: a.map(|_| match ambos {
+                        None => traco(),
+                        Some((v, a)) if (v - a).abs() < 1e-9 => tx("painel-igual").to_string(),
+                        Some((v, a)) if v > a => format!("+{}", formato.diferenca(v - a)),
+                        Some((v, a)) => format!("-{}", formato.diferenca(a - v)),
                     }),
-                    piorou: subir_e_ruim && a.is_some_and(|a| v > a + 1e-9),
+                    piorou: subir_e_ruim && ambos.is_some_and(|(v, a)| v > a + 1e-9),
                 }
             })
             .collect()

@@ -802,7 +802,8 @@ painel-p_8d_encerrados = 8D cerrados
 painel-p_anterior = Antes: { $v } ({ $d })
 painel-p_sem_anterior = Todo el historial, sin comparación
 painel-p_de_subgrupos = { $n ->
-    [one] de 1 subgrupo
+    [0] de 0 subgrupos
+    [one] de { $n } subgrupo
    *[other] de { $n } subgrupos
 }
 painel-p_titulo = En el período: { $p }
@@ -881,11 +882,11 @@ pfmea-novo_modo_dica = Inicia un modo de falla con el puesto, la característica
 
 # PFMEA: revisão pelo 8D, importação, relatório e painel
 pfmea-medias = { $n ->
-    [one] 1 con AP media
+    [one] { $n } con AP media
    *[other] { $n } con AP media
 }
 pfmea-linhas_no_plano = { $n ->
-    [one] 1 línea en el plan de control
+    [one] { $n } línea en el plan de control
    *[other] { $n } líneas en el plan de control
 }
 pfmea-cobertura_completa = Toda línea del plan viene de un modo de falla, y todo modo grave tiene control en el plan.
@@ -895,7 +896,7 @@ pfmea-exportada_em = AMFE guardado en HTML y PDF en { $p }
 pfmea-importar = Importar del AMFE de las Herramientas
 pfmea-importar_dica = Trae las filas de un AMFE hecho en un estudio de las Herramientas al puesto elegido en el formulario. Las que ya existen (mismo puesto, modo y causa) quedan fuera.
 pfmea-importadas = { $n ->
-    [one] 1 modo de falla importado al AMFE.
+    [one] { $n } modo de falla importado al AMFE.
    *[other] { $n } modos de falla importados al AMFE.
 }
 pfmea-a_revisar = Revisar el AMFE después del 8D
@@ -912,14 +913,54 @@ pfmea-revisada_dica = Registra la revisión por el 8D en esta fila, sin cambiar 
 painel-pfmea = AMFE: AP alta
 painel-pfmea_vazia = Ningún modo de falla
 painel-pfmea_lacunas = { $n ->
-    [one] 1 brecha en el plan de control
+    [one] { $n } brecha en el plan de control
    *[other] { $n } brechas en el plan de control
 }
 painel-pfmea_revisar = { $n ->
-    [one] 1 8D cerrado por revisar
+    [one] { $n } 8D cerrado por revisar
    *[other] { $n } 8D cerrados por revisar
 }
 painel-pfmea_modos = { $n ->
-    [one] de 1 modo de falla
+    [one] de { $n } modo de falla
    *[other] de { $n } modos de falla
 }
+
+# Produção (producao.rs) e as taxas no painel
+app-producao = Producción
+painel-pp = p.p.
+painel-p_produzidas = Piezas producidas
+painel-p_ppm = PPM interno
+painel-p_refugo = Desecho
+painel-p_retrabalho = Retrabajo
+producao-titulo = Producción
+producao-explicacao = Lo que produjo cada puesto, con el desecho y el retrabajo, para ver las pérdidas como tasa: PPM interno, desecho, retrabajo y rendimiento a la primera.
+producao-primeiro_passo = Registre la producción del día (o turno) de un puesto: las piezas producidas y, de ellas, las desechadas y las retrabajadas.
+producao-novo_apontamento = Nuevo registro
+producao-editar_apontamento = Editar el registro
+producao-data = Fecha
+producao-data_dica = vacía: hoy
+producao-posto = Puesto
+producao-sem_posto = (sin puesto)
+producao-turno = Turno
+producao-turno_dica = A, B...
+producao-produzidas = Producidas
+producao-produzidas_dica = Todas las piezas que salieron del puesto, buenas y malas.
+producao-refugo = Desecho
+producao-retrabalho = Retrabajo
+producao-ppm = PPM
+producao-ppm_interno = PPM interno
+producao-fpy = Rendimiento a la primera (FPY)
+producao-perdas_acima = El desecho y el retrabajo superan las piezas producidas.
+producao-informe_produzidas = Indique las piezas producidas.
+producao-data_invalida = La fecha debe ser AAAA-MM-DD.
+producao-apontar = Registrar
+producao-gravar = Guardar
+producao-cancelar = Cancelar
+producao-remover = Eliminar
+producao-editar = Editar
+producao-gravado = Producción registrada.
+producao-removido = Registro eliminado.
+producao-por_posto = Por puesto
+producao-apontamentos = Registros del período
+producao-sem_producao_no_periodo = Ninguna producción registrada en el período.
+producao-resumo = { $r } desechadas y { $t } retrabajadas de { $p } producidas.

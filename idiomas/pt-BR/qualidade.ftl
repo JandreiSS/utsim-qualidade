@@ -802,7 +802,8 @@ painel-p_8d_encerrados = 8D encerrados
 painel-p_anterior = Antes: { $v } ({ $d })
 painel-p_sem_anterior = Todo o histórico, sem comparação
 painel-p_de_subgrupos = { $n ->
-    [one] de 1 subgrupo
+    [0] de 0 subgrupos
+    [one] de { $n } subgrupo
    *[other] de { $n } subgrupos
 }
 painel-p_titulo = No período: { $p }
@@ -881,11 +882,11 @@ pfmea-novo_modo_dica = Começa um modo de falha com o posto, a característica e
 
 # PFMEA: revisão pelo 8D, importação, relatório e painel
 pfmea-medias = { $n ->
-    [one] 1 com AP média
+    [one] { $n } com AP média
    *[other] { $n } com AP média
 }
 pfmea-linhas_no_plano = { $n ->
-    [one] 1 linha no plano de controle
+    [one] { $n } linha no plano de controle
    *[other] { $n } linhas no plano de controle
 }
 pfmea-cobertura_completa = Toda linha do plano vem de um modo de falha, e todo modo grave tem controle no plano.
@@ -895,7 +896,7 @@ pfmea-exportada_em = PFMEA gravada em HTML e PDF em { $p }
 pfmea-importar = Importar da FMEA das Ferramentas
 pfmea-importar_dica = Traz as linhas de uma FMEA feita num estudo das Ferramentas para o posto escolhido no formulário. As que já existem (mesmo posto, modo e causa) ficam de fora.
 pfmea-importadas = { $n ->
-    [one] 1 modo de falha importado para a PFMEA.
+    [one] { $n } modo de falha importado para a PFMEA.
    *[other] { $n } modos de falha importados para a PFMEA.
 }
 pfmea-a_revisar = Revisar a PFMEA depois do 8D
@@ -912,14 +913,54 @@ pfmea-revisada_dica = Registra a revisão pelo 8D nesta linha, sem mudar as nota
 painel-pfmea = PFMEA: AP alta
 painel-pfmea_vazia = Nenhum modo de falha
 painel-pfmea_lacunas = { $n ->
-    [one] 1 lacuna no plano de controle
+    [one] { $n } lacuna no plano de controle
    *[other] { $n } lacunas no plano de controle
 }
 painel-pfmea_revisar = { $n ->
-    [one] 1 8D encerrado a revisar
+    [one] { $n } 8D encerrado a revisar
    *[other] { $n } 8D encerrados a revisar
 }
 painel-pfmea_modos = { $n ->
-    [one] de 1 modo de falha
+    [one] de { $n } modo de falha
    *[other] de { $n } modos de falha
 }
+
+# Produção (producao.rs) e as taxas no painel
+app-producao = Produção
+painel-pp = p.p.
+painel-p_produzidas = Peças produzidas
+painel-p_ppm = PPM interno
+painel-p_refugo = Refugo
+painel-p_retrabalho = Retrabalho
+producao-titulo = Produção
+producao-explicacao = O que cada posto produziu, com o refugo e o retrabalho, para ver as perdas em taxa: PPM interno, refugo, retrabalho e rendimento de primeira passada.
+producao-primeiro_passo = Aponte a produção do dia (ou do turno) de um posto: as peças produzidas e, delas, as refugadas e as retrabalhadas.
+producao-novo_apontamento = Novo apontamento
+producao-editar_apontamento = Editar o apontamento
+producao-data = Data
+producao-data_dica = vazia: hoje
+producao-posto = Posto
+producao-sem_posto = (sem posto)
+producao-turno = Turno
+producao-turno_dica = A, B...
+producao-produzidas = Produzidas
+producao-produzidas_dica = Todas as peças que saíram do posto, boas e ruins.
+producao-refugo = Refugo
+producao-retrabalho = Retrabalho
+producao-ppm = PPM
+producao-ppm_interno = PPM interno
+producao-fpy = Primeira passada (FPY)
+producao-perdas_acima = O refugo e o retrabalho passam das peças produzidas.
+producao-informe_produzidas = Informe as peças produzidas.
+producao-data_invalida = A data deve ser AAAA-MM-DD.
+producao-apontar = Apontar
+producao-gravar = Gravar
+producao-cancelar = Cancelar
+producao-remover = Remover
+producao-editar = Editar
+producao-gravado = Produção apontada.
+producao-removido = Apontamento removido.
+producao-por_posto = Por posto
+producao-apontamentos = Apontamentos do período
+producao-sem_producao_no_periodo = Nenhuma produção apontada no período.
+producao-resumo = { $r } refugadas e { $t } retrabalhadas em { $p } produzidas.

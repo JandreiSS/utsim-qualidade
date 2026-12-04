@@ -802,7 +802,8 @@ painel-p_8d_encerrados = 8Ds closed
 painel-p_anterior = Before: { $v } ({ $d })
 painel-p_sem_anterior = Whole history, no comparison
 painel-p_de_subgrupos = { $n ->
-    [one] of 1 subgroup
+    [0] of 0 subgroups
+    [one] of { $n } subgroup
    *[other] of { $n } subgroups
 }
 painel-p_titulo = In the period: { $p }
@@ -881,11 +882,11 @@ pfmea-novo_modo_dica = Starts a failure mode with the station, the characteristi
 
 # PFMEA: revisão pelo 8D, importação, relatório e painel
 pfmea-medias = { $n ->
-    [one] 1 with medium AP
+    [one] { $n } with medium AP
    *[other] { $n } with medium AP
 }
 pfmea-linhas_no_plano = { $n ->
-    [one] 1 line in the control plan
+    [one] { $n } line in the control plan
    *[other] { $n } lines in the control plan
 }
 pfmea-cobertura_completa = Every plan line comes from a failure mode, and every serious mode has a control in the plan.
@@ -895,7 +896,7 @@ pfmea-exportada_em = PFMEA saved as HTML and PDF in { $p }
 pfmea-importar = Import from a Tools FMEA
 pfmea-importar_dica = Brings the rows of an FMEA made in a Tools study into the station chosen in the form. Rows that already exist (same station, mode and cause) are skipped.
 pfmea-importadas = { $n ->
-    [one] 1 failure mode imported into the PFMEA.
+    [one] { $n } failure mode imported into the PFMEA.
    *[other] { $n } failure modes imported into the PFMEA.
 }
 pfmea-a_revisar = Review the PFMEA after the 8D
@@ -912,14 +913,54 @@ pfmea-revisada_dica = Records the review from the 8D on this row, without changi
 painel-pfmea = PFMEA: high AP
 painel-pfmea_vazia = No failure mode
 painel-pfmea_lacunas = { $n ->
-    [one] 1 gap in the control plan
+    [one] { $n } gap in the control plan
    *[other] { $n } gaps in the control plan
 }
 painel-pfmea_revisar = { $n ->
-    [one] 1 closed 8D to review
+    [one] { $n } closed 8D to review
    *[other] { $n } closed 8Ds to review
 }
 painel-pfmea_modos = { $n ->
-    [one] of 1 failure mode
+    [one] of { $n } failure mode
    *[other] of { $n } failure modes
 }
+
+# Produção (producao.rs) e as taxas no painel
+app-producao = Production
+painel-pp = pp
+painel-p_produzidas = Parts produced
+painel-p_ppm = Internal PPM
+painel-p_refugo = Scrap
+painel-p_retrabalho = Rework
+producao-titulo = Production
+producao-explicacao = What each station produced, with scrap and rework, to see losses as rates: internal PPM, scrap, rework and first-pass yield.
+producao-primeiro_passo = Record a station's production for the day (or shift): the parts produced and, of those, the scrapped and the reworked.
+producao-novo_apontamento = New entry
+producao-editar_apontamento = Edit the entry
+producao-data = Date
+producao-data_dica = empty: today
+producao-posto = Station
+producao-sem_posto = (no station)
+producao-turno = Shift
+producao-turno_dica = A, B...
+producao-produzidas = Produced
+producao-produzidas_dica = All parts that left the station, good and bad.
+producao-refugo = Scrap
+producao-retrabalho = Rework
+producao-ppm = PPM
+producao-ppm_interno = Internal PPM
+producao-fpy = First-pass yield (FPY)
+producao-perdas_acima = Scrap and rework exceed the parts produced.
+producao-informe_produzidas = Enter the parts produced.
+producao-data_invalida = The date must be YYYY-MM-DD.
+producao-apontar = Record
+producao-gravar = Save
+producao-cancelar = Cancel
+producao-remover = Remove
+producao-editar = Edit
+producao-gravado = Production recorded.
+producao-removido = Entry removed.
+producao-por_posto = By station
+producao-apontamentos = Entries in the period
+producao-sem_producao_no_periodo = No production recorded in the period.
+producao-resumo = { $r } scrapped and { $t } reworked out of { $p } produced.

@@ -22,7 +22,7 @@ O app abre no Início. Dali dá para seguir de três jeitos:
 - **Projeto simulado:** "Abrir modelo do UTSim" escolhe o `.ron` do simulador como o projeto do app. A tela Modelo edita a qualidade de cada nó, e as telas de análise rodam esse modelo.
 - **Continuar** na unidade aberta: vai para a tela Modelo quando há modelo aberto, senão para as Ferramentas.
 
-A barra lateral separa as telas em grupos: Projeto (Modelo), Ferramentas e estudos, Análises (Simulação de qualidade, Custo da qualidade, CEP), Ações e registros (Ações em aberto, Não conformidades, Planos, PFMEA, 8D) e Unidade (Postos). Toda tela começa igual, Ferramentas e Postos inclusive: o título, o selo da origem quando os dados vêm todos do modelo ("Simulado") e uma linha sobre o que ela faz. Uma tela ainda vazia mostra o "Primeiro passo". O app abre sempre com uma unidade em branco, que vai para uma pasta no primeiro Salvar; por isso as telas não pedem para abrir uma unidade.
+A barra lateral separa as telas em grupos: Projeto (Modelo), Ferramentas e estudos, Análises (Simulação de qualidade, Custo da qualidade, CEP), Ações e registros (Ações em aberto, Não conformidades, Produção, Planos, PFMEA, 8D) e Unidade (Postos). Toda tela começa igual, Ferramentas e Postos inclusive: o título, o selo da origem quando os dados vêm todos do modelo ("Simulado") e uma linha sobre o que ela faz. Uma tela ainda vazia mostra o "Primeiro passo". O app abre sempre com uma unidade em branco, que vai para uma pasta no primeiro Salvar; por isso as telas não pedem para abrir uma unidade.
 
 ### O painel da qualidade
 
@@ -44,9 +44,10 @@ Abaixo, a faixa **No período** conta o que aconteceu no período escolhido (est
 
 - **NC registradas**, **Peças não conformes** e **Custo das NC**, pela data da NC;
 - **Subgrupos do CEP com sinal**, dos lançamentos feitos pelo plano de controle no período, contra os limites congelados da característica, com quantos subgrupos foram lançados;
-- **8D abertos** e **8D encerrados**, pela data de abertura e de encerramento.
+- **8D abertos** e **8D encerrados**, pela data de abertura e de encerramento;
+- **Peças produzidas**, **PPM interno**, **Refugo** e **Retrabalho** (em %), da produção apontada no período (veja Produção). Sem produção, a taxa fica "–".
 
-O anterior de "esta semana" é a semana anterior até o mesmo dia; o de "este mês", o mês anterior até o mesmo dia (ou até o fim dele, quando é mais curto); o de "mês passado", o mês antes dele; o de um intervalo, os mesmos dias logo antes. Cada cartão diz o número do anterior e a diferença; NC, peças, custo e sinais que subiram ficam em âmbar. "Tudo" não tem anterior.
+O anterior de "esta semana" é a semana anterior até o mesmo dia; o de "este mês", o mês anterior até o mesmo dia (ou até o fim dele, quando é mais curto); o de "mês passado", o mês antes dele; o de um intervalo, os mesmos dias logo antes. Cada cartão diz o número do anterior e a diferença (nas taxas em %, em pontos percentuais); NC, peças, custo, sinais, PPM, refugo e retrabalho que subiram ficam em âmbar. "Tudo" não tem anterior.
 
 "Exportar HTML e PDF", ao lado do título do painel, grava `relatorios/painel_qualidade.html` e `relatorios/painel_qualidade.pdf` na unidade: os mesmos cartões, um destaque com o que pede ação e uma tabela com o valor, o detalhe e a situação (Atenção ou Em dia) de cada assunto. Depois vem o período escolhido: os cartões dele, um destaque com o que subiu em relação ao anterior e a tabela com o indicador, o valor no período, no anterior e a variação. O PDF é feito pelo próprio programa, sem navegador, e o rodapé diz quem gravou e quando.
 
@@ -109,6 +110,16 @@ No alto ficam as NC abertas, as peças, o custo total e as que ainda não têm d
 Abaixo do registro, o Pareto das NC mostra onde agir primeiro. Escolha o período (esta semana, este mês, o mês passado, todo o histórico ou um intervalo de datas), o agrupamento (por defeito, por posto, por nó ou por origem) e o que somar (peças ou custo). Ao lado do gráfico, a tabela dá o valor, a % e a % acumulada de cada grupo, com os grupos até 80 % em destaque, e a linha de baixo diz quanto o maior grupo representa. "Exportar HTML e PDF" grava `relatorios/pareto_nc.html` e `relatorios/pareto_nc.pdf` na unidade, com as NC, as peças e o custo do período, o gráfico com a curva acumulada e a tabela, para levar à reunião da semana ou do mês.
 
 "Abrir 8D" começa um 8D com o problema já descrito: o defeito, onde, quando e quantas peças. Quando o 8D é gravado, a NC passa a apontar para ele, e o botão vira "Ver 8D". O custo das NC entra no Custo da qualidade na próxima vez que você rodar: a reclamação do cliente como falha externa e o resto como falha interna.
+
+## Produção
+
+A tela Produção (grupo Ações e registros) recebe o apontamento de cada posto por dia, ou por turno: as peças produzidas (boas e ruins) e, delas, as refugadas e as retrabalhadas. Sem data, vale hoje; o refugo e o retrabalho não podem passar das produzidas. Com a produção, as perdas viram taxa:
+
+- **PPM interno**: peças refugadas e retrabalhadas por milhão produzido;
+- **Refugo** e **Retrabalho**, em % das produzidas;
+- **Primeira passada (FPY)**: as peças que saíram boas sem retrabalho, em %.
+
+A tela escolhe o período (o mesmo seletor do painel) e mostra as taxas dele, a tabela por posto (do maior PPM para o menor, com o posto acima do PPM do período em âmbar) e os apontamentos do período, cada um com "Editar". A faixa "No período" do Início compara as taxas com o período anterior.
 
 ## Planos
 

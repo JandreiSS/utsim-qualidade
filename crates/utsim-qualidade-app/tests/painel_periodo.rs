@@ -161,7 +161,12 @@ fn o_mes_comparado_com_o_anterior() {
     );
 
     let l = c.linhas();
-    assert_eq!(l.len(), 6);
+    assert_eq!(l.len(), 10);
+    // Sem produção apontada, as taxas ficam sem valor e sem variação.
+    assert_eq!(l[6].valor, "0");
+    assert_eq!(l[7].valor, "–");
+    assert_eq!(l[7].variacao.as_deref(), Some("–"));
+    assert!(!l[7].piorou);
     assert_eq!(l[0].titulo, "NC registradas");
     assert_eq!(l[0].variacao.as_deref(), Some("+1"));
     assert!(l[0].piorou);

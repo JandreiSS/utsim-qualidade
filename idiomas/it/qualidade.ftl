@@ -805,7 +805,8 @@ painel-p_8d_encerrados = 8D chiusi
 painel-p_anterior = Prima: { $v } ({ $d })
 painel-p_sem_anterior = Tutto lo storico, senza confronto
 painel-p_de_subgrupos = { $n ->
-    [one] su 1 sottogruppo
+    [0] su 0 sottogruppi
+    [one] su { $n } sottogruppo
    *[other] su { $n } sottogruppi
 }
 painel-p_titulo = Nel periodo: { $p }
@@ -884,11 +885,11 @@ pfmea-novo_modo_dica = Avvia un modo di guasto con la postazione, la caratterist
 
 # PFMEA: revisão pelo 8D, importação, relatório e painel
 pfmea-medias = { $n ->
-    [one] 1 con AP media
+    [one] { $n } con AP media
    *[other] { $n } con AP media
 }
 pfmea-linhas_no_plano = { $n ->
-    [one] 1 riga nel piano di controllo
+    [one] { $n } riga nel piano di controllo
    *[other] { $n } righe nel piano di controllo
 }
 pfmea-cobertura_completa = Ogni riga del piano deriva da un modo di guasto, e ogni modo grave ha un controllo nel piano.
@@ -898,7 +899,7 @@ pfmea-exportada_em = FMEA salvata in HTML e PDF in { $p }
 pfmea-importar = Importa dalla FMEA degli Strumenti
 pfmea-importar_dica = Porta le righe di una FMEA fatta in uno studio degli Strumenti nella postazione scelta nel modulo. Quelle già presenti (stessa postazione, modo e causa) sono escluse.
 pfmea-importadas = { $n ->
-    [one] 1 modo di guasto importato nella FMEA.
+    [one] { $n } modo di guasto importato nella FMEA.
    *[other] { $n } modi di guasto importati nella FMEA.
 }
 pfmea-a_revisar = Rivedere la FMEA dopo l'8D
@@ -915,14 +916,54 @@ pfmea-revisada_dica = Registra la revisione dall'8D su questa riga, senza cambia
 painel-pfmea = FMEA: AP alta
 painel-pfmea_vazia = Nessun modo di guasto
 painel-pfmea_lacunas = { $n ->
-    [one] 1 lacuna nel piano di controllo
+    [one] { $n } lacuna nel piano di controllo
    *[other] { $n } lacune nel piano di controllo
 }
 painel-pfmea_revisar = { $n ->
-    [one] 1 8D chiuso da rivedere
+    [one] { $n } 8D chiuso da rivedere
    *[other] { $n } 8D chiusi da rivedere
 }
 painel-pfmea_modos = { $n ->
-    [one] su 1 modo di guasto
+    [one] su { $n } modo di guasto
    *[other] su { $n } modi di guasto
 }
+
+# Produção (producao.rs) e as taxas no painel
+app-producao = Produzione
+painel-pp = p.p.
+painel-p_produzidas = Pezzi prodotti
+painel-p_ppm = PPM interno
+painel-p_refugo = Scarto
+painel-p_retrabalho = Rilavorazione
+producao-titulo = Produzione
+producao-explicacao = Cosa ha prodotto ogni postazione, con scarti e rilavorazioni, per vedere le perdite come tassi: PPM interno, scarto, rilavorazione e resa al primo passaggio.
+producao-primeiro_passo = Registra la produzione del giorno (o turno) di una postazione: i pezzi prodotti e, di questi, quelli scartati e quelli rilavorati.
+producao-novo_apontamento = Nuova registrazione
+producao-editar_apontamento = Modifica la registrazione
+producao-data = Data
+producao-data_dica = vuota: oggi
+producao-posto = Postazione
+producao-sem_posto = (senza postazione)
+producao-turno = Turno
+producao-turno_dica = A, B...
+producao-produzidas = Prodotti
+producao-produzidas_dica = Tutti i pezzi usciti dalla postazione, buoni e difettosi.
+producao-refugo = Scarto
+producao-retrabalho = Rilavorazione
+producao-ppm = PPM
+producao-ppm_interno = PPM interno
+producao-fpy = Resa al primo passaggio (FPY)
+producao-perdas_acima = Scarto e rilavorazione superano i pezzi prodotti.
+producao-informe_produzidas = Indica i pezzi prodotti.
+producao-data_invalida = La data deve essere AAAA-MM-GG.
+producao-apontar = Registra
+producao-gravar = Salva
+producao-cancelar = Annulla
+producao-remover = Rimuovi
+producao-editar = Modifica
+producao-gravado = Produzione registrata.
+producao-removido = Registrazione rimossa.
+producao-por_posto = Per postazione
+producao-apontamentos = Registrazioni del periodo
+producao-sem_producao_no_periodo = Nessuna produzione registrata nel periodo.
+producao-resumo = { $r } scartati e { $t } rilavorati su { $p } prodotti.

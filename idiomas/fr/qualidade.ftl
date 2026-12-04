@@ -805,7 +805,8 @@ painel-p_8d_encerrados = 8D clôturés
 painel-p_anterior = Avant : { $v } ({ $d })
 painel-p_sem_anterior = Tout l'historique, sans comparaison
 painel-p_de_subgrupos = { $n ->
-    [one] sur 1 sous-groupe
+    [0] sur 0 sous-groupe
+    [one] sur { $n } sous-groupe
    *[other] sur { $n } sous-groupes
 }
 painel-p_titulo = Sur la période : { $p }
@@ -884,11 +885,11 @@ pfmea-novo_modo_dica = Commence un mode de défaillance avec le poste, la caract
 
 # PFMEA: revisão pelo 8D, importação, relatório e painel
 pfmea-medias = { $n ->
-    [one] 1 avec AP moyenne
+    [one] { $n } avec AP moyenne
    *[other] { $n } avec AP moyenne
 }
 pfmea-linhas_no_plano = { $n ->
-    [one] 1 ligne dans le plan de surveillance
+    [one] { $n } ligne dans le plan de surveillance
    *[other] { $n } lignes dans le plan de surveillance
 }
 pfmea-cobertura_completa = Chaque ligne du plan provient d'un mode de défaillance, et chaque mode grave a une maîtrise dans le plan.
@@ -898,7 +899,7 @@ pfmea-exportada_em = AMDEC enregistrée en HTML et PDF dans { $p }
 pfmea-importar = Importer depuis l'AMDEC des Outils
 pfmea-importar_dica = Apporte les lignes d'une AMDEC faite dans une étude des Outils dans le poste choisi dans le formulaire. Celles qui existent déjà (même poste, mode et cause) sont ignorées.
 pfmea-importadas = { $n ->
-    [one] 1 mode de défaillance importé dans l'AMDEC.
+    [one] { $n } mode de défaillance importé dans l'AMDEC.
    *[other] { $n } modes de défaillance importés dans l'AMDEC.
 }
 pfmea-a_revisar = Réviser l'AMDEC après le 8D
@@ -915,14 +916,54 @@ pfmea-revisada_dica = Enregistre la révision par le 8D sur cette ligne, sans ch
 painel-pfmea = AMDEC : AP élevée
 painel-pfmea_vazia = Aucun mode de défaillance
 painel-pfmea_lacunas = { $n ->
-    [one] 1 écart avec le plan de surveillance
+    [one] { $n } écart avec le plan de surveillance
    *[other] { $n } écarts avec le plan de surveillance
 }
 painel-pfmea_revisar = { $n ->
-    [one] 1 8D clôturé à réviser
+    [one] { $n } 8D clôturé à réviser
    *[other] { $n } 8D clôturés à réviser
 }
 painel-pfmea_modos = { $n ->
-    [one] sur 1 mode de défaillance
+    [one] sur { $n } mode de défaillance
    *[other] sur { $n } modes de défaillance
 }
+
+# Produção (producao.rs) e as taxas no painel
+app-producao = Production
+painel-pp = pts
+painel-p_produzidas = Pièces produites
+painel-p_ppm = PPM interne
+painel-p_refugo = Rebut
+painel-p_retrabalho = Retouche
+producao-titulo = Production
+producao-explicacao = Ce que chaque poste a produit, avec le rebut et la retouche, pour voir les pertes en taux : PPM interne, rebut, retouche et rendement au premier passage.
+producao-primeiro_passo = Saisissez la production du jour (ou de l'équipe) d'un poste : les pièces produites et, parmi elles, les rebutées et les retouchées.
+producao-novo_apontamento = Nouvelle saisie
+producao-editar_apontamento = Modifier la saisie
+producao-data = Date
+producao-data_dica = vide : aujourd'hui
+producao-posto = Poste
+producao-sem_posto = (sans poste)
+producao-turno = Équipe
+producao-turno_dica = A, B...
+producao-produzidas = Produites
+producao-produzidas_dica = Toutes les pièces sorties du poste, bonnes et mauvaises.
+producao-refugo = Rebut
+producao-retrabalho = Retouche
+producao-ppm = PPM
+producao-ppm_interno = PPM interne
+producao-fpy = Rendement premier passage (FPY)
+producao-perdas_acima = Le rebut et la retouche dépassent les pièces produites.
+producao-informe_produzidas = Indiquez les pièces produites.
+producao-data_invalida = La date doit être AAAA-MM-JJ.
+producao-apontar = Saisir
+producao-gravar = Enregistrer
+producao-cancelar = Annuler
+producao-remover = Supprimer
+producao-editar = Modifier
+producao-gravado = Production saisie.
+producao-removido = Saisie supprimée.
+producao-por_posto = Par poste
+producao-apontamentos = Saisies de la période
+producao-sem_producao_no_periodo = Aucune production saisie sur la période.
+producao-resumo = { $r } rebutées et { $t } retouchées sur { $p } produites.
