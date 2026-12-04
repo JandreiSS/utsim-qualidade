@@ -22,7 +22,7 @@ O app abre no Início. Dali dá para seguir de três jeitos:
 - **Projeto simulado:** "Abrir modelo do UTSim" escolhe o `.ron` do simulador como o projeto do app. A tela Modelo edita a qualidade de cada nó, e as telas de análise rodam esse modelo.
 - **Continuar** na unidade aberta: vai para a tela Modelo quando há modelo aberto, senão para as Ferramentas.
 
-A barra lateral separa as telas em grupos: Projeto (Modelo), Ferramentas e estudos, Análises (Simulação de qualidade, Custo da qualidade, CEP), Ações e registros (Ações em aberto, Não conformidades, Produção, Planos, Auditorias em camadas, PFMEA, 8D) e Unidade (Postos). Toda tela começa igual, Ferramentas e Postos inclusive: o título, o selo da origem quando os dados vêm todos do modelo ("Simulado") e uma linha sobre o que ela faz. Uma tela ainda vazia mostra o "Primeiro passo". O app abre sempre com uma unidade em branco, que vai para uma pasta no primeiro Salvar; por isso as telas não pedem para abrir uma unidade.
+A barra lateral separa as telas em grupos: Projeto (Modelo), Ferramentas e estudos, Análises (Simulação de qualidade, Custo da qualidade, CEP), Ações e registros (Ações em aberto, Não conformidades, Produção, Planos, Auditorias em camadas, PFMEA, 8D, Revisões) e Unidade (Postos). Toda tela começa igual, Ferramentas e Postos inclusive: o título, o selo da origem quando os dados vêm todos do modelo ("Simulado") e uma linha sobre o que ela faz. Uma tela ainda vazia mostra o "Primeiro passo". O app abre sempre com uma unidade em branco, que vai para uma pasta no primeiro Salvar; por isso as telas não pedem para abrir uma unidade.
 
 ### O painel da qualidade
 
@@ -37,6 +37,7 @@ Com uma unidade aberta, o Início mostra, abaixo das ações, o painel da qualid
 - **Menor Cpk simulado**, da última simulação de qualidade desta sessão, e a característica e o nó dele;
 - **Custo da qualidade**, do último cálculo ou, antes de rodar, o que já está lançado e o custo das NC;
 - **PFMEA: AP alta**, os modos de falha de prioridade alta, com as lacunas no plano de controle ou os 8D encerrados a revisar (em âmbar);
+- **Documentos a revisar**, o plano de controle, a PFMEA e os limites do CEP sem revisão, com mudanças depois da última revisão ou à espera de aprovação;
 - **Auditorias atrasadas**, da agenda das auditorias em camadas, com quantas estão previstas;
 - **Linhas dos planos**, de controle e de inspeção.
 
@@ -162,6 +163,16 @@ Os indicadores no alto contam os modos de falha, os de AP alta e as lacunas no p
 **Importar da FMEA das Ferramentas.** Uma FMEA feita num estudo das Ferramentas entra na PFMEA pelo menu "Importar da FMEA das Ferramentas", no posto escolhido no formulário, com etapa, modo, efeito, S, causa, O, prevenção, detecção, D e ação. Uma linha com o mesmo posto, modo e causa de uma que já existe fica de fora.
 
 **Exportar HTML e PDF** grava `relatorios/pfmea.html` e `relatorios/pfmea.pdf` na unidade: os números, a cobertura do plano num destaque e a tabela de todas as linhas.
+
+## Revisões
+
+A tela Revisões controla as revisões de três documentos da unidade: o **plano de controle**, a **PFMEA** e os **limites congelados do CEP**. Cada revisão tem o número (1, 2, 3...), a data, o autor, o motivo, o que mudou desde a anterior e quem aprovou.
+
+Ao criar uma revisão, o app guarda o retrato do documento naquele momento. O que mudou sai da comparação com o retrato da revisão anterior, sem ser escrito à mão: "incluído", "removido" e "alterado", com os campos que mudaram. Se o documento muda depois da última revisão, a tela diz "mudou depois da rev. N" em âmbar, com a lista das mudanças, e pede o motivo da revisão nova. Sem mudanças, não há revisão nova.
+
+A revisão nova fica "a aprovar". Quem aprova escreve o nome e usa "Aprovar"; quem fez a revisão não pode aprovar a própria, e um documento que mudou depois da revisão pede outra revisão antes de aprovar. No Início, o cartão "Documentos a revisar" conta os documentos sem revisão, com mudanças por revisar ou à espera de aprovação.
+
+"Exportar HTML e PDF" grava o documento nos relatórios da unidade (`plano_controle`, `pfmea` e `limites_cep`), com a revisão no rodapé: "Rev. 3 de 2026-12-04, aprovada por Bruno em 2026-12-05", ou "aguardando aprovação", ou "com mudanças depois da revisão". O relatório da PFMEA exportado pela tela dela também leva a revisão.
 
 ## 8D
 

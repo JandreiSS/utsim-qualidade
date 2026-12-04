@@ -1100,3 +1100,69 @@ painel-auditorias_previstas = { $n ->
     [one] de { $n } prevista
    *[other] de { $n } previstas
 }
+
+# Revisão dos documentos (revisoes.rs)
+app-revisoes = Revisiones
+revisoes-titulo = Revisión de los documentos
+revisoes-explicacao = El plan de control, el PFMEA y los límites del CEP con número de revisión, fecha, motivo, qué cambió y quién aprobó. El informe de cada uno lleva la revisión en el pie.
+revisoes-doc_plano = Plan de control
+revisoes-doc_pfmea = PFMEA
+revisoes-doc_limites = Límites congelados del CEP
+revisoes-vazio = vacío
+revisoes-sem_revisao = sin revisión
+revisoes-aguardando = rev. { $n } en espera de aprobación
+revisoes-aprovada_n = rev. { $n } aprobada
+revisoes-incluido = incluido: { $r }
+revisoes-removido = eliminado: { $r }
+revisoes-alterado = modificado: { $r } ({ $c })
+revisoes-rodape_sem_revisao = sin revisión
+revisoes-rodape_aprovada = Rev. { $n } del { $d }, aprobada por { $a } el { $e }
+revisoes-rodape_aguardando = Rev. { $n } del { $d }, en espera de aprobación
+revisoes-rodape_mudou = con cambios después de la revisión
+revisoes-informe_motivo = Indique el motivo de la revisión.
+revisoes-nada_mudou = Nada cambió desde la última revisión.
+revisoes-criada = Revisión { $n } de { $d } creada; falta aprobar.
+revisoes-informe_aprovador = Indique quién aprueba.
+revisoes-mudou_antes_de_aprovar = El documento cambió después de esta revisión: haga una revisión nueva antes de aprobar.
+revisoes-mesmo_autor = Quien aprueba no puede ser quien hizo la revisión.
+revisoes-aprovada = Revisión { $n } aprobada.
+revisoes-col_posto = Puesto
+revisoes-col_caracteristica = Característica
+revisoes-col_lie = LIE
+revisoes-col_lse = LSE
+revisoes-col_metodo = Método
+revisoes-col_frequencia = Frecuencia
+revisoes-col_amostra = Muestra
+revisoes-col_carta = Gráfico
+revisoes-col_reacao = Reacción
+revisoes-col_no = Nodo
+revisoes-col_congelado_em = Congelado el
+revisoes-col_dados = Datos
+revisoes-exportado_em = Informe guardado en { $p } (HTML y PDF).
+revisoes-exportar = Exportar HTML y PDF
+revisoes-exportar_dica = Guarda el documento en los informes de la unidad, con la revisión en el pie.
+revisoes-motivo = Motivo
+revisoes-motivo_dica = por qué cambió el documento (8D, auditoría, cliente...)
+revisoes-nova_revisao = Nueva revisión
+revisoes-aprovador = Aprobado por
+revisoes-aprovador_dica = nombre de quien aprueba
+revisoes-aprovar = Aprobar
+revisoes-rev = Rev.
+revisoes-data = Fecha
+revisoes-autor = Autor
+revisoes-aprovacao = Aprobación
+revisoes-mudancas = Qué cambió
+revisoes-aprovada_por = { $a } el { $e }
+revisoes-a_aprovar = por aprobar
+revisoes-sem_mudancas = primera revisión
+painel-documentos = Documentos a revisar
+painel-documentos_vazios = Ningún documento aún
+painel-documentos_aprovados = Todos aprobados en la revisión actual
+revisoes-mudou_depois = { $m ->
+    [one] cambió después de la rev. { $n } ({ $m } cambio)
+   *[other] cambió después de la rev. { $n } ({ $m } cambios)
+}
+painel-documentos_de = { $n ->
+    [one] de { $n } documento
+   *[other] de { $n } documentos
+}

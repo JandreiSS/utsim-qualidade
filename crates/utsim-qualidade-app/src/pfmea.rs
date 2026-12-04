@@ -407,6 +407,7 @@ pub fn documento(
 pub fn exportar(s: &mut Sessao) -> bool {
     let fmea = da_unidade(s);
     let plano = plano(s);
+    let rev = crate::revisoes::rodape(s, crate::revisoes::Documento::Pfmea);
     let Some(u) = s.unidade.as_ref() else {
         return false;
     };
@@ -414,7 +415,7 @@ pub fn exportar(s: &mut Sessao) -> bool {
     let doc = documento(&fmea, &plano, &u.postos(), &u.manifesto.nome, &data);
     let id = crate::identidade();
     let t = utsim_estudo::relatorio::modelo_do_app(&id);
-    let emitido = format!("{}, {data}", u.autor());
+    let emitido = format!("{}, {data} · {rev}", u.autor());
     let pdf = utsim_estudo::relatorio::pdf(&doc, &t, &emitido);
     let html = utsim_estudo::relatorio::html(&doc, &t, &emitido);
     let r = u

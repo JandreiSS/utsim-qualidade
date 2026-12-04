@@ -1100,3 +1100,69 @@ painel-auditorias_previstas = { $n ->
     [one] de { $n } prevista
    *[other] de { $n } previstas
 }
+
+# Revisão dos documentos (revisoes.rs)
+app-revisoes = Revisões
+revisoes-titulo = Revisão dos documentos
+revisoes-explicacao = O plano de controle, a PFMEA e os limites do CEP com número de revisão, data, motivo, o que mudou e quem aprovou. O relatório de cada um sai com a revisão no rodapé.
+revisoes-doc_plano = Plano de controle
+revisoes-doc_pfmea = PFMEA
+revisoes-doc_limites = Limites congelados do CEP
+revisoes-vazio = vazio
+revisoes-sem_revisao = sem revisão
+revisoes-aguardando = rev. { $n } aguardando aprovação
+revisoes-aprovada_n = rev. { $n } aprovada
+revisoes-incluido = incluído: { $r }
+revisoes-removido = removido: { $r }
+revisoes-alterado = alterado: { $r } ({ $c })
+revisoes-rodape_sem_revisao = sem revisão
+revisoes-rodape_aprovada = Rev. { $n } de { $d }, aprovada por { $a } em { $e }
+revisoes-rodape_aguardando = Rev. { $n } de { $d }, aguardando aprovação
+revisoes-rodape_mudou = com mudanças depois da revisão
+revisoes-informe_motivo = Diga o motivo da revisão.
+revisoes-nada_mudou = Nada mudou desde a última revisão.
+revisoes-criada = Revisão { $n } de { $d } criada; falta aprovar.
+revisoes-informe_aprovador = Diga quem aprova.
+revisoes-mudou_antes_de_aprovar = O documento mudou depois desta revisão: faça uma revisão nova antes de aprovar.
+revisoes-mesmo_autor = Quem aprova não pode ser quem fez a revisão.
+revisoes-aprovada = Revisão { $n } aprovada.
+revisoes-col_posto = Posto
+revisoes-col_caracteristica = Característica
+revisoes-col_lie = LIE
+revisoes-col_lse = LSE
+revisoes-col_metodo = Método
+revisoes-col_frequencia = Frequência
+revisoes-col_amostra = Amostra
+revisoes-col_carta = Carta
+revisoes-col_reacao = Reação
+revisoes-col_no = Nó
+revisoes-col_congelado_em = Congelado em
+revisoes-col_dados = Dados
+revisoes-exportado_em = Relatório gravado em { $p } (HTML e PDF).
+revisoes-exportar = Exportar HTML e PDF
+revisoes-exportar_dica = Grava o documento nos relatórios da unidade, com a revisão no rodapé.
+revisoes-motivo = Motivo
+revisoes-motivo_dica = por que o documento mudou (8D, auditoria, cliente...)
+revisoes-nova_revisao = Nova revisão
+revisoes-aprovador = Aprovado por
+revisoes-aprovador_dica = nome de quem aprova
+revisoes-aprovar = Aprovar
+revisoes-rev = Rev.
+revisoes-data = Data
+revisoes-autor = Autor
+revisoes-aprovacao = Aprovação
+revisoes-mudancas = O que mudou
+revisoes-aprovada_por = { $a } em { $e }
+revisoes-a_aprovar = a aprovar
+revisoes-sem_mudancas = primeira revisão
+painel-documentos = Documentos a revisar
+painel-documentos_vazios = Nenhum documento ainda
+painel-documentos_aprovados = Todos aprovados na revisão atual
+revisoes-mudou_depois = { $m ->
+    [one] mudou depois da rev. { $n } ({ $m } mudança)
+   *[other] mudou depois da rev. { $n } ({ $m } mudanças)
+}
+painel-documentos_de = { $n ->
+    [one] de { $n } documento
+   *[other] de { $n } documentos
+}

@@ -238,6 +238,30 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
         alerta: modos > 0 && (lacunas > 0 || revisar > 0),
     });
 
+    // Documentos: os que pedem revisão ou aprovação.
+    let docs: Vec<crate::revisoes::Situacao> = crate::revisoes::Documento::TODOS
+        .into_iter()
+        .map(|d| crate::revisoes::situacao(s, d))
+        .collect();
+    let pedem = docs.iter().filter(|x| x.pede_acao()).count();
+    let com_conteudo = docs
+        .iter()
+        .filter(|x| **x != crate::revisoes::Situacao::Vazio)
+        .count();
+    v.push(Indicador {
+        tela: Tela::Revisoes,
+        titulo: tx("painel-documentos"),
+        valor: pedem.to_string(),
+        detalhe: if com_conteudo == 0 {
+            tx("painel-documentos_vazios").to_string()
+        } else if pedem == 0 {
+            tx("painel-documentos_aprovados").to_string()
+        } else {
+            fx("painel-documentos_de", &[("n", vx(&com_conteudo))])
+        },
+        alerta: pedem > 0,
+    });
+
     // Auditorias em camadas: as atrasadas da agenda.
     let ag = crate::auditorias::agenda_da_unidade(s, &hoje);
     let atrasadas = ag.iter().filter(|d| d.situacao.atrasada()).count();

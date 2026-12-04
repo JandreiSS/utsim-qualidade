@@ -1103,3 +1103,69 @@ painel-auditorias_previstas = { $n ->
     [one] sur { $n } prévu
    *[other] sur { $n } prévus
 }
+
+# Revisão dos documentos (revisoes.rs)
+app-revisoes = Révisions
+revisoes-titulo = Révision des documents
+revisoes-explicacao = Le plan de surveillance, l'AMDEC processus et les limites MSP avec numéro de révision, date, motif, ce qui a changé et qui a approuvé. Chaque rapport porte la révision en pied de page.
+revisoes-doc_plano = Plan de surveillance
+revisoes-doc_pfmea = AMDEC processus
+revisoes-doc_limites = Limites MSP figées
+revisoes-vazio = vide
+revisoes-sem_revisao = sans révision
+revisoes-aguardando = rév. { $n } en attente d'approbation
+revisoes-aprovada_n = rév. { $n } approuvée
+revisoes-incluido = ajouté : { $r }
+revisoes-removido = supprimé : { $r }
+revisoes-alterado = modifié : { $r } ({ $c })
+revisoes-rodape_sem_revisao = sans révision
+revisoes-rodape_aprovada = Rév. { $n } du { $d }, approuvée par { $a } le { $e }
+revisoes-rodape_aguardando = Rév. { $n } du { $d }, en attente d'approbation
+revisoes-rodape_mudou = modifié après la révision
+revisoes-informe_motivo = Indiquez le motif de la révision.
+revisoes-nada_mudou = Rien n'a changé depuis la dernière révision.
+revisoes-criada = Révision { $n } de { $d } créée ; reste à approuver.
+revisoes-informe_aprovador = Indiquez qui approuve.
+revisoes-mudou_antes_de_aprovar = Le document a changé après cette révision : faites une nouvelle révision avant d'approuver.
+revisoes-mesmo_autor = L'approbateur ne peut pas être l'auteur de la révision.
+revisoes-aprovada = Révision { $n } approuvée.
+revisoes-col_posto = Poste
+revisoes-col_caracteristica = Caractéristique
+revisoes-col_lie = LIT
+revisoes-col_lse = LST
+revisoes-col_metodo = Méthode
+revisoes-col_frequencia = Fréquence
+revisoes-col_amostra = Échantillon
+revisoes-col_carta = Carte
+revisoes-col_reacao = Réaction
+revisoes-col_no = Nœud
+revisoes-col_congelado_em = Figé le
+revisoes-col_dados = Données
+revisoes-exportado_em = Rapport enregistré dans { $p } (HTML et PDF).
+revisoes-exportar = Exporter HTML et PDF
+revisoes-exportar_dica = Enregistre le document dans les rapports de l'unité, avec la révision en pied de page.
+revisoes-motivo = Motif
+revisoes-motivo_dica = pourquoi le document a changé (8D, audit, client...)
+revisoes-nova_revisao = Nouvelle révision
+revisoes-aprovador = Approuvé par
+revisoes-aprovador_dica = nom de l'approbateur
+revisoes-aprovar = Approuver
+revisoes-rev = Rév.
+revisoes-data = Date
+revisoes-autor = Auteur
+revisoes-aprovacao = Approbation
+revisoes-mudancas = Ce qui a changé
+revisoes-aprovada_por = { $a } le { $e }
+revisoes-a_aprovar = à approuver
+revisoes-sem_mudancas = première révision
+painel-documentos = Documents à réviser
+painel-documentos_vazios = Aucun document pour l'instant
+painel-documentos_aprovados = Tous approuvés dans la révision actuelle
+revisoes-mudou_depois = { $m ->
+    [one] modifié après la rév. { $n } ({ $m } changement)
+   *[other] modifié après la rév. { $n } ({ $m } changements)
+}
+painel-documentos_de = { $n ->
+    [one] sur { $n } document
+   *[other] sur { $n } documents
+}

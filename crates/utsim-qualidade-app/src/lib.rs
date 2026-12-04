@@ -20,6 +20,7 @@ pub mod pfmea;
 pub mod planos;
 pub mod producao;
 pub mod projeto;
+pub mod revisoes;
 pub mod simulacao;
 pub mod texto;
 

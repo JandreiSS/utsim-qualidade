@@ -1100,3 +1100,69 @@ painel-auditorias_previstas = { $n ->
     [one] of { $n } scheduled
    *[other] of { $n } scheduled
 }
+
+# Revisão dos documentos (revisoes.rs)
+app-revisoes = Revisions
+revisoes-titulo = Document revisions
+revisoes-explicacao = The control plan, the PFMEA and the SPC limits with revision number, date, reason, what changed and who approved. Each report carries the revision in its footer.
+revisoes-doc_plano = Control plan
+revisoes-doc_pfmea = PFMEA
+revisoes-doc_limites = Frozen SPC limits
+revisoes-vazio = empty
+revisoes-sem_revisao = no revision
+revisoes-aguardando = rev. { $n } awaiting approval
+revisoes-aprovada_n = rev. { $n } approved
+revisoes-incluido = added: { $r }
+revisoes-removido = removed: { $r }
+revisoes-alterado = changed: { $r } ({ $c })
+revisoes-rodape_sem_revisao = no revision
+revisoes-rodape_aprovada = Rev. { $n } of { $d }, approved by { $a } on { $e }
+revisoes-rodape_aguardando = Rev. { $n } of { $d }, awaiting approval
+revisoes-rodape_mudou = with changes after the revision
+revisoes-informe_motivo = Give the reason for the revision.
+revisoes-nada_mudou = Nothing changed since the last revision.
+revisoes-criada = Revision { $n } of { $d } created; approval pending.
+revisoes-informe_aprovador = Say who approves.
+revisoes-mudou_antes_de_aprovar = The document changed after this revision: make a new revision before approving.
+revisoes-mesmo_autor = The approver cannot be the person who made the revision.
+revisoes-aprovada = Revision { $n } approved.
+revisoes-col_posto = Station
+revisoes-col_caracteristica = Characteristic
+revisoes-col_lie = LSL
+revisoes-col_lse = USL
+revisoes-col_metodo = Method
+revisoes-col_frequencia = Frequency
+revisoes-col_amostra = Sample
+revisoes-col_carta = Chart
+revisoes-col_reacao = Reaction
+revisoes-col_no = Node
+revisoes-col_congelado_em = Frozen on
+revisoes-col_dados = Data
+revisoes-exportado_em = Report saved in { $p } (HTML and PDF).
+revisoes-exportar = Export HTML and PDF
+revisoes-exportar_dica = Saves the document in the unit's reports, with the revision in the footer.
+revisoes-motivo = Reason
+revisoes-motivo_dica = why the document changed (8D, audit, customer...)
+revisoes-nova_revisao = New revision
+revisoes-aprovador = Approved by
+revisoes-aprovador_dica = approver's name
+revisoes-aprovar = Approve
+revisoes-rev = Rev.
+revisoes-data = Date
+revisoes-autor = Author
+revisoes-aprovacao = Approval
+revisoes-mudancas = What changed
+revisoes-aprovada_por = { $a } on { $e }
+revisoes-a_aprovar = to approve
+revisoes-sem_mudancas = first revision
+painel-documentos = Documents to review
+painel-documentos_vazios = No documents yet
+painel-documentos_aprovados = All approved at the current revision
+revisoes-mudou_depois = { $m ->
+    [one] changed after rev. { $n } ({ $m } change)
+   *[other] changed after rev. { $n } ({ $m } changes)
+}
+painel-documentos_de = { $n ->
+    [one] of { $n } document
+   *[other] of { $n } documents
+}

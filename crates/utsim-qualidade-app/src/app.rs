@@ -34,6 +34,7 @@ pub enum Tela {
     Pfmea,
     Producao,
     Auditorias,
+    Revisoes,
 }
 
 pub struct App {
@@ -54,6 +55,7 @@ pub struct App {
     pub pfmea: crate::pfmea::TelaPfmea,
     pub producao: crate::producao::TelaProducao,
     pub auditorias: crate::auditorias::TelaAuditorias,
+    pub revisoes: crate::revisoes::TelaRevisoes,
     /// O período da faixa "No período" do painel.
     pub painel: crate::painel::EstadoPainel,
     /// A NC que abriu um 8D ainda não gravado: quando o 8D aparece na unidade, a NC passa a
@@ -110,6 +112,7 @@ impl App {
             pfmea: crate::pfmea::TelaPfmea::default(),
             producao: crate::producao::TelaProducao::default(),
             auditorias: crate::auditorias::TelaAuditorias::default(),
+            revisoes: crate::revisoes::TelaRevisoes::default(),
             painel: crate::painel::EstadoPainel::default(),
             nc_ligar: None,
         }
@@ -372,6 +375,7 @@ impl App {
                 Tela::Pfmea => self.pfmea.ui(ui, &mut self.sessao),
                 Tela::Producao => self.producao.ui(ui, &mut self.sessao),
                 Tela::Auditorias => ir_auditoria = self.auditorias.ui(ui, &mut self.sessao),
+                Tela::Revisoes => self.revisoes.ui(ui, &mut self.sessao),
             });
         });
         if let Some(p) = pedido_nc {
@@ -455,6 +459,7 @@ impl App {
                     it(Tela::Auditorias, tx("app-auditorias")),
                     it(Tela::Pfmea, tx("app-pfmea")),
                     it(Tela::OitoD, tx("app-8d")),
+                    it(Tela::Revisoes, tx("app-revisoes")),
                 ],
             },
             Grupo {
