@@ -1020,3 +1020,15 @@ painel-pecas_col = Piezas
 painel-pct_pecas = % de las piezas
 painel-custo_col = Costo
 painel-fora_do_prazo = Fuera de plazo
+
+# Rastreabilidade por lote
+nc-lote_op = Lote u OP
+nc-lote_op_dica = lote u orden de producción
+nc-lote_op_ajuda = El lote o la orden de producción de las piezas. El 8D abierto desde la NC ya trae la contención de ese lote.
+nc-8d_segregar_lote = Segregar el lote { $l }
+coleta-lote = Lote
+coleta-lote_dica = lote u OP
+coleta-lote_ajuda = El lote o la orden de producción de las piezas medidas. Queda para los próximos registros; ante una señal, dice qué lotes son sospechosos.
+coleta-lotes_suspeitos = Lotes sospechosos: { $l } (subgrupos { $a } a { $b })
+cep-8d_segregar_lotes = Segregar los lotes { $l } (subgrupos { $a } a { $b })
+cep-8d_lotes = lotes sospechosos { $l }

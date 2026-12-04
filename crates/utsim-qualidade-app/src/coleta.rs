@@ -37,6 +37,9 @@ pub struct Lancamento {
     #[serde(default)]
     pub autor: String,
     pub valores: Vec<f64>,
+    /// O lote ou a ordem de produção das peças medidas (vazio quando não foi dito).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub lote: String,
 }
 
 /// O resultado de um lançamento: a fase II sobre o histórico da linha e os cartões dos
@@ -52,6 +55,38 @@ pub struct Resultado {
     pub cartoes: Vec<Cartao>,
     /// Os subgrupos novos, contados de 1 como na carta.
     pub novos: std::ops::RangeInclusive<usize>,
+    /// O lote de cada subgrupo, na ordem da carta (vazio quando o lançamento não disse).
+    pub lotes: Vec<String>,
+}
+
+/// O lote de cada subgrupo de tamanho `n`, na ordem dos lançamentos.
+pub fn lotes_por_subgrupo(lancamentos: &[Lancamento], n: usize) -> Vec<String> {
+    let n = n.max(1);
+    lancamentos
+        .iter()
+        .flat_map(|x| std::iter::repeat_n(x.lote.trim().to_string(), x.valores.len() / n))
+        .collect()
+}
+
+/// Os lotes suspeitos de um sinal: os subgrupos depois do último sem sinal antes dele até
+/// o último lançado. Devolve o primeiro e o último subgrupo (contados de 1) e os lotes
+/// distintos, na ordem; `sinais` são os subgrupos com sinal.
+pub fn suspeitos(lotes: &[String], sinais: &[usize], sinal: usize) -> (usize, usize, Vec<String>) {
+    let ultimo_bom = (1..sinal).rev().find(|k| !sinais.contains(k)).unwrap_or(0);
+    let de = ultimo_bom + 1;
+    let ate = lotes.len().max(sinal);
+    let mut v: Vec<String> = Vec::new();
+    for l in lotes.iter().take(ate).skip(de - 1) {
+        if !l.is_empty() && !v.contains(l) {
+            v.push(l.clone());
+        }
+    }
+    (de, ate, v)
+}
+
+/// Os subgrupos com sinal de uma carta (contados de 1).
+pub fn subgrupos_com_sinal(carta: &Chart) -> Vec<usize> {
+    cartoes(carta, "").into_iter().map(|c| c.subgrupo).collect()
 }
 
 /// Lê os valores digitados: separados por espaço, `;` ou quebra de linha, com vírgula ou
@@ -142,10 +177,9 @@ fn fase2_da_linha(
     novos: usize,
 ) -> Result<Resultado, String> {
     let n = tamanho(&reg.limites).ok_or_else(|| tx("coleta-carta_por_atributos").to_string())?;
-    let valores: Vec<f64> = lancamentos(s, &l.id)
-        .into_iter()
-        .flat_map(|x| x.valores)
-        .collect();
+    let todos = lancamentos(s, &l.id);
+    let lotes = lotes_por_subgrupo(&todos, n);
+    let valores: Vec<f64> = todos.into_iter().flat_map(|x| x.valores).collect();
     let subgrupos: Vec<Vec<f64>> = valores.chunks_exact(n).map(<[f64]>::to_vec).collect();
     let conjunto = Conjunto {
         nome: fx("coleta-lancamentos_de", &[("c", vx(&l.caracteristica))]),
@@ -169,12 +203,23 @@ fn fase2_da_linha(
         carta,
         cartoes,
         novos: primeiro..=total,
+        lotes,
     })
 }
 
 /// Lança as medições na linha: confere que formam subgrupos inteiros do tamanho dos
 /// limites, grava o lançamento e aplica a fase II.
 pub fn lancar(s: &mut Sessao, l: &LinhaControle, valores: Vec<f64>) -> Result<Resultado, String> {
+    lancar_lote(s, l, valores, "")
+}
+
+/// Como [`lancar`], dizendo o lote ou a ordem de produção das peças medidas.
+pub fn lancar_lote(
+    s: &mut Sessao,
+    l: &LinhaControle,
+    valores: Vec<f64>,
+    lote: &str,
+) -> Result<Resultado, String> {
     let reg = limites_da_linha(s, l)
         .ok_or_else(|| fx("coleta-sem_limites", &[("c", vx(&l.caracteristica))]))?;
     let n = tamanho(&reg.limites).ok_or_else(|| tx("coleta-carta_por_atributos").to_string())?;
@@ -199,10 +244,27 @@ pub fn lancar(s: &mut Sessao, l: &LinhaControle, valores: Vec<f64>) -> Result<Re
         ordem,
         autor: u.autor().to_string(),
         valores,
+        lote: lote.trim().to_string(),
     };
     u.gravar(MEDICOES, "", &reg_l).map_err(|e| e.to_string())?;
     s.mudou();
     fase2_da_linha(s, l, &reg, novos)
+}
+
+/// "Lotes suspeitos: A, B (subgrupos 4 a 6)" do sinal no subgrupo `sinal`, ou `None`
+/// quando nenhum subgrupo do trecho tem lote.
+pub fn texto_suspeitos(r: &Resultado, sinal: usize) -> Option<String> {
+    let (de, ate, lotes) = suspeitos(&r.lotes, &subgrupos_com_sinal(&r.carta), sinal);
+    (!lotes.is_empty()).then(|| {
+        fx(
+            "coleta-lotes_suspeitos",
+            &[
+                ("l", vx(&lotes.join(", "))),
+                ("a", vx(&de)),
+                ("b", vx(&ate)),
+            ],
+        )
+    })
 }
 
 /// O estado da coleta na tela Planos: a linha aberta, o que foi digitado e o último
@@ -212,6 +274,8 @@ pub struct Coleta {
     /// Id da linha com o quadro de lançamento aberto.
     pub linha: String,
     pub texto: String,
+    /// O lote ou a ordem de produção do que está sendo lançado (fica para o próximo).
+    pub lote: String,
     pub ultimo: Option<Resultado>,
     /// O resultado do lançamento deste quadro, para o app levar ao CEP (cartões e painel).
     pub novo: Option<Resultado>,
@@ -230,7 +294,7 @@ impl Coleta {
 
     /// Lê o que foi digitado e lança na linha. Devolve se lançou.
     pub fn lancar(&mut self, s: &mut Sessao, l: &LinhaControle) -> bool {
-        let r = ler_valores(&self.texto).and_then(|v| lancar(s, l, v));
+        let r = ler_valores(&self.texto).and_then(|v| lancar_lote(s, l, v, &self.lote));
         match r {
             Ok(r) => {
                 if r.cartoes.is_empty() {
@@ -313,6 +377,13 @@ impl Coleta {
                         .hint_text(fx("coleta-dica_valores", &[("n", vx(&n))]))
                         .desired_width(320.0),
                 );
+                ui.label(tx("coleta-lote"));
+                ui.add(
+                    egui::TextEdit::singleline(&mut self.lote)
+                        .hint_text(tx("coleta-lote_dica"))
+                        .desired_width(110.0),
+                )
+                .on_hover_text(tx("coleta-lote_ajuda"));
                 if ui
                     .add_enabled(
                         !self.texto.trim().is_empty(),
@@ -345,6 +416,9 @@ impl Coleta {
                     }
                     if !l.reacao.trim().is_empty() {
                         ui.label(fx("coleta-reacao", &[("r", vx(&l.reacao))]));
+                    }
+                    if let Some(t) = texto_suspeitos(r, r.cartoes[0].subgrupo) {
+                        ui.colored_label(AMBAR, t);
                     }
                 }
                 crate::cep::desenhar_carta(ui, "carta_coleta", &r.carta);

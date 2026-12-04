@@ -1020,3 +1020,15 @@ painel-pecas_col = Parts
 painel-pct_pecas = % of parts
 painel-custo_col = Cost
 painel-fora_do_prazo = Late
+
+# Rastreabilidade por lote
+nc-lote_op = Lot or work order
+nc-lote_op_dica = lot or work order
+nc-lote_op_ajuda = The lot or work order of the parts. The 8D opened from the NC starts with the containment of this lot.
+nc-8d_segregar_lote = Segregate lot { $l }
+coleta-lote = Lot
+coleta-lote_dica = lot or WO
+coleta-lote_ajuda = The lot or work order of the measured parts. It stays for the next entries; on a signal, it tells which lots are suspect.
+coleta-lotes_suspeitos = Suspect lots: { $l } (subgroups { $a } to { $b })
+cep-8d_segregar_lotes = Segregate lots { $l } (subgroups { $a } to { $b })
+cep-8d_lotes = suspect lots { $l }

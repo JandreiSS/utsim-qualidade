@@ -1023,3 +1023,15 @@ painel-pecas_col = Pezzi
 painel-pct_pecas = % dei pezzi
 painel-custo_col = Costo
 painel-fora_do_prazo = Fuori termine
+
+# Rastreabilidade por lote
+nc-lote_op = Lotto o OdP
+nc-lote_op_dica = lotto o ordine di produzione
+nc-lote_op_ajuda = Il lotto o l'ordine di produzione dei pezzi. L'8D aperto dalla NC parte già con il contenimento di questo lotto.
+nc-8d_segregar_lote = Segregare il lotto { $l }
+coleta-lote = Lotto
+coleta-lote_dica = lotto o OdP
+coleta-lote_ajuda = Il lotto o l'ordine di produzione dei pezzi misurati. Resta per le registrazioni successive; con un segnale, indica i lotti sospetti.
+coleta-lotes_suspeitos = Lotti sospetti: { $l } (sottogruppi da { $a } a { $b })
+cep-8d_segregar_lotes = Segregare i lotti { $l } (sottogruppi da { $a } a { $b })
+cep-8d_lotes = lotti sospetti { $l }

@@ -143,7 +143,8 @@ pub struct NaoConformidade {
     /// NC de fornecedor: o fornecedor.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub fornecedor: String,
-    /// O lote recebido do fornecedor.
+    /// O lote das peças: o recebido do fornecedor ou, nas outras origens, o lote ou a ordem
+    /// de produção.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub lote: String,
 }
@@ -213,7 +214,7 @@ impl NaoConformidade {
     /// A origem por extenso: o cliente e a reclamação, ou o fornecedor e o lote.
     pub fn origem_por_extenso(&self) -> String {
         let (quem, chave, extra, chave_extra) = match self.origem {
-            Origem::Interna => return self.origem.nome().to_string(),
+            Origem::Interna => (&String::new(), "", &self.lote, "nc-lote_n"),
             Origem::Cliente => (
                 &self.cliente,
                 "nc-origem_cliente_de",
@@ -235,6 +236,10 @@ impl NaoConformidade {
         if !extra.is_empty() {
             t = format!("{t} · {}", fx(chave_extra, &[("n", vx(extra))]));
         }
+        // Na reclamação, o lote da produção vem depois do número dela.
+        if self.origem == Origem::Cliente && !self.lote.is_empty() {
+            t = format!("{t} · {}", fx("nc-lote_n", &[("n", vx(&self.lote))]));
+        }
         t
     }
 
@@ -248,7 +253,6 @@ impl NaoConformidade {
         }
         if self.origem != Origem::Fornecedor {
             self.fornecedor.clear();
-            self.lote.clear();
         }
         for t in [
             &mut self.cliente,
@@ -479,6 +483,17 @@ pub fn oito_d_da_nc(n: &NaoConformidade, postos: &[Posto]) -> OitoD {
                 Origem::Interna => String::new(),
                 _ => n.origem_por_extenso(),
             },
+        },
+        // O lote da NC já vem como a primeira contenção.
+        contencao: if n.lote.trim().is_empty() {
+            Vec::new()
+        } else {
+            vec![utsim_qualidade_core::oito_d::Tarefa {
+                acao: fx("nc-8d_segregar_lote", &[("l", vx(&n.lote.trim()))]),
+                responsavel: n.responsavel.clone(),
+                prazo: util::hoje(),
+                ..Default::default()
+            }]
         },
         ..OitoD::default()
     }
@@ -842,6 +857,16 @@ impl TelaNc {
                             ui.end_row();
                         }
                         Origem::Interna => {}
+                    }
+                    if self.nova.origem != Origem::Fornecedor {
+                        ui.label(tx("nc-lote_op"));
+                        ui.add(
+                            egui::TextEdit::singleline(&mut self.nova.lote)
+                                .hint_text(tx("nc-lote_op_dica"))
+                                .desired_width(140.0),
+                        )
+                        .on_hover_text(tx("nc-lote_op_ajuda"));
+                        ui.end_row();
                     }
                 });
             ui.horizontal(|ui| {

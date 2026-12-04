@@ -1023,3 +1023,15 @@ painel-pecas_col = Pièces
 painel-pct_pecas = % des pièces
 painel-custo_col = Coût
 painel-fora_do_prazo = Hors délai
+
+# Rastreabilidade por lote
+nc-lote_op = Lot ou OF
+nc-lote_op_dica = lot ou ordre de fabrication
+nc-lote_op_ajuda = Le lot ou l'ordre de fabrication des pièces. Le 8D ouvert depuis la NC commence avec le confinement de ce lot.
+nc-8d_segregar_lote = Isoler le lot { $l }
+coleta-lote = Lot
+coleta-lote_dica = lot ou OF
+coleta-lote_ajuda = Le lot ou l'ordre de fabrication des pièces mesurées. Il reste pour les saisies suivantes ; sur un signal, il indique les lots suspects.
+coleta-lotes_suspeitos = Lots suspects : { $l } (sous-groupes { $a } à { $b })
+cep-8d_segregar_lotes = Isoler les lots { $l } (sous-groupes { $a } à { $b })
+cep-8d_lotes = lots suspects { $l }

@@ -14,7 +14,7 @@ use utsim_qualidade_core::oito_d::{OitoD, Problema, Tarefa};
 use utsim_qualidade_core::planos::{CONTROLE, LinhaControle};
 use utsim_quality::{Chart, Limits, RuleSet};
 
-use crate::comum::VERMELHO;
+use crate::comum::{AMBAR, VERMELHO};
 
 /// Coleção dos limites congelados.
 pub const LIMITES: &str = "cep_limites";
@@ -79,6 +79,8 @@ pub struct TelaCep {
     pub gravacao: String,
     pub tags: Vec<crate::gemeo::Tag>,
     pub tag: String,
+    /// O lote de cada subgrupo da fase II, quando ela veio da coleta pelo plano.
+    pub lotes: Vec<String>,
     /// O 8D que um cartão de reação pediu para abrir (o app o leva à tela 8D).
     pub pedido_oito_d: Option<OitoD>,
     /// O nó do modelo escolhido para a característica (quando ela existe em mais de um nó)
@@ -155,6 +157,18 @@ impl TelaCep {
                 ..Tarefa::default()
             });
         }
+        // Os lotes entre o último subgrupo bom e o último lançado: segregar e inspecionar.
+        let suspeitos = self.lotes_suspeitos(c.subgrupo);
+        if let Some((de, ate, lotes)) = &suspeitos {
+            contencao.push(Tarefa {
+                acao: fx(
+                    "cep-8d_segregar_lotes",
+                    &[("l", vx(&lotes.join(", "))), ("a", vx(de)), ("b", vx(ate))],
+                ),
+                prazo: util::hoje(),
+                ..Tarefa::default()
+            });
+        }
         OitoD {
             id: utsim_posto::pasta::novo_id(),
             titulo: fx("cep-8d_titulo", &[("c", vx(&caracteristica))]),
@@ -172,15 +186,33 @@ impl TelaCep {
                 ),
                 onde,
                 quando: util::hoje(),
-                quanto: fx(
-                    "cep-8d_quanto",
-                    &[("subgrupo", vx(&c.subgrupo)), ("dados", vx(&dados))],
-                ),
+                quanto: {
+                    let q = fx(
+                        "cep-8d_quanto",
+                        &[("subgrupo", vx(&c.subgrupo)), ("dados", vx(&dados))],
+                    );
+                    match &suspeitos {
+                        Some((_, _, lotes)) => format!(
+                            "{q} · {}",
+                            fx("cep-8d_lotes", &[("l", vx(&lotes.join(", ")))])
+                        ),
+                        None => q,
+                    }
+                },
                 como_percebido: fx("cep-8d_como", &[("data", vx(&congelado))]),
             },
             contencao,
             ..OitoD::default()
         }
+    }
+
+    /// Os lotes suspeitos do sinal no subgrupo `sinal` (o primeiro e o último subgrupo do
+    /// trecho e os lotes), quando a fase II veio da coleta e o trecho tem lote.
+    pub fn lotes_suspeitos(&self, sinal: usize) -> Option<(usize, usize, Vec<String>)> {
+        let carta = self.carta2.as_ref()?;
+        let sinais = crate::coleta::subgrupos_com_sinal(carta);
+        let r = crate::coleta::suspeitos(&self.lotes, &sinais, sinal);
+        (!r.2.is_empty()).then_some(r)
     }
 
     /// Os nós do modelo do projeto que medem a característica digitada.
@@ -252,6 +284,7 @@ impl TelaCep {
     pub fn importar(&mut self, s: &mut Sessao) -> bool {
         self.carta1 = None;
         self.carta2 = None;
+        self.lotes.clear();
         self.cartoes.clear();
         match ler_conjunto(&self.csv, self.subgrupo) {
             Ok(c) => {
@@ -278,6 +311,7 @@ impl TelaCep {
                 self.limites = Some(ch.limits.clone());
                 self.cartoes = cartoes(&ch, &self.reacao(s));
                 self.carta1 = Some(ch);
+                self.lotes.clear();
                 s.avisar(tx("cep-carta_de_fase_i_calculada"));
                 true
             }
@@ -365,6 +399,7 @@ impl TelaCep {
     pub fn importar_gemeo(&mut self, s: &mut Sessao) -> bool {
         self.carta1 = None;
         self.carta2 = None;
+        self.lotes.clear();
         self.cartoes.clear();
         match self.conjunto_do_gemeo() {
             Ok(c) => {
@@ -416,6 +451,7 @@ impl TelaCep {
         }
         self.carta2 = Some(r.carta);
         self.conjunto2 = Some(r.conjunto);
+        self.lotes = r.lotes;
         self.cartoes = r.cartoes;
     }
 
@@ -425,6 +461,7 @@ impl TelaCep {
                 self.cartoes = cartoes(&ch, &self.reacao(s));
                 self.carta2 = Some(ch);
                 self.conjunto2 = Some(c);
+                self.lotes.clear();
                 s.avisar(tx("cep-fase_ii_calculada_com_os"));
                 true
             }
@@ -650,6 +687,11 @@ impl TelaCep {
             ui.separator();
             ui.strong(tx("cep-cartoes_de_reacao"));
             let mut abrir = None;
+            let suspeitos: Vec<_> = self
+                .cartoes
+                .iter()
+                .map(|c| self.lotes_suspeitos(c.subgrupo))
+                .collect();
             for (i, c) in self.cartoes.iter_mut().enumerate() {
                 ui.horizontal(|ui| {
                     ui.colored_label(
@@ -668,6 +710,15 @@ impl TelaCep {
                     } else {
                         c.reacao.as_str()
                     });
+                    if let Some((a, b, l)) = &suspeitos[i] {
+                        ui.colored_label(
+                            AMBAR,
+                            fx(
+                                "coleta-lotes_suspeitos",
+                                &[("l", vx(&l.join(", "))), ("a", vx(a)), ("b", vx(b))],
+                            ),
+                        );
+                    }
                     ui.checkbox(&mut c.tratado, tx("cep-tratado"));
                     if ui
                         .button(tx("cep-abrir_8d"))
