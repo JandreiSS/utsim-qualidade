@@ -358,8 +358,13 @@ pub struct Numeros {
     /// Reclamações de cliente (NC de origem cliente) e as peças delas.
     pub reclamacoes: usize,
     pub pecas_reclamadas: u32,
-    /// NC de fornecedor.
+    /// NC de fornecedor e as peças delas.
     pub ncs_fornecedor: usize,
+    pub pecas_fornecedor: u32,
+    /// As peças expedidas aos clientes e as recebidas dos fornecedores (Expedição e
+    /// recebimento).
+    pub expedidas: u64,
+    pub recebidas: u64,
     /// A capacidade real de cada linha do plano com medições lançadas no período.
     pub capacidade: Vec<crate::eficacia::CapReal>,
 }
@@ -373,10 +378,20 @@ impl Numeros {
             .min_by(f64::total_cmp)
     }
 
-    /// Peças reclamadas pelos clientes por milhão de peças produzidas (apontadas).
+    /// Peças reclamadas pelos clientes por milhão de peças expedidas; sem expedição
+    /// apontada no período, por milhão de produzidas (apontadas).
     pub fn ppm_cliente(&self) -> Option<f64> {
-        (self.producao.produzidas > 0)
-            .then(|| f64::from(self.pecas_reclamadas) / f64::from(self.producao.produzidas) * 1e6)
+        let base = if self.expedidas > 0 {
+            self.expedidas
+        } else {
+            u64::from(self.producao.produzidas)
+        };
+        crate::remessas::ppm(u64::from(self.pecas_reclamadas), base)
+    }
+
+    /// Peças das NC de fornecedor por milhão de peças recebidas (sem recebimento, nada).
+    pub fn ppm_fornecedor(&self) -> Option<f64> {
+        crate::remessas::ppm(u64::from(self.pecas_fornecedor), self.recebidas)
     }
 }
 
@@ -392,6 +407,15 @@ pub struct Externo {
     pub fora_do_prazo: usize,
     /// Fornecedor: os lotes distintos com NC.
     pub lotes: usize,
+    /// As peças expedidas ao cliente ou recebidas do fornecedor no período.
+    pub entregues: u64,
+}
+
+impl Externo {
+    /// As peças das NC por milhão de entregues (sem entregas, nada).
+    pub fn ppm(&self) -> Option<f64> {
+        crate::remessas::ppm(u64::from(self.pecas), self.entregues)
+    }
 }
 
 /// Por cliente e por fornecedor, as NC do período `[de, ate]`, da maior quantidade de
@@ -402,8 +426,23 @@ pub fn externos(
     ate: &str,
     hoje: &str,
 ) -> (Vec<Externo>, Vec<Externo>) {
+    externos_com(ncs, &[], &[], de, ate, hoje)
+}
+
+/// Como [`externos`], com as peças expedidas a cada cliente e recebidas de cada fornecedor
+/// no período (de [`crate::remessas::por_quem`]): elas dão o PPM, e quem só recebeu ou só
+/// entregou, sem NC, também entra (depois dos que têm NC).
+pub fn externos_com(
+    ncs: &[nc::NaoConformidade],
+    expedidas: &[(String, u64)],
+    recebidas: &[(String, u64)],
+    de: &str,
+    ate: &str,
+    hoje: &str,
+) -> (Vec<Externo>, Vec<Externo>) {
+    use crate::remessas::chave;
     let ncs = nc::no_periodo(ncs, de, ate);
-    let juntar = |origem: nc::Origem| {
+    let juntar = |origem: nc::Origem, entregas: &[(String, u64)]| {
         let mut v: Vec<Externo> = Vec::new();
         let mut lotes: Vec<(String, String)> = Vec::new();
         for n in ncs.iter().filter(|n| n.origem == origem) {
@@ -448,10 +487,27 @@ pub fn externos(
                 }
             }
         }
+        let sem_nome = tx("painel-sem_nome");
+        for (quem, pecas) in entregas {
+            match v
+                .iter_mut()
+                .find(|e| e.nome != sem_nome && chave(&e.nome) == chave(quem))
+            {
+                Some(e) => e.entregues += pecas,
+                None => v.push(Externo {
+                    nome: quem.clone(),
+                    entregues: *pecas,
+                    ..Externo::default()
+                }),
+            }
+        }
         v.sort_by(|a, b| b.pecas.cmp(&a.pecas).then_with(|| a.nome.cmp(&b.nome)));
         v
     };
-    (juntar(nc::Origem::Cliente), juntar(nc::Origem::Fornecedor))
+    (
+        juntar(nc::Origem::Cliente, expedidas),
+        juntar(nc::Origem::Fornecedor, recebidas),
+    )
 }
 
 fn no_intervalo(data: &str, de: &str, ate: &str) -> bool {
@@ -497,6 +553,21 @@ pub fn numeros(s: &utsim_posto_ui::Sessao, de: &str, ate: &str) -> Numeros {
             .iter()
             .filter(|n| n.origem == nc::Origem::Fornecedor)
             .count(),
+        pecas_fornecedor: ncs
+            .iter()
+            .filter(|n| n.origem == nc::Origem::Fornecedor)
+            .map(|n| n.quantidade)
+            .sum(),
+        expedidas: crate::remessas::total(
+            &crate::remessas::da_unidade(s, crate::remessas::Sentido::Expedicao),
+            de,
+            ate,
+        ),
+        recebidas: crate::remessas::total(
+            &crate::remessas::da_unidade(s, crate::remessas::Sentido::Recebimento),
+            de,
+            ate,
+        ),
         capacidade: crate::eficacia::capacidade_no_periodo(s, de, ate),
     }
 }
@@ -523,7 +594,15 @@ pub fn comparativo(s: &utsim_posto_ui::Sessao, e: &EstadoPainel, hoje: &str) -> 
         let n = numeros(s, &a, &b);
         (a, b, n)
     });
-    let (clientes, fornecedores) = externos(&nc::lista(s), &de, &ate, hoje);
+    use crate::remessas::{Sentido, da_unidade, por_quem};
+    let (clientes, fornecedores) = externos_com(
+        &nc::lista(s),
+        &por_quem(&da_unidade(s, Sentido::Expedicao), &de, &ate),
+        &por_quem(&da_unidade(s, Sentido::Recebimento), &de, &ate),
+        &de,
+        &ate,
+        hoje,
+    );
     Comparativo {
         atual: numeros(s, &de, &ate),
         de,
@@ -598,7 +677,7 @@ impl Comparativo {
     pub fn linhas(&self) -> Vec<LinhaPeriodo> {
         let ant = self.anterior.as_ref().map(|(_, _, n)| n);
         use Formato::{Dinheiro, Indice, Inteiro, Pct, Ppm};
-        let campos: [Campo; 14] = [
+        let campos: [Campo; 15] = [
             (
                 Tela::Nc,
                 "painel-p_ncs",
@@ -677,7 +756,7 @@ impl Comparativo {
                 Inteiro,
             ),
             (
-                Tela::Nc,
+                Tela::Remessas,
                 "painel-p_ppm_cliente",
                 Numeros::ppm_cliente,
                 true,
@@ -689,6 +768,13 @@ impl Comparativo {
                 |n| Some(n.ncs_fornecedor as f64),
                 true,
                 Inteiro,
+            ),
+            (
+                Tela::Remessas,
+                "painel-p_ppm_fornecedor",
+                Numeros::ppm_fornecedor,
+                true,
+                Ppm,
             ),
             (
                 Tela::Cep,
@@ -810,6 +896,8 @@ impl Comparativo {
             "painel-reclamacoes_col",
             "painel-pecas_col",
             "painel-pct_pecas",
+            "painel-expedidas_col",
+            "painel-ppm_col",
             "painel-custo_col",
             "painel-fora_do_prazo",
         ];
@@ -822,6 +910,8 @@ impl Comparativo {
                     e.ncs.to_string(),
                     crate::producao::milhar(u64::from(e.pecas)),
                     pct(e.pecas, total),
+                    entregues(e.entregues),
+                    crate::producao::texto_ppm(e.ppm()),
                     dinheiro(e.custo),
                     e.fora_do_prazo.to_string(),
                 ]
@@ -839,6 +929,8 @@ impl Comparativo {
             "painel-lotes_col",
             "painel-pecas_col",
             "painel-pct_pecas",
+            "painel-recebidas_col",
+            "painel-ppm_col",
             "painel-custo_col",
         ];
         let linhas = self
@@ -851,6 +943,8 @@ impl Comparativo {
                     e.lotes.to_string(),
                     crate::producao::milhar(u64::from(e.pecas)),
                     pct(e.pecas, total),
+                    entregues(e.entregues),
+                    crate::producao::texto_ppm(e.ppm()),
                     dinheiro(e.custo),
                 ]
             })
@@ -910,6 +1004,15 @@ pub fn simulados(app: &App) -> Vec<(String, String, f64)> {
 }
 
 /// A parte `p` de `total` em %, com uma casa.
+/// As peças entregues (expedidas ou recebidas); sem remessa apontada, "–".
+fn entregues(n: u64) -> String {
+    if n == 0 {
+        "–".into()
+    } else {
+        crate::producao::milhar(n)
+    }
+}
+
 fn pct(p: u32, total: u32) -> String {
     if total == 0 {
         return "–".into();
@@ -1069,7 +1172,7 @@ pub fn documento(
             tx("painel-por_cliente"),
             &cab.iter().map(String::as_str).collect::<Vec<_>>(),
             linhas,
-            &[3.0, 1.3, 1.2, 1.2, 1.4, 1.4],
+            &[2.6, 1.2, 1.0, 1.1, 1.2, 1.0, 1.2, 1.2],
         );
     }
     if !periodo.fornecedores.is_empty() {
@@ -1078,7 +1181,7 @@ pub fn documento(
             tx("painel-por_fornecedor"),
             &cab.iter().map(String::as_str).collect::<Vec<_>>(),
             linhas,
-            &[3.0, 1.0, 1.2, 1.2, 1.2, 1.4],
+            &[2.6, 0.8, 0.9, 1.0, 1.1, 1.2, 1.0, 1.2],
         );
     }
     doc
@@ -1217,7 +1320,7 @@ pub fn mostrar(
                     tx("painel-por_cliente"),
                     &cab,
                     &linhas,
-                    Some(5),
+                    Some(7),
                 );
                 ui.add_space(24.0);
             }

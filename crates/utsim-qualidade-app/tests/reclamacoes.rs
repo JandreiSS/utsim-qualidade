@@ -380,12 +380,12 @@ fn o_painel_e_o_relatorio_por_cliente_e_fornecedor() {
     assert_eq!(cab[0], "Cliente");
     assert_eq!(
         linhas[0],
-        ["Montadora Sul", "1", "40", "100,0 %", "0,00", "1"]
+        ["Montadora Sul", "1", "40", "100,0 %", "–", "–", "0,00", "1"]
     );
     let (_, linhas) = c.tabela_fornecedores();
     assert_eq!(
         linhas[0],
-        ["Aços Lima", "1", "1", "300", "100,0 %", "450,00"]
+        ["Aços Lima", "1", "1", "300", "100,0 %", "–", "–", "450,00"]
     );
 
     let cartoes = painel::indicadores(&app);

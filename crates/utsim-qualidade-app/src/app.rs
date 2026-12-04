@@ -33,6 +33,7 @@ pub enum Tela {
     Instrumentos,
     Pfmea,
     Producao,
+    Remessas,
     Auditorias,
     Revisoes,
 }
@@ -54,6 +55,7 @@ pub struct App {
     pub instrumentos: crate::instrumentos::TelaInstrumentos,
     pub pfmea: crate::pfmea::TelaPfmea,
     pub producao: crate::producao::TelaProducao,
+    pub remessas: crate::remessas::TelaRemessas,
     pub auditorias: crate::auditorias::TelaAuditorias,
     pub revisoes: crate::revisoes::TelaRevisoes,
     /// O período da faixa "No período" do painel.
@@ -111,6 +113,7 @@ impl App {
             instrumentos: crate::instrumentos::TelaInstrumentos::default(),
             pfmea: crate::pfmea::TelaPfmea::default(),
             producao: crate::producao::TelaProducao::default(),
+            remessas: crate::remessas::TelaRemessas::default(),
             auditorias: crate::auditorias::TelaAuditorias::default(),
             revisoes: crate::revisoes::TelaRevisoes::default(),
             painel: crate::painel::EstadoPainel::default(),
@@ -374,6 +377,7 @@ impl App {
                 }
                 Tela::Pfmea => self.pfmea.ui(ui, &mut self.sessao),
                 Tela::Producao => self.producao.ui(ui, &mut self.sessao),
+                Tela::Remessas => self.remessas.ui(ui, &mut self.sessao),
                 Tela::Auditorias => ir_auditoria = self.auditorias.ui(ui, &mut self.sessao),
                 Tela::Revisoes => self.revisoes.ui(ui, &mut self.sessao),
             });
@@ -455,6 +459,7 @@ impl App {
                     it(Tela::Acoes, tx("app-acoes_em_aberto")),
                     it(Tela::Nc, tx("app-nao_conformidades")),
                     it(Tela::Producao, tx("app-producao")),
+                    it(Tela::Remessas, tx("app-remessas")),
                     it(Tela::Planos, tx("app-planos")),
                     it(Tela::Auditorias, tx("app-auditorias")),
                     it(Tela::Pfmea, tx("app-pfmea")),

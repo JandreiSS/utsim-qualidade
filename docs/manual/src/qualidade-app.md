@@ -49,12 +49,12 @@ Abaixo, a faixa **No período** conta o que aconteceu no período escolhido (est
 - **Subgrupos do CEP com sinal**, dos lançamentos feitos pelo plano de controle no período, contra os limites congelados da característica, com quantos subgrupos foram lançados;
 - **8D abertos** e **8D encerrados**, pela data de abertura e de encerramento;
 - **Peças produzidas**, **PPM interno**, **Refugo** e **Retrabalho** (em %), da produção apontada no período (veja Produção). Sem produção, a taxa fica "–";
-- **Reclamações de cliente**, **PPM de cliente** e **NC de fornecedor**. O PPM de cliente são as peças das reclamações por milhão de peças produzidas no período (da produção apontada; o app não registra as peças expedidas a cada cliente);
+- **Reclamações de cliente**, **PPM de cliente**, **NC de fornecedor** e **PPM de fornecedor**. O PPM de cliente são as peças das reclamações por milhão de peças expedidas no período (veja Expedição e recebimento); sem expedição apontada no período, por milhão de peças produzidas. O PPM de fornecedor são as peças das NC de fornecedor por milhão de peças recebidas; sem recebimento apontado, fica "–";
 - **Menor Cpk real**, o menor Cpk das características medidas pelo plano de controle no período, com quantos subgrupos entraram. Ao contrário dos outros, piora quando cai.
 
 Quando há medições lançadas pelo plano de controle no período, vem a tabela **Capacidade real no período**, uma linha por característica (linha do plano), da menor capacidade para a maior: o posto, os subgrupos lançados, o Cpk e o Ppk contra o LIE e o LSE da linha, o Cpk do período anterior, a variação e o Cpk simulado da característica na última simulação de qualidade desta sessão. O tamanho do subgrupo é o dos limites congelados da característica ou, sem eles, a amostra da linha; com menos de dois subgrupos ou sem especificação, os índices ficam "–". O Cpk abaixo de 1,33 ou em queda fica em âmbar. O cartão "Menor Cpk simulado" continua mostrando o da simulação.
 
-Quando há reclamações ou NC de fornecedor no período, vêm abaixo duas tabelas. **Por cliente**: as reclamações, as peças, a parte das peças reclamadas, o custo e quantas foram respondidas depois do prazo ou estão vencidas sem resposta (em âmbar). **Por fornecedor**: as NC, os lotes distintos com NC, as peças, a parte das peças e o custo. A NC sem o nome do cliente ou do fornecedor entra como "(sem nome)". As duas tabelas vão da maior quantidade de peças para a menor.
+Quando há reclamações, NC de fornecedor, expedições ou recebimentos no período, vêm abaixo duas tabelas. **Por cliente**: as reclamações, as peças, a parte das peças reclamadas, as peças expedidas a ele, o PPM dele, o custo e quantas foram respondidas depois do prazo ou estão vencidas sem resposta (em âmbar). **Por fornecedor**: as NC, os lotes distintos com NC, as peças, a parte das peças, as peças recebidas dele, o PPM dele e o custo. A NC e a remessa casam pelo nome, sem diferença de maiúsculas nem de espaços nas pontas. A NC sem o nome do cliente ou do fornecedor entra como "(sem nome)", e quem só teve remessas, sem NC, entra com zero. As duas tabelas vão da maior quantidade de peças com NC para a menor.
 
 O anterior de "esta semana" é a semana anterior até o mesmo dia; o de "este mês", o mês anterior até o mesmo dia (ou até o fim dele, quando é mais curto); o de "mês passado", o mês antes dele; o de um intervalo, os mesmos dias logo antes. Cada cartão diz o número do anterior e a diferença (nas taxas em %, em pontos percentuais); NC, peças, custo, sinais, PPM, refugo, retrabalho, reclamações, PPM de cliente e NC de fornecedor que subiram ficam em âmbar. "Tudo" não tem anterior.
 
@@ -131,6 +131,12 @@ A tela Produção (grupo Ações e registros) recebe o apontamento de cada posto
 - **Primeira passada (FPY)**: as peças que saíram boas sem retrabalho, em %.
 
 A tela escolhe o período (o mesmo seletor do painel) e mostra as taxas dele, a tabela por posto (do maior PPM para o menor, com o posto acima do PPM do período em âmbar) e os apontamentos do período, cada um com "Editar". A faixa "No período" do Início compara as taxas com o período anterior.
+
+## Expedição e recebimento
+
+A tela Expedição e recebimento (grupo Ações e registros, depois de Produção) tem dois lados. Na **Expedição**, cada remessa diz o dia, o cliente, as peças expedidas e, se quiser, a nota ou o romaneio. No **Recebimento**, o dia, o fornecedor, o lote recebido, as peças e o documento. Sem data, vale hoje; o menu "já usados" ao lado do nome traz os clientes ou fornecedores já digitados, para não escrever o mesmo de dois jeitos.
+
+No período escolhido, a tela mostra a tabela por cliente (expedidas, peças reclamadas e PPM) ou por fornecedor (recebidas, peças com NC e PPM), com quem está acima do PPM do período em âmbar, e a lista das remessas, cada uma com "Editar". As remessas dão a base do PPM de cliente e do de fornecedor no painel do Início e no relatório dele.
 
 ## Planos
 
