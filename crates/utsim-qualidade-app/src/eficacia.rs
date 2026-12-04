@@ -271,3 +271,75 @@ pub fn aplicar(v: &mut Verificacao, c: ComparacaoCep) {
     v.confirmada = eficaz(&c);
     v.cep = Some(c);
 }
+
+/// A capacidade real de uma linha do plano de controle num período: das medições lançadas
+/// pela coleta, contra a especificação da linha.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct CapReal {
+    /// Id da linha do plano de controle.
+    pub linha: String,
+    pub caracteristica: String,
+    /// O nó dos limites aplicados (vazio sem nó).
+    pub objeto: String,
+    /// O posto da linha (id).
+    pub posto: String,
+    pub subgrupos: usize,
+    /// Sem LIE nem LSE, ou com menos de 2 subgrupos, não há índice.
+    pub cpk: Option<f64>,
+    pub ppk: Option<f64>,
+}
+
+/// A capacidade real de cada linha com medições lançadas entre `de` e `ate` (inclusivos;
+/// vazio fica aberto), do menor Cpk para o maior (sem índice por último).
+pub fn capacidade_no_periodo(s: &Sessao, de: &str, ate: &str) -> Vec<CapReal> {
+    let ls = todos_os_lancamentos(s);
+    let dentro = |l: &Lancamento| {
+        let d = l.quando.get(..10).unwrap_or("");
+        (de.is_empty() || d >= de) && (ate.is_empty() || d <= ate)
+    };
+    let mut v = Vec::new();
+    for linha in TelaCep::linhas(s) {
+        let da: Vec<&Lancamento> = ls
+            .iter()
+            .filter(|l| l.linha == linha.id && dentro(l))
+            .collect();
+        if da.is_empty() {
+            continue;
+        }
+        let reg = coleta::limites_da_linha(s, &linha);
+        let n = reg
+            .as_ref()
+            .and_then(|r| coleta::tamanho(&r.limites))
+            .unwrap_or(linha.tamanho_amostra.max(1) as usize);
+        let g = subgrupos(&da, n);
+        if g.is_empty() {
+            continue;
+        }
+        let spec = (linha.lie.is_some() || linha.lse.is_some()).then_some(Spec {
+            lsl: linha.lie,
+            usl: linha.lse,
+            target: linha.alvo,
+        });
+        let cap = spec
+            .as_ref()
+            .filter(|_| g.len() >= 2)
+            .and_then(|sp| capability(&g, sp, &Options::default()).ok());
+        let fin = |x: f64| x.is_finite().then_some(x);
+        v.push(CapReal {
+            caracteristica: linha.caracteristica.clone(),
+            objeto: da[0].objeto.clone(),
+            posto: linha.posto.clone(),
+            subgrupos: g.len(),
+            cpk: cap.as_ref().and_then(|c| fin(c.cpk.value)),
+            ppk: cap.as_ref().and_then(|c| fin(c.ppk.value)),
+            linha: linha.id,
+        });
+    }
+    v.sort_by(|a, b| {
+        a.cpk
+            .unwrap_or(f64::INFINITY)
+            .total_cmp(&b.cpk.unwrap_or(f64::INFINITY))
+            .then(a.caracteristica.cmp(&b.caracteristica))
+    });
+    v
+}

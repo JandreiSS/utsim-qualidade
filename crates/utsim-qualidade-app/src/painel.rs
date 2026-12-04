@@ -360,9 +360,19 @@ pub struct Numeros {
     pub pecas_reclamadas: u32,
     /// NC de fornecedor.
     pub ncs_fornecedor: usize,
+    /// A capacidade real de cada linha do plano com medições lançadas no período.
+    pub capacidade: Vec<crate::eficacia::CapReal>,
 }
 
 impl Numeros {
+    /// O menor Cpk real do período.
+    pub fn menor_cpk(&self) -> Option<f64> {
+        self.capacidade
+            .iter()
+            .filter_map(|c| c.cpk)
+            .min_by(f64::total_cmp)
+    }
+
     /// Peças reclamadas pelos clientes por milhão de peças produzidas (apontadas).
     pub fn ppm_cliente(&self) -> Option<f64> {
         (self.producao.produzidas > 0)
@@ -487,6 +497,7 @@ pub fn numeros(s: &utsim_posto_ui::Sessao, de: &str, ate: &str) -> Numeros {
             .iter()
             .filter(|n| n.origem == nc::Origem::Fornecedor)
             .count(),
+        capacidade: crate::eficacia::capacidade_no_periodo(s, de, ate),
     }
 }
 
@@ -501,6 +512,8 @@ pub struct Comparativo {
     /// O período escolhido por cliente e por fornecedor.
     pub clientes: Vec<Externo>,
     pub fornecedores: Vec<Externo>,
+    /// O Cpk da última simulação, por característica e nó (o app preenche).
+    pub simulado: Vec<(String, String, f64)>,
 }
 
 /// Os números do período escolhido e do anterior, contados a partir de `hoje`.
@@ -518,6 +531,7 @@ pub fn comparativo(s: &utsim_posto_ui::Sessao, e: &EstadoPainel, hoje: &str) -> 
         anterior,
         clientes,
         fornecedores,
+        simulado: Vec::new(),
     }
 }
 
@@ -529,6 +543,8 @@ enum Formato {
     Ppm,
     /// Em %, e a variação em pontos percentuais.
     Pct,
+    /// Um índice de capacidade, com duas casas; cair é que é ruim.
+    Indice,
 }
 
 impl Formato {
@@ -538,6 +554,7 @@ impl Formato {
             Formato::Dinheiro => dinheiro(x),
             Formato::Ppm => crate::producao::texto_ppm(Some(x)),
             Formato::Pct => crate::producao::texto_pct(Some(x)),
+            Formato::Indice => indice(x),
         }
     }
 
@@ -580,8 +597,8 @@ impl Comparativo {
     /// piorou (subir é ruim, salvo nos 8D encerrados).
     pub fn linhas(&self) -> Vec<LinhaPeriodo> {
         let ant = self.anterior.as_ref().map(|(_, _, n)| n);
-        use Formato::{Dinheiro, Inteiro, Pct, Ppm};
-        let campos: [Campo; 13] = [
+        use Formato::{Dinheiro, Indice, Inteiro, Pct, Ppm};
+        let campos: [Campo; 14] = [
             (
                 Tela::Nc,
                 "painel-p_ncs",
@@ -673,6 +690,13 @@ impl Comparativo {
                 true,
                 Inteiro,
             ),
+            (
+                Tela::Cep,
+                "painel-p_menor_cpk",
+                Numeros::menor_cpk,
+                false,
+                Indice,
+            ),
         ];
         let traco = || "–".to_string();
         campos
@@ -692,10 +716,89 @@ impl Comparativo {
                         Some((v, a)) if v > a => format!("+{}", formato.diferenca(v - a)),
                         Some((v, a)) => format!("-{}", formato.diferenca(a - v)),
                     }),
-                    piorou: subir_e_ruim && ambos.is_some_and(|(v, a)| v > a + 1e-9),
+                    piorou: if formato == Indice {
+                        ambos.is_some_and(|(v, a)| v < a - 1e-9)
+                    } else {
+                        subir_e_ruim && ambos.is_some_and(|(v, a)| v > a + 1e-9)
+                    },
                 }
             })
             .collect()
+    }
+
+    /// A tabela da capacidade real: a característica, o posto, os subgrupos, o Cpk e o Ppk
+    /// do período, o Cpk do anterior com a variação e o simulado. Com cada linha, se pede
+    /// atenção (Cpk abaixo do mínimo ou em queda).
+    pub fn tabela_capacidade(
+        &self,
+        postos: &[utsim_posto::Posto],
+    ) -> (Vec<String>, Vec<(Vec<String>, bool)>) {
+        let traco = || "–".to_string();
+        let ant = self.anterior.as_ref().map(|(_, _, n)| n);
+        let cab = [
+            "painel-cap_caracteristica",
+            "painel-cap_posto",
+            "painel-cap_subgrupos",
+            "painel-cap_cpk",
+            "painel-cap_ppk",
+            "painel-cap_cpk_anterior",
+            "painel-p_variacao",
+            "painel-cap_simulado",
+        ];
+        let linhas = self
+            .atual
+            .capacidade
+            .iter()
+            .map(|c| {
+                let a = ant
+                    .and_then(|n| n.capacidade.iter().find(|x| x.linha == c.linha))
+                    .and_then(|x| x.cpk);
+                let sim = self
+                    .simulado
+                    .iter()
+                    .find(|(car, obj, _)| *car == c.caracteristica && *obj == c.objeto)
+                    .or_else(|| {
+                        let v: Vec<_> = self
+                            .simulado
+                            .iter()
+                            .filter(|(car, _, _)| *car == c.caracteristica)
+                            .collect();
+                        (v.len() == 1).then(|| v[0])
+                    })
+                    .map(|x| x.2);
+                let variacao = match (c.cpk, a) {
+                    (Some(v), Some(a)) if (v - a).abs() < 0.005 => tx("painel-igual").to_string(),
+                    (Some(v), Some(a)) if v > a => format!("+{}", indice(v - a)),
+                    (Some(v), Some(a)) => format!("-{}", indice(a - v)),
+                    _ => traco(),
+                };
+                let caiu = matches!((c.cpk, a), (Some(v), Some(a)) if v < a - 0.005);
+                let baixo = c.cpk.is_some_and(|k| k < CPK_MINIMO);
+                let posto = postos
+                    .iter()
+                    .find(|p| p.id == c.posto)
+                    .map_or_else(|| c.posto.clone(), |p| p.nome.clone());
+                let nome = if c.objeto.is_empty() {
+                    c.caracteristica.clone()
+                } else {
+                    format!("{} ({})", c.caracteristica, c.objeto)
+                };
+                (
+                    vec![
+                        nome,
+                        posto,
+                        c.subgrupos.to_string(),
+                        c.cpk.map_or_else(traco, indice),
+                        c.ppk.map_or_else(traco, indice),
+                        a.map_or_else(traco, indice),
+                        variacao,
+                        sim.map_or_else(traco, indice),
+                    ],
+                    baixo || caiu,
+                )
+            })
+            .collect();
+        (cab.iter().map(|k| tx(k).to_string()).collect(), linhas)
     }
 
     /// A tabela por cliente: o cabeçalho e as linhas (reclamações, peças, % das peças
@@ -782,6 +885,30 @@ impl Comparativo {
     }
 }
 
+/// Um índice de capacidade com duas casas e a marca decimal da língua.
+pub fn indice(x: f64) -> String {
+    utsim_idiomas::marca_decimal(&format!("{:.2}", x + 0.0))
+}
+
+/// O Cpk da última simulação por característica e nó, para o lado do real.
+pub fn simulados(app: &App) -> Vec<(String, String, f64)> {
+    app.simulacao
+        .trabalho
+        .ok()
+        .map(|r| {
+            r.capacidades
+                .iter()
+                .filter_map(|c| {
+                    c.capacidade
+                        .as_ref()
+                        .map(|k| (c.caracteristica.clone(), c.objeto.clone(), k.cpk.value))
+                })
+                .filter(|x| x.2.is_finite())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 /// A parte `p` de `total` em %, com uma casa.
 fn pct(p: u32, total: u32) -> String {
     if total == 0 {
@@ -810,6 +937,7 @@ pub const ARQUIVO: &str = "painel_qualidade";
 pub fn documento(
     cartoes: &[Indicador],
     periodo: &Comparativo,
+    postos: &[utsim_posto::Posto],
     unidade: &str,
     data: &str,
 ) -> Document {
@@ -926,6 +1054,15 @@ pub fn documento(
             .collect(),
         &[3.0, 1.4, 1.4, 1.4],
     );
+    if !periodo.atual.capacidade.is_empty() {
+        let (cab, linhas) = periodo.tabela_capacidade(postos);
+        doc.table(
+            tx("painel-capacidade_real"),
+            &cab.iter().map(String::as_str).collect::<Vec<_>>(),
+            linhas.into_iter().map(|(l, _)| l).collect(),
+            &[2.0, 1.4, 0.9, 0.8, 0.8, 1.0, 0.9, 0.9],
+        );
+    }
     if !periodo.clientes.is_empty() {
         let (cab, linhas) = periodo.tabela_clientes();
         doc.table(
@@ -950,13 +1087,14 @@ pub fn documento(
 /// Grava o painel em HTML e PDF nos relatórios da unidade e avisa onde ficou.
 pub fn exportar(app: &mut App) -> bool {
     let cartoes = indicadores(app);
-    let periodo = comparativo(&app.sessao, &app.painel, &util::hoje());
+    let mut periodo = comparativo(&app.sessao, &app.painel, &util::hoje());
+    periodo.simulado = simulados(app);
     let s = &mut app.sessao;
     let Some(u) = s.unidade.as_ref() else {
         return false;
     };
     let data = utsim_estudo::hoje();
-    let doc = documento(&cartoes, &periodo, &u.manifesto.nome, &data);
+    let doc = documento(&cartoes, &periodo, &u.postos(), &u.manifesto.nome, &data);
     let id = crate::identidade();
     let t = utsim_estudo::relatorio::modelo_do_app(&id);
     let emitido = format!("{}, {data}", u.autor());
@@ -997,6 +1135,7 @@ pub fn mostrar(
     cartoes: &[Indicador],
     periodo: &Comparativo,
     estado: &mut EstadoPainel,
+    postos: &[utsim_posto::Posto],
 ) -> Option<Acao> {
     let mut ir = None;
     ui.add_space(24.0);
@@ -1037,6 +1176,36 @@ pub fn mostrar(
     ui.weak(periodo.texto());
     ui.add_space(6.0);
     grade(ui, &periodo.cartoes(), &mut ir);
+    if !periodo.atual.capacidade.is_empty() {
+        ui.add_space(8.0);
+        let (cab, linhas) = periodo.tabela_capacidade(postos);
+        ui.vertical(|ui| {
+            titulo(ui, tx("painel-capacidade_real"));
+            egui::Grid::new("painel_capacidade")
+                .striped(true)
+                .spacing([14.0, 3.0])
+                .show(ui, |ui| {
+                    for c in &cab {
+                        ui.strong(c);
+                    }
+                    ui.end_row();
+                    for (l, atencao) in &linhas {
+                        for (i, c) in l.iter().enumerate() {
+                            if *atencao && (i == 3 || i == 6) {
+                                ui.colored_label(AMBAR, c);
+                            } else {
+                                ui.label(c);
+                            }
+                        }
+                        ui.end_row();
+                    }
+                });
+            ui.weak(fx(
+                "painel-capacidade_dica",
+                &[("m", vx(&indice(CPK_MINIMO)))],
+            ));
+        });
+    }
     if !periodo.clientes.is_empty() || !periodo.fornecedores.is_empty() {
         ui.add_space(8.0);
         ui.horizontal_top(|ui| {

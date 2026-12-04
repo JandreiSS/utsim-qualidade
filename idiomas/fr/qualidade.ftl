@@ -812,7 +812,7 @@ painel-p_de_subgrupos = { $n ->
 painel-p_titulo = Sur la période : { $p }
 painel-p_comparacao = Comparaison avec la période précédente
 painel-p_nada_piorou = Aucun chiffre ne s'est dégradé par rapport à la période précédente.
-painel-p_piorou = En hausse par rapport à la période précédente : { $l }.
+painel-p_piorou = En recul par rapport à la période précédente : { $l }.
 painel-p_indicador = Indicateur
 painel-p_no_periodo = Sur la période
 painel-p_no_anterior = Précédente
@@ -1169,3 +1169,15 @@ painel-documentos_de = { $n ->
     [one] sur { $n } document
    *[other] sur { $n } documents
 }
+
+# Capacidade real no painel
+painel-p_menor_cpk = Cpk réel le plus bas
+painel-capacidade_real = Capabilité réelle sur la période
+painel-cap_caracteristica = Caractéristique
+painel-cap_posto = Poste
+painel-cap_subgrupos = Sous-groupes
+painel-cap_cpk = Cpk
+painel-cap_ppk = Ppk
+painel-cap_cpk_anterior = Cpk précédent
+painel-cap_simulado = Cpk simulé
+painel-capacidade_dica = À partir des mesures saisies par le plan de surveillance, contre la LIT et la LST de la ligne. En ambre, le Cpk sous { $m } ou en baisse.

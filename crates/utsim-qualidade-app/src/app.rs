@@ -495,20 +495,25 @@ impl App {
         // O painel da qualidade, abaixo das ações, com a unidade aberta.
         let (cartoes, periodo) = if self.sessao.unidade.is_some() {
             let hoje = utsim_posto_ui::util::hoje();
-            (
-                crate::painel::indicadores(self),
-                crate::painel::comparativo(&self.sessao, &self.painel, &hoje),
-            )
+            let mut p = crate::painel::comparativo(&self.sessao, &self.painel, &hoje);
+            p.simulado = crate::painel::simulados(self);
+            (crate::painel::indicadores(self), p)
         } else {
             Default::default()
         };
+        let postos = self
+            .sessao
+            .unidade
+            .as_ref()
+            .map(|u| u.postos())
+            .unwrap_or_default();
         let mut ir = None;
         let estado = &mut self.painel;
         let saida = self
             .inicial
             .ui_com(ui, &mut self.sessao, &marca(), &extras, |ui| {
                 if !cartoes.is_empty() {
-                    ir = crate::painel::mostrar(ui, &cartoes, &periodo, estado);
+                    ir = crate::painel::mostrar(ui, &cartoes, &periodo, estado, &postos);
                 }
             });
         match ir {

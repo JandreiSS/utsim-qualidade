@@ -809,7 +809,7 @@ painel-p_de_subgrupos = { $n ->
 painel-p_titulo = No período: { $p }
 painel-p_comparacao = Comparação com o período anterior
 painel-p_nada_piorou = Nenhum número piorou em relação ao período anterior.
-painel-p_piorou = Subiu em relação ao período anterior: { $l }.
+painel-p_piorou = Piorou em relação ao período anterior: { $l }.
 painel-p_indicador = Indicador
 painel-p_no_periodo = No período
 painel-p_no_anterior = No anterior
@@ -1166,3 +1166,15 @@ painel-documentos_de = { $n ->
     [one] de { $n } documento
    *[other] de { $n } documentos
 }
+
+# Capacidade real no painel
+painel-p_menor_cpk = Menor Cpk real
+painel-capacidade_real = Capacidade real no período
+painel-cap_caracteristica = Característica
+painel-cap_posto = Posto
+painel-cap_subgrupos = Subgrupos
+painel-cap_cpk = Cpk
+painel-cap_ppk = Ppk
+painel-cap_cpk_anterior = Cpk anterior
+painel-cap_simulado = Cpk simulado
+painel-capacidade_dica = Das medições lançadas pelo plano de controle, contra o LIE e o LSE da linha. Em âmbar, o Cpk abaixo de { $m } ou em queda.

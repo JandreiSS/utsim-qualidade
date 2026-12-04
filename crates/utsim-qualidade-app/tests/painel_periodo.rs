@@ -161,7 +161,7 @@ fn o_mes_comparado_com_o_anterior() {
     );
 
     let l = c.linhas();
-    assert_eq!(l.len(), 13);
+    assert_eq!(l.len(), 14);
     // Sem produção apontada, as taxas ficam sem valor e sem variação.
     assert_eq!(l[6].valor, "0");
     assert_eq!(l[7].valor, "–");
@@ -197,9 +197,11 @@ fn o_mes_comparado_com_o_anterior() {
     assert_eq!(t.cartoes()[0].detalhe, "Todo o histórico, sem comparação");
 
     // O relatório: a segunda tabela compara os períodos.
-    let doc = painel::documento(&painel::indicadores(&app), &c, "Fábrica", "03/12/2026");
+    let doc = painel::documento(&painel::indicadores(&app), &c, &[], "Fábrica", "03/12/2026");
     let tabelas = doc.tables();
-    assert_eq!(tabelas.len(), 2);
+    // Com medições lançadas, vem também a capacidade real.
+    assert_eq!(tabelas.len(), 3);
+    assert_eq!(tabelas[2].0, "Capacidade real no período");
     assert_eq!(
         tabelas[1].1,
         ["Indicador", "No período", "No anterior", "Variação"]
@@ -207,7 +209,7 @@ fn o_mes_comparado_com_o_anterior() {
     assert_eq!(tabelas[1].2[0], ["NC registradas", "2", "1", "+1"]);
     let texto = doc.plain_text();
     assert!(
-        texto.contains("Subiu em relação ao período anterior: NC registradas, Peças não conformes, Custo das NC."),
+        texto.contains("Piorou em relação ao período anterior: NC registradas, Peças não conformes, Custo das NC."),
         "{texto}"
     );
 }

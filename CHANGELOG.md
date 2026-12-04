@@ -6,6 +6,7 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 ## [Não lançado]
 
 ### Adicionado
+- Capacidade real no painel: a faixa "No período" do Início ganhou o "Menor Cpk real" e a tabela "Capacidade real no período", com o Cpk e o Ppk de cada característica do plano de controle calculados das medições lançadas no período, contra a especificação da linha, o Cpk do período anterior, a variação e o Cpk simulado ao lado. O Cpk abaixo de 1,33 ou em queda fica em âmbar, e o relatório do painel leva a mesma tabela.
 - Revisão e aprovação dos documentos: a tela nova Revisões dá ao plano de controle, à PFMEA e aos limites congelados do CEP o número de revisão, a data, o autor, o motivo e quem aprovou (outra pessoa, não quem revisou). Cada revisão guarda o retrato do documento, e o que mudou sai da comparação com a anterior; a tela avisa o documento que mudou depois da última revisão. O plano de controle e os limites ganharam o relatório em HTML e PDF, e os três relatórios saem com a revisão no rodapé. O painel do Início ganhou o cartão "Documentos a revisar".
 - Auditorias de processo em camadas: a tela nova Auditorias em camadas (grupo Ações e registros) monta, para cada posto com plano de controle, a lista de verificação das linhas do plano (método, frequência, amostra e reação) e agenda as auditorias do operador, do líder e do gerente, cada camada na sua frequência (1, 7 e 30 dias de saída, ajustáveis). Cada item fica conforme, não conforme ou não se aplica, com observação; "Abrir NC" no item não conforme registra a não conformidade ligada a ele. O painel do Início ganhou o cartão "Auditorias atrasadas".
 - Rastreabilidade por lote: o lançamento de medições pelo plano de controle guarda o lote ou a ordem de produção, e a NC ganhou o "Lote ou OP" em todas as origens (o de fornecedor continua sendo o lote recebido). Num sinal, o quadro de lançamento e o cartão de reação do CEP mostram os lotes suspeitos (do subgrupo depois do último sem sinal até o último lançado), e o 8D aberto do sinal já vem com a contenção "Segregar os lotes" e os lotes no "Quanto". O 8D aberto de uma NC com lote vem com a contenção do lote.
@@ -27,6 +28,7 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 - Limites do CEP ligados ao modelo e ao nó: num projeto, "Congelar limites" guarda os limites com o modelo e o nó da característica, e uma característica que aparece em vários nós ganha um registro por nó, escolhido no menu "Nó". A fase II, a gravação do gêmeo, o 8D e a faixa "Na unidade" da tela Modelo usam os limites do nó; o estudo avulso usa os limites sem nó.
 
 ### Corrigido
+- O destaque do relatório do painel dizia "Subiu" para tudo o que piorou; agora diz "Piorou".
 - Textos com plural que diziam "1" com zero (por exemplo "de 1 subgrupo" sem nenhum lançado) e os inteiros do "No período" sem o separador de milhar.
 - O painel e a tela Não conformidades mostravam "-0,00" de custo quando não havia nenhum custo lançado.
 

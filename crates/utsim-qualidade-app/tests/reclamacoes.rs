@@ -389,7 +389,7 @@ fn o_painel_e_o_relatorio_por_cliente_e_fornecedor() {
     );
 
     let cartoes = painel::indicadores(&app);
-    let doc = painel::documento(&cartoes, &c, "Fábrica", "2026-12-04");
+    let doc = painel::documento(&cartoes, &c, &[], "Fábrica", "2026-12-04");
     let t = doc.tables();
     assert_eq!(t.len(), 4);
     assert_eq!(t[2].0, "Por cliente");

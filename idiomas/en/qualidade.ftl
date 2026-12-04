@@ -809,7 +809,7 @@ painel-p_de_subgrupos = { $n ->
 painel-p_titulo = In the period: { $p }
 painel-p_comparacao = Comparison with the previous period
 painel-p_nada_piorou = No figure got worse than in the previous period.
-painel-p_piorou = Went up from the previous period: { $l }.
+painel-p_piorou = Worse than the previous period: { $l }.
 painel-p_indicador = Indicator
 painel-p_no_periodo = In the period
 painel-p_no_anterior = Previous
@@ -1166,3 +1166,15 @@ painel-documentos_de = { $n ->
     [one] of { $n } document
    *[other] of { $n } documents
 }
+
+# Capacidade real no painel
+painel-p_menor_cpk = Lowest actual Cpk
+painel-capacidade_real = Actual capability in the period
+painel-cap_caracteristica = Characteristic
+painel-cap_posto = Station
+painel-cap_subgrupos = Subgroups
+painel-cap_cpk = Cpk
+painel-cap_ppk = Ppk
+painel-cap_cpk_anterior = Previous Cpk
+painel-cap_simulado = Simulated Cpk
+painel-capacidade_dica = From the measurements entered through the control plan, against the line's LSL and USL. In amber, Cpk below { $m } or falling.
