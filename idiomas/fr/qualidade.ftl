@@ -881,3 +881,48 @@ pfmea-linha_sem_modo = Ligne du plan sans mode de défaillance : { $l }
 pfmea-modo_sem_controle = Mode sans maîtrise dans le plan : { $m } (G { $s })
 pfmea-novo_modo = Nouveau mode
 pfmea-novo_modo_dica = Commence un mode de défaillance avec le poste, la caractéristique et cette ligne comme maîtrise.
+
+# PFMEA: revisão pelo 8D, importação, relatório e painel
+pfmea-medias = { $n ->
+    [one] 1 avec AP moyenne
+   *[other] { $n } avec AP moyenne
+}
+pfmea-linhas_no_plano = { $n ->
+    [one] 1 ligne dans le plan de surveillance
+   *[other] { $n } lignes dans le plan de surveillance
+}
+pfmea-cobertura_completa = Chaque ligne du plan provient d'un mode de défaillance, et chaque mode grave a une maîtrise dans le plan.
+pfmea-exportar = Exporter HTML et PDF
+pfmea-exportar_dica = Enregistre l'AMDEC en HTML et PDF dans le dossier des rapports de l'unité.
+pfmea-exportada_em = AMDEC enregistrée en HTML et PDF dans { $p }
+pfmea-importar = Importer depuis l'AMDEC des Outils
+pfmea-importar_dica = Apporte les lignes d'une AMDEC faite dans une étude des Outils dans le poste choisi dans le formulaire. Celles qui existent déjà (même poste, mode et cause) sont ignorées.
+pfmea-importadas = { $n ->
+    [one] 1 mode de défaillance importé dans l'AMDEC.
+   *[other] { $n } modes de défaillance importés dans l'AMDEC.
+}
+pfmea-a_revisar = Réviser l'AMDEC après le 8D
+pfmea-a_revisar_dica = Le 8D clôturé a-t-il changé l'occurrence ou la détection d'un mode de défaillance du poste ? Révisez et enregistrez.
+pfmea-8d_encerrado = 8D { $t }, clôturé le { $d }
+pfmea-revisar = Réviser
+pfmea-revisando = Révision de l'AMDEC par le 8D { $t }
+pfmea-revisando_dica = Modifiez l'occurrence et la détection du mode de défaillance et enregistrez, ajoutez un nouveau mode, ou cochez « Révisée » sur la ligne inchangée. L'enregistrement marque l'AMDEC mise à jour dans le 8D.
+pfmea-novo_pelo_8d = Nouveau mode depuis le 8D
+pfmea-novo_pelo_8d_dica = Commence un mode de défaillance avec le problème du 8D et la cause racine confirmée.
+pfmea-parar_revisao = Arrêter la révision
+pfmea-revisada = Révisée
+pfmea-revisada_dica = Enregistre la révision par le 8D sur cette ligne, sans changer les notes.
+painel-pfmea = AMDEC : AP élevée
+painel-pfmea_vazia = Aucun mode de défaillance
+painel-pfmea_lacunas = { $n ->
+    [one] 1 écart avec le plan de surveillance
+   *[other] { $n } écarts avec le plan de surveillance
+}
+painel-pfmea_revisar = { $n ->
+    [one] 1 8D clôturé à réviser
+   *[other] { $n } 8D clôturés à réviser
+}
+painel-pfmea_modos = { $n ->
+    [one] sur 1 mode de défaillance
+   *[other] sur { $n } modes de défaillance
+}

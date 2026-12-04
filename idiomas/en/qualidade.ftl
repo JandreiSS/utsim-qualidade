@@ -878,3 +878,48 @@ pfmea-linha_sem_modo = Plan line with no failure mode: { $l }
 pfmea-modo_sem_controle = Mode with no control in the plan: { $m } (S { $s })
 pfmea-novo_modo = New mode
 pfmea-novo_modo_dica = Starts a failure mode with the station, the characteristic and this line as the control.
+
+# PFMEA: revisão pelo 8D, importação, relatório e painel
+pfmea-medias = { $n ->
+    [one] 1 with medium AP
+   *[other] { $n } with medium AP
+}
+pfmea-linhas_no_plano = { $n ->
+    [one] 1 line in the control plan
+   *[other] { $n } lines in the control plan
+}
+pfmea-cobertura_completa = Every plan line comes from a failure mode, and every serious mode has a control in the plan.
+pfmea-exportar = Export HTML and PDF
+pfmea-exportar_dica = Saves the PFMEA as HTML and PDF in the unit's reports folder.
+pfmea-exportada_em = PFMEA saved as HTML and PDF in { $p }
+pfmea-importar = Import from a Tools FMEA
+pfmea-importar_dica = Brings the rows of an FMEA made in a Tools study into the station chosen in the form. Rows that already exist (same station, mode and cause) are skipped.
+pfmea-importadas = { $n ->
+    [one] 1 failure mode imported into the PFMEA.
+   *[other] { $n } failure modes imported into the PFMEA.
+}
+pfmea-a_revisar = Review the PFMEA after the 8D
+pfmea-a_revisar_dica = Did the closed 8D change the occurrence or detection of a failure mode at the station? Review and save.
+pfmea-8d_encerrado = 8D { $t }, closed on { $d }
+pfmea-revisar = Review
+pfmea-revisando = Reviewing the PFMEA from 8D { $t }
+pfmea-revisando_dica = Edit the occurrence and detection of the failure mode and save, add a new mode, or mark "Reviewed" on a row that did not change. Saving marks the FMEA as updated in the 8D.
+pfmea-novo_pelo_8d = New mode from the 8D
+pfmea-novo_pelo_8d_dica = Starts a failure mode with the 8D problem and the confirmed root cause.
+pfmea-parar_revisao = Stop reviewing
+pfmea-revisada = Reviewed
+pfmea-revisada_dica = Records the review from the 8D on this row, without changing the ratings.
+painel-pfmea = PFMEA: high AP
+painel-pfmea_vazia = No failure mode
+painel-pfmea_lacunas = { $n ->
+    [one] 1 gap in the control plan
+   *[other] { $n } gaps in the control plan
+}
+painel-pfmea_revisar = { $n ->
+    [one] 1 closed 8D to review
+   *[other] { $n } closed 8Ds to review
+}
+painel-pfmea_modos = { $n ->
+    [one] of 1 failure mode
+   *[other] of { $n } failure modes
+}

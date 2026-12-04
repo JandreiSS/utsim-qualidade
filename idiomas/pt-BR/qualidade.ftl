@@ -878,3 +878,48 @@ pfmea-linha_sem_modo = Linha do plano sem modo de falha: { $l }
 pfmea-modo_sem_controle = Modo sem controle no plano: { $m } (S { $s })
 pfmea-novo_modo = Novo modo
 pfmea-novo_modo_dica = Começa um modo de falha com o posto, a característica e esta linha como controle.
+
+# PFMEA: revisão pelo 8D, importação, relatório e painel
+pfmea-medias = { $n ->
+    [one] 1 com AP média
+   *[other] { $n } com AP média
+}
+pfmea-linhas_no_plano = { $n ->
+    [one] 1 linha no plano de controle
+   *[other] { $n } linhas no plano de controle
+}
+pfmea-cobertura_completa = Toda linha do plano vem de um modo de falha, e todo modo grave tem controle no plano.
+pfmea-exportar = Exportar HTML e PDF
+pfmea-exportar_dica = Grava a PFMEA em HTML e PDF na pasta de relatórios da unidade.
+pfmea-exportada_em = PFMEA gravada em HTML e PDF em { $p }
+pfmea-importar = Importar da FMEA das Ferramentas
+pfmea-importar_dica = Traz as linhas de uma FMEA feita num estudo das Ferramentas para o posto escolhido no formulário. As que já existem (mesmo posto, modo e causa) ficam de fora.
+pfmea-importadas = { $n ->
+    [one] 1 modo de falha importado para a PFMEA.
+   *[other] { $n } modos de falha importados para a PFMEA.
+}
+pfmea-a_revisar = Revisar a PFMEA depois do 8D
+pfmea-a_revisar_dica = O 8D encerrado mudou a ocorrência ou a detecção de algum modo de falha do posto? Revise e grave.
+pfmea-8d_encerrado = 8D { $t }, encerrado em { $d }
+pfmea-revisar = Revisar
+pfmea-revisando = Revisando a PFMEA pelo 8D { $t }
+pfmea-revisando_dica = Edite a ocorrência e a detecção do modo de falha e grave, inclua um modo novo, ou marque "Revisada" na linha que não mudou. Gravar marca a FMEA atualizada no 8D.
+pfmea-novo_pelo_8d = Novo modo pelo 8D
+pfmea-novo_pelo_8d_dica = Começa um modo de falha com o problema do 8D e a causa raiz confirmada.
+pfmea-parar_revisao = Parar a revisão
+pfmea-revisada = Revisada
+pfmea-revisada_dica = Registra a revisão pelo 8D nesta linha, sem mudar as notas.
+painel-pfmea = PFMEA: AP alta
+painel-pfmea_vazia = Nenhum modo de falha
+painel-pfmea_lacunas = { $n ->
+    [one] 1 lacuna no plano de controle
+   *[other] { $n } lacunas no plano de controle
+}
+painel-pfmea_revisar = { $n ->
+    [one] 1 8D encerrado a revisar
+   *[other] { $n } 8D encerrados a revisar
+}
+painel-pfmea_modos = { $n ->
+    [one] de 1 modo de falha
+   *[other] de { $n } modos de falha
+}

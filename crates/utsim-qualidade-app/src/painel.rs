@@ -195,6 +195,27 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
                 .len(),
         )
     });
+    // PFMEA: a AP alta, as lacunas do plano e os 8D encerrados a revisar.
+    let fmea = crate::pfmea::da_unidade(s);
+    let plano = crate::pfmea::plano(s);
+    let (modos, altas, lacunas) = crate::pfmea::contagem(&fmea, &plano);
+    let revisar = crate::pfmea::a_revisar(&fmea, &crate::pfmea::oitos(s)).len();
+    v.push(Indicador {
+        tela: Tela::Pfmea,
+        titulo: tx("painel-pfmea"),
+        valor: altas.to_string(),
+        detalhe: if modos == 0 {
+            tx("painel-pfmea_vazia").to_string()
+        } else if lacunas > 0 {
+            fx("painel-pfmea_lacunas", &[("n", vx(&lacunas))])
+        } else if revisar > 0 {
+            fx("painel-pfmea_revisar", &[("n", vx(&revisar))])
+        } else {
+            fx("painel-pfmea_modos", &[("n", vx(&modos))])
+        },
+        alerta: modos > 0 && (lacunas > 0 || revisar > 0),
+    });
+
     v.push(Indicador {
         tela: Tela::Planos,
         titulo: tx("painel-planos"),

@@ -881,3 +881,48 @@ pfmea-linha_sem_modo = Riga del piano senza modo di guasto: { $l }
 pfmea-modo_sem_controle = Modo senza controllo nel piano: { $m } (G { $s })
 pfmea-novo_modo = Nuovo modo
 pfmea-novo_modo_dica = Avvia un modo di guasto con la postazione, la caratteristica e questa riga come controllo.
+
+# PFMEA: revisão pelo 8D, importação, relatório e painel
+pfmea-medias = { $n ->
+    [one] 1 con AP media
+   *[other] { $n } con AP media
+}
+pfmea-linhas_no_plano = { $n ->
+    [one] 1 riga nel piano di controllo
+   *[other] { $n } righe nel piano di controllo
+}
+pfmea-cobertura_completa = Ogni riga del piano deriva da un modo di guasto, e ogni modo grave ha un controllo nel piano.
+pfmea-exportar = Esporta HTML e PDF
+pfmea-exportar_dica = Salva la FMEA in HTML e PDF nella cartella dei report dell'unità.
+pfmea-exportada_em = FMEA salvata in HTML e PDF in { $p }
+pfmea-importar = Importa dalla FMEA degli Strumenti
+pfmea-importar_dica = Porta le righe di una FMEA fatta in uno studio degli Strumenti nella postazione scelta nel modulo. Quelle già presenti (stessa postazione, modo e causa) sono escluse.
+pfmea-importadas = { $n ->
+    [one] 1 modo di guasto importato nella FMEA.
+   *[other] { $n } modi di guasto importati nella FMEA.
+}
+pfmea-a_revisar = Rivedere la FMEA dopo l'8D
+pfmea-a_revisar_dica = L'8D chiuso ha cambiato l'occorrenza o la rilevabilità di un modo di guasto della postazione? Rivedi e salva.
+pfmea-8d_encerrado = 8D { $t }, chiuso il { $d }
+pfmea-revisar = Rivedi
+pfmea-revisando = Revisione della FMEA dall'8D { $t }
+pfmea-revisando_dica = Modifica l'occorrenza e la rilevabilità del modo di guasto e salva, aggiungi un nuovo modo, oppure segna "Rivista" sulla riga invariata. Il salvataggio segna la FMEA aggiornata nell'8D.
+pfmea-novo_pelo_8d = Nuovo modo dall'8D
+pfmea-novo_pelo_8d_dica = Avvia un modo di guasto con il problema dell'8D e la causa radice confermata.
+pfmea-parar_revisao = Interrompi la revisione
+pfmea-revisada = Rivista
+pfmea-revisada_dica = Registra la revisione dall'8D su questa riga, senza cambiare i punteggi.
+painel-pfmea = FMEA: AP alta
+painel-pfmea_vazia = Nessun modo di guasto
+painel-pfmea_lacunas = { $n ->
+    [one] 1 lacuna nel piano di controllo
+   *[other] { $n } lacune nel piano di controllo
+}
+painel-pfmea_revisar = { $n ->
+    [one] 1 8D chiuso da rivedere
+   *[other] { $n } 8D chiusi da rivedere
+}
+painel-pfmea_modos = { $n ->
+    [one] su 1 modo di guasto
+   *[other] su { $n } modi di guasto
+}

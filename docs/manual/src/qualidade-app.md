@@ -35,6 +35,7 @@ Com uma unidade aberta, o Início mostra, abaixo das ações, o painel da qualid
 - **Limites congelados (CEP)**, com os sinais da última fase II ainda sem tratamento;
 - **Menor Cpk simulado**, da última simulação de qualidade desta sessão, e a característica e o nó dele;
 - **Custo da qualidade**, do último cálculo ou, antes de rodar, o que já está lançado e o custo das NC;
+- **PFMEA: AP alta**, os modos de falha de prioridade alta, com as lacunas no plano de controle ou os 8D encerrados a revisar (em âmbar);
 - **Linhas dos planos**, de controle e de inspeção.
 
 O que pede ação fica em âmbar: NC sem disposição, 8D com contenção atrasada, sinal do CEP sem tratamento e Cpk abaixo de 1,33. Clicar num cartão abre a tela dele.
@@ -127,6 +128,12 @@ Em "Controles do plano", o modo marca as linhas do plano de controle do posto qu
 - **modo sem controle no plano**: severidade 9 ou 10, ou AP alta, sem nenhuma linha do plano que o detecte.
 
 Os indicadores no alto contam os modos de falha, os de AP alta e as lacunas no plano.
+
+**Revisar depois do 8D.** Todo 8D encerrado aparece em "Revisar a PFMEA depois do 8D" até revisar alguma linha da PFMEA. "Revisar" filtra a lista pelo posto do 8D e abre a revisão: edite a ocorrência e a detecção do modo de falha que as ações mudaram e grave, use "Novo modo pelo 8D" (o problema do 8D como modo e a causa raiz confirmada como causa) ou marque "Revisada" na linha que não mudou. A linha guarda o 8D e a data da revisão, e o 8D fica com a FMEA atualizada (D7).
+
+**Importar da FMEA das Ferramentas.** Uma FMEA feita num estudo das Ferramentas entra na PFMEA pelo menu "Importar da FMEA das Ferramentas", no posto escolhido no formulário, com etapa, modo, efeito, S, causa, O, prevenção, detecção, D e ação. Uma linha com o mesmo posto, modo e causa de uma que já existe fica de fora.
+
+**Exportar HTML e PDF** grava `relatorios/pfmea.html` e `relatorios/pfmea.pdf` na unidade: os números, a cobertura do plano num destaque e a tabela de todas as linhas.
 
 ## 8D
 

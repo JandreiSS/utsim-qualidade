@@ -878,3 +878,48 @@ pfmea-linha_sem_modo = Línea del plan sin modo de falla: { $l }
 pfmea-modo_sem_controle = Modo sin control en el plan: { $m } (S { $s })
 pfmea-novo_modo = Nuevo modo
 pfmea-novo_modo_dica = Inicia un modo de falla con el puesto, la característica y esta línea como control.
+
+# PFMEA: revisão pelo 8D, importação, relatório e painel
+pfmea-medias = { $n ->
+    [one] 1 con AP media
+   *[other] { $n } con AP media
+}
+pfmea-linhas_no_plano = { $n ->
+    [one] 1 línea en el plan de control
+   *[other] { $n } líneas en el plan de control
+}
+pfmea-cobertura_completa = Toda línea del plan viene de un modo de falla, y todo modo grave tiene control en el plan.
+pfmea-exportar = Exportar HTML y PDF
+pfmea-exportar_dica = Guarda el AMFE en HTML y PDF en la carpeta de informes de la unidad.
+pfmea-exportada_em = AMFE guardado en HTML y PDF en { $p }
+pfmea-importar = Importar del AMFE de las Herramientas
+pfmea-importar_dica = Trae las filas de un AMFE hecho en un estudio de las Herramientas al puesto elegido en el formulario. Las que ya existen (mismo puesto, modo y causa) quedan fuera.
+pfmea-importadas = { $n ->
+    [one] 1 modo de falla importado al AMFE.
+   *[other] { $n } modos de falla importados al AMFE.
+}
+pfmea-a_revisar = Revisar el AMFE después del 8D
+pfmea-a_revisar_dica = ¿El 8D cerrado cambió la ocurrencia o la detección de algún modo de falla del puesto? Revise y guarde.
+pfmea-8d_encerrado = 8D { $t }, cerrado el { $d }
+pfmea-revisar = Revisar
+pfmea-revisando = Revisando el AMFE por el 8D { $t }
+pfmea-revisando_dica = Edite la ocurrencia y la detección del modo de falla y guarde, incluya un modo nuevo, o marque "Revisada" en la fila que no cambió. Guardar marca el AMFE actualizado en el 8D.
+pfmea-novo_pelo_8d = Nuevo modo por el 8D
+pfmea-novo_pelo_8d_dica = Inicia un modo de falla con el problema del 8D y la causa raíz confirmada.
+pfmea-parar_revisao = Detener la revisión
+pfmea-revisada = Revisada
+pfmea-revisada_dica = Registra la revisión por el 8D en esta fila, sin cambiar las notas.
+painel-pfmea = AMFE: AP alta
+painel-pfmea_vazia = Ningún modo de falla
+painel-pfmea_lacunas = { $n ->
+    [one] 1 brecha en el plan de control
+   *[other] { $n } brechas en el plan de control
+}
+painel-pfmea_revisar = { $n ->
+    [one] 1 8D cerrado por revisar
+   *[other] { $n } 8D cerrados por revisar
+}
+painel-pfmea_modos = { $n ->
+    [one] de 1 modo de falla
+   *[other] de { $n } modos de falla
+}

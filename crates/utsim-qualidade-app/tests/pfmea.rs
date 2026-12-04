@@ -7,7 +7,7 @@ use eframe::egui::{self, Context, vec2};
 use utsim_ferramentas::ap::Ap;
 use utsim_posto::Posto;
 use utsim_qualidade_app::pfmea::{self, Lacuna, LinhaFmea, lacunas};
-use utsim_qualidade_app::{App, Tela};
+use utsim_qualidade_app::{App, Tela, painel};
 use utsim_qualidade_core::planos::{CONTROLE, LinhaControle};
 use utsim_ui_tema::captura::Captura;
 
@@ -214,5 +214,186 @@ fn pfmea_picture() {
         let d = std::path::PathBuf::from(d);
         std::fs::create_dir_all(&d).unwrap();
         img.salvar_png(&d.join("qualidade_pfmea.png")).unwrap();
+    }
+}
+
+/// Um 8D encerrado no posto da PFMEA, com a causa raiz confirmada.
+fn oito_d_encerrado(app: &mut App) -> utsim_qualidade_core::oito_d::OitoD {
+    use utsim_qualidade_core::oito_d::{COLECAO, Causa, OitoD};
+    let posto = pfmea::da_unidade(&app.sessao)[0].posto.clone();
+    let mut d = OitoD {
+        titulo: "Diâmetro fora no lote 112".into(),
+        posto,
+        aberto_em: "2026-11-10".into(),
+        encerrado_em: "2026-11-28".into(),
+        causas: vec![Causa {
+            id: "c1".into(),
+            categoria: "Máquina".into(),
+            texto: "Folga no fuso do eixo X".into(),
+            pai: None,
+            confirmada: true,
+        }],
+        ..OitoD::default()
+    };
+    let u = app.sessao.unidade.as_mut().unwrap();
+    d.id = u.gravar(COLECAO, "", &d).unwrap();
+    app.sessao.mudou();
+    d
+}
+
+#[test]
+fn o_8d_encerrado_pede_revisar_a_pfmea() {
+    utsim_idiomas::definir(utsim_idiomas::Idioma::PtBr);
+    let dir = tempfile::tempdir().unwrap();
+    let ctx = egui::Context::default();
+    let mut app = com_pfmea(dir.path());
+    let d = oito_d_encerrado(&mut app);
+    let pendentes = pfmea::a_revisar(&pfmea::da_unidade(&app.sessao), &pfmea::oitos(&app.sessao));
+    assert_eq!(pendentes.len(), 1);
+    let t = texto(&mut app, &ctx);
+    assert!(t.contains("Revisar a PFMEA depois do 8D"), "{t}");
+    assert!(
+        t.contains("8D Diâmetro fora no lote 112 · Torno CNC, encerrado em 2026-11-28"),
+        "{t}"
+    );
+
+    // O cartão do painel: AP alta, com as lacunas primeiro.
+    let c = painel::indicadores(&app)
+        .into_iter()
+        .find(|c| c.tela == Tela::Pfmea)
+        .unwrap();
+    assert_eq!(c.valor, "1");
+    assert_eq!(c.detalhe, "2 lacunas no plano de controle");
+    assert!(c.alerta);
+
+    // "Novo modo pelo 8D": o problema e a causa raiz confirmada.
+    app.pfmea.revisar(&d);
+    app.pfmea.novo_pelo_8d();
+    assert_eq!(app.pfmea.nova.modo, "Diâmetro fora no lote 112");
+    assert_eq!(app.pfmea.nova.causa, "Folga no fuso do eixo X");
+    let t = texto(&mut app, &ctx);
+    assert!(
+        t.contains("Revisando a PFMEA pelo 8D Diâmetro fora no lote 112"),
+        "{t}"
+    );
+
+    // "Revisada" na linha do diâmetro: as notas não mudam; a linha guarda o 8D e a data, e
+    // o 8D fica com a FMEA atualizada.
+    let f = pfmea::da_unidade(&app.sessao)
+        .into_iter()
+        .find(|f| f.modo == "Diâmetro acima do LSE")
+        .unwrap();
+    assert!(app.pfmea.revisada_sem_mudanca(&mut app.sessao, &f));
+    assert!(app.pfmea.revisando.is_none());
+    let g = pfmea::da_unidade(&app.sessao)
+        .into_iter()
+        .find(|x| x.id == f.id)
+        .unwrap();
+    assert_eq!((g.s, g.o, g.d), (f.s, f.o, f.d));
+    assert_eq!(g.oito_d, std::slice::from_ref(&d.id));
+    assert_eq!(g.revisada_em, utsim_posto_ui::util::hoje());
+    let d2 = pfmea::oitos(&app.sessao)
+        .into_iter()
+        .find(|x| x.id == d.id)
+        .unwrap();
+    assert!(d2.prevencao.fmea_atualizado);
+    assert!(
+        pfmea::a_revisar(&pfmea::da_unidade(&app.sessao), &pfmea::oitos(&app.sessao)).is_empty()
+    );
+}
+
+#[test]
+fn importa_a_fmea_das_ferramentas_e_exporta() {
+    use utsim_estudo::exemplo::estudo_demonstracao;
+    use utsim_estudo::{ESTUDOS, Ferramenta};
+    utsim_idiomas::definir(utsim_idiomas::Idioma::PtBr);
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = com_pfmea(dir.path());
+    let mut e = estudo_demonstracao();
+    e.id = String::new();
+    e.titulo = "FMEA da furação".into();
+    e.aplicacoes.retain(|a| a.ferramenta == Ferramenta::Fmea);
+    let linhas = e.aplicacoes[0].tabela.linhas.len();
+    let u = app.sessao.unidade.as_mut().unwrap();
+    u.gravar(ESTUDOS, "", &e).unwrap();
+    app.sessao.mudou();
+    let estudos = app.sessao.unidade.as_ref().unwrap().estado().lista(ESTUDOS);
+    let fs = pfmea::fmeas_dos_estudos(&estudos);
+    assert_eq!(fs.len(), 1);
+    let (est, apl, _) = fs[0].clone();
+
+    // Para o posto do formulário; a segunda vez não repete.
+    let posto = pfmea::da_unidade(&app.sessao)[0].posto.clone();
+    app.pfmea.nova.posto = posto.clone();
+    assert_eq!(app.pfmea.importar(&mut app.sessao, &est, &apl), linhas);
+    assert_eq!(app.pfmea.importar(&mut app.sessao, &est, &apl), 0);
+    let v = pfmea::da_unidade(&app.sessao);
+    assert_eq!(v.len(), 2 + linhas);
+    let broca = v.iter().find(|f| f.modo == "Broca quebrada").unwrap();
+    assert_eq!((broca.s, broca.o, broca.d), (7, 4, 3));
+    assert_eq!(broca.posto, posto);
+    assert_eq!(broca.deteccao, "Sensor de carga");
+
+    // O relatório: os números, a cobertura e uma linha por modo.
+    let plano = pfmea::plano(&app.sessao);
+    let postos = app.sessao.unidade.as_ref().unwrap().postos();
+    let doc = pfmea::documento(&v, &plano, &postos, "Fábrica", "03/12/2026");
+    assert_eq!(doc.title, "PFMEA");
+    let tabelas = doc.tables();
+    assert_eq!(tabelas.len(), 1);
+    assert_eq!(tabelas[0].2.len(), v.len());
+    assert_eq!(tabelas[0].2[0][10], "Alta");
+    assert!(
+        doc.plain_text()
+            .contains("Modo sem controle no plano: Peça solta na placa (S 10)")
+    );
+    assert!(pfmea::exportar(&mut app.sessao));
+    assert!(!app.sessao.erro);
+    let raiz = app.sessao.unidade.as_ref().unwrap().raiz().to_path_buf();
+    let mut achados = Vec::new();
+    let mut pilha = vec![raiz];
+    while let Some(d) = pilha.pop() {
+        for e in std::fs::read_dir(&d).unwrap().flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                pilha.push(p);
+            } else if p.file_stem().is_some_and(|n| n == pfmea::ARQUIVO) {
+                achados.push(p);
+            }
+        }
+    }
+    assert_eq!(achados.len(), 2, "{achados:?}");
+    if let Some(d) = std::env::var_os("UTSIM_CAPTURAS") {
+        let d = std::path::PathBuf::from(d);
+        std::fs::create_dir_all(&d).unwrap();
+        for p in &achados {
+            let ext = p.extension().unwrap().to_string_lossy();
+            std::fs::copy(p, d.join(format!("qualidade_pfmea.{ext}"))).unwrap();
+        }
+    }
+}
+
+#[test]
+fn pfmea_revisao_picture() {
+    utsim_idiomas::definir(utsim_idiomas::Idioma::PtBr);
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = com_pfmea(dir.path());
+    let d = oito_d_encerrado(&mut app);
+    // Uma FMEA nas Ferramentas, para o menu de importar; a revisão pelo 8D em andamento.
+    let mut e = utsim_estudo::exemplo::estudo_demonstracao();
+    e.id = String::new();
+    e.aplicacoes
+        .retain(|a| a.ferramenta == utsim_estudo::Ferramenta::Fmea);
+    let u = app.sessao.unidade.as_mut().unwrap();
+    u.gravar(utsim_estudo::ESTUDOS, "", &e).unwrap();
+    app.sessao.mudou();
+    app.pfmea.revisar(&d);
+    let mut cap = Captura::new(Context::default(), vec2(1600.0, 1000.0));
+    let img = cap.imagem(3, |ui| app.draw(ui));
+    if let Some(d) = std::env::var_os("UTSIM_CAPTURAS") {
+        let d = std::path::PathBuf::from(d);
+        std::fs::create_dir_all(&d).unwrap();
+        img.salvar_png(&d.join("qualidade_pfmea_revisao.png"))
+            .unwrap();
     }
 }

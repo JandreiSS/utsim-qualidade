@@ -4,12 +4,19 @@
 //! (S × O × D). Cada modo aponta as linhas do plano de controle que fazem a detecção dele.
 //! A cobertura mostra, em âmbar, a linha do plano sem modo de falha e o modo de severidade
 //! alta (ou AP alta) sem controle no plano.
+//!
+//! Um 8D encerrado pede revisar a PFMEA do posto dele: a ocorrência e a detecção mudaram com
+//! as ações? A revisão fica na linha (o 8D e a data) e marca a FMEA atualizada no 8D. A PFMEA
+//! também importa a FMEA de um estudo das Ferramentas e sai em HTML e PDF.
 
 use eframe::egui;
 use serde::{Deserialize, Serialize};
+use utsim_estudo::{ESTUDOS, Estudo, Ferramenta, Tabela};
 use utsim_ferramentas::ap::{self, Ap};
+use utsim_ferramentas::relatorios::{Document, Kpi, Tone};
 use utsim_posto::Posto;
 use utsim_posto_ui::{Sessao, util};
+use utsim_qualidade_core::oito_d::{self, OitoD};
 use utsim_qualidade_core::planos::{CONTROLE, LinhaControle};
 
 use crate::comum::{AMBAR, VERMELHO};
@@ -67,6 +74,12 @@ pub struct LinhaFmea {
     /// `AAAA-MM-DD`.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub prazo: String,
+    /// Os 8D encerrados que levaram a revisar esta linha (ids).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub oito_d: Vec<String>,
+    /// A última revisão pela lição de um 8D (`AAAA-MM-DD`).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub revisada_em: String,
 }
 
 fn nota(n: u8) -> Option<u8> {
@@ -179,6 +192,250 @@ pub fn nome_ap(ap: Option<Ap>) -> &'static str {
     }
 }
 
+/// Os 8D encerrados que ainda não revisaram nenhuma linha da PFMEA.
+pub fn a_revisar(fmea: &[LinhaFmea], oitos: &[OitoD]) -> Vec<OitoD> {
+    oitos
+        .iter()
+        .filter(|d| !d.encerrado_em.is_empty() && !fmea.iter().any(|f| f.oito_d.contains(&d.id)))
+        .cloned()
+        .collect()
+}
+
+/// Os 8D da unidade.
+pub fn oitos(s: &Sessao) -> Vec<OitoD> {
+    crate::oito_d::TelaOitoD::lista(s)
+}
+
+/// As FMEA dos estudos das Ferramentas: (estudo, aplicação, nome para o menu).
+pub fn fmeas_dos_estudos(estudos: &[Estudo]) -> Vec<(String, String, String)> {
+    estudos
+        .iter()
+        .flat_map(|e| {
+            e.aplicacoes
+                .iter()
+                .filter(|a| a.ferramenta == Ferramenta::Fmea)
+                .map(move |a| {
+                    let nome = if a.titulo.is_empty() || a.titulo == e.titulo {
+                        e.titulo.clone()
+                    } else {
+                        format!("{} · {}", e.titulo, a.titulo)
+                    };
+                    (e.id.clone(), a.id.clone(), nome)
+                })
+        })
+        .collect()
+}
+
+/// As linhas de uma tabela de FMEA das Ferramentas (as colunas pelo nome, na ordem de
+/// sempre quando faltam), no posto dado. Linhas sem modo de falha ficam de fora; uma nota
+/// fora de 1 a 10 fica 0 (não avaliada).
+pub fn da_tabela(t: &Tabela, posto: &str) -> Vec<LinhaFmea> {
+    let idx = |nome: &str, padrao: usize| t.coluna(nome).unwrap_or(padrao);
+    let c = [
+        idx("Etapa", 0),
+        idx("Modo de falha", 1),
+        idx("Efeito", 2),
+        idx("S", 3),
+        idx("Causa", 4),
+        idx("O", 5),
+        idx("Prevenção", 6),
+        idx("Detecção", 7),
+        idx("D", 8),
+        idx("Ação recomendada", 9),
+    ];
+    let n = |x: &str| {
+        utsim_estudo::tabela::numero(x)
+            .filter(|v| v.fract() == 0.0 && (1.0..=10.0).contains(v))
+            .map_or(0, |v| v as u8)
+    };
+    t.linhas
+        .iter()
+        .map(|l| {
+            let cel = |i: usize| l.get(c[i]).map_or("", |x| x.trim()).to_string();
+            LinhaFmea {
+                posto: posto.to_string(),
+                etapa: cel(0),
+                modo: cel(1),
+                efeito: cel(2),
+                s: n(&cel(3)),
+                causa: cel(4),
+                o: n(&cel(5)),
+                prevencao: cel(6),
+                deteccao: cel(7),
+                d: n(&cel(8)),
+                acao: cel(9),
+                ..LinhaFmea::default()
+            }
+        })
+        .filter(|f| !f.modo.is_empty())
+        .collect()
+}
+
+/// O nome dos arquivos da PFMEA na pasta de relatórios da unidade (sem a extensão).
+pub const ARQUIVO: &str = "pfmea";
+
+/// A PFMEA como documento: os números, a cobertura do plano num destaque e a tabela das
+/// linhas, por posto, com a AP alta primeiro.
+pub fn documento(
+    fmea: &[LinhaFmea],
+    plano: &[LinhaControle],
+    postos: &[Posto],
+    unidade: &str,
+    data: &str,
+) -> Document {
+    let mut doc = Document {
+        title: tx("pfmea-titulo").into(),
+        subtitle: fx("painel-subtitulo", &[("u", vx(&unidade)), ("d", vx(&data))]),
+        app: crate::TITULO.into(),
+        ..Document::default()
+    };
+    let (n, altas, _) = contagem(fmea, plano);
+    let lac = lacunas(fmea, plano);
+    let medias = fmea.iter().filter(|f| f.ap() == Some(Ap::Medium)).count();
+    doc.kpis(vec![
+        Kpi {
+            label: tx("pfmea-modos_de_falha").into(),
+            value: n.to_string(),
+            note: String::new(),
+        },
+        Kpi {
+            label: tx("pfmea-ap_alta_n").into(),
+            value: altas.to_string(),
+            note: fx("pfmea-medias", &[("n", vx(&medias))]),
+        },
+        Kpi {
+            label: tx("pfmea-lacunas").into(),
+            value: lac.len().to_string(),
+            note: fx("pfmea-linhas_no_plano", &[("n", vx(&plano.len()))]),
+        },
+    ]);
+    if lac.is_empty() {
+        doc.callout(
+            Tone::Ok,
+            tx("pfmea-cobertura"),
+            tx("pfmea-cobertura_completa"),
+        );
+    } else {
+        let itens: Vec<String> = lac
+            .iter()
+            .map(|l| match l {
+                Lacuna::PlanoSemModo(c) => {
+                    fx("pfmea-linha_sem_modo", &[("l", vx(&nome_da_linha(c)))])
+                }
+                Lacuna::ModoSemControle(f) => fx(
+                    "pfmea-modo_sem_controle",
+                    &[("m", vx(&f.modo)), ("s", vx(&f.s))],
+                ),
+            })
+            .collect();
+        doc.callout(Tone::Warn, tx("pfmea-cobertura"), &itens.join("; "));
+    }
+    let traco = |n: u8| nota(n).map_or("–".into(), |x| x.to_string());
+    doc.table(
+        tx("pfmea-titulo"),
+        &[
+            tx("pfmea-posto"),
+            tx("pfmea-etapa"),
+            tx("pfmea-modo"),
+            tx("pfmea-efeito"),
+            tx("pfmea-s"),
+            tx("pfmea-causa"),
+            tx("pfmea-o"),
+            tx("pfmea-prevencao"),
+            tx("pfmea-controle_de_deteccao"),
+            tx("pfmea-d"),
+            tx("pfmea-ap"),
+            tx("pfmea-npr"),
+            tx("pfmea-controles"),
+            tx("pfmea-acao"),
+        ],
+        fmea.iter()
+            .map(|f| {
+                let controles: Vec<String> = f
+                    .controles
+                    .iter()
+                    .filter_map(|id| plano.iter().find(|l| &l.id == id))
+                    .map(nome_da_linha)
+                    .collect();
+                vec![
+                    if f.posto.is_empty() {
+                        String::new()
+                    } else {
+                        nome_do_posto(postos, &f.posto)
+                    },
+                    f.etapa.clone(),
+                    if f.caracteristica.is_empty() {
+                        f.modo.clone()
+                    } else {
+                        format!("{} ({})", f.modo, f.caracteristica)
+                    },
+                    f.efeito.clone(),
+                    traco(f.s),
+                    f.causa.clone(),
+                    traco(f.o),
+                    f.prevencao.clone(),
+                    f.deteccao.clone(),
+                    traco(f.d),
+                    nome_ap(f.ap()).into(),
+                    f.npr().map_or("–".into(), |x| x.to_string()),
+                    if controles.is_empty() && f.pede_controle() {
+                        tx("pfmea-sem_controle").into()
+                    } else {
+                        controles.join(", ")
+                    },
+                    match (
+                        f.acao.is_empty(),
+                        f.responsavel.is_empty() && f.prazo.is_empty(),
+                    ) {
+                        (true, _) => String::new(),
+                        (false, true) => f.acao.clone(),
+                        (false, false) => format!("{} ({} {})", f.acao, f.responsavel, f.prazo)
+                            .replace(" )", ")")
+                            .replace("( ", "("),
+                    },
+                ]
+            })
+            .collect(),
+        &[
+            0.9, 0.9, 1.3, 1.3, 0.45, 1.2, 0.45, 1.1, 1.1, 0.45, 0.85, 0.65, 1.0, 1.4,
+        ],
+    );
+    doc
+}
+
+/// Grava a PFMEA em HTML e PDF nos relatórios da unidade e avisa onde ficou.
+pub fn exportar(s: &mut Sessao) -> bool {
+    let fmea = da_unidade(s);
+    let plano = plano(s);
+    let Some(u) = s.unidade.as_ref() else {
+        return false;
+    };
+    let data = utsim_estudo::hoje();
+    let doc = documento(&fmea, &plano, &u.postos(), &u.manifesto.nome, &data);
+    let id = crate::identidade();
+    let t = utsim_estudo::relatorio::modelo_do_app(&id);
+    let emitido = format!("{}, {data}", u.autor());
+    let pdf = utsim_estudo::relatorio::pdf(&doc, &t, &emitido);
+    let html = utsim_estudo::relatorio::html(&doc, &t, &emitido);
+    let r = u
+        .gravar_relatorio(&format!("{ARQUIVO}.pdf"), &pdf)
+        .and_then(|_| u.gravar_relatorio(&format!("{ARQUIVO}.html"), html.as_bytes()));
+    match r {
+        Ok(p) => {
+            let pasta = p
+                .parent()
+                .map(|d| d.display().to_string())
+                .unwrap_or_default();
+            s.avisar(fx("pfmea-exportada_em", &[("p", vx(&pasta))]));
+            true
+        }
+        Err(e) => {
+            s.falhar(e.to_string());
+            false
+        }
+    }
+}
+
 fn nome_do_posto(postos: &[Posto], id: &str) -> String {
     postos
         .iter()
@@ -201,6 +458,8 @@ pub struct TelaPfmea {
     pub posto: String,
     /// A linha no formulário (id vazio: nova).
     pub nova: LinhaFmea,
+    /// O 8D encerrado pelo qual a PFMEA está sendo revisada.
+    pub revisando: Option<OitoD>,
 }
 
 impl TelaPfmea {
@@ -211,11 +470,26 @@ impl TelaPfmea {
             s.falhar(tx("pfmea-informe_o_modo"));
             return false;
         }
+        if let Some(d) = &self.revisando {
+            if !self.nova.oito_d.contains(&d.id) {
+                self.nova.oito_d.push(d.id.clone());
+            }
+            self.nova.revisada_em = util::hoje();
+        }
         let Some(u) = s.unidade.as_mut() else {
             return false;
         };
         let l = self.nova.clone();
-        let r = u.gravar(COLECAO, &l.id, &l).map(|_| ());
+        let mut r = u.gravar(COLECAO, &l.id, &l).map(|_| ());
+        // A revisão pelo 8D marca, no 8D, a FMEA atualizada.
+        if r.is_ok()
+            && let Some(d) = self.revisando.take()
+            && !d.prevencao.fmea_atualizado
+        {
+            let mut d = d;
+            d.prevencao.fmea_atualizado = true;
+            r = u.gravar(oito_d::COLECAO, &d.id, &d).map(|_| ());
+        }
         let ok = r.is_ok();
         s.resultado(r, tx("pfmea-gravada"));
         if ok {
@@ -225,6 +499,96 @@ impl TelaPfmea {
             };
         }
         ok
+    }
+
+    /// Começa a revisão da PFMEA pelo 8D encerrado: a lista e o formulário no posto dele.
+    pub fn revisar(&mut self, d: &OitoD) {
+        self.posto = d.posto.clone();
+        self.nova = LinhaFmea {
+            posto: d.posto.clone(),
+            ..LinhaFmea::default()
+        };
+        self.revisando = Some(d.clone());
+    }
+
+    /// Registra a revisão pelo 8D numa linha sem mudar as notas.
+    pub fn revisada_sem_mudanca(&mut self, s: &mut Sessao, f: &LinhaFmea) -> bool {
+        let antes = std::mem::replace(&mut self.nova, f.clone());
+        let ok = self.gravar(s);
+        if !ok {
+            self.nova = antes;
+        }
+        ok
+    }
+
+    /// Começa um modo de falha novo a partir do 8D em revisão: o problema como modo e a
+    /// causa raiz confirmada como causa.
+    pub fn novo_pelo_8d(&mut self) {
+        let Some(d) = &self.revisando else {
+            return;
+        };
+        let causa: Vec<&str> = d
+            .causas
+            .iter()
+            .filter(|c| c.confirmada)
+            .map(|c| c.texto.as_str())
+            .collect();
+        self.nova = LinhaFmea {
+            posto: d.posto.clone(),
+            modo: d.titulo.clone(),
+            causa: causa.join("; "),
+            ..LinhaFmea::default()
+        };
+    }
+
+    /// Importa as linhas da FMEA de um estudo das Ferramentas para o posto do formulário.
+    /// Uma linha com o mesmo posto, modo e causa de uma que já existe fica de fora. Devolve
+    /// quantas entraram.
+    pub fn importar(&mut self, s: &mut Sessao, estudo: &str, aplicacao: &str) -> usize {
+        let Some(u) = s.unidade.as_mut() else {
+            return 0;
+        };
+        let Some(t) = u
+            .estado()
+            .lista::<Estudo>(ESTUDOS)
+            .into_iter()
+            .find(|e| e.id == estudo)
+            .and_then(|e| e.aplicacoes.into_iter().find(|a| a.id == aplicacao))
+            .map(|a| a.tabela)
+        else {
+            return 0;
+        };
+        let existentes: Vec<LinhaFmea> = u.estado().lista(COLECAO);
+        let chave = |f: &LinhaFmea| {
+            (
+                f.posto.clone(),
+                f.modo.trim().to_lowercase(),
+                f.causa.trim().to_lowercase(),
+            )
+        };
+        let mut vistas: Vec<_> = existentes.iter().map(chave).collect();
+        let mut n = 0;
+        let mut erro = None;
+        for f in da_tabela(&t, &self.nova.posto) {
+            if vistas.contains(&chave(&f)) {
+                continue;
+            }
+            match u.gravar(COLECAO, "", &f) {
+                Ok(_) => {
+                    vistas.push(chave(&f));
+                    n += 1;
+                }
+                Err(e) => {
+                    erro = Some(e);
+                    break;
+                }
+            }
+        }
+        match erro {
+            Some(e) => s.falhar(e.to_string()),
+            None => s.avisar(fx("pfmea-importadas", &[("n", vx(&n))])),
+        }
+        n
     }
 
     /// Remove da unidade a linha do formulário.
@@ -271,6 +635,47 @@ impl TelaPfmea {
             self.cobertura(ui, &lac, &postos);
             ui.add_space(8.0);
         }
+        let pendentes = a_revisar(&todas, &oitos(s));
+        if self.revisando.is_some() || !pendentes.is_empty() {
+            self.revisoes(ui, &pendentes, &postos);
+            ui.add_space(8.0);
+        }
+        let fmeas: Vec<(String, String, String)> = s
+            .unidade
+            .as_ref()
+            .map(|u| fmeas_dos_estudos(&u.estado().lista::<Estudo>(ESTUDOS)))
+            .unwrap_or_default();
+        let mut importar = None;
+        let mut pedir_exportar = false;
+        ui.horizontal(|ui| {
+            if !fmeas.is_empty() {
+                egui::ComboBox::from_id_salt("pfmea_importar")
+                    .selected_text(tx("pfmea-importar"))
+                    .show_ui(ui, |ui| {
+                        for (e, a, nome) in &fmeas {
+                            if ui.selectable_label(false, nome).clicked() {
+                                importar = Some((e.clone(), a.clone()));
+                            }
+                        }
+                    })
+                    .response
+                    .on_hover_text(tx("pfmea-importar_dica"));
+            }
+            if !todas.is_empty()
+                && ui
+                    .button(tx("pfmea-exportar"))
+                    .on_hover_text(tx("pfmea-exportar_dica"))
+                    .clicked()
+            {
+                pedir_exportar = true;
+            }
+        });
+        if let Some((e, a)) = importar {
+            self.importar(s, &e, &a);
+        }
+        if pedir_exportar {
+            exportar(s);
+        }
         if todas.is_empty() {
             crate::comum::primeiro_passo(ui, tx("pfmea-primeiro_passo"));
             return;
@@ -296,11 +701,14 @@ impl TelaPfmea {
             .filter(|f| self.posto.is_empty() || f.posto == self.posto)
             .collect();
         let mut editar = None;
+        let mut revisada = None;
+        let revisando = self.revisando.is_some();
         egui::Grid::new("pfmea")
             .striped(true)
             .spacing([10.0, 4.0])
             .show(ui, |ui| {
                 for c in [
+                    "",
                     tx("pfmea-posto"),
                     tx("pfmea-etapa"),
                     tx("pfmea-modo"),
@@ -313,12 +721,24 @@ impl TelaPfmea {
                     tx("pfmea-npr"),
                     tx("pfmea-controles"),
                     tx("pfmea-acao"),
-                    "",
                 ] {
                     ui.strong(c);
                 }
                 ui.end_row();
                 for f in &v {
+                    ui.horizontal(|ui| {
+                        if ui.small_button(tx("pfmea-editar")).clicked() {
+                            editar = Some((*f).clone());
+                        }
+                        if revisando
+                            && ui
+                                .small_button(tx("pfmea-revisada"))
+                                .on_hover_text(tx("pfmea-revisada_dica"))
+                                .clicked()
+                        {
+                            revisada = Some((*f).clone());
+                        }
+                    });
                     ui.label(if f.posto.is_empty() {
                         String::new()
                     } else {
@@ -363,15 +783,67 @@ impl TelaPfmea {
                     } else {
                         format!("{} ({})", f.acao, f.prazo)
                     });
-                    if ui.small_button(tx("pfmea-editar")).clicked() {
-                        editar = Some((*f).clone());
-                    }
                     ui.end_row();
                 }
             });
         if let Some(f) = editar {
             self.nova = f;
         }
+        if let Some(f) = revisada {
+            self.revisada_sem_mudanca(s, &f);
+        }
+    }
+
+    fn revisoes(&mut self, ui: &mut egui::Ui, pendentes: &[OitoD], postos: &[Posto]) {
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            if let Some(d) = &self.revisando {
+                ui.label(
+                    egui::RichText::new(fx("pfmea-revisando", &[("t", vx(&d.titulo))])).strong(),
+                );
+                ui.weak(tx("pfmea-revisando_dica"));
+                let mut parar = false;
+                ui.horizontal(|ui| {
+                    if ui
+                        .button(tx("pfmea-novo_pelo_8d"))
+                        .on_hover_text(tx("pfmea-novo_pelo_8d_dica"))
+                        .clicked()
+                    {
+                        self.novo_pelo_8d();
+                    }
+                    if ui.button(tx("pfmea-parar_revisao")).clicked() {
+                        parar = true;
+                    }
+                });
+                if parar {
+                    self.revisando = None;
+                }
+                return;
+            }
+            ui.colored_label(AMBAR, egui::RichText::new(tx("pfmea-a_revisar")).strong());
+            ui.weak(tx("pfmea-a_revisar_dica"));
+            for d in pendentes {
+                ui.horizontal(|ui| {
+                    let onde = if d.posto.is_empty() {
+                        String::new()
+                    } else {
+                        format!(" · {}", nome_do_posto(postos, &d.posto))
+                    };
+                    ui.colored_label(
+                        AMBAR,
+                        fx(
+                            "pfmea-8d_encerrado",
+                            &[
+                                ("t", vx(&format!("{}{onde}", d.titulo))),
+                                ("d", vx(&d.encerrado_em)),
+                            ],
+                        ),
+                    );
+                    if ui.small_button(tx("pfmea-revisar")).clicked() {
+                        self.revisar(d);
+                    }
+                });
+            }
+        });
     }
 
     fn cobertura(&mut self, ui: &mut egui::Ui, lac: &[Lacuna], postos: &[Posto]) {
