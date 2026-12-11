@@ -521,6 +521,7 @@ no-nenhum_limite = Nessun limite congelato
 no-nc_abertas = NC aperte
 no-nc = { $d } · { $defeito } · { $n }
 no-nc_total = { $n ->
+    [0] Nessuna registrata
     [one] 1 registrata, nessuna aperta
    *[other] { $n } registrate, nessuna aperta
 }
@@ -1350,3 +1351,35 @@ no-sem_capacidade = Nessuna misura nel periodo né simulazione.
 no-cpk_real_simulado = { $c }: reale { $real } · simulato { $sim }
 capacidade-minimo = Minimo
 capacidade-minimo_de = Minimo { $m }
+
+auditorias-taxa = { $p } ({ $n ->
+    [one] 1 audit
+   *[other] { $n } audit
+})
+auditorias-total = Totale
+auditorias-unidade = Stabilimento
+auditorias-exportar = Esporta HTML e PDF
+auditorias-nc = NC
+auditorias-sem_nc = senza NC
+auditorias-com_nc = aperta
+auditorias-em_dia = Audit in regola
+auditorias-em_dia_texto = Nessun punto non conforme senza NC e nessun audit in ritardo nel calendario.
+auditorias-gravado = Rapporto degli audit salvato in { $p }.
+auditorias-conformidade_por_posto = Conformità per postazione e livello
+auditorias-relatorio_subtitulo = { $u } · { $p } · { $d }
+auditorias-k_feitas = Audit nel periodo
+auditorias-k_conformidade = Punti conformi
+auditorias-k_sem_nc = { $n ->
+    [0] tutti con NC
+    [one] 1 senza NC
+   *[other] { $n } senza NC
+}
+auditorias-k_atrasadas = In ritardo nel calendario
+auditorias-k_previstas = su { $n } previsti
+auditorias-pede_atencao = Richiede attenzione
+auditorias-pede_atencao_texto = Punti non conformi senza NC: { $s }. Audit in ritardo nel calendario: { $a }.
+auditorias-nenhuma_no_periodo = Nessun audit fatto nel periodo.
+painel-p_conformidade_auditorias = Conformità degli audit
+painel-auditorias_no_periodo = Audit a livelli nel periodo
+acoes-auditoria_sem_nc = Punti di audit non conformi senza NC
+acoes-auditoria_sem_nc_dica = Ogni punto non conforme di un audit a livelli richiede una NC: "Apri NC" salva la NC collegata al punto e la apre.

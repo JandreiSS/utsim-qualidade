@@ -167,7 +167,7 @@ fn aponta_e_da_o_ppm_de_cliente_e_de_fornecedor() {
     let c = painel::comparativo(&app.sessao, &app.painel, &hoje());
     assert_eq!((c.atual.expedidas, c.atual.recebidas), (28_000, 102_000));
     let l = c.linhas();
-    assert_eq!(l.len(), 15);
+    assert_eq!(l.len(), 16);
     let cli = l.iter().find(|x| x.titulo == "PPM de cliente").unwrap();
     assert_eq!(cli.valor, "1.429");
     assert_eq!(cli.tela, Tela::Remessas);

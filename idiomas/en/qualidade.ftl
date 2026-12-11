@@ -518,6 +518,7 @@ no-nenhum_limite = No frozen limits
 no-nc_abertas = Open NCs
 no-nc = { $d } · { $defeito } · { $n }
 no-nc_total = { $n ->
+    [0] None recorded
     [one] 1 recorded, none open
    *[other] { $n } recorded, none open
 }
@@ -1347,3 +1348,35 @@ no-sem_capacidade = No measurements in the period and no simulation.
 no-cpk_real_simulado = { $c }: actual { $real } · simulated { $sim }
 capacidade-minimo = Minimum
 capacidade-minimo_de = Minimum { $m }
+
+auditorias-taxa = { $p } ({ $n ->
+    [one] 1 audit
+   *[other] { $n } audits
+})
+auditorias-total = Total
+auditorias-unidade = Plant
+auditorias-exportar = Export HTML and PDF
+auditorias-nc = NC
+auditorias-sem_nc = no NC
+auditorias-com_nc = opened
+auditorias-em_dia = Audits up to date
+auditorias-em_dia_texto = No nonconforming item without an NC and no overdue audit in the schedule.
+auditorias-gravado = Audit report saved to { $p }.
+auditorias-conformidade_por_posto = Conformity by station and layer
+auditorias-relatorio_subtitulo = { $u } · { $p } · { $d }
+auditorias-k_feitas = Audits in the period
+auditorias-k_conformidade = Conforming items
+auditorias-k_sem_nc = { $n ->
+    [0] all with an NC
+    [one] 1 without an NC
+   *[other] { $n } without an NC
+}
+auditorias-k_atrasadas = Overdue in the schedule
+auditorias-k_previstas = of { $n } scheduled
+auditorias-pede_atencao = Needs attention
+auditorias-pede_atencao_texto = Nonconforming items without an NC: { $s }. Overdue audits in the schedule: { $a }.
+auditorias-nenhuma_no_periodo = No audit done in the period.
+painel-p_conformidade_auditorias = Audit conformity
+painel-auditorias_no_periodo = Layered audits in the period
+acoes-auditoria_sem_nc = Nonconforming audit items without an NC
+acoes-auditoria_sem_nc_dica = Each nonconforming item of a layered audit calls for an NC: "Open NC" saves the NC linked to the item and opens it.

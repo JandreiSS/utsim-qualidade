@@ -50,9 +50,12 @@ Abaixo, a faixa **No período** conta o que aconteceu no período escolhido (est
 - **8D abertos** e **8D encerrados**, pela data de abertura e de encerramento;
 - **Peças produzidas**, **PPM interno**, **Refugo** e **Retrabalho** (em %), da produção apontada no período (veja Produção). Sem produção, a taxa fica "–";
 - **Reclamações de cliente**, **PPM de cliente**, **NC de fornecedor** e **PPM de fornecedor**. O PPM de cliente são as peças das reclamações por milhão de peças expedidas no período (veja Expedição e recebimento); sem expedição apontada no período, por milhão de peças produzidas. O PPM de fornecedor são as peças das NC de fornecedor por milhão de peças recebidas; sem recebimento apontado, fica "–";
-- **Menor Cpk real**, o menor Cpk das características medidas pelo plano de controle no período, com quantos subgrupos entraram. Ao contrário dos outros, piora quando cai.
+- **Menor Cpk real**, o menor Cpk das características medidas pelo plano de controle no período, com quantos subgrupos entraram. Ao contrário dos outros, piora quando cai;
+- **Conformidade das auditorias**, os itens conformes das auditorias em camadas feitas no período, em % dos que valem. Também piora quando cai.
 
 Quando há medições lançadas pelo plano de controle no período, vem a tabela **Capacidade real no período**, uma linha por característica (linha do plano), da menor capacidade para a maior: o posto, os subgrupos lançados, o Cpk e o Ppk contra o LIE e o LSE da linha, o Cpk do período anterior, a variação e o Cpk simulado da característica na última simulação de qualidade desta sessão. O tamanho do subgrupo é o dos limites congelados da característica ou, sem eles, a amostra da linha; com menos de dois subgrupos ou sem especificação, os índices ficam "–". O Cpk abaixo de 1,33 ou em queda fica em âmbar. O cartão "Menor Cpk simulado" continua mostrando o da simulação.
+
+Quando há auditorias em camadas no período, vem a tabela **Auditorias em camadas no período**, com a conformidade de cada posto por camada e no total (veja Auditorias em camadas); o relatório do painel leva a mesma tabela.
 
 Quando há reclamações, NC de fornecedor, expedições ou recebimentos no período, vêm abaixo duas tabelas. **Por cliente**: as reclamações, as peças, a parte das peças reclamadas, as peças expedidas a ele, o PPM dele, o custo e quantas foram respondidas depois do prazo ou estão vencidas sem resposta (em âmbar). **Por fornecedor**: as NC, os lotes distintos com NC, as peças, a parte das peças, as peças recebidas dele, o PPM dele e o custo. A NC e a remessa casam pelo nome, sem diferença de maiúsculas nem de espaços nas pontas. A NC sem o nome do cliente ou do fornecedor entra como "(sem nome)", e quem só teve remessas, sem NC, entra com zero. As duas tabelas vão da maior quantidade de peças com NC para a menor.
 
@@ -109,6 +112,8 @@ Desfazer e Refazer, na barra de baixo, valem em todas as telas que gravam na uni
 A tela Ações em aberto junta numa lista o que ainda falta fazer: as tarefas de contenção (D3), as ações corretivas (D5 e D6) e as ações preventivas (D7) dos 8D abertos, e cada não conformidade aberta, que pede decidir a disposição e, depois, cumpri-la e encerrar, e cada reclamação de cliente ainda sem resposta, com o prazo do cliente. A lista vai pelo prazo, da mais antiga à mais nova, com as sem prazo no fim. Cada linha diz o prazo, a situação ("atrasada há 3 dias", "vence hoje", "vence em 5 dias"), a ação, o tipo, o responsável, a origem (o 8D ou a NC) e o posto. O que venceu, o que vence hoje e o que não tem prazo ou responsável saem em âmbar.
 
 No alto ficam quantas estão em aberto, quantas atrasadas, quantas vencem nos próximos 7 dias e quantas estão sem prazo ou responsável. Os filtros escolhem um responsável, um tipo ou só as atrasadas, para a conversa com cada pessoa. "Feita" marca a tarefa como feita e grava no 8D; numa NC, "Encerrar NC" encerra, e só fica ativo com a disposição decidida. "Abrir" leva ao 8D ou ao formulário da NC, para mudar o prazo, o responsável ou o texto. No Início, o cartão "Ações vencidas" conta as atrasadas e acende quando há alguma.
+
+Abaixo da lista, **Itens de auditoria não conformes sem NC** traz cada item não conforme das auditorias em camadas que ainda não abriu NC, com a data, o posto, a camada e a observação. "Abrir NC" grava a NC ligada ao item e a abre no formulário; dali em diante ela segue na lista como as outras NC.
 
 ## Não conformidades
 
@@ -170,6 +175,8 @@ A tela Auditorias em camadas confere, no chão de fábrica, que o plano de contr
 A **agenda** traz, para cada posto e camada, a última auditoria, a próxima (a última mais a frequência; quem nunca auditou, hoje) e a situação. A atrasada fica em âmbar e entra no cartão "Auditorias atrasadas" do Início. "Auditar" começa a auditoria de hoje com a lista de verificação do posto: um item por linha do plano de controle, que pergunta se a característica está sendo medida com o método, na frequência e na amostra do plano e registrada, e lembra a reação da linha, para o auditor conferir que o operador sabe o que fazer. Cada item fica conforme, não conforme ou não se aplica, com uma observação. O auditor de saída é o autor da unidade, e a data pode ser mudada para lançar uma auditoria feita em papel.
 
 Abaixo vêm as **auditorias feitas**, com quantos itens ficaram conformes (os que não se aplicam não contam), e os **itens não conformes**. "Abrir NC" num item registra a não conformidade com o posto, a característica, o defeito "Controle não seguido" e a observação, e abre o formulário dela para completar; o item fica ligado à NC, e o botão vira "Ver NC".
+
+A **conformidade por posto e camada** mostra, no período escolhido (esta semana, este mês, mês passado, tudo ou um intervalo), os itens conformes em % dos que valem e quantas auditorias, para cada posto em cada camada e no total, com a linha da unidade quando há mais de um posto. O posto de menor conformidade vem primeiro, e o que ficou abaixo de 100 % sai em âmbar. "Exportar HTML e PDF" grava `relatorios/auditorias_camadas.html` e `.pdf`: os números do período (auditorias, itens conformes, itens não conformes com quantos estão sem NC e as atrasadas na agenda), um destaque com o que pede atenção, a conformidade por posto e camada, a agenda, as auditorias feitas e os itens não conformes com a NC de cada um.
 
 ## PFMEA
 

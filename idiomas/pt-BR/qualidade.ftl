@@ -518,6 +518,7 @@ no-nenhum_limite = Nenhum limite congelado
 no-nc_abertas = NC abertas
 no-nc = { $d } · { $defeito } · { $n }
 no-nc_total = { $n ->
+    [0] Nenhuma registrada
     [one] 1 registrada, nenhuma aberta
    *[other] { $n } registradas, nenhuma aberta
 }
@@ -1347,3 +1348,35 @@ no-sem_capacidade = Sem medições no período nem simulação.
 no-cpk_real_simulado = { $c }: real { $real } · simulado { $sim }
 capacidade-minimo = Mínimo
 capacidade-minimo_de = Mínimo { $m }
+
+auditorias-taxa = { $p } ({ $n ->
+    [one] 1 auditoria
+   *[other] { $n } auditorias
+})
+auditorias-total = Total
+auditorias-unidade = Unidade
+auditorias-exportar = Exportar HTML e PDF
+auditorias-nc = NC
+auditorias-sem_nc = sem NC
+auditorias-com_nc = aberta
+auditorias-em_dia = Auditorias em dia
+auditorias-em_dia_texto = Nenhum item não conforme sem NC e nenhuma auditoria atrasada na agenda.
+auditorias-gravado = Relatório das auditorias gravado em { $p }.
+auditorias-conformidade_por_posto = Conformidade por posto e camada
+auditorias-relatorio_subtitulo = { $u } · { $p } · { $d }
+auditorias-k_feitas = Auditorias no período
+auditorias-k_conformidade = Itens conformes
+auditorias-k_sem_nc = { $n ->
+    [0] todos com NC
+    [one] 1 sem NC
+   *[other] { $n } sem NC
+}
+auditorias-k_atrasadas = Atrasadas na agenda
+auditorias-k_previstas = de { $n } previstas
+auditorias-pede_atencao = Pede atenção
+auditorias-pede_atencao_texto = Itens não conformes sem NC: { $s }. Auditorias atrasadas na agenda: { $a }.
+auditorias-nenhuma_no_periodo = Nenhuma auditoria feita no período.
+painel-p_conformidade_auditorias = Conformidade das auditorias
+painel-auditorias_no_periodo = Auditorias em camadas no período
+acoes-auditoria_sem_nc = Itens de auditoria não conformes sem NC
+acoes-auditoria_sem_nc_dica = Cada item não conforme de uma auditoria em camadas pede uma NC: "Abrir NC" grava a NC ligada ao item e a abre.

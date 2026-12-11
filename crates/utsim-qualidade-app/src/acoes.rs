@@ -209,15 +209,36 @@ impl TelaAcoes {
         crate::comum::cabecalho(ui, tx("acoes-titulo"), tx("acoes-explicacao"), None);
         let hoje = util::hoje();
         let todas = da_unidade(s);
-        if todas.is_empty() {
+        let auditoria = crate::auditorias::sem_nc(&crate::auditorias::da_unidade(s));
+        if todas.is_empty() && auditoria.is_empty() {
             crate::comum::primeiro_passo(ui, tx("acoes-primeiro_passo"));
             return None;
         }
-        self.indicadores(ui, &todas, &hoje);
+        let mut ir = None;
+        if !todas.is_empty() {
+            ir = self.lista_ui(ui, s, &todas, &hoje);
+        }
+        if !auditoria.is_empty() {
+            ui.add_space(10.0);
+            ir = ir.or(auditoria_ui(ui, s, &auditoria));
+        }
+        ir
+    }
+
+    /// As ações dos 8D e das NC, com os indicadores e os filtros.
+    fn lista_ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        s: &mut Sessao,
+        todas: &[Acao],
+        hoje: &str,
+    ) -> Option<Ir> {
+        let hoje = hoje.to_string();
+        self.indicadores(ui, todas, &hoje);
         ui.add_space(6.0);
-        self.filtros(ui, &todas);
+        self.filtros(ui, todas);
         ui.add_space(4.0);
-        let lista = self.filtrar(&todas, &hoje);
+        let lista = self.filtrar(todas, &hoje);
         if lista.is_empty() {
             ui.weak(tx("acoes-nenhuma_com_filtro"));
             return None;
@@ -374,4 +395,55 @@ impl TelaAcoes {
             ui.checkbox(&mut self.so_atrasadas, tx("acoes-so_as_atrasadas"));
         });
     }
+}
+
+/// Os itens não conformes das auditorias em camadas que ainda não viraram NC: a data, o
+/// posto, a camada, o item e a observação, com "Abrir NC" (grava a NC ligada ao item e a
+/// abre no formulário).
+fn auditoria_ui(
+    ui: &mut egui::Ui,
+    s: &mut Sessao,
+    itens: &[(crate::auditorias::Auditoria, usize)],
+) -> Option<Ir> {
+    let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
+    ui.horizontal(|ui| {
+        ui.strong(tx("acoes-auditoria_sem_nc"));
+        ui.colored_label(AMBAR, itens.len().to_string());
+    });
+    ui.weak(tx("acoes-auditoria_sem_nc_dica"));
+    let mut abrir = None;
+    egui::Grid::new("acoes_auditoria_sem_nc")
+        .striped(true)
+        .spacing([12.0, 4.0])
+        .show(ui, |ui| {
+            for c in [
+                tx("auditorias-data"),
+                tx("auditorias-posto"),
+                tx("auditorias-camada"),
+                tx("auditorias-item"),
+                tx("auditorias-observacao"),
+                "",
+            ] {
+                ui.strong(c);
+            }
+            ui.end_row();
+            for (a, k) in itens {
+                let i = &a.itens[*k];
+                ui.label(&a.data);
+                ui.label(nome_do_posto(&postos, &a.posto));
+                ui.label(a.camada.nome());
+                ui.colored_label(AMBAR, &i.caracteristica);
+                ui.label(&i.observacao);
+                if ui
+                    .small_button(tx("auditorias-abrir_nc"))
+                    .on_hover_text(tx("auditorias-abrir_nc_dica"))
+                    .clicked()
+                {
+                    abrir = Some((a.id.clone(), *k));
+                }
+                ui.end_row();
+            }
+        });
+    let (id, k) = abrir?;
+    crate::auditorias::abrir_nc(s, &id, k).map(Ir::Nc)
 }

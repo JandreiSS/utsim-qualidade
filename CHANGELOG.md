@@ -5,7 +5,11 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 
 ## [Não lançado]
 
+### Corrigido
+- A faixa do nó dizia "1 registrada" quando o nó não tinha NC (em pt-BR e em francês o 0 cai no singular).
+
 ### Adicionado
+- Auditorias em camadas completas, etapa 1: a tela Auditorias em camadas ganhou a conformidade por posto e por camada no período escolhido (itens conformes em % e quantas auditorias, o que ficou abaixo de 100 % em âmbar) e "Exportar HTML e PDF" (`relatorios/auditorias_camadas`), com os números, a conformidade, a agenda, as auditorias feitas e os itens não conformes. A faixa "No período" do Início ganhou a "Conformidade das auditorias" (piora quando cai) e a tabela por posto e camada, também no relatório do painel. As Ações em aberto ganharam os itens de auditoria não conformes sem NC, com "Abrir NC".
 - Capacidade ao longo do tempo: a tela CEP ganhou a seção "Capacidade real ao longo do tempo", com o Cpk e o Ppk da linha do plano escolhida por semana ou por mês (das medições lançadas), a linha do mínimo de 1,33 e quantos períodos ficaram abaixo. O relatório do painel leva a mesma carta para cada característica no período escolhido (por semana até 92 dias, por mês acima). A faixa "Na unidade" do nó, na tela Modelo, ganhou o "Cpk real" do período do painel ao lado do simulado.
 - Rastrear lote: a tela nova (grupo Ações e registros, depois de Expedição e recebimento) busca um lote ou OP, também por parte do número, e junta numa linha do tempo o recebimento, as medições do plano de controle com o sinal ou a suspeita na carta, as NC, os 8D e as contenções que o citam, com "Abrir" para a NC ou o 8D e o relatório em HTML e PDF. Não grava nada na unidade.
 - Produção lida do gêmeo: a tela Produção ganhou a seção "Produção lida do gêmeo". Das gravações listadas, as peças produzidas, o refugo e o retrabalho de cada nó por dia entram com o selo Real, no posto ligado ao nó, sem gravar na coleção `producao`; num posto e dia que o gêmeo mediu, os apontamentos à mão saem da soma. O PPM interno, o refugo e o retrabalho do painel passam a sair da linha. Usa a família v0.23.0 (contadores `Scrap` e `Rework` do gêmeo). Fica na coleção `producao_gemeo` da unidade.

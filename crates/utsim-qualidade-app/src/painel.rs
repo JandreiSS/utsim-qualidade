@@ -367,6 +367,8 @@ pub struct Numeros {
     pub recebidas: u64,
     /// A capacidade real de cada linha do plano com medições lançadas no período.
     pub capacidade: Vec<crate::eficacia::CapReal>,
+    /// As auditorias em camadas feitas no período e os itens conformes delas.
+    pub auditorias: crate::auditorias::Taxa,
 }
 
 impl Numeros {
@@ -569,6 +571,9 @@ pub fn numeros(s: &utsim_posto_ui::Sessao, de: &str, ate: &str) -> Numeros {
             ate,
         ),
         capacidade: crate::eficacia::capacidade_no_periodo(s, de, ate),
+        auditorias: crate::auditorias::conformidade(&crate::auditorias::da_unidade(s), de, ate)
+            .total
+            .total,
     }
 }
 
@@ -589,6 +594,8 @@ pub struct Comparativo {
     pub evolucao: Vec<crate::eficacia::SerieCap>,
     /// Semanas ou meses, conforme o tamanho do período.
     pub passo: crate::eficacia::Passo,
+    /// A conformidade das auditorias em camadas do período, por posto e camada.
+    pub auditorias: crate::auditorias::Conformidade,
 }
 
 /// Os números do período escolhido e do anterior, contados a partir de `hoje`.
@@ -610,6 +617,7 @@ pub fn comparativo(s: &utsim_posto_ui::Sessao, e: &EstadoPainel, hoje: &str) -> 
     let passo = crate::eficacia::Passo::para(&de, &ate);
     Comparativo {
         evolucao: crate::eficacia::capacidade_ao_longo(s, &de, &ate, passo),
+        auditorias: crate::auditorias::conformidade(&crate::auditorias::da_unidade(s), &de, &ate),
         passo,
         atual: numeros(s, &de, &ate),
         de,
@@ -656,6 +664,9 @@ impl Formato {
     }
 }
 
+/// A chave da conformidade das auditorias no período (cair é que é ruim).
+const CONFORMIDADE: &str = "painel-p_conformidade_auditorias";
+
 /// Um número do período: a tela, a chave do título, como ler dos números (sem valor quando
 /// não há base, como a taxa sem produção), se subir é ruim e como escrever.
 type Campo = (
@@ -684,7 +695,7 @@ impl Comparativo {
     pub fn linhas(&self) -> Vec<LinhaPeriodo> {
         let ant = self.anterior.as_ref().map(|(_, _, n)| n);
         use Formato::{Dinheiro, Indice, Inteiro, Pct, Ppm};
-        let campos: [Campo; 15] = [
+        let campos: [Campo; 16] = [
             (
                 Tela::Nc,
                 "painel-p_ncs",
@@ -790,6 +801,13 @@ impl Comparativo {
                 false,
                 Indice,
             ),
+            (
+                Tela::Auditorias,
+                CONFORMIDADE,
+                |n| n.auditorias.pct(),
+                false,
+                Pct,
+            ),
         ];
         let traco = || "–".to_string();
         campos
@@ -809,7 +827,8 @@ impl Comparativo {
                         Some((v, a)) if v > a => format!("+{}", formato.diferenca(v - a)),
                         Some((v, a)) => format!("-{}", formato.diferenca(a - v)),
                     }),
-                    piorou: if formato == Indice {
+                    // No índice e na conformidade, cair é que é ruim.
+                    piorou: if formato == Indice || chave == CONFORMIDADE {
                         ambos.is_some_and(|(v, a)| v < a - 1e-9)
                     } else {
                         subir_e_ruim && ambos.is_some_and(|(v, a)| v > a + 1e-9)
@@ -1173,6 +1192,15 @@ pub fn documento(
             &[2.0, 1.4, 0.9, 0.8, 0.8, 1.0, 0.9, 0.9],
         );
     }
+    if !periodo.auditorias.postos.is_empty() {
+        let (cab, linhas) = crate::auditorias::tabela_conformidade(&periodo.auditorias, postos);
+        doc.table(
+            tx("painel-auditorias_no_periodo"),
+            &cab.iter().map(String::as_str).collect::<Vec<_>>(),
+            linhas,
+            &[2.0, 1.4, 1.4, 1.4, 1.4],
+        );
+    }
     let cartas: Vec<&crate::eficacia::SerieCap> = periodo
         .evolucao
         .iter()
@@ -1332,6 +1360,18 @@ pub fn mostrar(
                 "painel-capacidade_dica",
                 &[("m", vx(&indice(CPK_MINIMO)))],
             ));
+        });
+    }
+    if !periodo.auditorias.postos.is_empty() {
+        ui.add_space(8.0);
+        ui.vertical(|ui| {
+            titulo(ui, tx("painel-auditorias_no_periodo"));
+            crate::auditorias::grade_conformidade(
+                ui,
+                "painel_auditorias",
+                &periodo.auditorias,
+                postos,
+            );
         });
     }
     if !periodo.clientes.is_empty() || !periodo.fornecedores.is_empty() {

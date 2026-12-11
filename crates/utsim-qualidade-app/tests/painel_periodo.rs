@@ -161,7 +161,7 @@ fn o_mes_comparado_com_o_anterior() {
     );
 
     let l = c.linhas();
-    assert_eq!(l.len(), 15);
+    assert_eq!(l.len(), 16);
     // Sem produção apontada, as taxas ficam sem valor e sem variação.
     assert_eq!(l[6].valor, "0");
     assert_eq!(l[7].valor, "–");

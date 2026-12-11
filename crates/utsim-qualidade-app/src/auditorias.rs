@@ -321,6 +321,415 @@ pub fn abrir_nc(s: &mut Sessao, id: &str, i: usize) -> Option<String> {
     Some(nid)
 }
 
+/// A conformidade de um conjunto de auditorias: quantas, e os itens conformes entre os que
+/// valem (fora os que não se aplicam).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Taxa {
+    pub auditorias: usize,
+    pub conformes: usize,
+    pub validos: usize,
+}
+
+impl Taxa {
+    pub fn somar(&mut self, a: &Auditoria) {
+        let (ok, n) = a.conformes();
+        self.auditorias += 1;
+        self.conformes += ok;
+        self.validos += n;
+    }
+
+    /// Os itens conformes em % dos que valem (sem item que valha, nada).
+    pub fn pct(&self) -> Option<f64> {
+        (self.validos > 0).then(|| 100.0 * self.conformes as f64 / self.validos as f64)
+    }
+
+    /// "92,3 % (4 auditorias)", ou "–" sem auditoria.
+    pub fn texto(&self) -> String {
+        if self.auditorias == 0 {
+            return "–".into();
+        }
+        fx(
+            "auditorias-taxa",
+            &[
+                ("p", vx(&crate::producao::texto_pct(self.pct()))),
+                ("n", vx(&self.auditorias)),
+            ],
+        )
+    }
+
+    /// Abaixo de 100 %: algum item não conforme.
+    pub fn alerta(&self) -> bool {
+        self.conformes < self.validos
+    }
+}
+
+/// A conformidade de um posto por camada e no todo.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct TaxaPosto {
+    /// Id do posto (vazio no total da unidade).
+    pub posto: String,
+    /// Na ordem de [`Camada::TODAS`].
+    pub camadas: [Taxa; 3],
+    pub total: Taxa,
+}
+
+impl TaxaPosto {
+    fn somar(&mut self, a: &Auditoria) {
+        let i = Camada::TODAS
+            .iter()
+            .position(|c| *c == a.camada)
+            .unwrap_or(0);
+        self.camadas[i].somar(a);
+        self.total.somar(a);
+    }
+}
+
+/// A conformidade das auditorias de um período, por posto e por camada.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Conformidade {
+    /// Da menor conformidade para a maior.
+    pub postos: Vec<TaxaPosto>,
+    /// A unidade inteira.
+    pub total: TaxaPosto,
+}
+
+/// As auditorias com data entre `de` e `ate` (inclusivos; vazio fica aberto).
+pub fn no_periodo(auditorias: &[Auditoria], de: &str, ate: &str) -> Vec<Auditoria> {
+    auditorias
+        .iter()
+        .filter(|a| {
+            (de.is_empty() || a.data.as_str() >= de) && (ate.is_empty() || a.data.as_str() <= ate)
+        })
+        .cloned()
+        .collect()
+}
+
+/// A conformidade das auditorias feitas entre `de` e `ate`.
+pub fn conformidade(auditorias: &[Auditoria], de: &str, ate: &str) -> Conformidade {
+    let mut c = Conformidade::default();
+    for a in no_periodo(auditorias, de, ate) {
+        match c.postos.iter_mut().find(|p| p.posto == a.posto) {
+            Some(p) => p.somar(&a),
+            None => {
+                let mut p = TaxaPosto {
+                    posto: a.posto.clone(),
+                    ..TaxaPosto::default()
+                };
+                p.somar(&a);
+                c.postos.push(p);
+            }
+        }
+        c.total.somar(&a);
+    }
+    c.postos.sort_by(|a, b| {
+        a.total
+            .pct()
+            .unwrap_or(101.0)
+            .total_cmp(&b.total.pct().unwrap_or(101.0))
+            .then(a.posto.cmp(&b.posto))
+    });
+    c
+}
+
+/// Os itens não conformes que ainda não abriram NC: a auditoria e o índice do item, da
+/// mais antiga para a mais recente.
+pub fn sem_nc(auditorias: &[Auditoria]) -> Vec<(Auditoria, usize)> {
+    let mut v: Vec<(Auditoria, usize)> = auditorias
+        .iter()
+        .flat_map(|a| {
+            a.itens
+                .iter()
+                .enumerate()
+                .filter(|(_, i)| i.resposta == Resposta::NaoConforme && i.nc.is_empty())
+                .map(move |(k, _)| (a.clone(), k))
+        })
+        .collect();
+    v.sort_by(|a, b| a.0.data.cmp(&b.0.data).then(a.1.cmp(&b.1)));
+    v
+}
+
+/// O cabeçalho e as linhas da conformidade por posto e camada (o total por último).
+pub fn tabela_conformidade(c: &Conformidade, postos: &[Posto]) -> (Vec<String>, Vec<Vec<String>>) {
+    let mut cab = vec![tx("auditorias-posto").to_string()];
+    cab.extend(Camada::TODAS.iter().map(|c| c.nome().to_string()));
+    cab.push(tx("auditorias-total").into());
+    let linha = |nome: String, p: &TaxaPosto| {
+        let mut l = vec![nome];
+        l.extend(p.camadas.iter().map(Taxa::texto));
+        l.push(p.total.texto());
+        l
+    };
+    let mut linhas: Vec<Vec<String>> = c
+        .postos
+        .iter()
+        .map(|p| linha(nome_do_posto(postos, &p.posto), p))
+        .collect();
+    if c.postos.len() > 1 {
+        linhas.push(linha(tx("auditorias-unidade").into(), &c.total));
+    }
+    (cab, linhas)
+}
+
+/// A conformidade por posto e camada numa grade, com o que ficou abaixo de 100 % em âmbar.
+pub fn grade_conformidade(ui: &mut egui::Ui, id: &str, c: &Conformidade, postos: &[Posto]) {
+    let (cab, linhas) = tabela_conformidade(c, postos);
+    let mut taxas: Vec<&TaxaPosto> = c.postos.iter().collect();
+    if c.postos.len() > 1 {
+        taxas.push(&c.total);
+    }
+    egui::Grid::new(id)
+        .striped(true)
+        .spacing([14.0, 4.0])
+        .show(ui, |ui| {
+            for t in &cab {
+                ui.strong(t);
+            }
+            ui.end_row();
+            for (l, p) in linhas.iter().zip(&taxas) {
+                ui.label(&l[0]);
+                let todas = p.camadas.iter().chain(std::iter::once(&p.total));
+                for (texto, t) in l[1..].iter().zip(todas) {
+                    if t.alerta() {
+                        ui.colored_label(AMBAR, texto);
+                    } else {
+                        ui.label(texto);
+                    }
+                }
+                ui.end_row();
+            }
+        });
+}
+
+/// O relatório das auditorias em camadas no período `de`..`ate`: os números, a conformidade
+/// por posto e camada, a agenda em `hoje`, as auditorias feitas e os itens não conformes.
+pub fn documento(
+    auditorias: &[Auditoria],
+    agenda: &[Devida],
+    postos: &[Posto],
+    de: &str,
+    ate: &str,
+    unidade: &str,
+    data: &str,
+) -> utsim_ferramentas::relatorios::Document {
+    use utsim_ferramentas::relatorios::{Document, Kpi, Tone};
+    let periodo = nc::texto_periodo(de, ate);
+    let mut doc = Document {
+        title: tx("auditorias-titulo").into(),
+        subtitle: fx(
+            "auditorias-relatorio_subtitulo",
+            &[("u", vx(&unidade)), ("p", vx(&periodo)), ("d", vx(&data))],
+        ),
+        app: crate::TITULO.into(),
+        ..Document::default()
+    };
+    let feitas = no_periodo(auditorias, de, ate);
+    let c = conformidade(auditorias, de, ate);
+    let reprovados: Vec<(Auditoria, usize)> = feitas
+        .iter()
+        .flat_map(|a| {
+            a.itens
+                .iter()
+                .enumerate()
+                .filter(|(_, i)| i.resposta == Resposta::NaoConforme)
+                .map(move |(k, _)| (a.clone(), k))
+        })
+        .collect();
+    let sem = reprovados
+        .iter()
+        .filter(|(a, k)| a.itens[*k].nc.is_empty())
+        .count();
+    let atrasadas = agenda.iter().filter(|d| d.situacao.atrasada()).count();
+    doc.kpis(vec![
+        Kpi {
+            label: tx("auditorias-k_feitas").into(),
+            value: feitas.len().to_string(),
+            note: periodo.clone(),
+        },
+        Kpi {
+            label: tx("auditorias-k_conformidade").into(),
+            value: crate::producao::texto_pct(c.total.total.pct()),
+            note: fx(
+                "auditorias-conformes_de",
+                &[
+                    ("c", vx(&c.total.total.conformes)),
+                    ("n", vx(&c.total.total.validos)),
+                ],
+            ),
+        },
+        Kpi {
+            label: tx("auditorias-itens_nao_conformes").into(),
+            value: reprovados.len().to_string(),
+            note: fx("auditorias-k_sem_nc", &[("n", vx(&sem))]),
+        },
+        Kpi {
+            label: tx("auditorias-k_atrasadas").into(),
+            value: atrasadas.to_string(),
+            note: fx("auditorias-k_previstas", &[("n", vx(&agenda.len()))]),
+        },
+    ]);
+    if sem > 0 || atrasadas > 0 {
+        doc.callout(
+            Tone::Warn,
+            tx("auditorias-pede_atencao"),
+            &fx(
+                "auditorias-pede_atencao_texto",
+                &[("s", vx(&sem)), ("a", vx(&atrasadas))],
+            ),
+        );
+    } else if !feitas.is_empty() {
+        doc.callout(
+            Tone::Ok,
+            tx("auditorias-em_dia"),
+            tx("auditorias-em_dia_texto"),
+        );
+    }
+    if !c.postos.is_empty() {
+        let (cab, linhas) = tabela_conformidade(&c, postos);
+        doc.heading(tx("auditorias-conformidade_por_posto"));
+        doc.table(
+            tx("auditorias-conformidade_por_posto"),
+            &cab.iter().map(String::as_str).collect::<Vec<_>>(),
+            linhas,
+            &[2.0, 1.4, 1.4, 1.4, 1.4],
+        );
+    }
+    if !agenda.is_empty() {
+        doc.heading(tx("auditorias-agenda"));
+        doc.table(
+            tx("auditorias-agenda"),
+            &[
+                tx("auditorias-posto"),
+                tx("auditorias-camada"),
+                tx("auditorias-ultima"),
+                tx("auditorias-proxima"),
+                tx("auditorias-situacao"),
+            ],
+            agenda
+                .iter()
+                .map(|d| {
+                    vec![
+                        nome_do_posto(postos, &d.posto),
+                        d.camada.nome().into(),
+                        if d.ultima.is_empty() {
+                            tx("auditorias-nunca").into()
+                        } else {
+                            d.ultima.clone()
+                        },
+                        d.proxima.clone(),
+                        d.situacao.texto(),
+                    ]
+                })
+                .collect(),
+            &[2.0, 1.2, 1.2, 1.2, 1.4],
+        );
+    }
+    if !feitas.is_empty() {
+        doc.heading(tx("auditorias-feitas"));
+        doc.table(
+            tx("auditorias-feitas"),
+            &[
+                tx("auditorias-data"),
+                tx("auditorias-posto"),
+                tx("auditorias-camada"),
+                tx("auditorias-auditor"),
+                tx("auditorias-resultado"),
+            ],
+            feitas
+                .iter()
+                .map(|a| {
+                    let (ok, n) = a.conformes();
+                    vec![
+                        a.data.clone(),
+                        nome_do_posto(postos, &a.posto),
+                        a.camada.nome().into(),
+                        a.auditor.clone(),
+                        fx("auditorias-conformes_de", &[("c", vx(&ok)), ("n", vx(&n))]),
+                    ]
+                })
+                .collect(),
+            &[1.1, 2.0, 1.1, 1.4, 1.4],
+        );
+    }
+    if !reprovados.is_empty() {
+        doc.heading(tx("auditorias-itens_nao_conformes"));
+        doc.table(
+            tx("auditorias-itens_nao_conformes"),
+            &[
+                tx("auditorias-data"),
+                tx("auditorias-posto"),
+                tx("auditorias-camada"),
+                tx("auditorias-item"),
+                tx("auditorias-observacao"),
+                tx("auditorias-nc"),
+            ],
+            reprovados
+                .iter()
+                .map(|(a, k)| {
+                    let i = &a.itens[*k];
+                    vec![
+                        a.data.clone(),
+                        nome_do_posto(postos, &a.posto),
+                        a.camada.nome().into(),
+                        i.caracteristica.clone(),
+                        i.observacao.clone(),
+                        if i.nc.is_empty() {
+                            tx("auditorias-sem_nc").into()
+                        } else {
+                            tx("auditorias-com_nc").into()
+                        },
+                    ]
+                })
+                .collect(),
+            &[1.1, 1.6, 1.0, 1.4, 2.4, 0.9],
+        );
+    }
+    doc
+}
+
+/// O nome do arquivo do relatório (sem extensão), em `relatorios/`.
+pub const ARQUIVO: &str = "auditorias_camadas";
+
+/// Grava o relatório das auditorias do período em HTML e PDF e avisa onde ficou.
+pub fn exportar(s: &mut Sessao, p: &crate::painel::EstadoPainel) -> bool {
+    let hoje = util::hoje();
+    let (de, ate) = nc::limites_do_periodo(p.periodo, &hoje, &p.de, &p.ate);
+    let auditorias = da_unidade(s);
+    let ag = agenda_da_unidade(s, &hoje);
+    let Some(u) = s.unidade.as_ref() else {
+        return false;
+    };
+    let data = utsim_estudo::hoje();
+    let doc = documento(
+        &auditorias,
+        &ag,
+        &u.postos(),
+        &de,
+        &ate,
+        &u.manifesto.nome,
+        &data,
+    );
+    let t = utsim_estudo::relatorio::modelo_do_app(&crate::identidade());
+    let emitido = format!("{}, {data}", u.autor());
+    let pdf = utsim_estudo::relatorio::pdf(&doc, &t, &emitido);
+    let html = utsim_estudo::relatorio::html(&doc, &t, &emitido);
+    let g = u
+        .gravar_relatorio(&format!("{ARQUIVO}.pdf"), &pdf)
+        .and_then(|_| u.gravar_relatorio(&format!("{ARQUIVO}.html"), html.as_bytes()));
+    match g {
+        Ok(c) => {
+            s.avisar(fx(
+                "auditorias-gravado",
+                &[("p", vx(&c.with_extension("pdf").display()))],
+            ));
+            true
+        }
+        Err(e) => {
+            s.falhar(e.to_string());
+            false
+        }
+    }
+}
+
 fn nome_do_posto(postos: &[Posto], id: &str) -> String {
     postos
         .iter()
@@ -341,6 +750,8 @@ pub struct TelaAuditorias {
     pub aberta: Option<Auditoria>,
     /// As frequências na tela, antes de gravar.
     pub frequencias: Option<Frequencias>,
+    /// O período da conformidade e do relatório (de saída, este mês).
+    pub periodo: crate::painel::EstadoPainel,
 }
 
 impl TelaAuditorias {
@@ -534,6 +945,48 @@ impl TelaAuditorias {
         if auditorias.is_empty() {
             return ir;
         }
+
+        // A conformidade no período, por posto e camada, e o relatório.
+        ui.horizontal(|ui| {
+            ui.strong(tx("auditorias-conformidade_por_posto"));
+            if ui.button(tx("auditorias-exportar")).clicked() {
+                let p = self.periodo.clone();
+                exportar(s, &p);
+            }
+        });
+        ui.horizontal_wrapped(|ui| {
+            ui.label(tx("nc-periodo"));
+            for (p, nome) in [
+                (nc::Periodo::Semana, tx("nc-esta_semana")),
+                (nc::Periodo::Mes, tx("nc-este_mes")),
+                (nc::Periodo::MesPassado, tx("nc-mes_passado")),
+                (nc::Periodo::Tudo, tx("nc-tudo")),
+                (nc::Periodo::Intervalo, tx("nc-intervalo")),
+            ] {
+                ui.selectable_value(&mut self.periodo.periodo, p, nome);
+            }
+            if self.periodo.periodo == nc::Periodo::Intervalo {
+                ui.label(tx("nc-de"));
+                util::campo_data(ui, &mut self.periodo.de, None, 100.0);
+                ui.label(tx("nc-ate"));
+                let de = self.periodo.de.clone();
+                util::campo_data(ui, &mut self.periodo.ate, Some(&de), 100.0);
+            }
+        });
+        let (de, ate) = nc::limites_do_periodo(
+            self.periodo.periodo,
+            &hoje,
+            &self.periodo.de,
+            &self.periodo.ate,
+        );
+        ui.weak(nc::texto_periodo(&de, &ate));
+        let c = conformidade(&auditorias, &de, &ate);
+        if c.postos.is_empty() {
+            ui.weak(tx("auditorias-nenhuma_no_periodo"));
+        } else {
+            grade_conformidade(ui, "auditorias_conformidade", &c, &postos);
+        }
+        ui.add_space(8.0);
         ui.strong(tx("auditorias-feitas"));
         let mut editar = None;
         egui::Grid::new("auditorias_feitas")
