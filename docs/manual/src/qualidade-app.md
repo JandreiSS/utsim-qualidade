@@ -33,6 +33,7 @@ Com uma unidade aberta, o Início mostra, abaixo das ações, o painel da qualid
 - **8D abertos**, com quantos têm contenção atrasada;
 - **Ações vencidas**, das ações em aberto (dos 8D e das NC) as que passaram do prazo;
 - **Instrumentos vencidos**, com a calibração ou o MSA vencido, ou com o MSA reprovado;
+- **Qualificações vencidas**, os treinamentos vencidos nas matrizes de qualificação dos postos, com quantos vencem em 30 dias;
 - **Limites congelados (CEP)**, com os sinais da última fase II ainda sem tratamento;
 - **Menor Cpk simulado**, da última simulação de qualidade desta sessão, e a característica e o nó dele;
 - **Custo da qualidade**, do último cálculo ou, antes de rodar, o que já está lançado e o custo das NC;
@@ -74,6 +75,14 @@ Num projeto **Gêmeo Digital**, a fábrica tem sensores ligados ao UTSim, e o g�
 A tela Instrumentos, no grupo Unidade, é o cadastro dos instrumentos de medição: o código (o mesmo que os estudos de MSA usam), a descrição, o posto, a data da última calibração, de quantos em quantos dias calibrar e por quantos dias um estudo de MSA vale (365 dias, se não mudar). A tabela mostra, por instrumento, a próxima calibração, o último MSA (a data; o estudo e a ferramenta aparecem ao passar o mouse), o resultado dele (aprovado, condicional ou reprovado, o veredito do próprio estudo) e até quando ele vale. O último MSA é o de data mais recente entre os estudos de MSA das Ferramentas que dizem o instrumento, sem diferença de maiúsculas. Um instrumento que só aparece num estudo entra como "não cadastrado", e "Cadastrar" o leva ao formulário. O vencido sai em âmbar, como o que vence nos próximos 30 dias e o que não tem data. "Calibrado hoje" registra a calibração com a data de hoje, "Abrir o MSA" leva ao estudo nas Ferramentas, e "Remover" fica no formulário de um instrumento em edição.
 
 No alto ficam quantos instrumentos há, quantos estão com a calibração vencida, quantos com o MSA vencido ou reprovado e quantos vencem em 30 dias. No Início, o cartão "Instrumentos vencidos" conta os instrumentos com a calibração ou o MSA vencido, ou com o MSA reprovado, e acende quando há algum.
+
+## Qualificação dos operadores
+
+A tela Qualificação dos operadores, no grupo Unidade, mostra quem está treinado em cada posto. A matriz de um posto tem uma coluna por linha do plano de controle (a característica) e por instrução do plano de inspeção (o que se inspeciona, com "(inspeção)"), e uma linha por pessoa treinada em alguma delas. Cada célula diz até quando a pessoa está qualificada, pelo último treinamento naquela linha: "até 2027-12-11", "qualificada" quando o treinamento não vence, "vencida em …" em âmbar forte, e "–" sem treinamento. O que vence nos próximos 30 dias também sai em âmbar.
+
+"Registrar treinamento" grava, para a pessoa, a linha escolhida ou todas as linhas do posto de uma vez, a data, a validade em meses (0: não vence; de saída, 12) e o instrutor. Um treinamento novo na mesma linha passa por cima do anterior a partir da data dele. Abaixo vêm os treinamentos registrados do posto, com "Remover" para desfazer um lançamento errado. No alto ficam quantas pessoas estão nas matrizes, quantas qualificações estão vencidas e quantas vencem em 30 dias; no Início, o cartão "Qualificações vencidas" acende quando há alguma.
+
+A auditoria em camadas e a NC dizem se quem fazia a operação estava qualificado. Na auditoria, o campo "Operador" vem com o próprio auditor na camada do operador (nas outras, escreva quem operava o posto), e cada item mostra o estado dessa pessoa naquela linha na data da auditoria, em âmbar quando vencida ou sem treinamento; os itens não conformes também. Na NC, o campo "Operador" mostra ao lado o estado da pessoa na data da NC: na linha da característica, quando o posto tem uma, ou o pior estado entre as linhas do posto. A NC aberta de um item de auditoria já vem com o operador da auditoria.
 
 ## Postos
 
@@ -117,7 +126,7 @@ Abaixo da lista, **Itens de auditoria não conformes sem NC** traz cada item nã
 
 ## Não conformidades
 
-A tela Não conformidades é o registro do que saiu fora do especificado. Cada não conformidade (NC) tem a data, o posto, o nó do modelo, a característica (quando é medida), o defeito, a quantidade de peças, a origem (interna, cliente ou fornecedor), a disposição (pendente, refugo, retrabalho, concessão ou devolução), o custo, uma descrição e, para a lista de ações em aberto, o responsável e o prazo para encerrar. Com um projeto aberto, o nó, a característica e o defeito também podem sair dos menus ao lado de cada campo, com o que o modelo tem. Sem projeto, digite.
+A tela Não conformidades é o registro do que saiu fora do especificado. Cada não conformidade (NC) tem a data, o posto, o nó do modelo, a característica (quando é medida), o defeito, a quantidade de peças, a origem (interna, cliente ou fornecedor), a disposição (pendente, refugo, retrabalho, concessão ou devolução), o custo, uma descrição e, para a lista de ações em aberto, o responsável e o prazo para encerrar, e quem fazia a operação (o operador, com a qualificação dele ao lado; veja Qualificação dos operadores). Com um projeto aberto, o nó, a característica e o defeito também podem sair dos menus ao lado de cada campo, com o que o modelo tem. Sem projeto, digite.
 
 A origem externa ganha campos próprios. Uma **reclamação de cliente** guarda o cliente, o número da reclamação, em quantos dias o cliente quer a resposta (sem acordo, 10) e a data em que foi respondida. O formulário mostra os dois prazos que contam da data da NC: a contenção em 24 h e a resposta com o 8D. A resposta pendente entra nas Ações em aberto, com o prazo, e "Respondida" lá grava a data de hoje; na tabela das NC, a origem diz o cliente e a reclamação e fica em âmbar quando a resposta venceu. Uma **NC de fornecedor** guarda o fornecedor e o lote recebido. Nas outras origens, o campo **Lote ou OP** guarda o lote ou a ordem de produção das peças; na tabela, ele aparece junto da origem. Os clientes e os fornecedores já usados aparecem no menu ao lado do campo.
 

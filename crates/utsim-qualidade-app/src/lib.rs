@@ -20,6 +20,7 @@ pub mod pfmea;
 pub mod planos;
 pub mod producao;
 pub mod projeto;
+pub mod qualificacoes;
 pub mod rastreio;
 pub mod remessas;
 pub mod revisoes;

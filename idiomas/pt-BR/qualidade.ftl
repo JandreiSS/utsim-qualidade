@@ -1385,3 +1385,58 @@ auditorias-item_inspecao = { $c } (inspeção)
 auditorias-pergunta_inspecao = { $o }: inspecionado como { $como }, { $quando }, por { $quem }, amostragem { $a }, e registrado?
 auditorias-nc_defeito_inspecao = Inspeção não seguida: { $c }
 auditorias-do_plano_de_inspecao = Plano de inspeção
+
+app-qualificacoes = Qualificação dos operadores
+qualificacoes-titulo = Qualificação dos operadores
+qualificacoes-explicacao = Quem está treinado em cada linha do plano de controle e em cada instrução do plano de inspeção de um posto, com a data e a validade. A qualificação vencida sai em âmbar.
+qualificacoes-primeiro_passo = Cadastre o plano de controle ou o de inspeção de um posto (tela Planos): a matriz tem uma coluna por linha deles.
+qualificacoes-sem_validade = qualificada
+qualificacoes-ate = até { $d }
+qualificacoes-vencida_em = vencida em { $d }
+qualificacoes-nao_treinada = não treinada
+qualificacoes-quem_fez_qualificada = { $p }: qualificada ({ $e })
+qualificacoes-quem_fez_vencida = { $p }: qualificação vencida em { $d }
+qualificacoes-quem_fez_nao_treinada = { $p }: não treinada nesta linha
+qualificacoes-informe_a_pessoa = Informe a pessoa treinada.
+qualificacoes-data_invalida = Data do treinamento inválida (use AAAA-MM-DD).
+qualificacoes-sem_linhas = O posto não tem linha no plano de controle nem no de inspeção.
+qualificacoes-registrado = { $n ->
+    [0] Nenhum treinamento registrado.
+    [one] 1 treinamento registrado.
+   *[other] { $n } treinamentos registrados.
+}
+qualificacoes-removido = Treinamento removido.
+qualificacoes-pessoas = Pessoas
+qualificacoes-vencidas = Qualificações vencidas
+qualificacoes-vencem_em_30_dias = Vencem em 30 dias
+qualificacoes-posto = Posto
+qualificacoes-registrar_treinamento = Registrar treinamento
+qualificacoes-pessoa = Pessoa
+qualificacoes-linha = Linha
+qualificacoes-todas_as_linhas = Todas as linhas do posto
+qualificacoes-treinado_em = Treinado em
+qualificacoes-validade = Validade
+qualificacoes-nao_vence = não vence
+qualificacoes-n_meses = { $n ->
+    [one] 1 mês
+   *[other] { $n } meses
+}
+qualificacoes-instrutor = Instrutor
+qualificacoes-registrar = Registrar
+qualificacoes-matriz_de = Matriz de qualificação: { $p }
+qualificacoes-ninguem_treinado = Ninguém treinado neste posto ainda.
+qualificacoes-matriz_dica = Cada célula diz até quando a pessoa está qualificada na linha, pelo último treinamento. "–": sem treinamento.
+qualificacoes-treinamentos = Treinamentos registrados
+qualificacoes-remover = Remover
+auditorias-operador = Operador
+auditorias-operador_dica = quem operava o posto
+nc-operador = Operador
+nc-operador_dica = quem fazia a operação
+painel-qualificacoes_vencidas = Qualificações vencidas
+painel-qualificacoes_vazias = nenhum treinamento registrado
+painel-qualificacoes_a_vencer = { $n } vencem em 30 dias
+painel-qualificacoes_pessoas = { $n ->
+    [0] nenhuma pessoa
+    [one] 1 pessoa nas matrizes
+   *[other] { $n } pessoas nas matrizes
+}

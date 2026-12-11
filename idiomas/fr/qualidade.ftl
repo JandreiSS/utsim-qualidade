@@ -1388,3 +1388,58 @@ auditorias-item_inspecao = { $c } (inspection)
 auditorias-pergunta_inspecao = { $o } : inspecté par { $como }, { $quando }, par { $quem }, échantillonnage { $a }, et enregistré ?
 auditorias-nc_defeito_inspecao = Inspection non suivie : { $c }
 auditorias-do_plano_de_inspecao = Plan d’inspection
+
+app-qualificacoes = Qualification des opérateurs
+qualificacoes-titulo = Qualification des opérateurs
+qualificacoes-explicacao = Qui est formé sur chaque ligne du plan de surveillance et chaque instruction du plan d’inspection d’un poste, avec la date et la validité. La qualification échue apparaît en ambre.
+qualificacoes-primeiro_passo = Saisissez le plan de surveillance ou le plan d’inspection d’un poste (écran Plans) : la matrice a une colonne par ligne.
+qualificacoes-sem_validade = qualifiée
+qualificacoes-ate = jusqu’au { $d }
+qualificacoes-vencida_em = échue le { $d }
+qualificacoes-nao_treinada = non formée
+qualificacoes-quem_fez_qualificada = { $p } : qualifiée ({ $e })
+qualificacoes-quem_fez_vencida = { $p } : qualification échue le { $d }
+qualificacoes-quem_fez_nao_treinada = { $p } : non formée sur cette ligne
+qualificacoes-informe_a_pessoa = Indiquez la personne formée.
+qualificacoes-data_invalida = Date de formation invalide (utilisez AAAA-MM-JJ).
+qualificacoes-sem_linhas = Le poste n’a aucune ligne au plan de surveillance ni au plan d’inspection.
+qualificacoes-registrado = { $n ->
+    [0] Aucune formation enregistrée.
+    [one] 1 formation enregistrée.
+   *[other] { $n } formations enregistrées.
+}
+qualificacoes-removido = Formation supprimée.
+qualificacoes-pessoas = Personnes
+qualificacoes-vencidas = Qualifications échues
+qualificacoes-vencem_em_30_dias = Échoient sous 30 jours
+qualificacoes-posto = Poste
+qualificacoes-registrar_treinamento = Enregistrer une formation
+qualificacoes-pessoa = Personne
+qualificacoes-linha = Ligne
+qualificacoes-todas_as_linhas = Toutes les lignes du poste
+qualificacoes-treinado_em = Formée le
+qualificacoes-validade = Validité
+qualificacoes-nao_vence = sans échéance
+qualificacoes-n_meses = { $n ->
+    [one] 1 mois
+   *[other] { $n } mois
+}
+qualificacoes-instrutor = Formateur
+qualificacoes-registrar = Enregistrer
+qualificacoes-matriz_de = Matrice de qualification : { $p }
+qualificacoes-ninguem_treinado = Personne n’est encore formé sur ce poste.
+qualificacoes-matriz_dica = Chaque cellule indique jusqu’à quand la personne est qualifiée sur la ligne, d’après la dernière formation. « – » : non formée.
+qualificacoes-treinamentos = Formations enregistrées
+qualificacoes-remover = Supprimer
+auditorias-operador = Opérateur
+auditorias-operador_dica = qui tenait le poste
+nc-operador = Opérateur
+nc-operador_dica = qui faisait l’opération
+painel-qualificacoes_vencidas = Qualifications échues
+painel-qualificacoes_vazias = aucune formation enregistrée
+painel-qualificacoes_a_vencer = { $n } échoient sous 30 jours
+painel-qualificacoes_pessoas = { $n ->
+    [0] personne
+    [one] 1 personne dans les matrices
+   *[other] { $n } personnes dans les matrices
+}

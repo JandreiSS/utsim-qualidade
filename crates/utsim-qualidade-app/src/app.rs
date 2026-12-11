@@ -37,6 +37,7 @@ pub enum Tela {
     Lote,
     Auditorias,
     Revisoes,
+    Qualificacoes,
 }
 
 pub struct App {
@@ -59,6 +60,7 @@ pub struct App {
     pub remessas: crate::remessas::TelaRemessas,
     pub rastreio: crate::rastreio::TelaRastreio,
     pub auditorias: crate::auditorias::TelaAuditorias,
+    pub qualificacoes: crate::qualificacoes::TelaQualificacoes,
     pub revisoes: crate::revisoes::TelaRevisoes,
     /// O período da faixa "No período" do painel.
     pub painel: crate::painel::EstadoPainel,
@@ -118,6 +120,7 @@ impl App {
             remessas: crate::remessas::TelaRemessas::default(),
             rastreio: crate::rastreio::TelaRastreio::default(),
             auditorias: crate::auditorias::TelaAuditorias::default(),
+            qualificacoes: crate::qualificacoes::TelaQualificacoes::default(),
             revisoes: crate::revisoes::TelaRevisoes::default(),
             painel: crate::painel::EstadoPainel::default(),
             nc_ligar: None,
@@ -390,6 +393,7 @@ impl App {
                 Tela::Cep => self.cep.ui(ui, &mut self.sessao),
                 Tela::Nc => pedido_nc = self.nc.ui(ui, &mut self.sessao, &self.projeto),
                 Tela::Acoes => ir_acao = self.acoes.ui(ui, &mut self.sessao),
+                Tela::Qualificacoes => self.qualificacoes.ui(ui, &mut self.sessao),
                 Tela::Instrumentos => {
                     ir_instrumento = self.instrumentos.ui(ui, &mut self.sessao);
                 }
@@ -492,6 +496,7 @@ impl App {
                 itens: vec![
                     it(Tela::Postos, tx("app-postos")),
                     it(Tela::Instrumentos, tx("app-instrumentos")),
+                    it(Tela::Qualificacoes, tx("app-qualificacoes")),
                 ],
             },
         ];

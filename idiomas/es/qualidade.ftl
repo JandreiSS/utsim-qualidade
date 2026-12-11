@@ -1385,3 +1385,58 @@ auditorias-item_inspecao = { $c } (inspección)
 auditorias-pergunta_inspecao = { $o }: inspeccionado con { $como }, { $quando }, por { $quem }, muestreo { $a }, ¿y registrado?
 auditorias-nc_defeito_inspecao = Inspección no seguida: { $c }
 auditorias-do_plano_de_inspecao = Plan de inspección
+
+app-qualificacoes = Calificación de los operadores
+qualificacoes-titulo = Calificación de los operadores
+qualificacoes-explicacao = Quién está entrenado en cada línea del plan de control y en cada instrucción del plan de inspección de un puesto, con la fecha y la validez. La calificación vencida sale en ámbar.
+qualificacoes-primeiro_passo = Registre el plan de control o el de inspección de un puesto (pantalla Planes): la matriz tiene una columna por línea.
+qualificacoes-sem_validade = calificada
+qualificacoes-ate = hasta { $d }
+qualificacoes-vencida_em = vencida el { $d }
+qualificacoes-nao_treinada = no entrenada
+qualificacoes-quem_fez_qualificada = { $p }: calificada ({ $e })
+qualificacoes-quem_fez_vencida = { $p }: calificación vencida el { $d }
+qualificacoes-quem_fez_nao_treinada = { $p }: no entrenada en esta línea
+qualificacoes-informe_a_pessoa = Indique la persona entrenada.
+qualificacoes-data_invalida = Fecha de entrenamiento inválida (use AAAA-MM-DD).
+qualificacoes-sem_linhas = El puesto no tiene línea en el plan de control ni en el de inspección.
+qualificacoes-registrado = { $n ->
+    [0] Ningún entrenamiento registrado.
+    [one] 1 entrenamiento registrado.
+   *[other] { $n } entrenamientos registrados.
+}
+qualificacoes-removido = Entrenamiento eliminado.
+qualificacoes-pessoas = Personas
+qualificacoes-vencidas = Calificaciones vencidas
+qualificacoes-vencem_em_30_dias = Vencen en 30 días
+qualificacoes-posto = Puesto
+qualificacoes-registrar_treinamento = Registrar entrenamiento
+qualificacoes-pessoa = Persona
+qualificacoes-linha = Línea
+qualificacoes-todas_as_linhas = Todas las líneas del puesto
+qualificacoes-treinado_em = Entrenado el
+qualificacoes-validade = Validez
+qualificacoes-nao_vence = no vence
+qualificacoes-n_meses = { $n ->
+    [one] 1 mes
+   *[other] { $n } meses
+}
+qualificacoes-instrutor = Instructor
+qualificacoes-registrar = Registrar
+qualificacoes-matriz_de = Matriz de calificación: { $p }
+qualificacoes-ninguem_treinado = Nadie entrenado en este puesto todavía.
+qualificacoes-matriz_dica = Cada celda indica hasta cuándo la persona está calificada en la línea, por el último entrenamiento. "–": sin entrenamiento.
+qualificacoes-treinamentos = Entrenamientos registrados
+qualificacoes-remover = Eliminar
+auditorias-operador = Operador
+auditorias-operador_dica = quién operaba el puesto
+nc-operador = Operador
+nc-operador_dica = quién hacía la operación
+painel-qualificacoes_vencidas = Calificaciones vencidas
+painel-qualificacoes_vazias = ningún entrenamiento registrado
+painel-qualificacoes_a_vencer = { $n } vencen en 30 días
+painel-qualificacoes_pessoas = { $n ->
+    [0] nadie
+    [one] 1 persona en las matrices
+   *[other] { $n } personas en las matrices
+}

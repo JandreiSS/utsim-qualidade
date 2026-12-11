@@ -1388,3 +1388,58 @@ auditorias-item_inspecao = { $c } (ispezione)
 auditorias-pergunta_inspecao = { $o }: ispezionato con { $como }, { $quando }, da { $quem }, campionamento { $a }, e registrato?
 auditorias-nc_defeito_inspecao = Ispezione non seguita: { $c }
 auditorias-do_plano_de_inspecao = Piano di ispezione
+
+app-qualificacoes = Qualifica degli operatori
+qualificacoes-titulo = Qualifica degli operatori
+qualificacoes-explicacao = Chi è formato su ogni riga del piano di controllo e su ogni istruzione del piano di ispezione di una postazione, con la data e la validità. La qualifica scaduta appare in ambra.
+qualificacoes-primeiro_passo = Inserisci il piano di controllo o quello di ispezione di una postazione (schermata Piani): la matrice ha una colonna per riga.
+qualificacoes-sem_validade = qualificata
+qualificacoes-ate = fino al { $d }
+qualificacoes-vencida_em = scaduta il { $d }
+qualificacoes-nao_treinada = non formata
+qualificacoes-quem_fez_qualificada = { $p }: qualificata ({ $e })
+qualificacoes-quem_fez_vencida = { $p }: qualifica scaduta il { $d }
+qualificacoes-quem_fez_nao_treinada = { $p }: non formata su questa riga
+qualificacoes-informe_a_pessoa = Indica la persona formata.
+qualificacoes-data_invalida = Data della formazione non valida (usa AAAA-MM-GG).
+qualificacoes-sem_linhas = La postazione non ha righe nel piano di controllo né in quello di ispezione.
+qualificacoes-registrado = { $n ->
+    [0] Nessuna formazione registrata.
+    [one] 1 formazione registrata.
+   *[other] { $n } formazioni registrate.
+}
+qualificacoes-removido = Formazione rimossa.
+qualificacoes-pessoas = Persone
+qualificacoes-vencidas = Qualifiche scadute
+qualificacoes-vencem_em_30_dias = Scadono entro 30 giorni
+qualificacoes-posto = Postazione
+qualificacoes-registrar_treinamento = Registra formazione
+qualificacoes-pessoa = Persona
+qualificacoes-linha = Riga
+qualificacoes-todas_as_linhas = Tutte le righe della postazione
+qualificacoes-treinado_em = Formata il
+qualificacoes-validade = Validità
+qualificacoes-nao_vence = non scade
+qualificacoes-n_meses = { $n ->
+    [one] 1 mese
+   *[other] { $n } mesi
+}
+qualificacoes-instrutor = Formatore
+qualificacoes-registrar = Registra
+qualificacoes-matriz_de = Matrice di qualifica: { $p }
+qualificacoes-ninguem_treinado = Nessuno ancora formato in questa postazione.
+qualificacoes-matriz_dica = Ogni cella indica fino a quando la persona è qualificata sulla riga, in base all’ultima formazione. "–": non formata.
+qualificacoes-treinamentos = Formazioni registrate
+qualificacoes-remover = Rimuovi
+auditorias-operador = Operatore
+auditorias-operador_dica = chi operava la postazione
+nc-operador = Operatore
+nc-operador_dica = chi faceva l’operazione
+painel-qualificacoes_vencidas = Qualifiche scadute
+painel-qualificacoes_vazias = nessuna formazione registrata
+painel-qualificacoes_a_vencer = { $n } scadono entro 30 giorni
+painel-qualificacoes_pessoas = { $n ->
+    [0] nessuno
+    [one] 1 persona nelle matrici
+   *[other] { $n } persone nelle matrici
+}

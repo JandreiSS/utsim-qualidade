@@ -1385,3 +1385,58 @@ auditorias-item_inspecao = { $c } (inspection)
 auditorias-pergunta_inspecao = { $o }: inspected by { $como }, { $quando }, by { $quem }, sampling { $a }, and recorded?
 auditorias-nc_defeito_inspecao = Inspection not followed: { $c }
 auditorias-do_plano_de_inspecao = Inspection plan
+
+app-qualificacoes = Operator qualification
+qualificacoes-titulo = Operator qualification
+qualificacoes-explicacao = Who is trained on each control plan line and each inspection plan instruction of a station, with the date and the validity. An expired qualification is shown in amber.
+qualificacoes-primeiro_passo = Enter the control plan or the inspection plan of a station (Plans screen): the matrix has one column per line.
+qualificacoes-sem_validade = qualified
+qualificacoes-ate = until { $d }
+qualificacoes-vencida_em = expired on { $d }
+qualificacoes-nao_treinada = not trained
+qualificacoes-quem_fez_qualificada = { $p }: qualified ({ $e })
+qualificacoes-quem_fez_vencida = { $p }: qualification expired on { $d }
+qualificacoes-quem_fez_nao_treinada = { $p }: not trained on this line
+qualificacoes-informe_a_pessoa = Enter the person trained.
+qualificacoes-data_invalida = Invalid training date (use YYYY-MM-DD).
+qualificacoes-sem_linhas = The station has no line in the control plan or in the inspection plan.
+qualificacoes-registrado = { $n ->
+    [0] No training recorded.
+    [one] 1 training recorded.
+   *[other] { $n } trainings recorded.
+}
+qualificacoes-removido = Training removed.
+qualificacoes-pessoas = People
+qualificacoes-vencidas = Expired qualifications
+qualificacoes-vencem_em_30_dias = Expire within 30 days
+qualificacoes-posto = Station
+qualificacoes-registrar_treinamento = Record training
+qualificacoes-pessoa = Person
+qualificacoes-linha = Line
+qualificacoes-todas_as_linhas = All lines of the station
+qualificacoes-treinado_em = Trained on
+qualificacoes-validade = Validity
+qualificacoes-nao_vence = no expiry
+qualificacoes-n_meses = { $n ->
+    [one] 1 month
+   *[other] { $n } months
+}
+qualificacoes-instrutor = Trainer
+qualificacoes-registrar = Record
+qualificacoes-matriz_de = Qualification matrix: { $p }
+qualificacoes-ninguem_treinado = Nobody trained at this station yet.
+qualificacoes-matriz_dica = Each cell tells until when the person is qualified on the line, from the latest training. "–": not trained.
+qualificacoes-treinamentos = Recorded trainings
+qualificacoes-remover = Remove
+auditorias-operador = Operator
+auditorias-operador_dica = who was operating the station
+nc-operador = Operator
+nc-operador_dica = who was doing the operation
+painel-qualificacoes_vencidas = Expired qualifications
+painel-qualificacoes_vazias = no training recorded
+painel-qualificacoes_a_vencer = { $n } expire within 30 days
+painel-qualificacoes_pessoas = { $n ->
+    [0] nobody
+    [one] 1 person in the matrices
+   *[other] { $n } people in the matrices
+}

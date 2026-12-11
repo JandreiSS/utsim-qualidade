@@ -119,7 +119,7 @@ pub enum DoPlano {
 }
 
 impl DoPlano {
-    fn e_controle(&self) -> bool {
+    pub fn e_controle(&self) -> bool {
         *self == DoPlano::Controle
     }
 }
@@ -175,6 +175,10 @@ pub struct Auditoria {
     pub camada: Camada,
     #[serde(default)]
     pub auditor: String,
+    /// Quem fazia a operação no posto durante a auditoria (fora do arquivo quando vazio;
+    /// na camada do operador, de saída, o próprio auditor).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub operador: String,
     pub itens: Vec<Item>,
 }
 
@@ -408,6 +412,7 @@ pub fn nc_do_item(a: &Auditoria, item: &Item) -> NaoConformidade {
         descricao,
         quantidade: 1,
         responsavel: a.auditor.clone(),
+        operador: a.operador.clone(),
         ..NaoConformidade::default()
     }
 }
@@ -883,6 +888,11 @@ impl TelaAuditorias {
             data: util::hoje(),
             posto: posto.to_string(),
             camada,
+            operador: if camada == Camada::Operador {
+                auditor.clone()
+            } else {
+                String::new()
+            },
             auditor,
             itens: lista_completa(&linhas, &inspecao, posto),
             ..Auditoria::default()
@@ -1159,6 +1169,7 @@ impl TelaAuditorias {
             })
             .collect();
         if !reprovados.is_empty() {
+            let quals = crate::qualificacoes::da_unidade(s);
             ui.add_space(8.0);
             ui.strong(tx("auditorias-itens_nao_conformes"));
             let mut abrir = None;
@@ -1171,6 +1182,7 @@ impl TelaAuditorias {
                         tx("auditorias-posto"),
                         tx("auditorias-item"),
                         tx("auditorias-observacao"),
+                        tx("auditorias-operador"),
                         "",
                     ] {
                         ui.strong(c);
@@ -1181,6 +1193,18 @@ impl TelaAuditorias {
                         ui.label(nome_do_posto(&postos, &a.posto));
                         ui.colored_label(VERMELHO, i.nome());
                         ui.label(&i.observacao);
+                        if a.operador.trim().is_empty() || i.linha.is_empty() {
+                            ui.label("");
+                        } else {
+                            let e = crate::qualificacoes::estado(
+                                &quals,
+                                &a.operador,
+                                i.plano,
+                                &i.linha,
+                                &a.data,
+                            );
+                            crate::qualificacoes::rotulo_quem_fez(ui, &e, a.operador.trim());
+                        }
                         if i.nc.is_empty() {
                             if ui
                                 .button(tx("auditorias-abrir_nc"))
@@ -1208,6 +1232,7 @@ impl TelaAuditorias {
         let mut gravar = false;
         let mut cancelar = false;
         let mut remover = false;
+        let quals = crate::qualificacoes::da_unidade(s);
         let Some(a) = self.aberta.as_mut() else {
             return;
         };
@@ -1224,6 +1249,12 @@ impl TelaAuditorias {
                 util::campo_data(ui, &mut a.data, None, 100.0);
                 ui.label(tx("auditorias-auditor"));
                 ui.add(egui::TextEdit::singleline(&mut a.auditor).desired_width(150.0));
+                ui.label(tx("auditorias-operador"));
+                ui.add(
+                    egui::TextEdit::singleline(&mut a.operador)
+                        .hint_text(tx("auditorias-operador_dica"))
+                        .desired_width(150.0),
+                );
             });
             if a.itens.is_empty() {
                 ui.colored_label(AMBAR, tx("auditorias-sem_itens"));
@@ -1253,6 +1284,16 @@ impl TelaAuditorias {
                             ui.label(&i.pergunta);
                             if !i.reacao.is_empty() {
                                 ui.weak(fx("auditorias-reacao", &[("r", vx(&i.reacao))]));
+                            }
+                            if !a.operador.trim().is_empty() && !i.linha.is_empty() {
+                                let e = crate::qualificacoes::estado(
+                                    &quals,
+                                    &a.operador,
+                                    i.plano,
+                                    &i.linha,
+                                    &a.data,
+                                );
+                                crate::qualificacoes::rotulo_quem_fez(ui, &e, a.operador.trim());
                             }
                         });
                         ui.horizontal(|ui| {

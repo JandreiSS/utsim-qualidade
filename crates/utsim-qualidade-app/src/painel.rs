@@ -140,6 +140,22 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
         alerta: vencidos > 0,
     });
 
+    // Qualificação dos operadores: os treinamentos vencidos nas matrizes dos postos.
+    let (vencidas, a_vencer, pessoas) = crate::qualificacoes::contagem(s, &hoje);
+    v.push(Indicador {
+        tela: Tela::Qualificacoes,
+        titulo: tx("painel-qualificacoes_vencidas"),
+        valor: vencidas.to_string(),
+        detalhe: if pessoas == 0 {
+            tx("painel-qualificacoes_vazias").to_string()
+        } else if a_vencer > 0 {
+            fx("painel-qualificacoes_a_vencer", &[("n", vx(&a_vencer))])
+        } else {
+            fx("painel-qualificacoes_pessoas", &[("n", vx(&pessoas))])
+        },
+        alerta: vencidas > 0,
+    });
+
     // CEP.
     let congelados = crate::cep::TelaCep::congelados(s).len();
     let sinais = app.cep.cartoes.iter().filter(|c| !c.tratado).count();

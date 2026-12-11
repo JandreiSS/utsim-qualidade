@@ -538,6 +538,7 @@ impl TelaNc {
             } else {
                 tx("nc-nova_nc")
             });
+            let qualificacao = crate::qualificacoes::da_nc(s, &self.nova);
             egui::Grid::new("nc_formulario")
                 .num_columns(4)
                 .spacing([10.0, 6.0])
@@ -637,6 +638,24 @@ impl TelaNc {
                         110.0,
                         tx("nc-prazo_dica"),
                     );
+                    ui.end_row();
+
+                    ui.label(tx("nc-operador"));
+                    ui.add(
+                        egui::TextEdit::singleline(&mut self.nova.operador)
+                            .hint_text(tx("nc-operador_dica"))
+                            .desired_width(140.0),
+                    );
+                    match &qualificacao {
+                        Some(e) => {
+                            ui.label("");
+                            crate::qualificacoes::rotulo_quem_fez(ui, e, self.nova.operador.trim());
+                        }
+                        None => {
+                            ui.label("");
+                            ui.label("");
+                        }
+                    }
                     ui.end_row();
 
                     match self.nova.origem {
