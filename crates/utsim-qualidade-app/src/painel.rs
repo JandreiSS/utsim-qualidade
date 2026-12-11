@@ -255,9 +255,9 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
     });
 
     // Documentos: os que pedem revisão ou aprovação.
-    let docs: Vec<crate::revisoes::Situacao> = crate::revisoes::Documento::TODOS
+    let docs: Vec<crate::revisoes::Situacao> = crate::revisoes::lista_mestra(s)
         .into_iter()
-        .map(|d| crate::revisoes::situacao(s, d))
+        .map(|l| l.situacao)
         .collect();
     let pedem = docs.iter().filter(|x| x.pede_acao()).count();
     let com_conteudo = docs

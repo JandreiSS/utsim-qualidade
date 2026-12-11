@@ -1105,7 +1105,7 @@ painel-auditorias_previstas = { $n ->
 # Revisão dos documentos (revisoes.rs)
 app-revisoes = Revisiones
 revisoes-titulo = Revisión de los documentos
-revisoes-explicacao = El plan de control, el PFMEA y los límites del CEP con número de revisión, fecha, motivo, qué cambió y quién aprobó. El informe de cada uno lleva la revisión en el pie.
+revisoes-explicacao = El plan de control, el plan de inspección y el PFMEA de cada puesto, y los límites del CEP de la unidad, con número de revisión, fecha, motivo, qué cambió y quién aprobó. Un puesto sin revisión propia queda con la última revisión de toda la unidad. El informe de cada documento lleva la revisión en el pie.
 revisoes-doc_plano = Plan de control
 revisoes-doc_pfmea = PFMEA
 revisoes-doc_limites = Límites congelados del CEP
@@ -1440,3 +1440,22 @@ painel-qualificacoes_pessoas = { $n ->
     [one] 1 persona en las matrices
    *[other] { $n } personas en las matrices
 }
+
+revisoes-doc_inspecao = Plan de inspección
+revisoes-rodape_posto = { $p }: { $s }
+revisoes-rev_da_unidade = { $n } (unidad)
+revisoes-unidade_inteira = Toda la unidad
+revisoes-lista_mestra = Lista maestra de documentos
+revisoes-lista_vazia = Ningún documento con contenido todavía.
+revisoes-exportar_lista_dica = Guarda la lista maestra en los informes de la unidad.
+revisoes-col_documento = Documento
+revisoes-col_situacao = Situación
+revisoes-col_o_que = Qué
+revisoes-col_como = Cómo
+revisoes-col_quando = Cuándo
+revisoes-col_quem = Quién
+revisoes-posto = Puesto
+revisoes-abrir = Abrir
+revisoes-doc_da_unidade = { $d } (toda la unidad)
+revisoes-doc_do_posto = { $d }: { $p }
+revisoes-vale_a_da_unidade = vale la revisión de toda la unidad

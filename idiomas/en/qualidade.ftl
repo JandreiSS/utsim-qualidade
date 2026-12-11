@@ -1105,7 +1105,7 @@ painel-auditorias_previstas = { $n ->
 # Revisão dos documentos (revisoes.rs)
 app-revisoes = Revisions
 revisoes-titulo = Document revisions
-revisoes-explicacao = The control plan, the PFMEA and the SPC limits with revision number, date, reason, what changed and who approved. Each report carries the revision in its footer.
+revisoes-explicacao = The control plan, the inspection plan and the PFMEA of each station, and the SPC limits of the unit, with revision number, date, reason, what changed and who approved. A station without its own revision keeps the latest revision of the whole unit. Each report carries the revision in its footer.
 revisoes-doc_plano = Control plan
 revisoes-doc_pfmea = PFMEA
 revisoes-doc_limites = Frozen SPC limits
@@ -1440,3 +1440,22 @@ painel-qualificacoes_pessoas = { $n ->
     [one] 1 person in the matrices
    *[other] { $n } people in the matrices
 }
+
+revisoes-doc_inspecao = Inspection plan
+revisoes-rodape_posto = { $p }: { $s }
+revisoes-rev_da_unidade = { $n } (unit)
+revisoes-unidade_inteira = Whole unit
+revisoes-lista_mestra = Document master list
+revisoes-lista_vazia = No document with content yet.
+revisoes-exportar_lista_dica = Saves the master list in the unit reports.
+revisoes-col_documento = Document
+revisoes-col_situacao = Status
+revisoes-col_o_que = What
+revisoes-col_como = How
+revisoes-col_quando = When
+revisoes-col_quem = Who
+revisoes-posto = Station
+revisoes-abrir = Open
+revisoes-doc_da_unidade = { $d } (whole unit)
+revisoes-doc_do_posto = { $d }: { $p }
+revisoes-vale_a_da_unidade = the whole-unit revision applies

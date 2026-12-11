@@ -1108,7 +1108,7 @@ painel-auditorias_previstas = { $n ->
 # Revisão dos documentos (revisoes.rs)
 app-revisoes = Revisioni
 revisoes-titulo = Revisione dei documenti
-revisoes-explicacao = Il piano di controllo, la PFMEA e i limiti SPC con numero di revisione, data, motivo, cosa è cambiato e chi ha approvato. Ogni report riporta la revisione a piè di pagina.
+revisoes-explicacao = Il piano di controllo, il piano di ispezione e la PFMEA di ogni postazione, e i limiti SPC dell’unità, con numero di revisione, data, motivo, cosa è cambiato e chi ha approvato. Una postazione senza revisione propria resta con l’ultima revisione dell’intera unità. Ogni report riporta la revisione a piè di pagina.
 revisoes-doc_plano = Piano di controllo
 revisoes-doc_pfmea = PFMEA
 revisoes-doc_limites = Limiti SPC congelati
@@ -1443,3 +1443,22 @@ painel-qualificacoes_pessoas = { $n ->
     [one] 1 persona nelle matrici
    *[other] { $n } persone nelle matrici
 }
+
+revisoes-doc_inspecao = Piano di ispezione
+revisoes-rodape_posto = { $p }: { $s }
+revisoes-rev_da_unidade = { $n } (unità)
+revisoes-unidade_inteira = Intera unità
+revisoes-lista_mestra = Lista principale dei documenti
+revisoes-lista_vazia = Ancora nessun documento con contenuto.
+revisoes-exportar_lista_dica = Salva la lista principale nei report dell’unità.
+revisoes-col_documento = Documento
+revisoes-col_situacao = Stato
+revisoes-col_o_que = Cosa
+revisoes-col_como = Come
+revisoes-col_quando = Quando
+revisoes-col_quem = Chi
+revisoes-posto = Postazione
+revisoes-abrir = Apri
+revisoes-doc_da_unidade = { $d } (intera unità)
+revisoes-doc_do_posto = { $d }: { $p }
+revisoes-vale_a_da_unidade = vale la revisione dell’intera unità

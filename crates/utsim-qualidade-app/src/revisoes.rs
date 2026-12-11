@@ -1,9 +1,12 @@
-//! A revisão e a aprovação dos documentos da unidade: o plano de controle, a PFMEA e os
-//! limites congelados do CEP. Cada revisão tem o número, a data, quem fez, o motivo, o que
+//! A revisão e a aprovação dos documentos da unidade: o plano de controle, o plano de
+//! inspeção e a PFMEA de cada posto, e os limites congelados do CEP da unidade. Cada revisão tem o número, a data, quem fez, o motivo, o que
 //! mudou desde a anterior e quem aprovou. A revisão guarda o retrato do documento naquele
 //! momento: o que mudou é a diferença entre os retratos, sem precisar escrever à mão, e a
 //! tela avisa quando o documento mudou depois da última revisão. O relatório de cada
-//! documento leva a revisão no rodapé.
+//! documento leva a revisão no rodapé. Cada posto tem a sua revisão dos documentos por posto;
+//! um posto sem revisão própria fica com a parte dele da última revisão da unidade inteira
+//! (como eram as revisões antes), e a lista mestra mostra onde cada documento de cada posto
+//! está.
 
 use std::collections::BTreeMap;
 
@@ -13,7 +16,7 @@ use serde_json::Value;
 use utsim_ferramentas::relatorios::Document;
 use utsim_posto::Posto;
 use utsim_posto_ui::{Sessao, util};
-use utsim_qualidade_core::planos::{CONTROLE, LinhaControle};
+use utsim_qualidade_core::planos::{CONTROLE, INSPECAO, LinhaControle, LinhaInspecao};
 
 use crate::comum::AMBAR;
 use crate::texto::{fx, tx, vx};
@@ -29,18 +32,31 @@ pub enum Documento {
     PlanoControle,
     Pfmea,
     LimitesCep,
+    PlanoInspecao,
 }
 
 impl Documento {
-    pub const TODOS: [Documento; 3] = [
+    pub const TODOS: [Documento; 4] = [
         Documento::PlanoControle,
+        Documento::PlanoInspecao,
         Documento::Pfmea,
         Documento::LimitesCep,
     ];
 
+    /// Os documentos que cada posto revisa por si (os limites do CEP são da unidade).
+    pub fn por_posto(self) -> bool {
+        self != Documento::LimitesCep
+    }
+
+    /// A posição em [`Documento::TODOS`].
+    pub fn indice(self) -> usize {
+        Self::TODOS.iter().position(|d| *d == self).unwrap_or(0)
+    }
+
     pub fn nome(self) -> &'static str {
         match self {
             Documento::PlanoControle => tx("revisoes-doc_plano"),
+            Documento::PlanoInspecao => tx("revisoes-doc_inspecao"),
             Documento::Pfmea => tx("revisoes-doc_pfmea"),
             Documento::LimitesCep => tx("revisoes-doc_limites"),
         }
@@ -50,6 +66,7 @@ impl Documento {
     pub fn colecao(self) -> &'static str {
         match self {
             Documento::PlanoControle => CONTROLE,
+            Documento::PlanoInspecao => INSPECAO,
             Documento::Pfmea => crate::pfmea::COLECAO,
             Documento::LimitesCep => crate::cep::LIMITES,
         }
@@ -62,6 +79,9 @@ pub struct Revisao {
     #[serde(default)]
     pub id: String,
     pub documento: Documento,
+    /// O posto (id) da revisão; vazio: a unidade inteira.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub posto: String,
     /// 1, 2, 3...
     pub numero: u32,
     /// `AAAA-MM-DD`.
@@ -122,6 +142,7 @@ fn rotulo(d: Documento, v: &Value, postos: &[Posto]) -> String {
     let posto = nome_do_posto(postos, &texto_de(v, "posto"));
     let (nome, onde) = match d {
         Documento::PlanoControle => (texto_de(v, "caracteristica"), posto),
+        Documento::PlanoInspecao => (texto_de(v, "o_que"), posto),
         Documento::Pfmea => (texto_de(v, "modo"), posto),
         Documento::LimitesCep => (texto_de(v, "caracteristica"), texto_de(v, "objeto")),
     };
@@ -173,18 +194,67 @@ pub fn diferencas(
     v
 }
 
-/// As revisões da unidade, de um documento, da mais nova para a mais antiga.
-pub fn do_documento(s: &Sessao, d: Documento) -> Vec<Revisao> {
+/// As revisões de um documento feitas para `posto` (vazio: as da unidade inteira), da mais
+/// nova para a mais antiga.
+pub fn revisoes_no(s: &Sessao, d: Documento, posto: &str) -> Vec<Revisao> {
     let mut v: Vec<Revisao> = s
         .unidade
         .as_ref()
         .map(|u| u.estado().lista(COLECAO))
         .unwrap_or_default()
         .into_iter()
-        .filter(|r: &Revisao| r.documento == d)
+        .filter(|r: &Revisao| r.documento == d && r.posto == posto)
         .collect();
     v.sort_by_key(|r| std::cmp::Reverse(r.numero));
     v
+}
+
+/// As revisões da unidade inteira de um documento, da mais nova para a mais antiga.
+pub fn do_documento(s: &Sessao, d: Documento) -> Vec<Revisao> {
+    revisoes_no(s, d, "")
+}
+
+/// Só os registros de `posto` (vazio: todos).
+fn do_posto(r: &BTreeMap<String, Value>, posto: &str) -> BTreeMap<String, Value> {
+    r.iter()
+        .filter(|(_, v)| posto.is_empty() || texto_de(v, "posto") == posto)
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect()
+}
+
+/// O documento de `posto` como está agora (vazio: o da unidade inteira).
+pub fn retrato_no(s: &Sessao, d: Documento, posto: &str) -> BTreeMap<String, Value> {
+    do_posto(&retrato(s, d), posto)
+}
+
+/// A revisão que vale para o documento de um posto: a última dele, ou, sem nenhuma, a
+/// última da unidade inteira (com o retrato reduzido ao posto).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Base {
+    pub revisao: Revisao,
+    /// O retrato da revisão, só com os registros do posto.
+    pub retrato: BTreeMap<String, Value>,
+    /// Veio da revisão da unidade inteira.
+    pub da_unidade: bool,
+}
+
+pub fn base(s: &Sessao, d: Documento, posto: &str) -> Option<Base> {
+    if let Some(r) = revisoes_no(s, d, posto).into_iter().next() {
+        return Some(Base {
+            retrato: r.retrato.clone(),
+            revisao: r,
+            da_unidade: false,
+        });
+    }
+    if posto.is_empty() {
+        return None;
+    }
+    let r = do_documento(s, d).into_iter().next()?;
+    Some(Base {
+        retrato: do_posto(&r.retrato, posto),
+        revisao: r,
+        da_unidade: true,
+    })
 }
 
 /// Onde o documento está.
@@ -222,33 +292,60 @@ impl Situacao {
     }
 }
 
-/// A situação do documento: o retrato de agora contra o da última revisão.
+/// A situação do documento da unidade inteira: o retrato de agora contra o da última revisão.
 pub fn situacao(s: &Sessao, d: Documento) -> Situacao {
-    let agora = retrato(s, d);
-    let revs = do_documento(s, d);
-    let Some(ultima) = revs.first() else {
+    situacao_no(s, d, "")
+}
+
+/// A situação do documento de `posto` (vazio: a unidade inteira).
+pub fn situacao_no(s: &Sessao, d: Documento, posto: &str) -> Situacao {
+    let agora = retrato_no(s, d, posto);
+    let b = base(s, d, posto);
+    let Some(b) = b.filter(|b| !(b.da_unidade && b.retrato.is_empty())) else {
         return if agora.is_empty() {
             Situacao::Vazio
         } else {
             Situacao::SemRevisao
         };
     };
-    if ultima.retrato != agora {
+    let n = b.revisao.numero;
+    if b.retrato != agora {
         let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
-        return Situacao::Mudou(
-            ultima.numero,
-            diferencas(d, &ultima.retrato, &agora, &postos),
-        );
+        return Situacao::Mudou(n, diferencas(d, &b.retrato, &agora, &postos));
     }
-    if ultima.aprovada() {
-        Situacao::Aprovado(ultima.numero)
+    if b.revisao.aprovada() {
+        Situacao::Aprovado(n)
     } else {
-        Situacao::AguardandoAprovacao(ultima.numero)
+        Situacao::AguardandoAprovacao(n)
     }
 }
 
-/// O texto do rodapé do relatório do documento: a revisão, a data e a aprovação.
+/// O texto do rodapé do relatório do documento: a revisão, a data e a aprovação. Com
+/// revisões por posto, a situação de cada posto.
 pub fn rodape(s: &Sessao, d: Documento) -> String {
+    let por_posto = d.por_posto()
+        && s.unidade.as_ref().is_some_and(|u| {
+            u.estado()
+                .lista::<Revisao>(COLECAO)
+                .iter()
+                .any(|r| r.documento == d && !r.posto.is_empty())
+        });
+    if por_posto {
+        let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
+        return postos_com_documentos(s)
+            .iter()
+            .filter_map(|p| {
+                let x = situacao_no(s, d, p);
+                (x != Situacao::Vazio).then(|| {
+                    fx(
+                        "revisoes-rodape_posto",
+                        &[("p", vx(&nome_do_posto(&postos, p))), ("s", vx(&x.texto()))],
+                    )
+                })
+            })
+            .collect::<Vec<_>>()
+            .join("; ");
+    }
     let revs = do_documento(s, d);
     let Some(r) = revs.first() else {
         return tx("revisoes-rodape_sem_revisao").into();
@@ -275,25 +372,36 @@ pub fn rodape(s: &Sessao, d: Documento) -> String {
     t
 }
 
-/// Cria a revisão seguinte do documento com o retrato de agora. Devolve o número.
+/// Cria a revisão seguinte do documento da unidade inteira. Devolve o número.
 pub fn revisar(s: &mut Sessao, d: Documento, motivo: &str) -> Option<u32> {
+    revisar_no(s, d, "", motivo)
+}
+
+/// Cria a revisão seguinte do documento de `posto` (vazio: a unidade inteira) com o retrato
+/// de agora. A primeira de um posto continua a numeração da revisão da unidade que valia
+/// para ele. Devolve o número.
+pub fn revisar_no(s: &mut Sessao, d: Documento, posto: &str, motivo: &str) -> Option<u32> {
     if motivo.trim().is_empty() {
         s.falhar(tx("revisoes-informe_motivo"));
         return None;
     }
-    let agora = retrato(s, d);
-    let revs = do_documento(s, d);
-    if revs.first().is_some_and(|r| r.retrato == agora) {
+    if !d.por_posto() && !posto.is_empty() {
+        return None;
+    }
+    let agora = retrato_no(s, d, posto);
+    let b = base(s, d, posto);
+    if b.as_ref().is_some_and(|b| b.retrato == agora) {
         s.falhar(tx("revisoes-nada_mudou"));
         return None;
     }
     let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
-    let antes = revs.first().map(|r| r.retrato.clone()).unwrap_or_default();
-    let numero = revs.first().map_or(1, |r| r.numero + 1);
+    let antes = b.as_ref().map(|b| b.retrato.clone()).unwrap_or_default();
+    let numero = b.as_ref().map_or(1, |b| b.revisao.numero + 1);
     let u = s.unidade.as_mut()?;
     let r = Revisao {
         id: String::new(),
         documento: d,
+        posto: posto.to_string(),
         numero,
         data: util::hoje(),
         autor: u.autor().to_string(),
@@ -305,32 +413,43 @@ pub fn revisar(s: &mut Sessao, d: Documento, motivo: &str) -> Option<u32> {
     };
     let res = u.gravar(COLECAO, "", &r).map(|_| ());
     let ok = res.is_ok();
+    let nome = if posto.is_empty() {
+        d.nome().to_string()
+    } else {
+        format!("{} ({})", d.nome(), nome_do_posto(&postos, posto))
+    };
     s.resultado(
         res,
-        &fx(
-            "revisoes-criada",
-            &[("n", vx(&numero)), ("d", vx(&d.nome()))],
-        ),
+        &fx("revisoes-criada", &[("n", vx(&numero)), ("d", vx(&nome))]),
     );
     ok.then_some(numero)
 }
 
-/// Aprova a última revisão do documento. Quem aprova não pode ser quem revisou, e a
-/// revisão tem de ser o documento de agora.
+/// Aprova a última revisão do documento da unidade inteira.
 pub fn aprovar(s: &mut Sessao, d: Documento, aprovador: &str) -> bool {
+    aprovar_no(s, d, "", aprovador)
+}
+
+/// Aprova a última revisão do documento de `posto`. Quem aprova não pode ser quem revisou,
+/// e a revisão tem de ser o documento de agora. Um posto sem revisão própria aprova a da
+/// unidade inteira que vale para ele.
+pub fn aprovar_no(s: &mut Sessao, d: Documento, posto: &str, aprovador: &str) -> bool {
     let aprovador = aprovador.trim();
     if aprovador.is_empty() {
         s.falhar(tx("revisoes-informe_aprovador"));
         return false;
     }
-    let revs = do_documento(s, d);
-    let Some(mut r) = revs.first().cloned() else {
+    let Some(b) = base(s, d, posto) else {
         return false;
     };
+    if b.da_unidade {
+        return aprovar_no(s, d, "", aprovador);
+    }
+    let mut r = b.revisao;
     if r.aprovada() {
         return false;
     }
-    if r.retrato != retrato(s, d) {
+    if r.retrato != retrato_no(s, d, posto) {
         s.falhar(tx("revisoes-mudou_antes_de_aprovar"));
         return false;
     }
@@ -347,6 +466,164 @@ pub fn aprovar(s: &mut Sessao, d: Documento, aprovador: &str) -> bool {
     let ok = res.is_ok();
     s.resultado(res, &fx("revisoes-aprovada", &[("n", vx(&r.numero))]));
     ok
+}
+
+/// Os postos com algum documento por posto (com registros ou revisões), em ordem de nome.
+pub fn postos_com_documentos(s: &Sessao) -> Vec<String> {
+    let Some(u) = s.unidade.as_ref() else {
+        return Vec::new();
+    };
+    let mut ids: Vec<String> = Vec::new();
+    for d in Documento::TODOS.into_iter().filter(|d| d.por_posto()) {
+        for v in retrato(s, d).values() {
+            ids.push(texto_de(v, "posto"));
+        }
+    }
+    for r in u.estado().lista::<Revisao>(COLECAO) {
+        ids.push(r.posto);
+    }
+    let mut v: Vec<Posto> = u
+        .postos()
+        .into_iter()
+        .filter(|p| ids.contains(&p.id))
+        .collect();
+    v.sort_by_key(|p| p.nome.to_lowercase());
+    v.into_iter().map(|p| p.id).collect()
+}
+
+/// Uma linha da lista mestra: um documento de um posto (vazio: da unidade) e onde está.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LinhaMestra {
+    pub posto: String,
+    pub documento: Documento,
+    pub situacao: Situacao,
+    /// A revisão que vale (a do posto ou a da unidade).
+    pub base: Option<Base>,
+}
+
+impl LinhaMestra {
+    /// A revisão: "2", ou "1 (unidade)" quando vem da revisão da unidade inteira.
+    pub fn revisao(&self) -> String {
+        match &self.base {
+            None => "–".into(),
+            Some(b) if b.da_unidade => {
+                fx("revisoes-rev_da_unidade", &[("n", vx(&b.revisao.numero))])
+            }
+            Some(b) => b.revisao.numero.to_string(),
+        }
+    }
+
+    pub fn data(&self) -> String {
+        self.base
+            .as_ref()
+            .map_or_else(String::new, |b| b.revisao.data.clone())
+    }
+
+    pub fn aprovacao(&self) -> String {
+        match &self.base {
+            Some(b) if b.revisao.aprovada() => fx(
+                "revisoes-aprovada_por",
+                &[
+                    ("a", vx(&b.revisao.aprovado_por)),
+                    ("e", vx(&b.revisao.aprovado_em)),
+                ],
+            ),
+            Some(_) => tx("revisoes-a_aprovar").into(),
+            None => String::new(),
+        }
+    }
+}
+
+/// A lista mestra: cada documento de cada posto com conteúdo ou revisão, e os limites do
+/// CEP da unidade.
+pub fn lista_mestra(s: &Sessao) -> Vec<LinhaMestra> {
+    let mut v = Vec::new();
+    for p in postos_com_documentos(s) {
+        for d in Documento::TODOS.into_iter().filter(|d| d.por_posto()) {
+            let situacao = situacao_no(s, d, &p);
+            if situacao != Situacao::Vazio {
+                v.push(LinhaMestra {
+                    base: base(s, d, &p).filter(|b| !(b.da_unidade && b.retrato.is_empty())),
+                    posto: p.clone(),
+                    documento: d,
+                    situacao,
+                });
+            }
+        }
+    }
+    let d = Documento::LimitesCep;
+    let situacao = situacao(s, d);
+    if situacao != Situacao::Vazio {
+        v.push(LinhaMestra {
+            posto: String::new(),
+            documento: d,
+            situacao,
+            base: base(s, d, ""),
+        });
+    }
+    v
+}
+
+/// O nome do posto na lista mestra (vazio: a unidade inteira).
+fn nome_na_lista(postos: &[Posto], id: &str) -> String {
+    if id.is_empty() {
+        tx("revisoes-unidade_inteira").into()
+    } else {
+        nome_do_posto(postos, id)
+    }
+}
+
+/// A lista mestra como documento.
+pub fn documento_lista_mestra(
+    linhas: &[LinhaMestra],
+    postos: &[Posto],
+    unidade: &str,
+    data: &str,
+) -> Document {
+    let mut doc = Document {
+        title: tx("revisoes-lista_mestra").into(),
+        subtitle: fx("painel-subtitulo", &[("u", vx(&unidade)), ("d", vx(&data))]),
+        app: crate::TITULO.into(),
+        ..Document::default()
+    };
+    doc.heading(tx("revisoes-lista_mestra"));
+    doc.table(
+        tx("revisoes-lista_mestra"),
+        &[
+            tx("revisoes-col_posto"),
+            tx("revisoes-col_documento"),
+            tx("revisoes-col_situacao"),
+            tx("revisoes-rev"),
+            tx("revisoes-data"),
+            tx("revisoes-aprovacao"),
+        ],
+        linhas
+            .iter()
+            .map(|l| {
+                vec![
+                    nome_na_lista(postos, &l.posto),
+                    l.documento.nome().to_string(),
+                    l.situacao.texto(),
+                    l.revisao(),
+                    l.data(),
+                    l.aprovacao(),
+                ]
+            })
+            .collect(),
+        &[1.2, 1.3, 1.8, 0.7, 0.9, 1.4],
+    );
+    doc
+}
+
+/// Grava a lista mestra em HTML e PDF nos relatórios da unidade.
+pub fn exportar_lista_mestra(s: &mut Sessao) -> bool {
+    let data = utsim_estudo::hoje();
+    let linhas = lista_mestra(s);
+    let Some(u) = s.unidade.as_ref() else {
+        return false;
+    };
+    let doc = documento_lista_mestra(&linhas, &u.postos(), &u.manifesto.nome, &data);
+    gravar_documento(s, &doc, "lista_mestra", &data, "")
 }
 
 /// O plano de controle como documento: uma tabela com as linhas, por posto.
@@ -442,38 +719,65 @@ pub fn documento_limites(
     doc
 }
 
-/// Grava o relatório do documento em HTML e PDF, com a revisão no rodapé.
-pub fn exportar(s: &mut Sessao, d: Documento) -> bool {
-    if d == Documento::Pfmea {
-        return crate::pfmea::exportar(s);
-    }
-    let data = utsim_estudo::hoje();
-    let rev = rodape(s, d);
-    let doc = {
-        let Some(u) = s.unidade.as_ref() else {
-            return false;
-        };
-        let nome = u.manifesto.nome.clone();
-        match d {
-            Documento::PlanoControle => {
-                let linhas: Vec<LinhaControle> = u.estado().lista(CONTROLE);
-                documento_plano(&linhas, &u.postos(), &nome, &data)
-            }
-            _ => documento_limites(&crate::cep::TelaCep::congelados(s), &nome, &data),
-        }
+/// O plano de inspeção como documento: uma tabela com as linhas, por posto.
+pub fn documento_inspecao(
+    linhas: &[LinhaInspecao],
+    postos: &[Posto],
+    unidade: &str,
+    data: &str,
+) -> Document {
+    let mut doc = Document {
+        title: tx("revisoes-doc_inspecao").into(),
+        subtitle: fx("painel-subtitulo", &[("u", vx(&unidade)), ("d", vx(&data))]),
+        app: crate::TITULO.into(),
+        ..Document::default()
     };
-    let arquivo = match d {
-        Documento::PlanoControle => "plano_controle",
-        _ => "limites_cep",
-    };
+    let mut v: Vec<&LinhaInspecao> = linhas.iter().collect();
+    v.sort_by(|a, b| {
+        nome_do_posto(postos, &a.posto)
+            .cmp(&nome_do_posto(postos, &b.posto))
+            .then(a.o_que.cmp(&b.o_que))
+    });
+    doc.heading(tx("revisoes-doc_inspecao"));
+    doc.table(
+        tx("revisoes-doc_inspecao"),
+        &[
+            tx("revisoes-col_posto"),
+            tx("revisoes-col_o_que"),
+            tx("revisoes-col_como"),
+            tx("revisoes-col_quando"),
+            tx("revisoes-col_quem"),
+        ],
+        v.iter()
+            .map(|l| {
+                vec![
+                    nome_do_posto(postos, &l.posto),
+                    l.o_que.clone(),
+                    l.como.clone(),
+                    l.quando.clone(),
+                    l.quem.clone(),
+                ]
+            })
+            .collect(),
+        &[1.2, 1.5, 1.5, 1.1, 1.0],
+    );
+    doc
+}
+
+/// Grava `doc` em HTML e PDF nos relatórios da unidade, com `rev` no rodapé.
+fn gravar_documento(s: &mut Sessao, doc: &Document, arquivo: &str, data: &str, rev: &str) -> bool {
     let Some(u) = s.unidade.as_ref() else {
         return false;
     };
     let id = crate::identidade();
     let t = utsim_estudo::relatorio::modelo_do_app(&id);
-    let emitido = format!("{}, {data} · {rev}", u.autor());
-    let pdf = utsim_estudo::relatorio::pdf(&doc, &t, &emitido);
-    let html = utsim_estudo::relatorio::html(&doc, &t, &emitido);
+    let emitido = if rev.is_empty() {
+        format!("{}, {data}", u.autor())
+    } else {
+        format!("{}, {data} · {rev}", u.autor())
+    };
+    let pdf = utsim_estudo::relatorio::pdf(doc, &t, &emitido);
+    let html = utsim_estudo::relatorio::html(doc, &t, &emitido);
     let r = u
         .gravar_relatorio(&format!("{arquivo}.pdf"), &pdf)
         .and_then(|_| u.gravar_relatorio(&format!("{arquivo}.html"), html.as_bytes()));
@@ -493,37 +797,206 @@ pub fn exportar(s: &mut Sessao, d: Documento) -> bool {
     }
 }
 
+/// Grava o relatório do documento em HTML e PDF, com a revisão no rodapé.
+pub fn exportar(s: &mut Sessao, d: Documento) -> bool {
+    if d == Documento::Pfmea {
+        return crate::pfmea::exportar(s);
+    }
+    let data = utsim_estudo::hoje();
+    let rev = rodape(s, d);
+    let doc = {
+        let Some(u) = s.unidade.as_ref() else {
+            return false;
+        };
+        let nome = u.manifesto.nome.clone();
+        match d {
+            Documento::PlanoControle => {
+                let linhas: Vec<LinhaControle> = u.estado().lista(CONTROLE);
+                documento_plano(&linhas, &u.postos(), &nome, &data)
+            }
+            Documento::PlanoInspecao => {
+                let linhas: Vec<LinhaInspecao> = u.estado().lista(INSPECAO);
+                documento_inspecao(&linhas, &u.postos(), &nome, &data)
+            }
+            _ => documento_limites(&crate::cep::TelaCep::congelados(s), &nome, &data),
+        }
+    };
+    let arquivo = match d {
+        Documento::PlanoControle => "plano_controle",
+        Documento::PlanoInspecao => "plano_inspecao",
+        _ => "limites_cep",
+    };
+    gravar_documento(s, &doc, arquivo, &data, &rev)
+}
+
 #[derive(Default)]
 pub struct TelaRevisoes {
-    /// O motivo da próxima revisão de cada documento.
-    pub motivo: [String; 3],
+    /// O posto dos documentos por posto (id; vazio: o primeiro).
+    pub posto: String,
+    /// O motivo da próxima revisão de cada documento (na ordem de [`Documento::TODOS`]).
+    pub motivo: [String; 4],
     /// Quem aprova, por documento.
-    pub aprovador: [String; 3],
+    pub aprovador: [String; 4],
 }
 
 impl TelaRevisoes {
+    /// O posto mostrado: o escolhido, se ainda tem documento, ou o primeiro.
+    pub fn posto_atual(&self, postos: &[String]) -> String {
+        if postos.contains(&self.posto) {
+            self.posto.clone()
+        } else {
+            postos.first().cloned().unwrap_or_default()
+        }
+    }
+
     pub fn ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao) {
         if s.unidade.is_none() {
             return;
         }
         crate::comum::cabecalho(ui, tx("revisoes-titulo"), tx("revisoes-explicacao"), None);
-        for (k, d) in Documento::TODOS.into_iter().enumerate() {
+        let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
+        let com_doc = postos_com_documentos(s);
+        let posto = self.posto_atual(&com_doc);
+        self.lista_mestra_ui(ui, s, &postos, &posto);
+        if !com_doc.is_empty() {
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                ui.label(tx("revisoes-posto"));
+                egui::ComboBox::from_id_salt("revisoes_posto")
+                    .selected_text(nome_do_posto(&postos, &posto))
+                    .show_ui(ui, |ui| {
+                        for p in &com_doc {
+                            if ui
+                                .selectable_label(*p == posto, nome_do_posto(&postos, p))
+                                .clicked()
+                            {
+                                self.trocar_posto(p);
+                            }
+                        }
+                    });
+            });
+        }
+        for d in Documento::TODOS {
+            let p = if d.por_posto() { posto.as_str() } else { "" };
+            if d.por_posto() && p.is_empty() {
+                continue;
+            }
             ui.add_space(6.0);
-            self.documento_ui(ui, s, k, d);
+            self.documento_ui(ui, s, d, p, &postos);
         }
     }
 
-    fn documento_ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao, k: usize, d: Documento) {
-        let sit = situacao(s, d);
-        let revs = do_documento(s, d);
+    fn trocar_posto(&mut self, p: &str) {
+        if self.posto != p {
+            self.posto = p.to_string();
+            self.motivo = Default::default();
+            self.aprovador = Default::default();
+        }
+    }
+
+    fn lista_mestra_ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        s: &mut Sessao,
+        postos: &[Posto],
+        atual: &str,
+    ) {
+        let linhas = lista_mestra(s);
+        ui.horizontal(|ui| {
+            ui.strong(tx("revisoes-lista_mestra"));
+            if !linhas.is_empty()
+                && ui
+                    .small_button(tx("revisoes-exportar"))
+                    .on_hover_text(tx("revisoes-exportar_lista_dica"))
+                    .clicked()
+            {
+                exportar_lista_mestra(s);
+            }
+        });
+        if linhas.is_empty() {
+            ui.weak(tx("revisoes-lista_vazia"));
+            return;
+        }
+        let mut abrir = None;
+        egui::Grid::new("revisoes_lista_mestra")
+            .striped(true)
+            .spacing([14.0, 4.0])
+            .show(ui, |ui| {
+                for c in [
+                    tx("revisoes-col_posto"),
+                    tx("revisoes-col_documento"),
+                    tx("revisoes-col_situacao"),
+                    tx("revisoes-rev"),
+                    tx("revisoes-data"),
+                    tx("revisoes-aprovacao"),
+                    "",
+                ] {
+                    ui.strong(c);
+                }
+                ui.end_row();
+                for l in &linhas {
+                    ui.label(nome_na_lista(postos, &l.posto));
+                    ui.label(l.documento.nome());
+                    if l.situacao.pede_acao() {
+                        ui.colored_label(AMBAR, l.situacao.texto());
+                    } else {
+                        ui.label(l.situacao.texto());
+                    }
+                    ui.label(l.revisao());
+                    ui.label(l.data());
+                    ui.label(l.aprovacao());
+                    if !l.posto.is_empty() && l.posto != atual {
+                        if ui.small_button(tx("revisoes-abrir")).clicked() {
+                            abrir = Some(l.posto.clone());
+                        }
+                    } else {
+                        ui.label("");
+                    }
+                    ui.end_row();
+                }
+            });
+        if let Some(p) = abrir {
+            self.trocar_posto(&p);
+        }
+    }
+
+    fn documento_ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        s: &mut Sessao,
+        d: Documento,
+        posto: &str,
+        postos: &[Posto],
+    ) {
+        let k = d.indice();
+        let sit = situacao_no(s, d, posto);
+        let b = base(s, d, posto);
+        let mut revs = revisoes_no(s, d, posto);
+        let proprias = revs.len();
+        if !posto.is_empty() {
+            revs.extend(do_documento(s, d));
+        }
         egui::Frame::group(ui.style()).show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
-                ui.strong(d.nome());
+                if posto.is_empty() {
+                    ui.strong(fx("revisoes-doc_da_unidade", &[("d", vx(&d.nome()))]));
+                } else {
+                    ui.strong(fx(
+                        "revisoes-doc_do_posto",
+                        &[
+                            ("d", vx(&d.nome())),
+                            ("p", vx(&nome_do_posto(postos, posto))),
+                        ],
+                    ));
+                }
                 if sit.pede_acao() {
                     ui.colored_label(AMBAR, sit.texto());
                 } else {
                     ui.label(sit.texto());
+                }
+                if b.as_ref().is_some_and(|b| b.da_unidade) && sit != Situacao::SemRevisao {
+                    ui.weak(tx("revisoes-vale_a_da_unidade"));
                 }
                 if ui
                     .small_button(tx("revisoes-exportar"))
@@ -554,7 +1027,7 @@ impl TelaRevisoes {
                                 egui::Button::new(tx("revisoes-nova_revisao")),
                             )
                             .clicked()
-                            && revisar(s, d, &self.motivo[k]).is_some()
+                            && revisar_no(s, d, posto, &self.motivo[k]).is_some()
                         {
                             self.motivo[k].clear();
                         }
@@ -575,7 +1048,7 @@ impl TelaRevisoes {
                             egui::Button::new(tx("revisoes-aprovar")),
                         )
                         .clicked()
-                        && aprovar(s, d, &self.aprovador[k])
+                        && aprovar_no(s, d, posto, &self.aprovador[k])
                     {
                         self.aprovador[k].clear();
                     }
@@ -599,8 +1072,12 @@ impl TelaRevisoes {
                         ui.strong(c);
                     }
                     ui.end_row();
-                    for r in &revs {
-                        ui.label(r.numero.to_string());
+                    for (i, r) in revs.iter().enumerate() {
+                        if i < proprias {
+                            ui.label(r.numero.to_string());
+                        } else {
+                            ui.weak(fx("revisoes-rev_da_unidade", &[("n", vx(&r.numero))]));
+                        }
                         ui.label(&r.data);
                         ui.label(&r.autor);
                         if r.aprovada() {

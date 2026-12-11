@@ -1108,7 +1108,7 @@ painel-auditorias_previstas = { $n ->
 # Revisão dos documentos (revisoes.rs)
 app-revisoes = Révisions
 revisoes-titulo = Révision des documents
-revisoes-explicacao = Le plan de surveillance, l'AMDEC processus et les limites MSP avec numéro de révision, date, motif, ce qui a changé et qui a approuvé. Chaque rapport porte la révision en pied de page.
+revisoes-explicacao = Le plan de surveillance, le plan d’inspection et l’AMDEC processus de chaque poste, et les limites MSP de l’unité, avec numéro de révision, date, motif, ce qui a changé et qui a approuvé. Un poste sans révision propre garde la dernière révision de toute l’unité. Chaque rapport porte la révision en pied de page.
 revisoes-doc_plano = Plan de surveillance
 revisoes-doc_pfmea = AMDEC processus
 revisoes-doc_limites = Limites MSP figées
@@ -1443,3 +1443,22 @@ painel-qualificacoes_pessoas = { $n ->
     [one] 1 personne dans les matrices
    *[other] { $n } personnes dans les matrices
 }
+
+revisoes-doc_inspecao = Plan d’inspection
+revisoes-rodape_posto = { $p } : { $s }
+revisoes-rev_da_unidade = { $n } (unité)
+revisoes-unidade_inteira = Toute l’unité
+revisoes-lista_mestra = Liste maîtresse des documents
+revisoes-lista_vazia = Aucun document avec du contenu pour l’instant.
+revisoes-exportar_lista_dica = Enregistre la liste maîtresse dans les rapports de l’unité.
+revisoes-col_documento = Document
+revisoes-col_situacao = Situation
+revisoes-col_o_que = Quoi
+revisoes-col_como = Comment
+revisoes-col_quando = Quand
+revisoes-col_quem = Qui
+revisoes-posto = Poste
+revisoes-abrir = Ouvrir
+revisoes-doc_da_unidade = { $d } (toute l’unité)
+revisoes-doc_do_posto = { $d } : { $p }
+revisoes-vale_a_da_unidade = la révision de toute l’unité s’applique

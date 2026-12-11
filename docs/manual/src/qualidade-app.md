@@ -38,7 +38,7 @@ Com uma unidade aberta, o Início mostra, abaixo das ações, o painel da qualid
 - **Menor Cpk simulado**, da última simulação de qualidade desta sessão, e a característica e o nó dele;
 - **Custo da qualidade**, do último cálculo ou, antes de rodar, o que já está lançado e o custo das NC;
 - **PFMEA: AP alta**, os modos de falha de prioridade alta, com as lacunas no plano de controle ou os 8D encerrados a revisar (em âmbar);
-- **Documentos a revisar**, o plano de controle, a PFMEA e os limites do CEP sem revisão, com mudanças depois da última revisão ou à espera de aprovação;
+- **Documentos a revisar**, os documentos da lista mestra (o plano de controle, o plano de inspeção e a PFMEA de cada posto, e os limites do CEP) sem revisão, com mudanças depois da última revisão ou à espera de aprovação;
 - **Auditorias atrasadas**, da agenda das auditorias em camadas, com quantas estão previstas;
 - **Linhas dos planos**, de controle e de inspeção.
 
@@ -206,13 +206,17 @@ Os indicadores no alto contam os modos de falha, os de AP alta e as lacunas no p
 
 ## Revisões
 
-A tela Revisões controla as revisões de três documentos da unidade: o **plano de controle**, a **PFMEA** e os **limites congelados do CEP**. Cada revisão tem o número (1, 2, 3...), a data, o autor, o motivo, o que mudou desde a anterior e quem aprovou.
+A tela Revisões controla as revisões dos documentos: o **plano de controle**, o **plano de inspeção** e a **PFMEA** de cada posto, e os **limites congelados do CEP** da unidade. Cada revisão tem o número (1, 2, 3...), a data, o autor, o motivo, o que mudou desde a anterior e quem aprovou.
+
+No alto fica a **lista mestra dos documentos**: cada documento de cada posto com conteúdo, e os limites do CEP da unidade inteira, com a situação (sem revisão, mudou depois da rev. N, aguardando aprovação ou aprovada, em âmbar quando pede alguém), a revisão que vale, a data e quem aprovou. "Abrir" leva ao posto da linha, e "Exportar HTML e PDF" grava a lista em `lista_mestra`. Abaixo, escolha o posto: a tela mostra o plano de controle, o plano de inspeção e a PFMEA dele, cada um com a sua revisão, e depois os limites do CEP.
+
+Cada posto revisa os seus documentos sem mexer nos dos outros. Um posto que ainda não tem revisão própria fica com a parte dele da última revisão da unidade inteira (as revisões feitas antes desta versão valiam para a unidade inteira): a revisão aparece como "1 (unidade)", e a primeira revisão do posto continua a numeração, como rev. 2.
 
 Ao criar uma revisão, o app guarda o retrato do documento naquele momento. O que mudou sai da comparação com o retrato da revisão anterior, sem ser escrito à mão: "incluído", "removido" e "alterado", com os campos que mudaram. Se o documento muda depois da última revisão, a tela diz "mudou depois da rev. N" em âmbar, com a lista das mudanças, e pede o motivo da revisão nova. Sem mudanças, não há revisão nova.
 
 A revisão nova fica "a aprovar". Quem aprova escreve o nome e usa "Aprovar"; quem fez a revisão não pode aprovar a própria, e um documento que mudou depois da revisão pede outra revisão antes de aprovar. No Início, o cartão "Documentos a revisar" conta os documentos sem revisão, com mudanças por revisar ou à espera de aprovação.
 
-"Exportar HTML e PDF" grava o documento nos relatórios da unidade (`plano_controle`, `pfmea` e `limites_cep`), com a revisão no rodapé: "Rev. 3 de 2026-12-04, aprovada por Bruno em 2026-12-05", ou "aguardando aprovação", ou "com mudanças depois da revisão". O relatório da PFMEA exportado pela tela dela também leva a revisão.
+"Exportar HTML e PDF" grava o documento nos relatórios da unidade (`plano_controle`, `plano_inspecao`, `pfmea` e `limites_cep`), com a revisão no rodapé: "Rev. 3 de 2026-12-04, aprovada por Bruno em 2026-12-05", ou "aguardando aprovação", ou "com mudanças depois da revisão". Com revisões por posto, o rodapé diz a de cada posto: "Fresa: rev. 1 aprovada; Torno CNC: rev. 2 aprovada". O relatório da PFMEA exportado pela tela dela também leva a revisão.
 
 ## 8D
 
