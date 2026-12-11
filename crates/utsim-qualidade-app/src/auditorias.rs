@@ -9,7 +9,8 @@ use eframe::egui;
 use serde::{Deserialize, Serialize};
 use utsim_posto::Posto;
 use utsim_posto_ui::{Sessao, util};
-use utsim_qualidade_core::planos::LinhaControle;
+use utsim_qualidade_core::amostragem::Plano;
+use utsim_qualidade_core::planos::{INSPECAO, LinhaControle, LinhaInspecao};
 
 use crate::acoes::{Situacao, situacao};
 use crate::comum::{AMBAR, VERMELHO};
@@ -108,12 +109,32 @@ impl Resposta {
     }
 }
 
-/// Um item da lista de verificação, tirado de uma linha do plano de controle.
+/// De que plano vem um item da lista de verificação.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DoPlano {
+    #[default]
+    Controle,
+    Inspecao,
+}
+
+impl DoPlano {
+    fn e_controle(&self) -> bool {
+        *self == DoPlano::Controle
+    }
+}
+
+/// Um item da lista de verificação, tirado de uma linha do plano de controle ou do plano de
+/// inspeção.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Item {
-    /// Id da linha do plano de controle.
+    /// Id da linha do plano (de controle ou de inspeção, conforme [`Item::plano`]).
     #[serde(default)]
     pub linha: String,
+    /// O plano da linha (fora do arquivo quando é o de controle, como nas auditorias de
+    /// antes).
+    #[serde(default, skip_serializing_if = "DoPlano::e_controle")]
+    pub plano: DoPlano,
     pub caracteristica: String,
     /// O que verificar (texto feito da linha na hora da auditoria).
     pub pergunta: String,
@@ -127,6 +148,20 @@ pub struct Item {
     /// A NC aberta a partir do item não conforme (id na coleção `nc`).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub nc: String,
+}
+
+impl Item {
+    /// O nome do item nas listas: a característica, ou o que se inspeciona com
+    /// "(inspeção)".
+    pub fn nome(&self) -> String {
+        match self.plano {
+            DoPlano::Controle => self.caracteristica.clone(),
+            DoPlano::Inspecao => fx(
+                "auditorias-item_inspecao",
+                &[("c", vx(&self.caracteristica))],
+            ),
+        }
+    }
 }
 
 /// Uma auditoria feita.
@@ -195,6 +230,76 @@ pub fn lista_do_posto(linhas: &[LinhaControle], posto: &str) -> Vec<Item> {
         .collect()
 }
 
+/// Os itens do plano de inspeção de um posto: um por linha, que pergunta se a inspeção é
+/// feita como o plano diz (como, quando, quem e a amostragem).
+pub fn lista_de_inspecao(linhas: &[LinhaInspecao], posto: &str) -> Vec<Item> {
+    let traco = |t: &str| {
+        if t.trim().is_empty() {
+            "–".to_string()
+        } else {
+            t.trim().to_string()
+        }
+    };
+    linhas
+        .iter()
+        .filter(|l| l.posto == posto)
+        .map(|l| Item {
+            linha: l.id.clone(),
+            plano: DoPlano::Inspecao,
+            caracteristica: l.o_que.clone(),
+            pergunta: fx(
+                "auditorias-pergunta_inspecao",
+                &[
+                    ("o", vx(&l.o_que)),
+                    ("como", vx(&traco(&l.como))),
+                    ("quando", vx(&traco(&l.quando))),
+                    ("quem", vx(&traco(&l.quem))),
+                    ("a", vx(&amostra(l.amostragem))),
+                ],
+            ),
+            ..Item::default()
+        })
+        .collect()
+}
+
+/// A amostragem de uma linha de inspeção por extenso ("–" sem plano).
+fn amostra(p: Option<Plano>) -> String {
+    match p {
+        Some(Plano::Simples { n, c }) => fx("planos-n_c", &[("n", vx(&n)), ("c", vx(&c))]),
+        Some(Plano::Duplo { n1, c1, r1, n2, c2 }) => fx(
+            "planos-n1_c1_r1_n2_c2",
+            &[
+                ("n1", vx(&n1)),
+                ("c1", vx(&c1)),
+                ("r1", vx(&r1)),
+                ("n2", vx(&n2)),
+                ("c2", vx(&c2)),
+            ],
+        ),
+        None => "–".into(),
+    }
+}
+
+/// A lista de verificação completa de um posto: as linhas do plano de controle e, depois,
+/// as do plano de inspeção.
+pub fn lista_completa(
+    controle: &[LinhaControle],
+    inspecao: &[LinhaInspecao],
+    posto: &str,
+) -> Vec<Item> {
+    let mut v = lista_do_posto(controle, posto);
+    v.extend(lista_de_inspecao(inspecao, posto));
+    v
+}
+
+/// As linhas do plano de inspeção da unidade.
+pub fn linhas_de_inspecao(s: &Sessao) -> Vec<LinhaInspecao> {
+    s.unidade
+        .as_ref()
+        .map(|u| u.estado().lista(INSPECAO))
+        .unwrap_or_default()
+}
+
 /// Quando uma camada audita um posto: a última auditoria, a próxima e a situação.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Devida {
@@ -260,14 +365,18 @@ pub fn frequencias(s: &Sessao) -> Frequencias {
         .unwrap_or_default()
 }
 
-/// Os postos com alguma linha no plano de controle, na ordem do cadastro de postos.
+/// Os postos com alguma linha no plano de controle ou no de inspeção, na ordem do cadastro
+/// de postos.
 pub fn postos_com_plano(s: &Sessao) -> Vec<String> {
     let linhas = crate::cep::TelaCep::linhas(s);
+    let inspecao = linhas_de_inspecao(s);
     let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
     postos
         .into_iter()
         .map(|p| p.id)
-        .filter(|id| linhas.iter().any(|l| &l.posto == id))
+        .filter(|id| {
+            linhas.iter().any(|l| &l.posto == id) || inspecao.iter().any(|l| &l.posto == id)
+        })
         .collect()
 }
 
@@ -289,7 +398,13 @@ pub fn nc_do_item(a: &Auditoria, item: &Item) -> NaoConformidade {
         data: a.data.clone(),
         posto: a.posto.clone(),
         caracteristica: item.caracteristica.clone(),
-        defeito: fx("auditorias-nc_defeito", &[("c", vx(&item.caracteristica))]),
+        defeito: fx(
+            match item.plano {
+                DoPlano::Controle => "auditorias-nc_defeito",
+                DoPlano::Inspecao => "auditorias-nc_defeito_inspecao",
+            },
+            &[("c", vx(&item.caracteristica))],
+        ),
         descricao,
         quantidade: 1,
         responsavel: a.auditor.clone(),
@@ -670,7 +785,7 @@ pub fn documento(
                         a.data.clone(),
                         nome_do_posto(postos, &a.posto),
                         a.camada.nome().into(),
-                        i.caracteristica.clone(),
+                        i.nome(),
                         i.observacao.clone(),
                         if i.nc.is_empty() {
                             tx("auditorias-sem_nc").into()
@@ -758,6 +873,7 @@ impl TelaAuditorias {
     /// Começa a auditoria de hoje de uma camada num posto, com a lista do plano.
     pub fn auditar(&mut self, s: &Sessao, posto: &str, camada: Camada) {
         let linhas = crate::cep::TelaCep::linhas(s);
+        let inspecao = linhas_de_inspecao(s);
         let auditor = s
             .unidade
             .as_ref()
@@ -768,7 +884,7 @@ impl TelaAuditorias {
             posto: posto.to_string(),
             camada,
             auditor,
-            itens: lista_do_posto(&linhas, posto),
+            itens: lista_completa(&linhas, &inspecao, posto),
             ..Auditoria::default()
         });
     }
@@ -1063,7 +1179,7 @@ impl TelaAuditorias {
                     for (a, k, i) in &reprovados {
                         ui.label(&a.data);
                         ui.label(nome_do_posto(&postos, &a.posto));
-                        ui.colored_label(VERMELHO, &i.caracteristica);
+                        ui.colored_label(VERMELHO, i.nome());
                         ui.label(&i.observacao);
                         if i.nc.is_empty() {
                             if ui
@@ -1127,6 +1243,13 @@ impl TelaAuditorias {
                     for (k, i) in a.itens.iter_mut().enumerate() {
                         ui.vertical(|ui| {
                             ui.set_max_width(560.0);
+                            if i.plano == DoPlano::Inspecao {
+                                ui.label(
+                                    egui::RichText::new(tx("auditorias-do_plano_de_inspecao"))
+                                        .small()
+                                        .weak(),
+                                );
+                            }
                             ui.label(&i.pergunta);
                             if !i.reacao.is_empty() {
                                 ui.weak(fx("auditorias-reacao", &[("r", vx(&i.reacao))]));

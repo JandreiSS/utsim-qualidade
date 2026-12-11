@@ -1037,8 +1037,8 @@ cep-8d_lotes = lotes suspeitos { $l }
 # Auditorias em camadas (auditorias.rs)
 app-auditorias = Auditorias em camadas
 auditorias-titulo = Auditorias em camadas
-auditorias-explicacao = O operador, o líder e o gerente conferem, cada um na sua frequência, que os controles do plano estão sendo feitos no posto. O item não conforme abre uma NC.
-auditorias-primeiro_passo = Cadastre o plano de controle de um posto (tela Planos): a lista de verificação sai das linhas dele.
+auditorias-explicacao = O operador, o líder e o gerente conferem, cada um na sua frequência, que os controles do plano de controle e as inspeções do plano de inspeção estão sendo feitos no posto. O item não conforme abre uma NC.
+auditorias-primeiro_passo = Cadastre o plano de controle ou o de inspeção de um posto (tela Planos): a lista de verificação sai das linhas deles.
 auditorias-camada_operador = Operador
 auditorias-camada_lider = Líder
 auditorias-camada_gerente = Gerente
@@ -1380,3 +1380,8 @@ painel-p_conformidade_auditorias = Conformidade das auditorias
 painel-auditorias_no_periodo = Auditorias em camadas no período
 acoes-auditoria_sem_nc = Itens de auditoria não conformes sem NC
 acoes-auditoria_sem_nc_dica = Cada item não conforme de uma auditoria em camadas pede uma NC: "Abrir NC" grava a NC ligada ao item e a abre.
+
+auditorias-item_inspecao = { $c } (inspeção)
+auditorias-pergunta_inspecao = { $o }: inspecionado como { $como }, { $quando }, por { $quem }, amostragem { $a }, e registrado?
+auditorias-nc_defeito_inspecao = Inspeção não seguida: { $c }
+auditorias-do_plano_de_inspecao = Plano de inspeção

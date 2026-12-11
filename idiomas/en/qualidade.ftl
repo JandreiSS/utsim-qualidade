@@ -1037,8 +1037,8 @@ cep-8d_lotes = suspect lots { $l }
 # Auditorias em camadas (auditorias.rs)
 app-auditorias = Layered audits
 auditorias-titulo = Layered process audits
-auditorias-explicacao = The operator, the team leader and the manager check, each at their own frequency, that the control plan is being followed at the station. A nonconforming item opens an NC.
-auditorias-primeiro_passo = Create a station's control plan (Plans screen): the checklist comes from its lines.
+auditorias-explicacao = The operator, the team leader and the manager check, each at their own frequency, that the controls of the control plan and the inspections of the inspection plan are being done at the station. A nonconforming item opens an NC.
+auditorias-primeiro_passo = Enter the control plan or the inspection plan of a station (Plans screen): the checklist comes from their lines.
 auditorias-camada_operador = Operator
 auditorias-camada_lider = Team leader
 auditorias-camada_gerente = Manager
@@ -1380,3 +1380,8 @@ painel-p_conformidade_auditorias = Audit conformity
 painel-auditorias_no_periodo = Layered audits in the period
 acoes-auditoria_sem_nc = Nonconforming audit items without an NC
 acoes-auditoria_sem_nc_dica = Each nonconforming item of a layered audit calls for an NC: "Open NC" saves the NC linked to the item and opens it.
+
+auditorias-item_inspecao = { $c } (inspection)
+auditorias-pergunta_inspecao = { $o }: inspected by { $como }, { $quando }, by { $quem }, sampling { $a }, and recorded?
+auditorias-nc_defeito_inspecao = Inspection not followed: { $c }
+auditorias-do_plano_de_inspecao = Inspection plan

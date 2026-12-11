@@ -1040,8 +1040,8 @@ cep-8d_lotes = lots suspects { $l }
 # Auditorias em camadas (auditorias.rs)
 app-auditorias = Audits par niveaux
 auditorias-titulo = Audits de processus par niveaux
-auditorias-explicacao = L'opérateur, le chef d'équipe et le responsable vérifient, chacun à sa fréquence, que les contrôles du plan sont appliqués au poste. Un point non conforme ouvre une NC.
-auditorias-primeiro_passo = Créez le plan de surveillance d'un poste (écran Plans) : la liste de contrôle vient de ses lignes.
+auditorias-explicacao = L’opérateur, le chef d’équipe et le responsable vérifient, chacun à sa fréquence, que les contrôles du plan de surveillance et les inspections du plan d’inspection sont faits au poste. Le point non conforme ouvre une NC.
+auditorias-primeiro_passo = Saisissez le plan de surveillance ou le plan d’inspection d’un poste (écran Plans) : la liste de vérification vient de leurs lignes.
 auditorias-camada_operador = Opérateur
 auditorias-camada_lider = Chef d'équipe
 auditorias-camada_gerente = Responsable
@@ -1383,3 +1383,8 @@ painel-p_conformidade_auditorias = Conformité des audits
 painel-auditorias_no_periodo = Audits par niveaux sur la période
 acoes-auditoria_sem_nc = Points d’audit non conformes sans NC
 acoes-auditoria_sem_nc_dica = Chaque point non conforme d’un audit par niveaux demande une NC : « Ouvrir NC » enregistre la NC liée au point et l’ouvre.
+
+auditorias-item_inspecao = { $c } (inspection)
+auditorias-pergunta_inspecao = { $o } : inspecté par { $como }, { $quando }, par { $quem }, échantillonnage { $a }, et enregistré ?
+auditorias-nc_defeito_inspecao = Inspection non suivie : { $c }
+auditorias-do_plano_de_inspecao = Plan d’inspection

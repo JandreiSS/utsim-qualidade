@@ -1040,8 +1040,8 @@ cep-8d_lotes = lotti sospetti { $l }
 # Auditorias em camadas (auditorias.rs)
 app-auditorias = Audit a livelli
 auditorias-titulo = Audit di processo a livelli
-auditorias-explicacao = L'operatore, il capoturno e il responsabile verificano, ciascuno con la propria frequenza, che i controlli del piano siano applicati alla postazione. La voce non conforme apre una NC.
-auditorias-primeiro_passo = Crea il piano di controllo di una postazione (schermata Piani): la lista di controllo nasce dalle sue righe.
+auditorias-explicacao = L’operatore, il capoturno e il responsabile verificano, ognuno con la sua frequenza, che i controlli del piano di controllo e le ispezioni del piano di ispezione vengano fatti nella postazione. Il punto non conforme apre una NC.
+auditorias-primeiro_passo = Inserisci il piano di controllo o quello di ispezione di una postazione (schermata Piani): la lista di controllo viene dalle loro righe.
 auditorias-camada_operador = Operatore
 auditorias-camada_lider = Capoturno
 auditorias-camada_gerente = Responsabile
@@ -1383,3 +1383,8 @@ painel-p_conformidade_auditorias = Conformità degli audit
 painel-auditorias_no_periodo = Audit a livelli nel periodo
 acoes-auditoria_sem_nc = Punti di audit non conformi senza NC
 acoes-auditoria_sem_nc_dica = Ogni punto non conforme di un audit a livelli richiede una NC: "Apri NC" salva la NC collegata al punto e la apre.
+
+auditorias-item_inspecao = { $c } (ispezione)
+auditorias-pergunta_inspecao = { $o }: ispezionato con { $como }, { $quando }, da { $quem }, campionamento { $a }, e registrato?
+auditorias-nc_defeito_inspecao = Ispezione non seguita: { $c }
+auditorias-do_plano_de_inspecao = Piano di ispezione

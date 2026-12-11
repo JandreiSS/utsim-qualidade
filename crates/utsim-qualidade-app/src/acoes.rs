@@ -432,7 +432,7 @@ fn auditoria_ui(
                 ui.label(&a.data);
                 ui.label(nome_do_posto(&postos, &a.posto));
                 ui.label(a.camada.nome());
-                ui.colored_label(AMBAR, &i.caracteristica);
+                ui.colored_label(AMBAR, i.nome());
                 ui.label(&i.observacao);
                 if ui
                     .small_button(tx("auditorias-abrir_nc"))
