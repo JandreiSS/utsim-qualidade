@@ -22,7 +22,7 @@ O app abre no Início. Dali dá para seguir de três jeitos:
 - **Projeto simulado:** "Abrir modelo do UTSim" escolhe o `.ron` do simulador como o projeto do app. A tela Modelo edita a qualidade de cada nó, e as telas de análise rodam esse modelo.
 - **Continuar** na unidade aberta: vai para a tela Modelo quando há modelo aberto, senão para as Ferramentas.
 
-A barra lateral separa as telas em grupos: Projeto (Modelo), Ferramentas e estudos, Análises (Simulação de qualidade, Custo da qualidade, CEP), Ações e registros (Ações em aberto, Não conformidades, Produção, Planos, Auditorias em camadas, PFMEA, 8D, Revisões) e Unidade (Postos). Toda tela começa igual, Ferramentas e Postos inclusive: o título, o selo da origem quando os dados vêm todos do modelo ("Simulado") e uma linha sobre o que ela faz. Uma tela ainda vazia mostra o "Primeiro passo". O app abre sempre com uma unidade em branco, que vai para uma pasta no primeiro Salvar; por isso as telas não pedem para abrir uma unidade.
+A barra lateral separa as telas em grupos: Projeto (Modelo), Ferramentas e estudos, Análises (Simulação de qualidade, Custo da qualidade, CEP), Ações e registros (Ações em aberto, Não conformidades, Produção, Expedição e recebimento, Rastrear lote, Planos, Auditorias em camadas, PFMEA, 8D, Revisões) e Unidade (Postos). Toda tela começa igual, Ferramentas e Postos inclusive: o título, o selo da origem quando os dados vêm todos do modelo ("Simulado") e uma linha sobre o que ela faz. Uma tela ainda vazia mostra o "Primeiro passo". O app abre sempre com uma unidade em branco, que vai para uma pasta no primeiro Salvar; por isso as telas não pedem para abrir uma unidade.
 
 ### O painel da qualidade
 
@@ -133,6 +133,17 @@ A tela Produção (grupo Ações e registros) recebe o apontamento de cada posto
 A tela escolhe o período (o mesmo seletor do painel) e mostra as taxas dele, a tabela por posto (do maior PPM para o menor, com o posto acima do PPM do período em âmbar) e os apontamentos do período, cada um com "Editar". A faixa "No período" do Início compara as taxas com o período anterior.
 
 **Produção lida do gêmeo.** Na seção "Produção lida do gêmeo", "Acrescentar" guarda o caminho de uma gravação do gêmeo digital (a pasta da sessão, a pasta das sessões, que dá a mais recente, ou um `.jsonl`; relativo à pasta da unidade ou absoluto). Da gravação saem, por nó e por dia, as peças produzidas (o contador `Outputs` do nó), o refugo (`Scrap`) e o retrabalho (`Rework`), com o selo Real e sem gravar nada nos apontamentos. Cada nó vai para o posto da unidade ligado a ele; o nó sem posto aparece pelo nome, com aviso. Num posto e dia que o gêmeo mediu, ele vale: os apontamentos à mão daquele posto e dia saem da soma, na tela e no painel. A gravação é lida de novo quando os arquivos mudam, então uma sessão em andamento vai somando. "Tirar" tira a gravação da lista, e os arquivos ficam.
+
+## Rastrear lote
+
+A tela Rastrear lote (grupo Ações e registros) responde, numa busca só, "o que aconteceu com este lote?", para uma reclamação ou para decidir um recall. Digite o lote ou a OP; a busca ignora maiúsculas e espaços nas pontas e aceita parte do número (`L-010` acha `L-0101`, `L-0102` e `L-0103`). A linha do tempo junta, por data:
+
+- o **recebimento** do lote (fornecedor, peças e documento);
+- as **medições** lançadas pelo plano de controle com esse lote, com a situação na carta: "sinal no subgrupo k" quando um subgrupo do lançamento deu sinal, "suspeito" quando um sinal depois pôs o lote sob suspeita (como no cartão de reação) e "sem sinal";
+- as **NC** com o lote, com a disposição;
+- os **8D** das NC do lote e os que citam o lote no problema ou numa contenção, e cada **contenção** que o cita, feita ou pendente.
+
+O que pede atenção (sinal, suspeita, NC ou 8D abertos, contenção pendente) sai em âmbar, e "Abrir" leva à NC ou ao 8D. "Exportar HTML e PDF" grava `relatorios/rastreio_lote_<lote>.html` e `.pdf`. A tela não grava nada na unidade.
 
 ## Expedição e recebimento
 

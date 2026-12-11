@@ -1273,3 +1273,54 @@ producao-gravacao_tirada = Gravação tirada da lista (os arquivos ficam).
 producao-tirar = Tirar
 producao-acrescentar = Acrescentar
 producao-gravacao_dica = pasta da gravação do gêmeo
+app-rastrear_lote = Rastrear lote
+rastreio-titulo = Rastrear lote
+rastreio-explicacao = Tudo o que a unidade tem sobre um lote ou OP, numa linha do tempo: o recebimento, as medições com sinal ou suspeitas, as NC, os 8D e as contenções que o citam. Para responder a uma reclamação ou decidir um recall.
+rastreio-lote_ou_op = Lote ou OP:
+rastreio-busca_dica = o número ou parte dele
+rastreio-exportar = Exportar HTML e PDF
+rastreio-primeiro_passo = Digite um lote ou OP para ver tudo o que cita esse lote na unidade.
+rastreio-nada = Nada encontrado
+rastreio-nada_explicacao = Nenhum recebimento, medição, NC, 8D ou contenção cita esse lote.
+rastreio-resumo = Lotes: { $l }. { $n } registros.
+rastreio-n_pedem_atencao = { $n ->
+    [one] 1 pede atenção.
+   *[other] { $n } pedem atenção.
+}
+rastreio-pedem_atencao = Pedem atenção
+rastreio-data = Data
+rastreio-tipo = Registro
+rastreio-lote = Lote
+rastreio-lotes = Lotes
+rastreio-onde = Onde
+rastreio-o_que = O quê
+rastreio-situacao = Situação
+rastreio-abrir = Abrir
+rastreio-recebimento = Recebimento
+rastreio-medicao = Medição
+rastreio-nc = NC
+rastreio-8d = 8D
+rastreio-contencao = Contenção
+rastreio-pecas_recebidas = { $n } peças recebidas
+rastreio-n_valores = { $n ->
+    [one] 1 valor medido
+   *[other] { $n } valores medidos
+}
+rastreio-sem_limites = sem limites congelados
+rastreio-sem_sinal = sem sinal
+rastreio-sinal_no_subgrupo = sinal no subgrupo { $g }
+rastreio-suspeito = suspeito: sinal no subgrupo { $g }
+rastreio-nc_o_que = { $d }: { $n } peças ({ $o })
+rastreio-nc_aberta = aberta, disposição a decidir
+rastreio-nc_aberta_com = aberta: { $d }
+rastreio-nc_encerrada = encerrada: { $d }
+rastreio-8d_aberto = aberto
+rastreio-8d_encerrado = encerrado em { $d }
+rastreio-feita = feita
+rastreio-pendente = pendente
+rastreio-pendente_com = pendente com { $r }
+rastreio-linha_do_tempo = Linha do tempo
+rastreio-titulo_relatorio = Rastreio do lote { $l }
+rastreio-subtitulo_relatorio = { $u } · emitido em { $d }
+rastreio-gravado = Rastreio gravado em { $p }.
+rastreio-pedem_atencao_explicacao = Sinais e suspeitas na carta, NC e 8D abertos e contenções pendentes: o que decide se o lote segue, fica retido ou volta do cliente.

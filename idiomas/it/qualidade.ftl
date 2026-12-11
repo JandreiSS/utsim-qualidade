@@ -1276,3 +1276,54 @@ producao-gravacao_tirada = Registrazione tolta dall'elenco (i file restano).
 producao-tirar = Togli
 producao-acrescentar = Aggiungi
 producao-gravacao_dica = cartella della registrazione del gemello
+app-rastrear_lote = Traccia lotto
+rastreio-titulo = Tracciare un lotto
+rastreio-explicacao = Tutto ciò che l'unità ha su un lotto o un ordine di produzione, su una linea del tempo: il ricevimento, le misure con segnale o sospette, le NC, gli 8D e i contenimenti che lo citano. Per rispondere a un reclamo o decidere un richiamo.
+rastreio-lote_ou_op = Lotto o OP:
+rastreio-busca_dica = il numero o parte di esso
+rastreio-exportar = Esporta HTML e PDF
+rastreio-primeiro_passo = Digita un lotto o un OP per vedere tutto ciò che lo cita nell'unità.
+rastreio-nada = Nulla trovato
+rastreio-nada_explicacao = Nessun ricevimento, misura, NC, 8D o contenimento cita questo lotto.
+rastreio-resumo = Lotti: { $l }. { $n } registrazioni.
+rastreio-n_pedem_atencao = { $n ->
+    [one] 1 richiede attenzione.
+   *[other] { $n } richiedono attenzione.
+}
+rastreio-pedem_atencao = Richiedono attenzione
+rastreio-data = Data
+rastreio-tipo = Registrazione
+rastreio-lote = Lotto
+rastreio-lotes = Lotti
+rastreio-onde = Dove
+rastreio-o_que = Cosa
+rastreio-situacao = Stato
+rastreio-abrir = Apri
+rastreio-recebimento = Ricevimento
+rastreio-medicao = Misura
+rastreio-nc = NC
+rastreio-8d = 8D
+rastreio-contencao = Contenimento
+rastreio-pecas_recebidas = { $n } pezzi ricevuti
+rastreio-n_valores = { $n ->
+    [one] 1 valore misurato
+   *[other] { $n } valori misurati
+}
+rastreio-sem_limites = senza limiti congelati
+rastreio-sem_sinal = senza segnale
+rastreio-sinal_no_subgrupo = segnale nel sottogruppo { $g }
+rastreio-suspeito = sospetto: segnale nel sottogruppo { $g }
+rastreio-nc_o_que = { $d }: { $n } pezzi ({ $o })
+rastreio-nc_aberta = aperta, disposizione da decidere
+rastreio-nc_aberta_com = aperta: { $d }
+rastreio-nc_encerrada = chiusa: { $d }
+rastreio-8d_aberto = aperto
+rastreio-8d_encerrado = chiuso il { $d }
+rastreio-feita = fatta
+rastreio-pendente = in sospeso
+rastreio-pendente_com = in sospeso con { $r }
+rastreio-linha_do_tempo = Linea del tempo
+rastreio-titulo_relatorio = Tracciabilità del lotto { $l }
+rastreio-subtitulo_relatorio = { $u } · emesso il { $d }
+rastreio-gravado = Tracciabilità salvata in { $p }.
+rastreio-pedem_atencao_explicacao = Segnali e sospetti sulla carta, NC e 8D aperti e contenimenti in sospeso: ciò che decide se il lotto prosegue, resta bloccato o torna dal cliente.

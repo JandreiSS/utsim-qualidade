@@ -1276,3 +1276,54 @@ producao-gravacao_tirada = Enregistrement retiré de la liste (les fichiers rest
 producao-tirar = Retirer
 producao-acrescentar = Ajouter
 producao-gravacao_dica = dossier de l'enregistrement du jumeau
+app-rastrear_lote = Tracer un lot
+rastreio-titulo = Tracer un lot
+rastreio-explicacao = Tout ce que l'unité a sur un lot ou un OF, sur une ligne du temps : la réception, les mesures avec signal ou suspectes, les NC, les 8D et les confinements qui le citent. Pour répondre à une réclamation ou décider d'un rappel.
+rastreio-lote_ou_op = Lot ou OF :
+rastreio-busca_dica = le numéro ou une partie
+rastreio-exportar = Exporter HTML et PDF
+rastreio-primeiro_passo = Saisissez un lot ou un OF pour voir tout ce qui le cite dans l'unité.
+rastreio-nada = Rien trouvé
+rastreio-nada_explicacao = Aucune réception, mesure, NC, 8D ou confinement ne cite ce lot.
+rastreio-resumo = Lots : { $l }. { $n } enregistrements.
+rastreio-n_pedem_atencao = { $n ->
+    [one] 1 demande de l'attention.
+   *[other] { $n } demandent de l'attention.
+}
+rastreio-pedem_atencao = Demandent de l'attention
+rastreio-data = Date
+rastreio-tipo = Enregistrement
+rastreio-lote = Lot
+rastreio-lotes = Lots
+rastreio-onde = Où
+rastreio-o_que = Quoi
+rastreio-situacao = Situation
+rastreio-abrir = Ouvrir
+rastreio-recebimento = Réception
+rastreio-medicao = Mesure
+rastreio-nc = NC
+rastreio-8d = 8D
+rastreio-contencao = Confinement
+rastreio-pecas_recebidas = { $n } pièces reçues
+rastreio-n_valores = { $n ->
+    [one] 1 valeur mesurée
+   *[other] { $n } valeurs mesurées
+}
+rastreio-sem_limites = sans limites figées
+rastreio-sem_sinal = sans signal
+rastreio-sinal_no_subgrupo = signal dans le sous-groupe { $g }
+rastreio-suspeito = suspect : signal dans le sous-groupe { $g }
+rastreio-nc_o_que = { $d } : { $n } pièces ({ $o })
+rastreio-nc_aberta = ouverte, décision à prendre
+rastreio-nc_aberta_com = ouverte : { $d }
+rastreio-nc_encerrada = clôturée : { $d }
+rastreio-8d_aberto = ouvert
+rastreio-8d_encerrado = clôturé le { $d }
+rastreio-feita = faite
+rastreio-pendente = en attente
+rastreio-pendente_com = en attente chez { $r }
+rastreio-linha_do_tempo = Ligne du temps
+rastreio-titulo_relatorio = Traçabilité du lot { $l }
+rastreio-subtitulo_relatorio = { $u } · émis le { $d }
+rastreio-gravado = Traçabilité enregistrée dans { $p }.
+rastreio-pedem_atencao_explicacao = Signaux et suspicions sur la carte, NC et 8D ouverts et confinements en attente : ce qui décide si le lot continue, reste bloqué ou revient du client.

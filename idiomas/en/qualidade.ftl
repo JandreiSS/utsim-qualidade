@@ -1273,3 +1273,54 @@ producao-gravacao_tirada = Recording removed from the list (the files stay).
 producao-tirar = Remove
 producao-acrescentar = Add
 producao-gravacao_dica = twin recording folder
+app-rastrear_lote = Trace lot
+rastreio-titulo = Trace a lot
+rastreio-explicacao = Everything the unit has about a lot or production order, on a timeline: the receipt, the measurements with a signal or under suspicion, the NCs, the 8Ds and the containments that mention it. To answer a complaint or decide a recall.
+rastreio-lote_ou_op = Lot or PO:
+rastreio-busca_dica = the number or part of it
+rastreio-exportar = Export HTML and PDF
+rastreio-primeiro_passo = Type a lot or production order to see everything in the unit that mentions it.
+rastreio-nada = Nothing found
+rastreio-nada_explicacao = No receipt, measurement, NC, 8D or containment mentions this lot.
+rastreio-resumo = Lots: { $l }. { $n } records.
+rastreio-n_pedem_atencao = { $n ->
+    [one] 1 needs attention.
+   *[other] { $n } need attention.
+}
+rastreio-pedem_atencao = Need attention
+rastreio-data = Date
+rastreio-tipo = Record
+rastreio-lote = Lot
+rastreio-lotes = Lots
+rastreio-onde = Where
+rastreio-o_que = What
+rastreio-situacao = Status
+rastreio-abrir = Open
+rastreio-recebimento = Receipt
+rastreio-medicao = Measurement
+rastreio-nc = NC
+rastreio-8d = 8D
+rastreio-contencao = Containment
+rastreio-pecas_recebidas = { $n } parts received
+rastreio-n_valores = { $n ->
+    [one] 1 value measured
+   *[other] { $n } values measured
+}
+rastreio-sem_limites = no frozen limits
+rastreio-sem_sinal = no signal
+rastreio-sinal_no_subgrupo = signal in subgroup { $g }
+rastreio-suspeito = suspect: signal in subgroup { $g }
+rastreio-nc_o_que = { $d }: { $n } parts ({ $o })
+rastreio-nc_aberta = open, disposition to decide
+rastreio-nc_aberta_com = open: { $d }
+rastreio-nc_encerrada = closed: { $d }
+rastreio-8d_aberto = open
+rastreio-8d_encerrado = closed on { $d }
+rastreio-feita = done
+rastreio-pendente = pending
+rastreio-pendente_com = pending with { $r }
+rastreio-linha_do_tempo = Timeline
+rastreio-titulo_relatorio = Trace of lot { $l }
+rastreio-subtitulo_relatorio = { $u } · issued on { $d }
+rastreio-gravado = Trace saved to { $p }.
+rastreio-pedem_atencao_explicacao = Signals and suspicions on the chart, open NCs and 8Ds and pending containments: what decides whether the lot goes on, stays on hold or comes back from the customer.
