@@ -29,6 +29,73 @@ pub struct NoNaUnidade {
     pub ncs: Vec<NaoConformidade>,
     /// Os 8D ainda abertos.
     pub oito_d: Vec<OitoD>,
+    /// O Cpk real (do período do painel) e o simulado de cada característica do nó.
+    pub capacidade: Vec<CapNo>,
+    /// O período da capacidade real, como o painel escreve.
+    pub periodo: String,
+}
+
+/// A capacidade de uma característica do nó: a real e a simulada, lado a lado.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct CapNo {
+    pub caracteristica: String,
+    /// O Cpk das medições lançadas no período (sem LIE nem LSE, ou com menos de 2
+    /// subgrupos, não há).
+    pub real: Option<f64>,
+    pub subgrupos: usize,
+    /// O Cpk da última simulação.
+    pub simulado: Option<f64>,
+}
+
+impl NoNaUnidade {
+    /// O menor Cpk real do nó no período.
+    pub fn menor_real(&self) -> Option<f64> {
+        self.capacidade
+            .iter()
+            .filter_map(|c| c.real)
+            .min_by(f64::total_cmp)
+    }
+}
+
+/// Põe no nó o Cpk real de cada linha do plano dele entre `de` e `ate` e o simulado da
+/// última simulação (`(característica, nó, Cpk)`), na ordem das linhas e depois as
+/// características só simuladas.
+pub fn com_capacidade(
+    n: &mut NoNaUnidade,
+    s: &Sessao,
+    de: &str,
+    ate: &str,
+    simulados: &[(String, String, f64)],
+) {
+    let reais = crate::eficacia::capacidade_no_periodo(s, de, ate);
+    let simulado = |c: &str| {
+        simulados
+            .iter()
+            .find(|(car, obj, _)| car == c && obj == &n.no)
+            .map(|x| x.2)
+    };
+    let mut v: Vec<CapNo> = Vec::new();
+    for l in &n.controle {
+        let Some(r) = reais.iter().find(|r| r.linha == l.id) else {
+            continue;
+        };
+        v.push(CapNo {
+            caracteristica: l.caracteristica.clone(),
+            real: r.cpk,
+            subgrupos: r.subgrupos,
+            simulado: simulado(&l.caracteristica),
+        });
+    }
+    for (car, obj, k) in simulados {
+        if obj == &n.no && !v.iter().any(|c| &c.caracteristica == car) {
+            v.push(CapNo {
+                caracteristica: car.clone(),
+                simulado: Some(*k),
+                ..CapNo::default()
+            });
+        }
+    }
+    n.capacidade = v;
 }
 
 /// O que a faixa pede ao app.
@@ -61,6 +128,7 @@ pub fn do_no(s: &Sessao, modelo: &TelaModelo, no: &str) -> NoNaUnidade {
         limites: r.limites,
         ncs: r.ncs,
         oito_d: r.oito_d,
+        ..NoNaUnidade::default()
     }
 }
 
@@ -84,7 +152,7 @@ pub fn mostrar(ui: &mut egui::Ui, n: &NoNaUnidade) -> Option<Ir> {
     });
     ui.add_space(4.0);
     let hoje = utsim_posto_ui::util::hoje();
-    ui.columns(4, |c| {
+    ui.columns(5, |c| {
         // Plano de controle.
         if parte(
             &mut c[0],
@@ -173,6 +241,37 @@ pub fn mostrar(ui: &mut egui::Ui, n: &NoNaUnidade) -> Option<Ir> {
                 if b.clicked() {
                     ir = Some(Ir::OitoD(d.id.clone()));
                 }
+            }
+        });
+        // Capacidade: a real do período ao lado da simulada.
+        let menor = n.menor_real();
+        cartao(&mut c[4], |ui| {
+            if cabeca(
+                ui,
+                tx("no-capacidade"),
+                menor.map_or_else(|| "–".to_string(), crate::painel::indice),
+                menor.is_some_and(|k| k < crate::eficacia::CPK_MINIMO),
+            ) {
+                ir = Some(Ir::Tela(Tela::Cep));
+            }
+            if n.capacidade.is_empty() {
+                ui.label(egui::RichText::new(tx("no-sem_capacidade")).small().weak());
+            } else if !n.periodo.is_empty() {
+                ui.label(egui::RichText::new(&n.periodo).small().weak());
+            }
+            for c in n.capacidade.iter().take(4) {
+                let k = |x: Option<f64>| x.map_or_else(|| "–".to_string(), crate::painel::indice);
+                let texto = egui::RichText::new(fx(
+                    "no-cpk_real_simulado",
+                    &[
+                        ("c", vx(&c.caracteristica)),
+                        ("real", vx(&k(c.real))),
+                        ("sim", vx(&k(c.simulado))),
+                    ],
+                ))
+                .size(12.5);
+                let baixo = c.real.is_some_and(|x| x < crate::eficacia::CPK_MINIMO);
+                ui.label(if baixo { texto.color(AMBAR) } else { texto });
             }
         });
     });

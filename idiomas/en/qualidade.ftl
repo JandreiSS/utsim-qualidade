@@ -1324,3 +1324,26 @@ rastreio-titulo_relatorio = Trace of lot { $l }
 rastreio-subtitulo_relatorio = { $u } · issued on { $d }
 rastreio-gravado = Trace saved to { $p }.
 rastreio-pedem_atencao_explicacao = Signals and suspicions on the chart, open NCs and 8Ds and pending containments: what decides whether the lot goes on, stays on hold or comes back from the customer.
+
+capacidade-por_semana = By week
+capacidade-por_mes = By month
+capacidade-ao_longo_do_periodo = Actual capability over the period · { $passo }
+capacidade-carta_dica = The Cpk and Ppk of each characteristic in each period, from the measurements entered through the control plan. The dashed line is the minimum of { $m }.
+capacidade-ao_longo_do_tempo = Actual capability over time
+capacidade-escolha_a_linha = Choose the control plan line above to see the Cpk and Ppk of each period.
+capacidade-sem_medicoes = No measurements entered through this control plan line.
+capacidade-poucos_periodos = { $n ->
+    [0] No period has
+    [one] Only one period has
+   *[other] Only { $n } periods have
+} a Cpk (each needs 2 subgroups and the specification on the line). The chart needs at least 2.
+capacidade-abaixo_do_minimo = { $n ->
+    [0] No period below { $m }.
+    [one] One period below { $m }.
+   *[other] { $n } periods below { $m }.
+}
+no-capacidade = Actual Cpk
+no-sem_capacidade = No measurements in the period and no simulation.
+no-cpk_real_simulado = { $c }: actual { $real } · simulated { $sim }
+capacidade-minimo = Minimum
+capacidade-minimo_de = Minimum { $m }

@@ -1327,3 +1327,26 @@ rastreio-titulo_relatorio = Traçabilité du lot { $l }
 rastreio-subtitulo_relatorio = { $u } · émis le { $d }
 rastreio-gravado = Traçabilité enregistrée dans { $p }.
 rastreio-pedem_atencao_explicacao = Signaux et suspicions sur la carte, NC et 8D ouverts et confinements en attente : ce qui décide si le lot continue, reste bloqué ou revient du client.
+
+capacidade-por_semana = Par semaine
+capacidade-por_mes = Par mois
+capacidade-ao_longo_do_periodo = Capabilité réelle au fil de la période · { $passo }
+capacidade-carta_dica = Le Cpk et le Ppk de chaque caractéristique à chaque période, à partir des mesures saisies par le plan de surveillance. La ligne pointillée est le minimum de { $m }.
+capacidade-ao_longo_do_tempo = Capabilité réelle au fil du temps
+capacidade-escolha_a_linha = Choisissez la ligne du plan de surveillance ci-dessus pour voir le Cpk et le Ppk de chaque période.
+capacidade-sem_medicoes = Aucune mesure saisie par cette ligne du plan de surveillance.
+capacidade-poucos_periodos = { $n ->
+    [0] Aucune période n’a
+    [one] Une seule période a
+   *[other] Seules { $n } périodes ont
+} un Cpk (chacune demande 2 sous-groupes et la spécification sur la ligne). La carte en demande au moins 2.
+capacidade-abaixo_do_minimo = { $n ->
+    [0] Aucune période sous { $m }.
+    [one] Une période sous { $m }.
+   *[other] { $n } périodes sous { $m }.
+}
+no-capacidade = Cpk réel
+no-sem_capacidade = Ni mesures sur la période ni simulation.
+no-cpk_real_simulado = { $c } : réel { $real } · simulé { $sim }
+capacidade-minimo = Minimum
+capacidade-minimo_de = Minimum { $m }

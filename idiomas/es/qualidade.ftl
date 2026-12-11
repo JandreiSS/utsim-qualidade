@@ -1324,3 +1324,26 @@ rastreio-titulo_relatorio = Rastreo del lote { $l }
 rastreio-subtitulo_relatorio = { $u } · emitido el { $d }
 rastreio-gravado = Rastreo guardado en { $p }.
 rastreio-pedem_atencao_explicacao = Señales y sospechas en la carta, NC y 8D abiertos y contenciones pendientes: lo que decide si el lote sigue, queda retenido o vuelve del cliente.
+
+capacidade-por_semana = Por semana
+capacidade-por_mes = Por mes
+capacidade-ao_longo_do_periodo = Capacidad real a lo largo del período · { $passo }
+capacidade-carta_dica = El Cpk y el Ppk de cada característica en cada período, de las mediciones registradas por el plan de control. La línea discontinua es el mínimo de { $m }.
+capacidade-ao_longo_do_tempo = Capacidad real a lo largo del tiempo
+capacidade-escolha_a_linha = Elija la línea del plan de control arriba para ver el Cpk y el Ppk de cada período.
+capacidade-sem_medicoes = Ninguna medición registrada por esta línea del plan de control.
+capacidade-poucos_periodos = { $n ->
+    [0] Ningún período tiene
+    [one] Solo un período tiene
+   *[other] Solo { $n } períodos tienen
+} Cpk (cada uno pide 2 subgrupos y la especificación en la línea). La carta pide al menos 2.
+capacidade-abaixo_do_minimo = { $n ->
+    [0] Ningún período por debajo de { $m }.
+    [one] Un período por debajo de { $m }.
+   *[other] { $n } períodos por debajo de { $m }.
+}
+no-capacidade = Cpk real
+no-sem_capacidade = Sin mediciones en el período ni simulación.
+no-cpk_real_simulado = { $c }: real { $real } · simulado { $sim }
+capacidade-minimo = Mínimo
+capacidade-minimo_de = Mínimo { $m }

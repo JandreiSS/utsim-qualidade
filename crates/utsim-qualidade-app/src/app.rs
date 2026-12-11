@@ -339,7 +339,22 @@ impl App {
             && self.modelo.aberto()
             && !self.modelo.selecionado.is_empty()
         {
-            let n = crate::no::do_no(&self.sessao, &self.modelo, &self.modelo.selecionado);
+            let mut n = crate::no::do_no(&self.sessao, &self.modelo, &self.modelo.selecionado);
+            let hoje = utsim_posto_ui::util::hoje();
+            let (de, ate) = crate::nc::limites_do_periodo(
+                self.painel.periodo,
+                &hoje,
+                &self.painel.de,
+                &self.painel.ate,
+            );
+            n.periodo = crate::nc::texto_periodo(&de, &ate);
+            crate::no::com_capacidade(
+                &mut n,
+                &self.sessao,
+                &de,
+                &ate,
+                &crate::painel::simulados(self),
+            );
             ir_no = egui::Panel::bottom("no_na_unidade")
                 .resizable(false)
                 .show(ui, |ui| crate::no::mostrar(ui, &n))

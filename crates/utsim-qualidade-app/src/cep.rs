@@ -54,6 +54,8 @@ pub struct TelaCep {
     /// O nó do modelo escolhido para a característica (quando ela existe em mais de um nó)
     /// ou o nó da tag do gêmeo.
     pub objeto: String,
+    /// A capacidade ao longo do tempo da linha escolhida: por semana ou por mês.
+    pub passo: crate::eficacia::Passo,
 }
 
 fn ler_conjunto(caminho: &str, subgrupo: usize) -> Result<Conjunto, String> {
@@ -704,6 +706,10 @@ impl TelaCep {
             }
         }
 
+        // Capacidade ao longo do tempo.
+        ui.separator();
+        self.capacidade_ui(ui, s);
+
         // Comparação com o simulado.
         ui.separator();
         ui.strong(tx("cep-comparar_com_o_simulado"));
@@ -798,6 +804,85 @@ impl TelaCep {
                 .height(140.0)
                 .allow_scroll(false)
                 .show(ui, |p| p.line(Line::new(tx("cep-ewma_dos_residuos"), pts)));
+        }
+    }
+}
+
+impl TelaCep {
+    /// A capacidade real da linha escolhida ao longo do tempo (das medições lançadas pela
+    /// coleta): por semana ou por mês, o Cpk e o Ppk com a linha do mínimo, e quantos
+    /// períodos ficaram abaixo dele.
+    pub fn capacidade_ui(&mut self, ui: &mut egui::Ui, s: &Sessao) {
+        use crate::eficacia::{CPK_MINIMO, Passo, capacidade_ao_longo};
+        use crate::painel::indice;
+        ui.horizontal(|ui| {
+            ui.strong(tx("capacidade-ao_longo_do_tempo"));
+            for p in [Passo::Semana, Passo::Mes] {
+                ui.selectable_value(&mut self.passo, p, p.nome());
+            }
+        });
+        if self.linha.is_empty() {
+            ui.weak(tx("capacidade-escolha_a_linha"));
+            return;
+        }
+        let Some(serie) = capacidade_ao_longo(s, "", "", self.passo)
+            .into_iter()
+            .find(|c| c.linha == self.linha)
+        else {
+            ui.weak(tx("capacidade-sem_medicoes"));
+            return;
+        };
+        let pts = serie.com_indice();
+        if pts.len() < 2 {
+            ui.weak(fx("capacidade-poucos_periodos", &[("n", vx(&pts.len()))]));
+            return;
+        }
+        let rotulos: Vec<String> = pts.iter().map(|p| p.periodo.clone()).collect();
+        let linha = |f: fn(&crate::eficacia::PontoCap) -> Option<f64>| -> PlotPoints {
+            pts.iter()
+                .enumerate()
+                .filter_map(|(i, p)| f(p).map(|v| [i as f64, v]))
+                .collect()
+        };
+        let (cpk, ppk) = (linha(|p| p.cpk), linha(|p| p.ppk));
+        let n = rotulos.len();
+        Plot::new("cep_capacidade_no_tempo")
+            .height(180.0)
+            .allow_scroll(false)
+            .allow_zoom(false)
+            .allow_drag(false)
+            .include_y(0.0)
+            .include_y(CPK_MINIMO + 0.5)
+            .legend(egui_plot::Legend::default())
+            .x_axis_formatter(move |marca, _| {
+                let k = marca.value.round();
+                if (marca.value - k).abs() < 1e-6 && k >= 0.0 && (k as usize) < n {
+                    rotulos[k as usize].clone()
+                } else {
+                    String::new()
+                }
+            })
+            .show(ui, |p| {
+                p.hline(
+                    egui_plot::HLine::new(
+                        fx("capacidade-minimo_de", &[("m", vx(&indice(CPK_MINIMO)))]),
+                        CPK_MINIMO,
+                    )
+                    .color(AMBAR)
+                    .style(egui_plot::LineStyle::dashed_loose()),
+                );
+                p.line(Line::new("Cpk", cpk).width(2.0));
+                p.line(Line::new("Ppk", ppk));
+            });
+        let abaixo = serie.abaixo();
+        let texto = fx(
+            "capacidade-abaixo_do_minimo",
+            &[("n", vx(&abaixo.len())), ("m", vx(&indice(CPK_MINIMO)))],
+        );
+        if abaixo.is_empty() {
+            ui.weak(texto);
+        } else {
+            ui.colored_label(AMBAR, texto);
         }
     }
 }

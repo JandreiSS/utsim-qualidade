@@ -585,6 +585,10 @@ pub struct Comparativo {
     pub fornecedores: Vec<Externo>,
     /// O Cpk da última simulação, por característica e nó (o app preenche).
     pub simulado: Vec<(String, String, f64)>,
+    /// A capacidade real de cada linha período a período dentro do escolhido.
+    pub evolucao: Vec<crate::eficacia::SerieCap>,
+    /// Semanas ou meses, conforme o tamanho do período.
+    pub passo: crate::eficacia::Passo,
 }
 
 /// Os números do período escolhido e do anterior, contados a partir de `hoje`.
@@ -603,7 +607,10 @@ pub fn comparativo(s: &utsim_posto_ui::Sessao, e: &EstadoPainel, hoje: &str) -> 
         &ate,
         hoje,
     );
+    let passo = crate::eficacia::Passo::para(&de, &ate);
     Comparativo {
+        evolucao: crate::eficacia::capacidade_ao_longo(s, &de, &ate, passo),
+        passo,
         atual: numeros(s, &de, &ate),
         de,
         ate,
@@ -1165,6 +1172,24 @@ pub fn documento(
             linhas.into_iter().map(|(l, _)| l).collect(),
             &[2.0, 1.4, 0.9, 0.8, 0.8, 1.0, 0.9, 0.9],
         );
+    }
+    let cartas: Vec<&crate::eficacia::SerieCap> = periodo
+        .evolucao
+        .iter()
+        .filter(|c| c.com_indice().len() >= 2)
+        .collect();
+    if !cartas.is_empty() {
+        doc.heading(&fx(
+            "capacidade-ao_longo_do_periodo",
+            &[("passo", vx(&periodo.passo.nome()))],
+        ));
+        doc.para(&fx(
+            "capacidade-carta_dica",
+            &[("m", vx(&indice(CPK_MINIMO)))],
+        ));
+        for c in cartas {
+            doc.chart(c.carta());
+        }
     }
     if !periodo.clientes.is_empty() {
         let (cab, linhas) = periodo.tabela_clientes();

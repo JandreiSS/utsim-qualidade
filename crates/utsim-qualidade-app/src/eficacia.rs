@@ -7,6 +7,7 @@
 use utsim_posto_ui::Sessao;
 use utsim_qualidade_core::cep::{Conjunto, Origem, fase2};
 use utsim_qualidade_core::oito_d::{ComparacaoCep, Verificacao};
+use utsim_qualidade_core::planos::LinhaControle;
 use utsim_quality::capability::{Options, capability};
 use utsim_quality::{Limits, RuleSet, Spec};
 
@@ -293,53 +294,196 @@ pub struct CapReal {
 /// vazio fica aberto), do menor Cpk para o maior (sem índice por último).
 pub fn capacidade_no_periodo(s: &Sessao, de: &str, ate: &str) -> Vec<CapReal> {
     let ls = todos_os_lancamentos(s);
-    let dentro = |l: &Lancamento| {
-        let d = l.quando.get(..10).unwrap_or("");
-        (de.is_empty() || d >= de) && (ate.is_empty() || d <= ate)
-    };
-    let mut v = Vec::new();
-    for linha in TelaCep::linhas(s) {
-        let da: Vec<&Lancamento> = ls
-            .iter()
-            .filter(|l| l.linha == linha.id && dentro(l))
-            .collect();
-        if da.is_empty() {
-            continue;
-        }
-        let reg = coleta::limites_da_linha(s, &linha);
-        let n = reg
-            .as_ref()
-            .and_then(|r| coleta::tamanho(&r.limites))
-            .unwrap_or(linha.tamanho_amostra.max(1) as usize);
-        let g = subgrupos(&da, n);
-        if g.is_empty() {
-            continue;
-        }
-        let spec = (linha.lie.is_some() || linha.lse.is_some()).then_some(Spec {
-            lsl: linha.lie,
-            usl: linha.lse,
-            target: linha.alvo,
-        });
-        let cap = spec
-            .as_ref()
-            .filter(|_| g.len() >= 2)
-            .and_then(|sp| capability(&g, sp, &Options::default()).ok());
-        let fin = |x: f64| x.is_finite().then_some(x);
-        v.push(CapReal {
-            caracteristica: linha.caracteristica.clone(),
-            objeto: da[0].objeto.clone(),
-            posto: linha.posto.clone(),
-            subgrupos: g.len(),
-            cpk: cap.as_ref().and_then(|c| fin(c.cpk.value)),
-            ppk: cap.as_ref().and_then(|c| fin(c.ppk.value)),
-            linha: linha.id,
-        });
-    }
+    let mut v: Vec<CapReal> = TelaCep::linhas(s)
+        .into_iter()
+        .filter_map(|linha| {
+            let da: Vec<&Lancamento> = ls
+                .iter()
+                .filter(|l| l.linha == linha.id && dentro(l, de, ate))
+                .collect();
+            cap_de(s, &linha, &da)
+        })
+        .collect();
     v.sort_by(|a, b| {
         a.cpk
             .unwrap_or(f64::INFINITY)
             .total_cmp(&b.cpk.unwrap_or(f64::INFINITY))
             .then(a.caracteristica.cmp(&b.caracteristica))
     });
+    v
+}
+
+fn dentro(l: &Lancamento, de: &str, ate: &str) -> bool {
+    let d = l.quando.get(..10).unwrap_or("");
+    (de.is_empty() || d >= de) && (ate.is_empty() || d <= ate)
+}
+
+/// A capacidade de uma linha com os lançamentos dados (vazio, ou sem subgrupo completo,
+/// não dá nada).
+fn cap_de(s: &Sessao, linha: &LinhaControle, da: &[&Lancamento]) -> Option<CapReal> {
+    let primeiro = da.first()?;
+    let reg = coleta::limites_da_linha(s, linha);
+    let n = reg
+        .as_ref()
+        .and_then(|r| coleta::tamanho(&r.limites))
+        .unwrap_or(linha.tamanho_amostra.max(1) as usize);
+    let g = subgrupos(da, n);
+    if g.is_empty() {
+        return None;
+    }
+    let spec = (linha.lie.is_some() || linha.lse.is_some()).then_some(Spec {
+        lsl: linha.lie,
+        usl: linha.lse,
+        target: linha.alvo,
+    });
+    let cap = spec
+        .as_ref()
+        .filter(|_| g.len() >= 2)
+        .and_then(|sp| capability(&g, sp, &Options::default()).ok());
+    let fin = |x: f64| x.is_finite().then_some(x);
+    Some(CapReal {
+        caracteristica: linha.caracteristica.clone(),
+        objeto: primeiro.objeto.clone(),
+        posto: linha.posto.clone(),
+        subgrupos: g.len(),
+        cpk: cap.as_ref().and_then(|c| fin(c.cpk.value)),
+        ppk: cap.as_ref().and_then(|c| fin(c.ppk.value)),
+        linha: linha.id.clone(),
+    })
+}
+
+/// Como os lançamentos se agrupam na capacidade ao longo do tempo.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Passo {
+    #[default]
+    Semana,
+    Mes,
+}
+
+impl Passo {
+    /// O período de uma data `AAAA-MM-DD`: a segunda-feira da semana, ou `AAAA-MM`.
+    pub fn periodo(self, data: &str) -> Option<String> {
+        let d = crate::nc::dias_de_data(data.get(..10)?)?;
+        Some(match self {
+            // 1970-01-01 foi quinta-feira: segunda-feira é (d + 3) mod 7 = 0.
+            Passo::Semana => utsim_posto_ui::util::data_de_dias(d - (d + 3).rem_euclid(7)),
+            Passo::Mes => data[..7].to_string(),
+        })
+    }
+
+    /// O passo que cabe num intervalo: semanas até 92 dias, meses acima ou sem início.
+    pub fn para(de: &str, ate: &str) -> Passo {
+        let dias = |x: &str| crate::nc::dias_de_data(x.trim());
+        let fim = dias(ate).or_else(|| dias(&utsim_posto_ui::util::hoje()));
+        match (dias(de), fim) {
+            (Some(a), Some(b)) if b - a <= 92 => Passo::Semana,
+            _ => Passo::Mes,
+        }
+    }
+
+    pub fn nome(self) -> &'static str {
+        match self {
+            Passo::Semana => tx("capacidade-por_semana"),
+            Passo::Mes => tx("capacidade-por_mes"),
+        }
+    }
+}
+
+/// A capacidade de uma linha num período da série.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct PontoCap {
+    /// A segunda-feira da semana (`AAAA-MM-DD`) ou o mês (`AAAA-MM`).
+    pub periodo: String,
+    pub subgrupos: usize,
+    pub cpk: Option<f64>,
+    pub ppk: Option<f64>,
+}
+
+/// A capacidade real de uma linha do plano período a período.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct SerieCap {
+    pub linha: String,
+    pub caracteristica: String,
+    pub objeto: String,
+    pub posto: String,
+    /// Em ordem de data; só os períodos com medições.
+    pub pontos: Vec<PontoCap>,
+}
+
+impl SerieCap {
+    /// Os pontos com Cpk e Ppk, os que entram na carta.
+    pub fn com_indice(&self) -> Vec<&PontoCap> {
+        self.pontos
+            .iter()
+            .filter(|p| p.cpk.is_some() && p.ppk.is_some())
+            .collect()
+    }
+
+    /// Os períodos com o Cpk abaixo do mínimo.
+    pub fn abaixo(&self) -> Vec<&PontoCap> {
+        self.pontos
+            .iter()
+            .filter(|p| p.cpk.is_some_and(|k| k < CPK_MINIMO))
+            .collect()
+    }
+
+    /// A carta do relatório: o Cpk e o Ppk por período, com a linha do mínimo.
+    pub fn carta(&self) -> utsim_ferramentas::relatorios::Chart {
+        let pts = self.com_indice();
+        utsim_ferramentas::relatorios::Chart {
+            title: nome_do_par(&self.caracteristica, &self.objeto),
+            labels: pts.iter().map(|p| p.periodo.clone()).collect(),
+            series: vec![
+                ("Cpk".into(), pts.iter().filter_map(|p| p.cpk).collect()),
+                ("Ppk".into(), pts.iter().filter_map(|p| p.ppk).collect()),
+            ],
+            hlines: vec![(tx("capacidade-minimo").into(), CPK_MINIMO)],
+            kind: utsim_ferramentas::relatorios::ChartKind::Lines,
+            ..Default::default()
+        }
+    }
+}
+
+/// A capacidade real de cada linha com medições entre `de` e `ate` (inclusivos; vazio fica
+/// aberto), período a período, na ordem das linhas do plano.
+pub fn capacidade_ao_longo(s: &Sessao, de: &str, ate: &str, passo: Passo) -> Vec<SerieCap> {
+    let ls = todos_os_lancamentos(s);
+    let mut v = Vec::new();
+    for linha in TelaCep::linhas(s) {
+        let da: Vec<&Lancamento> = ls
+            .iter()
+            .filter(|l| l.linha == linha.id && dentro(l, de, ate))
+            .collect();
+        let Some(primeiro) = da.first() else {
+            continue;
+        };
+        let mut periodos: Vec<String> =
+            da.iter().filter_map(|l| passo.periodo(&l.quando)).collect();
+        periodos.sort();
+        periodos.dedup();
+        let pontos = periodos
+            .into_iter()
+            .filter_map(|p| {
+                let deste: Vec<&Lancamento> = da
+                    .iter()
+                    .copied()
+                    .filter(|l| passo.periodo(&l.quando).as_deref() == Some(p.as_str()))
+                    .collect();
+                cap_de(s, &linha, &deste).map(|c| PontoCap {
+                    periodo: p,
+                    subgrupos: c.subgrupos,
+                    cpk: c.cpk,
+                    ppk: c.ppk,
+                })
+            })
+            .collect();
+        v.push(SerieCap {
+            caracteristica: linha.caracteristica.clone(),
+            objeto: primeiro.objeto.clone(),
+            posto: linha.posto.clone(),
+            pontos,
+            linha: linha.id,
+        });
+    }
     v
 }
