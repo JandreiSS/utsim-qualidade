@@ -1459,3 +1459,40 @@ revisoes-abrir = Abrir
 revisoes-doc_da_unidade = { $d } (toda la unidad)
 revisoes-doc_do_posto = { $d }: { $p }
 revisoes-vale_a_da_unidade = vale la revisión de toda la unidad
+
+app-controles = Controles del puesto
+controles-titulo = Controles del puesto
+controles-explicacao = Qué medir ahora: cada línea del plan de control con intervalo, el último registro, el próximo y la situación. Lo atrasado sale en rojo; "Registrar" abre el cuadro de la recolección. Las horas están en UTC, como en los registros.
+controles-primeiro_passo = Indique el intervalo en horas en las líneas del plan de control (pantalla Planes): la línea con intervalo aparece aquí con lo atrasado.
+controles-min = { $m } min
+controles-h_min = { $h } h { $m } min
+controles-d_h = { $d } d { $h } h
+controles-atrasado = atrasado hace { $t }
+controles-nunca_medido = nunca medido
+controles-vence_em = vence en { $t }
+controles-em_dia = al día (vence en { $t })
+controles-k_atrasados = Atrasados
+controles-k_nunca = Nunca medidos
+controles-k_vencem_logo = Vencen en la próxima hora
+controles-k_linhas = Líneas con intervalo
+controles-posto = Puesto
+controles-todos_os_postos = Todos los puestos
+controles-col_posto = Puesto
+controles-col_caracteristica = Característica
+controles-col_frequencia = Frecuencia
+controles-col_ultimo = Último (UTC)
+controles-col_proximo = Próximo (UTC)
+controles-col_situacao = Situación
+controles-lancar = Registrar
+controles-a_cada = cada { $h } h
+controles-dica = El próximo es el último registro más el intervalo de la línea. Del más urgente al menos.
+planos-intervalo_horas = Intervalo (h)
+planos-intervalo_horas_dica = cada cuántas horas medir (para los Controles del puesto)
+painel-controles_atrasados = Controles atrasados
+painel-controles_sem_intervalo = ninguna línea con intervalo en el plan
+painel-controles_vencem_logo = { $n } vencen en la próxima hora
+painel-controles_linhas = { $n ->
+    [0] ninguna línea
+    [one] de 1 línea con intervalo
+   *[other] de { $n } líneas con intervalo
+}

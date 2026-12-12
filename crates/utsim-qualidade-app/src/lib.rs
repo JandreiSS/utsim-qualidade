@@ -7,6 +7,7 @@ pub mod auditorias;
 pub mod cep;
 pub mod coleta;
 pub mod comum;
+pub mod controles;
 pub mod custos;
 pub mod eficacia;
 pub mod gemeo;

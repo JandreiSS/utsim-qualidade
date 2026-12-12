@@ -1462,3 +1462,40 @@ revisoes-abrir = Ouvrir
 revisoes-doc_da_unidade = { $d } (toute l’unité)
 revisoes-doc_do_posto = { $d } : { $p }
 revisoes-vale_a_da_unidade = la révision de toute l’unité s’applique
+
+app-controles = Contrôles du poste
+controles-titulo = Contrôles du poste
+controles-explicacao = Ce qu’il faut mesurer maintenant : chaque ligne du plan de surveillance avec un intervalle, la dernière saisie, la prochaine et la situation. Le retard apparaît en rouge ; « Saisir » ouvre le cadre de collecte. Les heures sont en UTC, comme dans les saisies.
+controles-primeiro_passo = Indiquez l’intervalle en heures sur les lignes du plan de surveillance (écran Plans) : une ligne avec intervalle apparaît ici avec ce qui est en retard.
+controles-min = { $m } min
+controles-h_min = { $h } h { $m } min
+controles-d_h = { $d } j { $h } h
+controles-atrasado = en retard de { $t }
+controles-nunca_medido = jamais mesuré
+controles-vence_em = échéance dans { $t }
+controles-em_dia = à jour (échéance dans { $t })
+controles-k_atrasados = En retard
+controles-k_nunca = Jamais mesurés
+controles-k_vencem_logo = Échéance dans l’heure
+controles-k_linhas = Lignes avec intervalle
+controles-posto = Poste
+controles-todos_os_postos = Tous les postes
+controles-col_posto = Poste
+controles-col_caracteristica = Caractéristique
+controles-col_frequencia = Fréquence
+controles-col_ultimo = Dernier (UTC)
+controles-col_proximo = Prochain (UTC)
+controles-col_situacao = Situation
+controles-lancar = Saisir
+controles-a_cada = toutes les { $h } h
+controles-dica = Le prochain est la dernière saisie plus l’intervalle de la ligne. Du plus urgent au moins urgent.
+planos-intervalo_horas = Intervalle (h)
+planos-intervalo_horas_dica = toutes les combien d’heures mesurer (pour les Contrôles du poste)
+painel-controles_atrasados = Contrôles en retard
+painel-controles_sem_intervalo = aucune ligne avec intervalle dans le plan
+painel-controles_vencem_logo = { $n } à échéance dans l’heure
+painel-controles_linhas = { $n ->
+    [0] aucune ligne
+    [one] sur 1 ligne avec intervalle
+   *[other] sur { $n } lignes avec intervalle
+}

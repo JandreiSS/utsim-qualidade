@@ -1459,3 +1459,40 @@ revisoes-abrir = Abrir
 revisoes-doc_da_unidade = { $d } (unidade inteira)
 revisoes-doc_do_posto = { $d }: { $p }
 revisoes-vale_a_da_unidade = vale a revisão da unidade inteira
+
+app-controles = Controles do posto
+controles-titulo = Controles do posto
+controles-explicacao = O que medir agora: cada linha do plano de controle com intervalo, o último lançamento, o próximo e a situação. O atrasado sai em vermelho; "Lançar" abre o quadro da coleta. As horas são em UTC, como nos lançamentos.
+controles-primeiro_passo = Diga o intervalo em horas nas linhas do plano de controle (tela Planos): a linha com intervalo aparece aqui com o que está atrasado.
+controles-min = { $m } min
+controles-h_min = { $h } h { $m } min
+controles-d_h = { $d } d { $h } h
+controles-atrasado = atrasado há { $t }
+controles-nunca_medido = nunca medido
+controles-vence_em = vence em { $t }
+controles-em_dia = em dia (vence em { $t })
+controles-k_atrasados = Atrasados
+controles-k_nunca = Nunca medidos
+controles-k_vencem_logo = Vencem na próxima hora
+controles-k_linhas = Linhas com intervalo
+controles-posto = Posto
+controles-todos_os_postos = Todos os postos
+controles-col_posto = Posto
+controles-col_caracteristica = Característica
+controles-col_frequencia = Frequência
+controles-col_ultimo = Último (UTC)
+controles-col_proximo = Próximo (UTC)
+controles-col_situacao = Situação
+controles-lancar = Lançar
+controles-a_cada = a cada { $h } h
+controles-dica = O próximo é o último lançamento mais o intervalo da linha. Do mais urgente para o menos.
+planos-intervalo_horas = Intervalo (h)
+planos-intervalo_horas_dica = de quantas em quantas horas medir (para os Controles do posto)
+painel-controles_atrasados = Controles atrasados
+painel-controles_sem_intervalo = nenhuma linha com intervalo no plano
+painel-controles_vencem_logo = { $n } vencem na próxima hora
+painel-controles_linhas = { $n ->
+    [0] nenhuma linha
+    [one] de 1 linha com intervalo
+   *[other] de { $n } linhas com intervalo
+}

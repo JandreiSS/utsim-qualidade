@@ -140,6 +140,23 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
         alerta: vencidos > 0,
     });
 
+    // Controles do posto: as linhas do plano atrasadas pelo intervalo.
+    let ctl = crate::controles::da_unidade(s, &utsim_posto_ui::util::agora_iso());
+    let (atrasados, nunca, logo) = crate::controles::contagem(&ctl);
+    v.push(Indicador {
+        tela: Tela::Controles,
+        titulo: tx("painel-controles_atrasados"),
+        valor: (atrasados + nunca).to_string(),
+        detalhe: if ctl.is_empty() {
+            tx("painel-controles_sem_intervalo").to_string()
+        } else if logo > 0 {
+            fx("painel-controles_vencem_logo", &[("n", vx(&logo))])
+        } else {
+            fx("painel-controles_linhas", &[("n", vx(&ctl.len()))])
+        },
+        alerta: atrasados + nunca > 0,
+    });
+
     // Qualificação dos operadores: os treinamentos vencidos nas matrizes dos postos.
     let (vencidas, a_vencer, pessoas) = crate::qualificacoes::contagem(s, &hoje);
     v.push(Indicador {

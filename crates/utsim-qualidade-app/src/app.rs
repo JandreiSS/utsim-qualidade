@@ -38,6 +38,7 @@ pub enum Tela {
     Auditorias,
     Revisoes,
     Qualificacoes,
+    Controles,
 }
 
 pub struct App {
@@ -61,6 +62,7 @@ pub struct App {
     pub rastreio: crate::rastreio::TelaRastreio,
     pub auditorias: crate::auditorias::TelaAuditorias,
     pub qualificacoes: crate::qualificacoes::TelaQualificacoes,
+    pub controles: crate::controles::TelaControles,
     pub revisoes: crate::revisoes::TelaRevisoes,
     /// O período da faixa "No período" do painel.
     pub painel: crate::painel::EstadoPainel,
@@ -121,6 +123,7 @@ impl App {
             rastreio: crate::rastreio::TelaRastreio::default(),
             auditorias: crate::auditorias::TelaAuditorias::default(),
             qualificacoes: crate::qualificacoes::TelaQualificacoes::default(),
+            controles: crate::controles::TelaControles::default(),
             revisoes: crate::revisoes::TelaRevisoes::default(),
             painel: crate::painel::EstadoPainel::default(),
             nc_ligar: None,
@@ -394,6 +397,7 @@ impl App {
                 Tela::Nc => pedido_nc = self.nc.ui(ui, &mut self.sessao, &self.projeto),
                 Tela::Acoes => ir_acao = self.acoes.ui(ui, &mut self.sessao),
                 Tela::Qualificacoes => self.qualificacoes.ui(ui, &mut self.sessao),
+                Tela::Controles => self.controles.ui(ui, &mut self.sessao),
                 Tela::Instrumentos => {
                     ir_instrumento = self.instrumentos.ui(ui, &mut self.sessao);
                 }
@@ -428,7 +432,12 @@ impl App {
         if let Some(r) = self.planos.coleta.novo.take() {
             self.cep.mostrar_coleta(r);
         }
-        if std::mem::take(&mut self.planos.coleta.ver_no_cep) {
+        if let Some(r) = self.controles.coleta.novo.take() {
+            self.cep.mostrar_coleta(r);
+        }
+        if std::mem::take(&mut self.planos.coleta.ver_no_cep)
+            | std::mem::take(&mut self.controles.coleta.ver_no_cep)
+        {
             self.tela = Tela::Cep;
         }
         // Um sinal do CEP abriu um 8D: vai para a tela 8D com ele, ainda não gravado.
@@ -480,6 +489,7 @@ impl App {
                 titulo: Some(tx("app-acoes_e_registros")),
                 itens: vec![
                     it(Tela::Acoes, tx("app-acoes_em_aberto")),
+                    it(Tela::Controles, tx("app-controles")),
                     it(Tela::Nc, tx("app-nao_conformidades")),
                     it(Tela::Producao, tx("app-producao")),
                     it(Tela::Remessas, tx("app-remessas")),

@@ -1459,3 +1459,40 @@ revisoes-abrir = Open
 revisoes-doc_da_unidade = { $d } (whole unit)
 revisoes-doc_do_posto = { $d }: { $p }
 revisoes-vale_a_da_unidade = the whole-unit revision applies
+
+app-controles = Station controls
+controles-titulo = Station controls
+controles-explicacao = What to measure now: each control plan line with an interval, the last launch, the next one and the status. Late ones are shown in red; "Launch" opens the collection box. Times are in UTC, as in the launches.
+controles-primeiro_passo = Enter the interval in hours on the control plan lines (Plans screen): a line with an interval shows up here with what is late.
+controles-min = { $m } min
+controles-h_min = { $h } h { $m } min
+controles-d_h = { $d } d { $h } h
+controles-atrasado = late by { $t }
+controles-nunca_medido = never measured
+controles-vence_em = due in { $t }
+controles-em_dia = on time (due in { $t })
+controles-k_atrasados = Late
+controles-k_nunca = Never measured
+controles-k_vencem_logo = Due within the hour
+controles-k_linhas = Lines with an interval
+controles-posto = Station
+controles-todos_os_postos = All stations
+controles-col_posto = Station
+controles-col_caracteristica = Characteristic
+controles-col_frequencia = Frequency
+controles-col_ultimo = Last (UTC)
+controles-col_proximo = Next (UTC)
+controles-col_situacao = Status
+controles-lancar = Launch
+controles-a_cada = every { $h } h
+controles-dica = The next one is the last launch plus the line interval. Most urgent first.
+planos-intervalo_horas = Interval (h)
+planos-intervalo_horas_dica = every how many hours to measure (for Station controls)
+painel-controles_atrasados = Late controls
+painel-controles_sem_intervalo = no line with an interval in the plan
+painel-controles_vencem_logo = { $n } due within the hour
+painel-controles_linhas = { $n ->
+    [0] no line
+    [one] of 1 line with an interval
+   *[other] of { $n } lines with an interval
+}

@@ -1462,3 +1462,40 @@ revisoes-abrir = Apri
 revisoes-doc_da_unidade = { $d } (intera unità)
 revisoes-doc_do_posto = { $d }: { $p }
 revisoes-vale_a_da_unidade = vale la revisione dell’intera unità
+
+app-controles = Controlli della postazione
+controles-titulo = Controlli della postazione
+controles-explicacao = Cosa misurare adesso: ogni riga del piano di controllo con intervallo, l’ultima registrazione, la prossima e lo stato. Il ritardo appare in rosso; "Registra" apre il riquadro della raccolta. Gli orari sono in UTC, come nelle registrazioni.
+controles-primeiro_passo = Indica l’intervallo in ore sulle righe del piano di controllo (schermata Piani): la riga con intervallo compare qui con ciò che è in ritardo.
+controles-min = { $m } min
+controles-h_min = { $h } h { $m } min
+controles-d_h = { $d } g { $h } h
+controles-atrasado = in ritardo di { $t }
+controles-nunca_medido = mai misurato
+controles-vence_em = scade tra { $t }
+controles-em_dia = in regola (scade tra { $t })
+controles-k_atrasados = In ritardo
+controles-k_nunca = Mai misurati
+controles-k_vencem_logo = Scadono entro un’ora
+controles-k_linhas = Righe con intervallo
+controles-posto = Postazione
+controles-todos_os_postos = Tutte le postazioni
+controles-col_posto = Postazione
+controles-col_caracteristica = Caratteristica
+controles-col_frequencia = Frequenza
+controles-col_ultimo = Ultimo (UTC)
+controles-col_proximo = Prossimo (UTC)
+controles-col_situacao = Stato
+controles-lancar = Registra
+controles-a_cada = ogni { $h } h
+controles-dica = Il prossimo è l’ultima registrazione più l’intervallo della riga. Dal più urgente al meno.
+planos-intervalo_horas = Intervallo (h)
+planos-intervalo_horas_dica = ogni quante ore misurare (per i Controlli della postazione)
+painel-controles_atrasados = Controlli in ritardo
+painel-controles_sem_intervalo = nessuna riga con intervallo nel piano
+painel-controles_vencem_logo = { $n } scadono entro un’ora
+painel-controles_linhas = { $n ->
+    [0] nessuna riga
+    [one] su 1 riga con intervallo
+   *[other] su { $n } righe con intervallo
+}

@@ -483,6 +483,10 @@ impl TelaPlanos {
                 campo(ui, tx("planos-metodo_e_instrumento"), &mut l.metodo);
                 campo(ui, tx("planos-frequencia"), &mut l.frequencia);
                 ui.horizontal(|ui| {
+                    opcional(ui, tx("planos-intervalo_horas"), &mut l.intervalo_horas);
+                    ui.weak(tx("planos-intervalo_horas_dica"));
+                });
+                ui.horizontal(|ui| {
                     ui.label(tx("planos-tamanho_da_amostra"));
                     ui.add(egui::DragValue::new(&mut l.tamanho_amostra).range(1..=1000));
                     ui.label(tx("planos-carta"));

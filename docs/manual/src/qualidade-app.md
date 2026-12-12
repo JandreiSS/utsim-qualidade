@@ -33,6 +33,7 @@ Com uma unidade aberta, o Início mostra, abaixo das ações, o painel da qualid
 - **8D abertos**, com quantos têm contenção atrasada;
 - **Ações vencidas**, das ações em aberto (dos 8D e das NC) as que passaram do prazo;
 - **Instrumentos vencidos**, com a calibração ou o MSA vencido, ou com o MSA reprovado;
+- **Controles atrasados**, as linhas do plano de controle com intervalo que passaram do prazo ou nunca foram medidas, com quantas vencem na próxima hora;
 - **Qualificações vencidas**, os treinamentos vencidos nas matrizes de qualificação dos postos, com quantos vencem em 30 dias;
 - **Limites congelados (CEP)**, com os sinais da última fase II ainda sem tratamento;
 - **Menor Cpk simulado**, da última simulação de qualidade desta sessão, e a característica e o nó dele;
@@ -75,6 +76,12 @@ Num projeto **Gêmeo Digital**, a fábrica tem sensores ligados ao UTSim, e o g�
 A tela Instrumentos, no grupo Unidade, é o cadastro dos instrumentos de medição: o código (o mesmo que os estudos de MSA usam), a descrição, o posto, a data da última calibração, de quantos em quantos dias calibrar e por quantos dias um estudo de MSA vale (365 dias, se não mudar). A tabela mostra, por instrumento, a próxima calibração, o último MSA (a data; o estudo e a ferramenta aparecem ao passar o mouse), o resultado dele (aprovado, condicional ou reprovado, o veredito do próprio estudo) e até quando ele vale. O último MSA é o de data mais recente entre os estudos de MSA das Ferramentas que dizem o instrumento, sem diferença de maiúsculas. Um instrumento que só aparece num estudo entra como "não cadastrado", e "Cadastrar" o leva ao formulário. O vencido sai em âmbar, como o que vence nos próximos 30 dias e o que não tem data. "Calibrado hoje" registra a calibração com a data de hoje, "Abrir o MSA" leva ao estudo nas Ferramentas, e "Remover" fica no formulário de um instrumento em edição.
 
 No alto ficam quantos instrumentos há, quantos estão com a calibração vencida, quantos com o MSA vencido ou reprovado e quantos vencem em 30 dias. No Início, o cartão "Instrumentos vencidos" conta os instrumentos com a calibração ou o MSA vencido, ou com o MSA reprovado, e acende quando há algum.
+
+## Controles do posto
+
+A tela Controles do posto, no grupo Ações e registros, diz o que medir agora. Cada linha do plano de controle com o **intervalo em horas** (o campo "Intervalo (h)" da linha, na tela Planos, ao lado da frequência) aparece com o posto, a característica, a frequência, o último lançamento, o próximo (o último mais o intervalo) e a situação: "atrasado há 1 h 0 min" em vermelho, "nunca medido" e "vence em 30 min" (na próxima hora) em âmbar, ou "em dia". As linhas vêm da mais urgente para a menos, e o posto pode ser escolhido no alto (de saída, todos). As horas são em UTC, como as dos lançamentos. Uma linha sem intervalo não aparece: a frequência sozinha é texto para as pessoas.
+
+"Lançar" abre ali mesmo o quadro da coleta da linha, o mesmo da tela Planos: os valores vão para os lançamentos e o CEP aplica os limites congelados, com os sinais e o cartão de reação. No alto ficam quantos controles estão atrasados, nunca medidos, vencem na próxima hora e quantas linhas têm intervalo; no Início, o cartão "Controles atrasados" conta os atrasados e os nunca medidos e acende quando há algum.
 
 ## Qualificação dos operadores
 
