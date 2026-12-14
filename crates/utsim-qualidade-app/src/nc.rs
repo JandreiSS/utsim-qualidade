@@ -6,6 +6,7 @@
 //! Funciona avulso (posto, nó e defeito digitados) e no projeto (nó, característica e
 //! defeito saem dos menus do modelo).
 
+use crate::painel::dinheiro;
 use std::collections::BTreeMap;
 
 use eframe::egui;
@@ -471,7 +472,7 @@ impl TelaNc {
         self.formulario(ui, s, &postos, projeto, &todas);
         ui.add_space(8.0);
         if todas.is_empty() {
-            ui.weak(tx("nc-nenhuma_nc_nesta_unidade"));
+            crate::comum::primeiro_passo(ui, tx("nc-nenhuma_nc_nesta_unidade"));
             return None;
         }
         let pedido = self.tabela(ui, s, &todas, &postos, &oito_ds);
@@ -1215,14 +1216,4 @@ fn texto_ou_menu(ui: &mut egui::Ui, id: &str, texto: &mut String, opcoes: &[Stri
                 });
         }
     });
-}
-
-fn dinheiro(v: f64) -> String {
-    if v.is_finite() {
-        // Somar 0,0 tira o sinal do -0,0 (a soma de uma lista vazia).
-        let v = v + 0.0;
-        utsim_idiomas::marca_decimal(&format!("{v:.2}"))
-    } else {
-        "–".into()
-    }
 }

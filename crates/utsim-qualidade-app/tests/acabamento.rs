@@ -95,3 +95,68 @@ fn cabecalho_primeiro_passo_e_grupos() {
         assert!(t.contains(frase), "{tela:?}: {t}");
     }
 }
+
+/// Numa unidade vazia, toda tela de registro diz o que fazer primeiro, no mesmo quadro
+/// discreto. A Importar é ela mesma o primeiro passo e fica de fora.
+#[test]
+fn toda_tela_vazia_tem_o_primeiro_passo() {
+    utsim_idiomas::definir_nesta_thread(Some(utsim_idiomas::Idioma::PtBr));
+    let dir = tempfile::tempdir().unwrap();
+    let ctx = egui::Context::default();
+    let mut app = App::new(Some(dir.path().join("cfg.json")));
+    assert!(app.sessao.criar(&dir.path().join("u"), "Fábrica", "Ana"));
+    let mut sem = Vec::new();
+    for tela in [
+        Tela::Simulacao,
+        Tela::Custos,
+        Tela::Cep,
+        Tela::Acoes,
+        Tela::Controles,
+        Tela::Nc,
+        Tela::Producao,
+        Tela::Remessas,
+        Tela::Lote,
+        Tela::Planos,
+        Tela::Auditorias,
+        Tela::Pfmea,
+        Tela::OitoD,
+        Tela::Revisoes,
+        Tela::Instrumentos,
+        Tela::Qualificacoes,
+    ] {
+        app.tela = tela;
+        if !texto(&mut app, &ctx).contains("PRIMEIRO PASSO") {
+            sem.push(tela);
+        }
+    }
+    utsim_idiomas::definir_nesta_thread(None);
+    assert!(sem.is_empty(), "sem o primeiro passo: {sem:?}");
+}
+
+/// As telas vazias e a abertura em francês. Com `UTSIM_CAPTURAS=<pasta>` vão para
+/// `qualidade_consistencia_*.png`.
+#[test]
+fn consistencia_picture() {
+    let Some(d) = std::env::var_os("UTSIM_CAPTURAS") else {
+        return;
+    };
+    let d = std::path::PathBuf::from(d);
+    std::fs::create_dir_all(&d).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let mut cap = Captura::new(Context::default(), vec2(1300.0, 800.0));
+    let mut app = App::new(Some(dir.path().join("cfg.json")));
+    assert!(app.sessao.criar(&dir.path().join("u"), "Fábrica", "Ana"));
+    for (idioma, tela, nome) in [
+        (utsim_idiomas::Idioma::PtBr, Tela::Nc, "nc"),
+        (utsim_idiomas::Idioma::PtBr, Tela::Simulacao, "simulacao"),
+        (utsim_idiomas::Idioma::En, Tela::Revisoes, "revisoes_en"),
+        (utsim_idiomas::Idioma::Fr, Tela::Inicial, "abertura_fr"),
+    ] {
+        utsim_idiomas::definir_nesta_thread(Some(idioma));
+        app.tela = tela;
+        let img = cap.imagem(3, |ui| app.draw(ui));
+        img.salvar_png(&d.join(format!("qualidade_consistencia_{nome}.png")))
+            .unwrap();
+    }
+    utsim_idiomas::definir_nesta_thread(None);
+}

@@ -18,7 +18,7 @@ app-acoes_e_registros = Azioni e registrazioni
 app-planos = Piani
 app-8d = 8D
 app-engenharia_da_qualidade = Ingegneria della qualità
-app-abra_um_arquivo_ron_do = Apri un file .ron del simulatore per vedere e modificare la qualità di ogni nodo.
+app-abra_um_arquivo_ron_do = Apri un modello del simulatore per vedere e modificare la qualità di ogni nodo.
 
 ## cep.rs
 
@@ -98,7 +98,7 @@ custos-sem_custos_nesta_simulacao = Nessun costo in questa simulazione.
 custos-gravar_html_do_custo_da = Salva HTML del costo della qualità
 custos-relatorio_gravado_em = Rapporto salvato in { $p }
 custos-comparar_com_outro_modelo = Confronta con un altro modello
-custos-segundo_modelo_ron = Secondo modello (.ron):
+custos-segundo_modelo_ron = Secondo modello:
 custos-rodar_e_comparar = Esegui e confronta
 custos-a_diferenca_e_significativa = La differenza è significativa.
 custos-a_diferenca_nao_e_significativa = La differenza non è significativa.
@@ -377,7 +377,7 @@ projeto-caracteristicas_medidas = { $n ->
     [one] Il modello ha 1 caratteristica misurata.
    *[other] Il modello ha { $n } caratteristiche misurate.
 }
-projeto-esta_tela_roda_o_modelo = Questa schermata esegue il modello del progetto. Scegli il file .ron nella fascia sopra.
+projeto-esta_tela_roda_o_modelo = Questa schermata esegue il modello del progetto. Scegli il modello del simulatore nella fascia PROGETTO, qui sopra.
 projeto-escolha_o_projeto_acima = Scegli il modello del progetto nella fascia sopra.
 
 # Não conformidades (nc.rs)
@@ -424,7 +424,7 @@ nc-nc_reaberta = Non conformità riaperta.
 nc-nc_registrada = Non conformità registrata.
 nc-nc_removida = Non conformità rimossa.
 nc-nenhum = (nessuno)
-nc-nenhuma_nc_nesta_unidade = Ancora nessuna non conformità in questa unità.
+nc-nenhuma_nc_nesta_unidade = Ancora nessuna non conformità. Registra la prima nel modulo qui sopra: il difetto, dove e quanti pezzi; la disposizione e il costo possono venire dopo.
 nc-no_do_modelo = Nodo del modello:
 nc-nova_nc = Nuova non conformità
 nc-onde = Dove
@@ -1498,7 +1498,7 @@ revisoes-rodape_posto = { $p }: { $s }
 revisoes-rev_da_unidade = { $n } (unità)
 revisoes-unidade_inteira = Intera unità
 revisoes-lista_mestra = Lista principale dei documenti
-revisoes-lista_vazia = Ancora nessun documento con contenuto.
+revisoes-lista_vazia = Ancora nessun documento. Prepara il piano di controllo o di ispezione di una postazione (schermata Piani), la FMEA (schermata FMEA di processo) o congela i limiti nello SPC: ogni documento compare qui per la prima revisione.
 revisoes-exportar_lista_dica = Salva la lista principale nei report dell’unità.
 revisoes-col_documento = Documento
 revisoes-col_situacao = Stato

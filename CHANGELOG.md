@@ -5,6 +5,13 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 
 ## [Não lançado]
 
+### Alterado
+- Consistência das telas: a Não conformidades, a Revisões e, sem modelo, a Simulação e o Custo da qualidade mostram o que fazer primeiro no mesmo quadro das outras telas; um teste confere que toda tela de registro numa unidade vazia tem esse quadro.
+- O mesmo nome para a mesma coisa: em inglês, posto é sempre "workstation" (havia "station" e "work station"); em francês e italiano, a sigla NC não leva plural.
+- Números: a Simulação de qualidade escreve os números com a marca decimal da língua e o mesmo traço das outras telas quando não há valor; o dinheiro sai de uma função só em todas as telas.
+- Os textos não citam mais o formato do arquivo do modelo (".ron"): "Abra um modelo do simulador", "Segundo modelo".
+- Família v0.25.2: a abertura não cita mais os apps pelos nomes em português dentro das outras línguas.
+
 ### Corrigido
 - O zero nos plurais: 41 textos com contagem diziam o 0 no singular em pt-BR e em francês ("0 peça não conforme", "0 pièce"); agora todos têm a variante do zero, nas cinco línguas. "Nenhum subgrupo antes da data" em vez de "Só 0 subgrupos", a dica de valores com subgrupo de 1 e "subgrupo(s)" na origem do CEP com plural de verdade.
 

@@ -932,7 +932,7 @@ impl TelaRevisoes {
             }
         });
         if linhas.is_empty() {
-            ui.weak(tx("revisoes-lista_vazia"));
+            crate::comum::primeiro_passo(ui, tx("revisoes-lista_vazia"));
             return;
         }
         let mut abrir = None;

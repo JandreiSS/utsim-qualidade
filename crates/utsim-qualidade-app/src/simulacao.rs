@@ -95,7 +95,7 @@ impl TelaSimulacao {
         );
         // O modelo vem do projeto (a faixa do alto).
         if self.modelo.trim().is_empty() {
-            crate::projeto::sem_projeto(ui);
+            crate::projeto::sem_projeto_passo(ui);
         }
         ui.horizontal(|ui| {
             ui.label(tx("simulacao-replicacoes"));
@@ -136,7 +136,10 @@ impl TelaSimulacao {
                 ui.end_row();
                 for (nome, i) in &r.resumo {
                     ui.label(nome);
-                    ui.label(format!("{:.3} ± {:.3}", i.media, i.meia_largura));
+                    ui.label(utsim_idiomas::marca_decimal(&format!(
+                        "{:.3} ± {:.3}",
+                        i.media, i.meia_largura
+                    )));
                     ui.end_row();
                 }
             });
@@ -163,7 +166,11 @@ impl TelaSimulacao {
                     ui.strong(c);
                 }
                 ui.end_row();
-                let f = |x: Option<f64>| x.map_or("-".to_string(), |v| format!("{v:.2}"));
+                let f = |x: Option<f64>| {
+                    x.map_or("–".to_string(), |v| {
+                        utsim_idiomas::marca_decimal(&format!("{v:.2}"))
+                    })
+                };
                 for c in &r.capacidades {
                     ui.label(&c.caracteristica);
                     ui.label(&c.objeto);
@@ -171,9 +178,9 @@ impl TelaSimulacao {
                     match (&c.capacidade, &c.erro) {
                         (Some(k), _) => {
                             ui.label(f(k.cp.map(|i| i.value)));
-                            ui.label(format!("{:.2}", k.cpk.value));
+                            ui.label(f(Some(k.cpk.value)));
                             ui.label(f(k.pp.map(|i| i.value)));
-                            ui.label(format!("{:.2}", k.ppk.value));
+                            ui.label(f(Some(k.ppk.value)));
                         }
                         (None, e) => {
                             ui.label(

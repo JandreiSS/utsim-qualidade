@@ -284,3 +284,8 @@ pub fn sem_projeto(ui: &mut egui::Ui) {
             .color(ui.visuals().weak_text_color()),
     );
 }
+
+/// [`sem_projeto`] numa tela que só existe com o modelo: no quadro do primeiro passo.
+pub fn sem_projeto_passo(ui: &mut egui::Ui) {
+    crate::comum::primeiro_passo(ui, tx("projeto-esta_tela_roda_o_modelo"));
+}

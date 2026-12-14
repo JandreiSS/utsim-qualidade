@@ -1,6 +1,7 @@
 //! Tela do custo da qualidade: roda `custos::rodar` num fio de trabalho, mostra as quatro
 //! categorias, os postos e os defeitos, guarda lançamentos digitados e compara dois modelos.
 
+use crate::painel::dinheiro;
 use crate::texto::{fx, tx, vx};
 use eframe::egui;
 use utsim_posto_ui::{Sessao, Trabalho, util};
@@ -33,14 +34,6 @@ impl Default for TelaCustos {
                 ..Lancamento::default()
             },
         }
-    }
-}
-
-fn dinheiro(v: f64) -> String {
-    if v.is_finite() {
-        utsim_idiomas::marca_decimal(&format!("{v:.2}"))
-    } else {
-        "–".into()
     }
 }
 
@@ -165,7 +158,7 @@ impl TelaCustos {
         );
         // O modelo vem do projeto (a faixa do alto).
         if self.modelo.trim().is_empty() {
-            crate::projeto::sem_projeto(ui);
+            crate::projeto::sem_projeto_passo(ui);
         }
         let modelos = crate::projeto::modelos_dos_postos(s.unidade.as_ref());
         ui.horizontal(|ui| {

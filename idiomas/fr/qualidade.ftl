@@ -18,7 +18,7 @@ app-acoes_e_registros = Actions et enregistrements
 app-planos = Plans
 app-8d = 8D
 app-engenharia_da_qualidade = Ingénierie de la qualité
-app-abra_um_arquivo_ron_do = Ouvrez un fichier .ron du simulateur pour voir et modifier la qualité de chaque nœud.
+app-abra_um_arquivo_ron_do = Ouvrez un modèle du simulateur pour voir et modifier la qualité de chaque nœud.
 
 ## cep.rs
 
@@ -98,7 +98,7 @@ custos-sem_custos_nesta_simulacao = Aucun coût dans cette simulation.
 custos-gravar_html_do_custo_da = Enregistrer le HTML du coût de la qualité
 custos-relatorio_gravado_em = Rapport enregistré dans { $p }
 custos-comparar_com_outro_modelo = Comparer avec un autre modèle
-custos-segundo_modelo_ron = Second modèle (.ron) :
+custos-segundo_modelo_ron = Second modèle :
 custos-rodar_e_comparar = Lancer et comparer
 custos-a_diferenca_e_significativa = La différence est significative.
 custos-a_diferenca_nao_e_significativa = La différence n'est pas significative.
@@ -377,7 +377,7 @@ projeto-caracteristicas_medidas = { $n ->
     [one] Le modèle a 1 caractéristique mesurée.
    *[other] Le modèle a { $n } caractéristiques mesurées.
 }
-projeto-esta_tela_roda_o_modelo = Cet écran exécute le modèle du projet. Choisissez le fichier .ron dans la bande ci-dessus.
+projeto-esta_tela_roda_o_modelo = Cet écran exécute le modèle du projet. Choisissez le modèle du simulateur dans la bande PROJET, ci-dessus.
 projeto-escolha_o_projeto_acima = Choisissez le modèle du projet dans la bande ci-dessus.
 
 # Não conformidades (nc.rs)
@@ -424,7 +424,7 @@ nc-nc_reaberta = Non-conformité rouverte.
 nc-nc_registrada = Non-conformité enregistrée.
 nc-nc_removida = Non-conformité supprimée.
 nc-nenhum = (aucun)
-nc-nenhuma_nc_nesta_unidade = Aucune non-conformité dans cette unité pour le moment.
+nc-nenhuma_nc_nesta_unidade = Aucune non-conformité pour le moment. Enregistrez la première dans le formulaire ci-dessus : le défaut, où et combien de pièces ; le traitement et le coût peuvent venir après.
 nc-no_do_modelo = Nœud du modèle :
 nc-nova_nc = Nouvelle non-conformité
 nc-onde = Où
@@ -1498,7 +1498,7 @@ revisoes-rodape_posto = { $p } : { $s }
 revisoes-rev_da_unidade = { $n } (unité)
 revisoes-unidade_inteira = Toute l’unité
 revisoes-lista_mestra = Liste maîtresse des documents
-revisoes-lista_vazia = Aucun document avec du contenu pour l’instant.
+revisoes-lista_vazia = Aucun document pour le moment. Montez le plan de surveillance ou d’inspection d’un poste (écran Plans), l’AMDEC (écran AMDEC processus) ou figez des limites dans la MSP : chaque document apparaît ici pour sa première révision.
 revisoes-exportar_lista_dica = Enregistre la liste maîtresse dans les rapports de l’unité.
 revisoes-col_documento = Document
 revisoes-col_situacao = Situation

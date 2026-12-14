@@ -15,7 +15,7 @@ app-acoes_e_registros = Acciones y registros
 app-planos = Planes
 app-8d = 8D
 app-engenharia_da_qualidade = Ingeniería de la calidad
-app-abra_um_arquivo_ron_do = Abra un archivo .ron del simulador para ver y editar la calidad de cada nodo.
+app-abra_um_arquivo_ron_do = Abra un modelo del simulador para ver y editar la calidad de cada nodo.
 
 ## cep.rs
 
@@ -95,7 +95,7 @@ custos-sem_custos_nesta_simulacao = Sin costos en esta simulación.
 custos-gravar_html_do_custo_da = Guardar HTML del costo de la calidad
 custos-relatorio_gravado_em = Informe guardado en { $p }
 custos-comparar_com_outro_modelo = Comparar con otro modelo
-custos-segundo_modelo_ron = Segundo modelo (.ron):
+custos-segundo_modelo_ron = Segundo modelo:
 custos-rodar_e_comparar = Ejecutar y comparar
 custos-a_diferenca_e_significativa = La diferencia es significativa.
 custos-a_diferenca_nao_e_significativa = La diferencia no es significativa.
@@ -374,7 +374,7 @@ projeto-caracteristicas_medidas = { $n ->
     [one] El modelo tiene 1 característica medida.
    *[other] El modelo tiene { $n } características medidas.
 }
-projeto-esta_tela_roda_o_modelo = Esta pantalla ejecuta el modelo del proyecto. Elija el archivo .ron en la franja de arriba.
+projeto-esta_tela_roda_o_modelo = Esta pantalla ejecuta el modelo del proyecto. Elija el modelo del simulador en la franja PROYECTO, arriba.
 projeto-escolha_o_projeto_acima = Elija el modelo del proyecto en la franja de arriba.
 
 # Não conformidades (nc.rs)
@@ -421,7 +421,7 @@ nc-nc_reaberta = No conformidad reabierta.
 nc-nc_registrada = No conformidad registrada.
 nc-nc_removida = No conformidad eliminada.
 nc-nenhum = (ninguno)
-nc-nenhuma_nc_nesta_unidade = Ninguna no conformidad en esta unidad todavía.
+nc-nenhuma_nc_nesta_unidade = Ninguna no conformidad todavía. Registre la primera en el formulario de arriba: el defecto, dónde y cuántas piezas; la disposición y el costo pueden venir después.
 nc-no_do_modelo = Nodo del modelo:
 nc-nova_nc = Nueva no conformidad
 nc-onde = Dónde
@@ -1495,7 +1495,7 @@ revisoes-rodape_posto = { $p }: { $s }
 revisoes-rev_da_unidade = { $n } (unidad)
 revisoes-unidade_inteira = Toda la unidad
 revisoes-lista_mestra = Lista maestra de documentos
-revisoes-lista_vazia = Ningún documento con contenido todavía.
+revisoes-lista_vazia = Ningún documento todavía. Arme el plan de control o el de inspección de un puesto (pantalla Planes), el AMFE (pantalla AMFE de proceso) o congele límites en el CEP: cada documento aparece aquí para la primera revisión.
 revisoes-exportar_lista_dica = Guarda la lista maestra en los informes de la unidad.
 revisoes-col_documento = Documento
 revisoes-col_situacao = Situación

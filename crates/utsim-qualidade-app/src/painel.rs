@@ -31,7 +31,12 @@ pub struct Indicador {
     pub alerta: bool,
 }
 
+/// O valor em dinheiro de todas as telas e relatórios: duas casas com a marca decimal da
+/// língua, e um traço quando não há número.
 pub fn dinheiro(v: f64) -> String {
+    if !v.is_finite() {
+        return "–".into();
+    }
     // A soma de uma lista vazia é -0,0: somar 0,0 tira o sinal.
     let v = v + 0.0;
     utsim_idiomas::marca_decimal(&format!("{v:.2}"))

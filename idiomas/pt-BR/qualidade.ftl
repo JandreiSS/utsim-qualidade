@@ -15,7 +15,7 @@ app-acoes_e_registros = Ações e registros
 app-planos = Planos
 app-8d = 8D
 app-engenharia_da_qualidade = Engenharia da qualidade
-app-abra_um_arquivo_ron_do = Abra um arquivo .ron do simulador para ver e editar a qualidade de cada nó.
+app-abra_um_arquivo_ron_do = Abra um modelo do simulador para ver e editar a qualidade de cada nó.
 
 ## cep.rs
 
@@ -95,7 +95,7 @@ custos-sem_custos_nesta_simulacao = Sem custos nesta simulação.
 custos-gravar_html_do_custo_da = Gravar HTML do custo da qualidade
 custos-relatorio_gravado_em = Relatório gravado em { $p }
 custos-comparar_com_outro_modelo = Comparar com outro modelo
-custos-segundo_modelo_ron = Segundo modelo (.ron):
+custos-segundo_modelo_ron = Segundo modelo:
 custos-rodar_e_comparar = Rodar e comparar
 custos-a_diferenca_e_significativa = A diferença é significativa.
 custos-a_diferenca_nao_e_significativa = A diferença não é significativa.
@@ -374,7 +374,7 @@ projeto-caracteristicas_medidas = { $n ->
     [one] O modelo tem 1 característica medida.
    *[other] O modelo tem { $n } características medidas.
 }
-projeto-esta_tela_roda_o_modelo = Esta tela roda o modelo do projeto. Escolha o arquivo .ron na faixa acima.
+projeto-esta_tela_roda_o_modelo = Esta tela roda o modelo do projeto. Escolha o modelo do simulador na faixa PROJETO, acima.
 projeto-escolha_o_projeto_acima = Escolha o modelo do projeto na faixa acima.
 
 # Não conformidades (nc.rs)
@@ -421,7 +421,7 @@ nc-nc_reaberta = Não conformidade reaberta.
 nc-nc_registrada = Não conformidade registrada.
 nc-nc_removida = Não conformidade removida.
 nc-nenhum = (nenhum)
-nc-nenhuma_nc_nesta_unidade = Nenhuma não conformidade nesta unidade ainda.
+nc-nenhuma_nc_nesta_unidade = Nenhuma não conformidade ainda. Registre a primeira no formulário acima: o defeito, onde e quantas peças; a disposição e o custo podem vir depois.
 nc-no_do_modelo = Nó do modelo:
 nc-nova_nc = Nova não conformidade
 nc-onde = Onde
@@ -1495,7 +1495,7 @@ revisoes-rodape_posto = { $p }: { $s }
 revisoes-rev_da_unidade = { $n } (unidade)
 revisoes-unidade_inteira = Unidade inteira
 revisoes-lista_mestra = Lista mestra dos documentos
-revisoes-lista_vazia = Nenhum documento com conteúdo ainda.
+revisoes-lista_vazia = Nenhum documento ainda. Monte o plano de controle ou o de inspeção de um posto (tela Planos), a PFMEA (tela PFMEA) ou congele limites no CEP: cada documento aparece aqui para a primeira revisão.
 revisoes-exportar_lista_dica = Grava a lista mestra nos relatórios da unidade.
 revisoes-col_documento = Documento
 revisoes-col_situacao = Situação
