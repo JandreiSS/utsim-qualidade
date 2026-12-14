@@ -91,6 +91,14 @@ As colunas do arquivo são ligadas aos campos pelo nome do cabeçalho, sem conta
 
 A prévia mostra cada linha do arquivo como **nova**, **atualiza a que existe** ou o erro dela (falta um campo, número ou data que não se lê, LIE maior que o LSE, amostra fora de 1 a 1000, carta desconhecida, linha repetida no arquivo), e o resumo no alto. "Importar N linhas" grava só as que passaram. Uma linha que já existe (o mesmo posto e característica no plano de controle, o mesmo posto e o que no plano de inspeção, o mesmo código de instrumento, o mesmo nome de posto) é atualizada só nos campos que o arquivo traz: um arquivo com o posto, a característica e o LSE muda só o LSE.
 
+### Medições de um equipamento
+
+Com "Medições (lançamentos do CEP)" a tela traz as medições que um equipamento (uma máquina de medir, um calibrador eletrônico, um sistema de visão) salva em CSV, uma medida por linha ou várias na mesma célula, separadas por espaço ou `|`. Cada linha diz a **característica**, a **data e hora** (a data com a hora junto, como `2026-12-10 08:30`, ou a hora numa coluna à parte), os **valores** e, se quiser, o **posto** e o **lote**. A característica acha a linha do plano de controle; o posto só é preciso quando ela está em mais de uma linha. A linha do plano precisa dos limites congelados na tela CEP, como no lançamento à mão.
+
+As linhas do arquivo com a mesma linha do plano, o mesmo momento e o mesmo lote formam um lançamento, que tem de fechar subgrupos inteiros do tamanho dos limites; senão todas as linhas dele ficam com erro na prévia. Um lançamento igual a um que já está gravado (a mesma linha do plano, momento, lote e valores) não entra de novo, então importar o mesmo arquivo duas vezes não duplica nada. Aqui o posto que falta é sempre erro.
+
+Depois de "Importar", a tela mostra a fase II de cada linha do plano que recebeu medições, com os subgrupos desde a primeira medição importada, os sinais e os lotes suspeitos, e "Ver no CEP" abre a carta da linha.
+
 ## Qualificação dos operadores
 
 A tela Qualificação dos operadores, no grupo Unidade, mostra quem está treinado em cada posto. A matriz de um posto tem uma coluna por linha do plano de controle (a característica) e por instrução do plano de inspeção (o que se inspeciona, com "(inspeção)"), e uma linha por pessoa treinada em alguma delas. Cada célula diz até quando a pessoa está qualificada, pelo último treinamento naquela linha: "até 2027-12-11", "qualificada" quando o treinamento não vence, "vencida em …" em âmbar forte, e "–" sem treinamento. O que vence nos próximos 30 dias também sai em âmbar.

@@ -436,6 +436,10 @@ impl App {
         if let Some(r) = self.planos.coleta.novo.take() {
             self.cep.mostrar_coleta(r);
         }
+        if let Some(r) = self.importar.para_o_cep.take() {
+            self.cep.mostrar_coleta(r);
+            self.tela = Tela::Cep;
+        }
         if let Some(r) = self.controles.coleta.novo.take() {
             self.cep.mostrar_coleta(r);
         }

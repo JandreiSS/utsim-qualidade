@@ -1502,7 +1502,7 @@ painel-controles_linhas = { $n ->
 
 app-importar = Importa fogli di calcolo
 importar-titulo = Importa fogli di calcolo
-importar-explicacao = Porta le postazioni, il piano di controllo, il piano di ispezione e gli strumenti da un foglio di calcolo salvato in CSV. Le colonne sono riconosciute per nome e si possono cambiare; l’anteprima mostra ogni riga come nuova, aggiornamento o errore, e vengono salvate solo quelle valide. Una riga che esiste già viene aggiornata nei campi che il file contiene.
+importar-explicacao = Porta le postazioni, il piano di controllo, il piano di ispezione, gli strumenti e le misure di un apparecchio da un foglio di calcolo salvato in CSV. Le colonne sono riconosciute per nome e si possono cambiare; l’anteprima mostra ogni riga come nuova, aggiornamento o errore, e vengono salvate solo quelle valide. Una riga che esiste già viene aggiornata nei campi che il file contiene; le misure entrano nelle registrazioni della riga del piano e passano per lo SPC.
 importar-postos = Postazioni
 importar-plano_controle = Piano di controllo
 importar-plano_inspecao = Piano di ispezione
@@ -1564,3 +1564,15 @@ importar-campo_codigo = Codice
 importar-campo_calibrado_em = Tarato il
 importar-campo_intervalo_calibracao = Intervallo di taratura (giorni)
 importar-campo_validade_msa = Validità MSA (giorni)
+
+importar-medicoes = Misure (registrazioni SPC)
+importar-campo_data_hora = Data e ora
+importar-campo_hora = Ora
+importar-campo_valores = Valori
+importar-erro_sem_linha = nessuna riga del piano di controllo per "{ $c }" (in questa postazione)
+importar-erro_varias_linhas = "{ $c }" è in più righe del piano: indica la postazione
+importar-erro_hora = "{ $v }" non è un orario (usa HH:MM o HH:MM:SS)
+importar-erro_ja_lancado = già registrato (il { $q })
+importar-erro_subgrupo = registrazione del { $q } con valori: { $v }; il sottogruppo della riga è di { $n }
+importar-cep_da_linha = { $c }: sottogruppi dall’importazione: { $s } · segnali: { $n }
+importar-ver_no_cep = Vedi nello SPC

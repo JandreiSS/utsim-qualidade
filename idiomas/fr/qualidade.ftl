@@ -1502,7 +1502,7 @@ painel-controles_linhas = { $n ->
 
 app-importar = Importer des tableurs
 importar-titulo = Importer des tableurs
-importar-explicacao = Importez les postes, le plan de surveillance, le plan d’inspection et les instruments depuis un tableur enregistré en CSV. Les colonnes sont reconnues par leur nom et peuvent être changées ; l’aperçu montre chaque ligne comme nouvelle, mise à jour ou erreur, et seules celles qui passent sont enregistrées. Une ligne qui existe déjà est mise à jour dans les champs que le fichier apporte.
+importar-explicacao = Importez les postes, le plan de surveillance, le plan d’inspection, les instruments et les mesures d’un équipement depuis un tableur enregistré en CSV. Les colonnes sont reconnues par leur nom et peuvent être changées ; l’aperçu montre chaque ligne comme nouvelle, mise à jour ou erreur, et seules celles qui passent sont enregistrées. Une ligne qui existe déjà est mise à jour dans les champs que le fichier apporte ; les mesures entrent dans les saisies de la ligne du plan et passent par la MSP.
 importar-postos = Postes
 importar-plano_controle = Plan de surveillance
 importar-plano_inspecao = Plan d’inspection
@@ -1564,3 +1564,15 @@ importar-campo_codigo = Code
 importar-campo_calibrado_em = Étalonné le
 importar-campo_intervalo_calibracao = Intervalle d’étalonnage (jours)
 importar-campo_validade_msa = Validité MSA (jours)
+
+importar-medicoes = Mesures (saisies MSP)
+importar-campo_data_hora = Date et heure
+importar-campo_hora = Heure
+importar-campo_valores = Valeurs
+importar-erro_sem_linha = aucune ligne du plan de surveillance pour « { $c } » (sur ce poste)
+importar-erro_varias_linhas = « { $c } » est sur plus d’une ligne du plan : indiquez le poste
+importar-erro_hora = « { $v } » n’est pas une heure (utilisez HH:MM ou HH:MM:SS)
+importar-erro_ja_lancado = déjà saisi (le { $q })
+importar-erro_subgrupo = saisie du { $q } avec valeurs : { $v } ; le sous-groupe de la ligne est de { $n }
+importar-cep_da_linha = { $c } : sous-groupes depuis l’import : { $s } · signaux : { $n }
+importar-ver_no_cep = Voir dans la MSP

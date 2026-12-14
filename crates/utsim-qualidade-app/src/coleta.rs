@@ -132,6 +132,19 @@ fn fase2_da_linha(
     })
 }
 
+/// A fase II da linha com os cartões dos subgrupos lançados de `desde` (`quando`) em
+/// diante, para as medições que chegam de uma vez (a importação de um arquivo).
+pub fn fase2_desde(s: &Sessao, l: &LinhaControle, desde: &str) -> Result<Resultado, String> {
+    let reg = limites_da_linha(s, l)
+        .ok_or_else(|| fx("coleta-sem_limites", &[("c", vx(&l.caracteristica))]))?;
+    let novos: usize = lancamentos(s, &l.id)
+        .iter()
+        .filter(|x| x.quando.as_str() >= desde)
+        .map(|x| x.valores.len())
+        .sum();
+    fase2_da_linha(s, l, &reg, novos)
+}
+
 /// Lança as medições na linha: confere que formam subgrupos inteiros do tamanho dos
 /// limites, grava o lançamento e aplica a fase II.
 pub fn lancar(s: &mut Sessao, l: &LinhaControle, valores: Vec<f64>) -> Result<Resultado, String> {

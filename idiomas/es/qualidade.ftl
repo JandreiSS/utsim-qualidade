@@ -1499,7 +1499,7 @@ painel-controles_linhas = { $n ->
 
 app-importar = Importar planillas
 importar-titulo = Importar planillas
-importar-explicacao = Traiga los puestos, el plan de control, el plan de inspección y los instrumentos de una planilla guardada en CSV. Las columnas se reconocen por el nombre y se pueden cambiar; la vista previa muestra cada línea como nueva, actualización o error, y solo se graban las que pasaron. Una línea que ya existe se actualiza en los campos que trae el archivo.
+importar-explicacao = Traiga los puestos, el plan de control, el plan de inspección, los instrumentos y las mediciones de un equipo de una planilla guardada en CSV. Las columnas se reconocen por el nombre y se pueden cambiar; la vista previa muestra cada línea como nueva, actualización o error, y solo se graban las que pasaron. Una línea que ya existe se actualiza en los campos que trae el archivo; las mediciones entran en los registros de la línea del plan y pasan por el CEP.
 importar-postos = Puestos
 importar-plano_controle = Plan de control
 importar-plano_inspecao = Plan de inspección
@@ -1561,3 +1561,15 @@ importar-campo_codigo = Código
 importar-campo_calibrado_em = Calibrado el
 importar-campo_intervalo_calibracao = Intervalo de calibración (días)
 importar-campo_validade_msa = Validez del MSA (días)
+
+importar-medicoes = Mediciones (registros del CEP)
+importar-campo_data_hora = Fecha y hora
+importar-campo_hora = Hora
+importar-campo_valores = Valores
+importar-erro_sem_linha = no hay línea del plan de control para "{ $c }" (en este puesto)
+importar-erro_varias_linhas = "{ $c }" está en más de una línea del plan: indique el puesto
+importar-erro_hora = "{ $v }" no es una hora (use HH:MM o HH:MM:SS)
+importar-erro_ja_lancado = ya registrado (el { $q })
+importar-erro_subgrupo = registro del { $q } con valores: { $v }; el subgrupo de la línea es de { $n }
+importar-cep_da_linha = { $c }: subgrupos desde la importación: { $s } · señales: { $n }
+importar-ver_no_cep = Ver en el CEP

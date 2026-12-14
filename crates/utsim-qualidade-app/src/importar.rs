@@ -15,6 +15,9 @@ use utsim_qualidade_core::planos::{
     CONTROLE, INSPECAO, LinhaControle, LinhaInspecao, carta_valida,
 };
 
+use crate::cep::LimitesCongelados;
+use crate::coleta::{Lancamento, MEDICOES, Resultado, tamanho};
+
 use crate::comum::{AMBAR, VERMELHO};
 use crate::nc::dias_de_data;
 use crate::texto::{fx, tx, vx};
@@ -27,6 +30,8 @@ pub enum Cadastro {
     PlanoControle,
     PlanoInspecao,
     Instrumentos,
+    /// As medições de um equipamento, nos lançamentos do plano de controle.
+    Medicoes,
 }
 
 /// Um campo do cadastro: a chave do texto, se é obrigatório e os nomes de coluna que o
@@ -238,12 +243,74 @@ const INSTRUMENTOS_C: &[Campo] = &[
     ),
 ];
 
+const MEDICOES_C: &[Campo] = &[
+    POSTO_OPCIONAL,
+    c(
+        "caracteristica",
+        true,
+        &[
+            "caracteristica",
+            "characteristic",
+            "caracteristique",
+            "caratteristica",
+        ],
+    ),
+    c(
+        "data_hora",
+        true,
+        &[
+            "quando",
+            "data",
+            "datahora",
+            "dataehora",
+            "date",
+            "datetime",
+            "timestamp",
+            "fecha",
+            "fechahora",
+            "datetemps",
+        ],
+    ),
+    c("hora", false, &["hora", "time", "heure", "ora"]),
+    c(
+        "valores",
+        true,
+        &[
+            "valores",
+            "valor",
+            "medida",
+            "medicao",
+            "value",
+            "values",
+            "measurement",
+            "valeur",
+            "mesure",
+            "valore",
+            "misura",
+        ],
+    ),
+    c(
+        "lote",
+        false,
+        &[
+            "lote",
+            "lot",
+            "lotto",
+            "op",
+            "ordem",
+            "ordemdeproducao",
+            "order",
+        ],
+    ),
+];
+
 impl Cadastro {
-    pub const TODOS: [Cadastro; 4] = [
+    pub const TODOS: [Cadastro; 5] = [
         Cadastro::PlanoControle,
         Cadastro::PlanoInspecao,
         Cadastro::Instrumentos,
         Cadastro::Postos,
+        Cadastro::Medicoes,
     ];
 
     pub fn nome(self) -> &'static str {
@@ -252,6 +319,7 @@ impl Cadastro {
             Cadastro::PlanoControle => tx("importar-plano_controle"),
             Cadastro::PlanoInspecao => tx("importar-plano_inspecao"),
             Cadastro::Instrumentos => tx("importar-instrumentos"),
+            Cadastro::Medicoes => tx("importar-medicoes"),
         }
     }
 
@@ -261,11 +329,17 @@ impl Cadastro {
             Cadastro::PlanoControle => CONTROLES,
             Cadastro::PlanoInspecao => INSPECOES,
             Cadastro::Instrumentos => INSTRUMENTOS_C,
+            Cadastro::Medicoes => MEDICOES_C,
         }
     }
 
     fn usa_posto(self) -> bool {
         self != Cadastro::Postos
+    }
+
+    /// Pode criar o posto que falta (as medições só entram em linhas que existem).
+    pub fn cria_postos(self) -> bool {
+        !matches!(self, Cadastro::Postos | Cadastro::Medicoes)
     }
 }
 
@@ -445,6 +519,9 @@ pub enum Registro {
     Controle(LinhaControle),
     Inspecao(LinhaInspecao),
     Instrumento(Instrumento),
+    /// Os valores de uma linha do arquivo para a linha do plano (o lançamento ainda sem
+    /// ordem nem autor) e o tamanho do subgrupo dos limites dela.
+    Medicao(Lancamento, usize),
 }
 
 impl Registro {
@@ -455,6 +532,16 @@ impl Registro {
             Registro::Controle(l) => l.caracteristica.clone(),
             Registro::Inspecao(l) => l.o_que.clone(),
             Registro::Instrumento(i) => i.codigo.clone(),
+            Registro::Medicao(m, _) => format!(
+                "{} · {} · {}",
+                m.caracteristica,
+                m.quando.get(..16).unwrap_or(&m.quando).replace('T', " "),
+                m.valores
+                    .iter()
+                    .map(|v| utsim_idiomas::marca_decimal(&v.to_string()))
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            ),
         }
     }
 }
@@ -478,6 +565,8 @@ pub struct Existentes {
     pub controle: Vec<LinhaControle>,
     pub inspecao: Vec<LinhaInspecao>,
     pub instrumentos: Vec<Instrumento>,
+    pub limites: Vec<LimitesCongelados>,
+    pub medicoes: Vec<Lancamento>,
 }
 
 impl Existentes {
@@ -491,6 +580,8 @@ impl Existentes {
             controle: e.lista(CONTROLE),
             inspecao: e.lista(INSPECAO),
             instrumentos: e.lista(INSTRUMENTOS),
+            limites: crate::cep::TelaCep::congelados(s),
+            medicoes: e.lista(MEDICOES),
         }
     }
 }
@@ -510,7 +601,8 @@ pub fn interpretar(
 ) -> Vec<Lida> {
     let campos = c.campos();
     let mut vistas: Vec<(String, usize)> = Vec::new();
-    tab.linhas
+    let v: Vec<Lida> = tab
+        .linhas
         .iter()
         .map(|(n, r)| {
             let valor = |k: &str| -> Option<&str> {
@@ -539,7 +631,7 @@ pub fn interpretar(
                         .find(|x| chave(&x.nome) == chave(p) || x.id == p)
                     {
                         Some(x) => posto = x.id.clone(),
-                        None if criar_postos => {
+                        None if criar_postos && c.cria_postos() => {
                             posto_novo = Some(p.to_string());
                             posto = format!("novo:{}", chave(p));
                         }
@@ -675,6 +767,55 @@ pub fn interpretar(
                         }
                         Ok((Registro::Instrumento(i), velho.is_some(), chave(&cod)))
                     }
+                    Cadastro::Medicoes => {
+                        let car = valor("caracteristica")
+                            .unwrap_or_default()
+                            .trim()
+                            .to_string();
+                        let candidatas: Vec<&LinhaControle> = ex
+                            .controle
+                            .iter()
+                            .filter(|l| {
+                                chave(&l.caracteristica) == chave(&car)
+                                    && (posto.is_empty() || l.posto == posto)
+                            })
+                            .collect();
+                        let l = match candidatas[..] {
+                            [l] => l,
+                            [] => {
+                                return Err(fx("importar-erro_sem_linha", &[("c", vx(&car))]));
+                            }
+                            _ => {
+                                return Err(fx("importar-erro_varias_linhas", &[("c", vx(&car))]));
+                            }
+                        };
+                        let reg = utsim_qualidade_core::coleta::limites_da_linha(
+                            l,
+                            &ex.postos,
+                            &ex.limites,
+                        )
+                        .ok_or_else(|| fx("coleta-sem_limites", &[("c", vx(&l.caracteristica))]))?;
+                        let tam = tamanho(&reg.limites)
+                            .ok_or_else(|| tx("coleta-carta_por_atributos").to_string())?;
+                        let quando = quando(
+                            valor("data_hora").unwrap_or_default(),
+                            valor("hora").unwrap_or_default(),
+                        )?;
+                        let valores = crate::coleta::ler_valores(
+                            &valor("valores").unwrap_or_default().replace('|', " "),
+                        )?;
+                        let m = Lancamento {
+                            linha: l.id.clone(),
+                            caracteristica: l.caracteristica.clone(),
+                            objeto: reg.objeto.clone(),
+                            quando,
+                            valores,
+                            lote: valor("lote").unwrap_or_default().trim().to_string(),
+                            ..Lancamento::default()
+                        };
+                        // As linhas de medição se repetem de propósito: a chave é a linha.
+                        Ok((Registro::Medicao(m, tam), false, format!("#{n}")))
+                    }
                 }
             })();
             match resultado {
@@ -703,7 +844,92 @@ pub fn interpretar(
                 },
             }
         })
-        .collect()
+        .collect();
+    if c == Cadastro::Medicoes {
+        agrupar(v, ex)
+    } else {
+        v
+    }
+}
+
+/// O momento de uma medição em `AAAA-MM-DDTHH:MM:SSZ`: a data (`AAAA-MM-DD` ou
+/// `DD/MM/AAAA`, com a hora junto ou não) e a hora à parte, se houver. Sem hora, 00:00.
+pub fn quando(data_hora: &str, hora: &str) -> Result<String, String> {
+    let t = data_hora.trim();
+    let (d, mut h) = match t.split_once(['T', ' ']) {
+        Some((d, h)) => (d, h.trim().trim_end_matches('Z').to_string()),
+        None => (t, String::new()),
+    };
+    if !hora.trim().is_empty() {
+        h = hora.trim().to_string();
+    }
+    let d = data(d)?;
+    if h.is_empty() {
+        return Ok(format!("{d}T00:00:00Z"));
+    }
+    let p: Vec<&str> = h.split(':').collect();
+    let num = |i: usize, max: u32| -> Option<u32> {
+        match p.get(i) {
+            None if i == 2 => Some(0),
+            Some(x) => x.trim().parse::<u32>().ok().filter(|v| *v < max),
+            None => None,
+        }
+    };
+    match (p.len(), num(0, 24), num(1, 60), num(2, 60)) {
+        (2 | 3, Some(hh), Some(mm), Some(ss)) => Ok(format!("{d}T{hh:02}:{mm:02}:{ss:02}Z")),
+        _ => Err(fx("importar-erro_hora", &[("v", vx(&h))])),
+    }
+}
+
+/// As medições lidas viram lançamentos por linha do plano, momento e lote. Cada
+/// lançamento tem de fechar subgrupos inteiros; o que já foi lançado igual (a mesma linha,
+/// momento e valores) não entra de novo.
+fn agrupar(mut v: Vec<Lida>, ex: &Existentes) -> Vec<Lida> {
+    let chave_de = |m: &Lancamento| format!("{}|{}|{}", m.linha, m.quando, m.lote);
+    let mut grupos: Vec<(String, usize, Vec<f64>, Vec<usize>)> = Vec::new();
+    for (i, l) in v.iter().enumerate() {
+        if let Ok(Registro::Medicao(m, n)) = &l.resultado {
+            let k = chave_de(m);
+            match grupos.iter_mut().find(|g| g.0 == k) {
+                Some(g) => {
+                    g.2.extend(&m.valores);
+                    g.3.push(i);
+                }
+                None => grupos.push((k, *n, m.valores.clone(), vec![i])),
+            }
+        }
+    }
+    for (k, n, valores, idx) in grupos {
+        let Ok(Registro::Medicao(m, _)) = &v[idx[0]].resultado else {
+            continue;
+        };
+        let erro =
+            if ex.medicoes.iter().any(|x| {
+                chave_de(x) == k && x.valores.len() == valores.len() && x.valores == valores
+            }) {
+                Some(fx(
+                    "importar-erro_ja_lancado",
+                    &[("q", vx(&m.quando.replace('T', " ").replace('Z', "")))],
+                ))
+            } else if !valores.len().is_multiple_of(n) {
+                Some(fx(
+                    "importar-erro_subgrupo",
+                    &[
+                        ("q", vx(&m.quando.replace('T', " ").replace('Z', ""))),
+                        ("v", vx(&valores.len())),
+                        ("n", vx(&n)),
+                    ],
+                ))
+            } else {
+                None
+            };
+        if let Some(e) = erro {
+            for i in idx {
+                v[i].resultado = Err(e.clone());
+            }
+        }
+    }
+    v
 }
 
 /// O que a importação fez.
@@ -798,12 +1024,68 @@ pub fn importar(s: &mut Sessao, lidas: &[Lida]) -> Result<Resumo, String> {
                 let id = x.id.clone();
                 u.gravar(INSTRUMENTOS, &id, &x).map(|_| ())
             }
+            // As medições vão juntas, depois.
+            Registro::Medicao(..) => Ok(()),
         };
         res.map_err(|e| e.to_string())?;
+    }
+    // As medições: um lançamento por linha do plano, momento e lote, na ordem do arquivo.
+    let mut lancs: Vec<Lancamento> = Vec::new();
+    for l in lidas {
+        if let Ok(Registro::Medicao(m, _)) = &l.resultado {
+            match lancs
+                .iter_mut()
+                .find(|x| x.linha == m.linha && x.quando == m.quando && x.lote == m.lote)
+            {
+                Some(x) => x.valores.extend(&m.valores),
+                None => lancs.push(m.clone()),
+            }
+        }
+    }
+    if !lancs.is_empty() {
+        let mut ordem: Vec<(String, usize)> = Vec::new();
+        let ja: Vec<Lancamento> = u.estado().lista(MEDICOES);
+        for mut x in lancs {
+            let k = match ordem.iter_mut().find(|(l, _)| *l == x.linha) {
+                Some((_, k)) => k,
+                None => {
+                    let n = ja.iter().filter(|y| y.linha == x.linha).count();
+                    ordem.push((x.linha.clone(), n));
+                    &mut ordem.last_mut().unwrap().1
+                }
+            };
+            *k += 1;
+            x.ordem = *k;
+            x.autor = u.autor().to_string();
+            u.gravar(MEDICOES, "", &x).map_err(|e| e.to_string())?;
+        }
     }
     s.avisar(resumo.texto());
     s.mudou();
     Ok(resumo)
+}
+
+/// A fase II das linhas do plano que receberam medições, com os cartões dos subgrupos
+/// desde a primeira medição importada de cada uma.
+pub fn reavaliar(s: &Sessao, lidas: &[Lida]) -> Vec<Resultado> {
+    let mut desde: Vec<(String, String)> = Vec::new();
+    for l in lidas {
+        if let Ok(Registro::Medicao(m, _)) = &l.resultado {
+            match desde.iter_mut().find(|(x, _)| *x == m.linha) {
+                Some((_, q)) if m.quando < *q => *q = m.quando.clone(),
+                Some(_) => {}
+                None => desde.push((m.linha.clone(), m.quando.clone())),
+            }
+        }
+    }
+    let linhas = crate::cep::TelaCep::linhas(s);
+    desde
+        .iter()
+        .filter_map(|(id, q)| {
+            let l = linhas.iter().find(|l| l.id == *id)?;
+            crate::coleta::fase2_desde(s, l, q).ok()
+        })
+        .collect()
 }
 
 /// A tela de importação.
@@ -817,6 +1099,10 @@ pub struct TelaImportar {
     pub manter_postos: bool,
     /// O que a última importação fez.
     pub feito: Option<Resumo>,
+    /// A fase II das linhas que receberam medições na última importação.
+    pub resultados: Vec<Resultado>,
+    /// Pediu para ver a carta de uma linha no CEP.
+    pub para_o_cep: Option<Resultado>,
 }
 
 impl TelaImportar {
@@ -841,6 +1127,7 @@ impl TelaImportar {
         self.mapa = mapear(self.cadastro, &t.cabecalho);
         self.tabela = Some(t);
         self.feito = None;
+        self.resultados.clear();
     }
 
     /// Cria os postos que faltam (o contrário de `manter_postos`, que de saída é falso).
@@ -909,6 +1196,7 @@ impl TelaImportar {
         if let Some(r) = &self.feito {
             ui.label(egui::RichText::new(r.texto()).strong());
         }
+        self.resultados_ui(ui);
         let Some(tab) = self.tabela.clone() else {
             return;
         };
@@ -962,7 +1250,7 @@ impl TelaImportar {
                     ui.end_row();
                 }
             });
-        if self.cadastro.usa_posto() {
+        if self.cadastro.cria_postos() {
             let mut criar = self.criar_postos();
             if ui
                 .checkbox(&mut criar, tx("importar-criar_postos"))
@@ -1038,9 +1326,53 @@ impl TelaImportar {
                 Ok(r) => {
                     self.feito = Some(r);
                     self.tabela = None;
+                    self.resultados = reavaliar(s, &lidas);
                 }
                 Err(e) => s.falhar(e),
             }
+        }
+    }
+}
+
+impl TelaImportar {
+    /// O CEP das linhas que receberam medições: os subgrupos novos e os sinais.
+    fn resultados_ui(&mut self, ui: &mut egui::Ui) {
+        let mut ver = None;
+        for (k, r) in self.resultados.iter().enumerate() {
+            ui.horizontal(|ui| {
+                let t = fx(
+                    "importar-cep_da_linha",
+                    &[
+                        ("c", vx(&r.caracteristica)),
+                        ("s", vx(&(r.novos.end() + 1 - r.novos.start()))),
+                        ("n", vx(&r.cartoes.len())),
+                    ],
+                );
+                if r.cartoes.is_empty() {
+                    ui.label(t);
+                } else {
+                    ui.colored_label(VERMELHO, t);
+                }
+                if ui.small_button(tx("importar-ver_no_cep")).clicked() {
+                    ver = Some(k);
+                }
+            });
+            for c in &r.cartoes {
+                ui.weak(fx(
+                    "cep-subgrupo_regra",
+                    &[
+                        ("subgrupo", vx(&c.subgrupo)),
+                        ("painel", vx(&c.painel)),
+                        ("regra", vx(&c.regra)),
+                    ],
+                ));
+                if let Some(t) = crate::coleta::texto_suspeitos(r, c.subgrupo) {
+                    ui.weak(t);
+                }
+            }
+        }
+        if let Some(k) = ver {
+            self.para_o_cep = Some(self.resultados[k].clone());
         }
     }
 }

@@ -1499,7 +1499,7 @@ painel-controles_linhas = { $n ->
 
 app-importar = Import spreadsheets
 importar-titulo = Import spreadsheets
-importar-explicacao = Bring the stations, the control plan, the inspection plan and the instruments from a spreadsheet saved as CSV. Columns are recognized by name and can be changed; the preview shows each line as new, update or error, and only the ones that passed are saved. A line that already exists is updated in the fields the file has.
+importar-explicacao = Bring the stations, the control plan, the inspection plan, the instruments and the measurements of a device from a spreadsheet saved as CSV. Columns are recognized by name and can be changed; the preview shows each line as new, update or error, and only the ones that passed are saved. A line that already exists is updated in the fields the file has; measurements go into the launches of the plan line and through SPC.
 importar-postos = Stations
 importar-plano_controle = Control plan
 importar-plano_inspecao = Inspection plan
@@ -1561,3 +1561,15 @@ importar-campo_codigo = Code
 importar-campo_calibrado_em = Calibrated on
 importar-campo_intervalo_calibracao = Calibration interval (days)
 importar-campo_validade_msa = MSA validity (days)
+
+importar-medicoes = Measurements (SPC launches)
+importar-campo_data_hora = Date and time
+importar-campo_hora = Time
+importar-campo_valores = Values
+importar-erro_sem_linha = no control plan line for "{ $c }" (at this station)
+importar-erro_varias_linhas = "{ $c }" is on more than one plan line: give the station
+importar-erro_hora = "{ $v }" is not a time (use HH:MM or HH:MM:SS)
+importar-erro_ja_lancado = already launched (at { $q })
+importar-erro_subgrupo = launch at { $q } with values: { $v }; the line subgroup is { $n }
+importar-cep_da_linha = { $c }: subgroups since the import: { $s } · signals: { $n }
+importar-ver_no_cep = See in SPC
