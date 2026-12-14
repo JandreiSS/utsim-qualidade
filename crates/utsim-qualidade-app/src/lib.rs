@@ -11,6 +11,7 @@ pub mod controles;
 pub mod custos;
 pub mod eficacia;
 pub mod gemeo;
+pub mod importar;
 pub mod instrumentos;
 pub mod modelo;
 pub mod nc;

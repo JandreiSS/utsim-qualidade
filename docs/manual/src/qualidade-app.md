@@ -83,6 +83,14 @@ A tela Controles do posto, no grupo Ações e registros, diz o que medir agora. 
 
 "Lançar" abre ali mesmo o quadro da coleta da linha, o mesmo da tela Planos: os valores vão para os lançamentos e o CEP aplica os limites congelados, com os sinais e o cartão de reação. No alto ficam quantos controles estão atrasados, nunca medidos, vencem na próxima hora e quantas linhas têm intervalo; no Início, o cartão "Controles atrasados" conta os atrasados e os nunca medidos e acende quando há algum.
 
+## Importar planilhas
+
+A tela Importar planilhas, no grupo Unidade, traz de uma planilha salva em CSV os **postos**, o **plano de controle**, o **plano de inspeção** e os **instrumentos**, para começar a usar o app numa fábrica que já tem tudo em planilha. Escolha o que importar, o arquivo e "Ler". O separador é o que o arquivo usa (`;`, `,` ou tabulação), o texto pode estar em UTF-8 ou no código do Windows, e as aspas protegem o separador e as quebras de linha dentro de um campo.
+
+As colunas do arquivo são ligadas aos campos pelo nome do cabeçalho, sem contar acentos nem maiúsculas ("Característica", "caracteristica", "LIE", "LSL", "Intervalo (h)"...), e cada ligação pode ser trocada no menu ao lado do campo; os campos com `*` são obrigatórios. Os números aceitam vírgula ou ponto decimal, as datas `AAAA-MM-DD` ou `DD/MM/AAAA`, e a carta é uma das que o CEP conhece (`I-MR` vira `imr`, `Xbar-R` vira `xbarr`). O posto é achado pelo nome; com "Criar os postos que o arquivo cita e não estão cadastrados" marcado (de saída), o posto que falta é criado na importação, e desmarcado ele é erro.
+
+A prévia mostra cada linha do arquivo como **nova**, **atualiza a que existe** ou o erro dela (falta um campo, número ou data que não se lê, LIE maior que o LSE, amostra fora de 1 a 1000, carta desconhecida, linha repetida no arquivo), e o resumo no alto. "Importar N linhas" grava só as que passaram. Uma linha que já existe (o mesmo posto e característica no plano de controle, o mesmo posto e o que no plano de inspeção, o mesmo código de instrumento, o mesmo nome de posto) é atualizada só nos campos que o arquivo traz: um arquivo com o posto, a característica e o LSE muda só o LSE.
+
 ## Qualificação dos operadores
 
 A tela Qualificação dos operadores, no grupo Unidade, mostra quem está treinado em cada posto. A matriz de um posto tem uma coluna por linha do plano de controle (a característica) e por instrução do plano de inspeção (o que se inspeciona, com "(inspeção)"), e uma linha por pessoa treinada em alguma delas. Cada célula diz até quando a pessoa está qualificada, pelo último treinamento naquela linha: "até 2027-12-11", "qualificada" quando o treinamento não vence, "vencida em …" em âmbar forte, e "–" sem treinamento. O que vence nos próximos 30 dias também sai em âmbar.

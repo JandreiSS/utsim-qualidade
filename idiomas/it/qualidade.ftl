@@ -1499,3 +1499,68 @@ painel-controles_linhas = { $n ->
     [one] su 1 riga con intervallo
    *[other] su { $n } righe con intervallo
 }
+
+app-importar = Importa fogli di calcolo
+importar-titulo = Importa fogli di calcolo
+importar-explicacao = Porta le postazioni, il piano di controllo, il piano di ispezione e gli strumenti da un foglio di calcolo salvato in CSV. Le colonne sono riconosciute per nome e si possono cambiare; l’anteprima mostra ogni riga come nuova, aggiornamento o errore, e vengono salvate solo quelle valide. Una riga che esiste già viene aggiornata nei campi che il file contiene.
+importar-postos = Postazioni
+importar-plano_controle = Piano di controllo
+importar-plano_inspecao = Piano di ispezione
+importar-instrumentos = Strumenti
+importar-cadastro = Cosa importare
+importar-colunas = Colonne che il file può avere: { $c } (quelle con * sono obbligatorie).
+importar-arquivo = File CSV
+importar-escolha = Scegli il foglio in CSV
+importar-ler = Leggi
+importar-lido = { $n } righe e { $c } colonne, separate da "{ $s }".
+importar-colunas_do_arquivo = La colonna del file per ogni campo
+importar-criar_postos = Crea le postazioni citate dal file che non sono registrate
+importar-previa = Anteprima
+importar-resumo = nuove: { $i } · aggiornamenti: { $a } · postazioni nuove: { $p } · con errore: { $e }
+importar-importar = { $n ->
+    [0] Niente da importare
+    [one] Importa 1 riga
+   *[other] Importa { $n } righe
+}
+importar-col_linha = Riga
+importar-col_registro = Registrazione
+importar-col_situacao = Stato
+importar-nova = nuova
+importar-atualiza = aggiorna quella esistente
+importar-posto_novo = crea la postazione { $p }
+importar-mais = e altre { $n } righe, importate allo stesso modo.
+importar-sem_unidade = Apri un’unità prima di importare.
+importar-erro_falta = manca { $c }
+importar-erro_numero = "{ $v }" non è un numero
+importar-erro_inteiro = "{ $v }" non è un numero intero
+importar-erro_positivo = "{ $v }" deve essere maggiore di zero
+importar-erro_data = "{ $v }" non è una data (usa AAAA-MM-GG o GG/MM/AAAA)
+importar-erro_posto = la postazione "{ $p }" non è registrata
+importar-erro_lie_lse = il LSI è maggiore del LSS
+importar-erro_amostra = campione di { $v } fuori da 1 a 1000
+importar-erro_carta = la carta "{ $v }" non è conosciuta (imr, xbarr, xbars, p, np, c, u)
+importar-erro_repetida = ripete la riga { $n }
+importar-campo_nome = Nome
+importar-campo_area = Reparto
+importar-campo_descricao = Descrizione
+importar-campo_posto = Postazione
+importar-campo_caracteristica = Caratteristica
+importar-campo_lie = LSI
+importar-campo_lse = LSS
+importar-campo_alvo = Obiettivo
+importar-campo_unidade = Unità
+importar-campo_metodo = Metodo
+importar-campo_frequencia = Frequenza
+importar-campo_intervalo_horas = Intervallo (h)
+importar-campo_tamanho_amostra = Campione
+importar-campo_carta = Carta
+importar-campo_reacao = Reazione
+importar-campo_o_que = Cosa
+importar-campo_como = Come
+importar-campo_quando = Quando
+importar-campo_quem = Chi
+importar-campo_lote = Lotto
+importar-campo_codigo = Codice
+importar-campo_calibrado_em = Tarato il
+importar-campo_intervalo_calibracao = Intervallo di taratura (giorni)
+importar-campo_validade_msa = Validità MSA (giorni)

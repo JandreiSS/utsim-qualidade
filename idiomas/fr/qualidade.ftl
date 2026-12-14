@@ -1499,3 +1499,68 @@ painel-controles_linhas = { $n ->
     [one] sur 1 ligne avec intervalle
    *[other] sur { $n } lignes avec intervalle
 }
+
+app-importar = Importer des tableurs
+importar-titulo = Importer des tableurs
+importar-explicacao = Importez les postes, le plan de surveillance, le plan d’inspection et les instruments depuis un tableur enregistré en CSV. Les colonnes sont reconnues par leur nom et peuvent être changées ; l’aperçu montre chaque ligne comme nouvelle, mise à jour ou erreur, et seules celles qui passent sont enregistrées. Une ligne qui existe déjà est mise à jour dans les champs que le fichier apporte.
+importar-postos = Postes
+importar-plano_controle = Plan de surveillance
+importar-plano_inspecao = Plan d’inspection
+importar-instrumentos = Instruments
+importar-cadastro = Quoi importer
+importar-colunas = Colonnes que le fichier peut avoir : { $c } (celles avec * sont obligatoires).
+importar-arquivo = Fichier CSV
+importar-escolha = Choisissez le tableur en CSV
+importar-ler = Lire
+importar-lido = { $n } lignes et { $c } colonnes, séparées par « { $s } ».
+importar-colunas_do_arquivo = La colonne du fichier pour chaque champ
+importar-criar_postos = Créer les postes cités par le fichier qui ne sont pas enregistrés
+importar-previa = Aperçu
+importar-resumo = nouvelles : { $i } · mises à jour : { $a } · nouveaux postes : { $p } · en erreur : { $e }
+importar-importar = { $n ->
+    [0] Rien à importer
+    [one] Importer 1 ligne
+   *[other] Importer { $n } lignes
+}
+importar-col_linha = Ligne
+importar-col_registro = Enregistrement
+importar-col_situacao = Situation
+importar-nova = nouvelle
+importar-atualiza = met à jour l’existante
+importar-posto_novo = crée le poste { $p }
+importar-mais = et { $n } lignes de plus, importées de la même façon.
+importar-sem_unidade = Ouvrez une unité avant d’importer.
+importar-erro_falta = { $c } manquant
+importar-erro_numero = « { $v } » n’est pas un nombre
+importar-erro_inteiro = « { $v } » n’est pas un nombre entier
+importar-erro_positivo = « { $v } » doit être supérieur à zéro
+importar-erro_data = « { $v } » n’est pas une date (utilisez AAAA-MM-JJ ou JJ/MM/AAAA)
+importar-erro_posto = le poste « { $p } » n’est pas enregistré
+importar-erro_lie_lse = la LIT est supérieure à la LST
+importar-erro_amostra = échantillon de { $v } hors de 1 à 1000
+importar-erro_carta = la carte « { $v } » n’est pas connue (imr, xbarr, xbars, p, np, c, u)
+importar-erro_repetida = répète la ligne { $n }
+importar-campo_nome = Nom
+importar-campo_area = Zone
+importar-campo_descricao = Description
+importar-campo_posto = Poste
+importar-campo_caracteristica = Caractéristique
+importar-campo_lie = LIT
+importar-campo_lse = LST
+importar-campo_alvo = Cible
+importar-campo_unidade = Unité
+importar-campo_metodo = Méthode
+importar-campo_frequencia = Fréquence
+importar-campo_intervalo_horas = Intervalle (h)
+importar-campo_tamanho_amostra = Échantillon
+importar-campo_carta = Carte
+importar-campo_reacao = Réaction
+importar-campo_o_que = Quoi
+importar-campo_como = Comment
+importar-campo_quando = Quand
+importar-campo_quem = Qui
+importar-campo_lote = Lot
+importar-campo_codigo = Code
+importar-campo_calibrado_em = Étalonné le
+importar-campo_intervalo_calibracao = Intervalle d’étalonnage (jours)
+importar-campo_validade_msa = Validité MSA (jours)

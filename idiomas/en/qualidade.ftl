@@ -1496,3 +1496,68 @@ painel-controles_linhas = { $n ->
     [one] of 1 line with an interval
    *[other] of { $n } lines with an interval
 }
+
+app-importar = Import spreadsheets
+importar-titulo = Import spreadsheets
+importar-explicacao = Bring the stations, the control plan, the inspection plan and the instruments from a spreadsheet saved as CSV. Columns are recognized by name and can be changed; the preview shows each line as new, update or error, and only the ones that passed are saved. A line that already exists is updated in the fields the file has.
+importar-postos = Stations
+importar-plano_controle = Control plan
+importar-plano_inspecao = Inspection plan
+importar-instrumentos = Instruments
+importar-cadastro = What to import
+importar-colunas = Columns the file may have: { $c } (those with * are required).
+importar-arquivo = CSV file
+importar-escolha = Choose the CSV spreadsheet
+importar-ler = Read
+importar-lido = { $n } lines and { $c } columns, separated by "{ $s }".
+importar-colunas_do_arquivo = The file column for each field
+importar-criar_postos = Create the stations the file names that are not registered
+importar-previa = Preview
+importar-resumo = new: { $i } · updates: { $a } · new stations: { $p } · with errors: { $e }
+importar-importar = { $n ->
+    [0] Nothing to import
+    [one] Import 1 line
+   *[other] Import { $n } lines
+}
+importar-col_linha = Line
+importar-col_registro = Record
+importar-col_situacao = Status
+importar-nova = new
+importar-atualiza = updates the existing one
+importar-posto_novo = creates station { $p }
+importar-mais = and { $n } more lines, imported the same way.
+importar-sem_unidade = Open a unit before importing.
+importar-erro_falta = { $c } missing
+importar-erro_numero = "{ $v }" is not a number
+importar-erro_inteiro = "{ $v }" is not a whole number
+importar-erro_positivo = "{ $v }" must be greater than zero
+importar-erro_data = "{ $v }" is not a date (use YYYY-MM-DD or DD/MM/YYYY)
+importar-erro_posto = station "{ $p }" is not registered
+importar-erro_lie_lse = the LSL is greater than the USL
+importar-erro_amostra = sample of { $v } outside 1 to 1000
+importar-erro_carta = chart "{ $v }" is not known (imr, xbarr, xbars, p, np, c, u)
+importar-erro_repetida = repeats line { $n }
+importar-campo_nome = Name
+importar-campo_area = Area
+importar-campo_descricao = Description
+importar-campo_posto = Station
+importar-campo_caracteristica = Characteristic
+importar-campo_lie = LSL
+importar-campo_lse = USL
+importar-campo_alvo = Target
+importar-campo_unidade = Unit
+importar-campo_metodo = Method
+importar-campo_frequencia = Frequency
+importar-campo_intervalo_horas = Interval (h)
+importar-campo_tamanho_amostra = Sample
+importar-campo_carta = Chart
+importar-campo_reacao = Reaction
+importar-campo_o_que = What
+importar-campo_como = How
+importar-campo_quando = When
+importar-campo_quem = Who
+importar-campo_lote = Lot
+importar-campo_codigo = Code
+importar-campo_calibrado_em = Calibrated on
+importar-campo_intervalo_calibracao = Calibration interval (days)
+importar-campo_validade_msa = MSA validity (days)

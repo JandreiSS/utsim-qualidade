@@ -1496,3 +1496,68 @@ painel-controles_linhas = { $n ->
     [one] de 1 línea con intervalo
    *[other] de { $n } líneas con intervalo
 }
+
+app-importar = Importar planillas
+importar-titulo = Importar planillas
+importar-explicacao = Traiga los puestos, el plan de control, el plan de inspección y los instrumentos de una planilla guardada en CSV. Las columnas se reconocen por el nombre y se pueden cambiar; la vista previa muestra cada línea como nueva, actualización o error, y solo se graban las que pasaron. Una línea que ya existe se actualiza en los campos que trae el archivo.
+importar-postos = Puestos
+importar-plano_controle = Plan de control
+importar-plano_inspecao = Plan de inspección
+importar-instrumentos = Instrumentos
+importar-cadastro = Qué importar
+importar-colunas = Columnas que puede tener el archivo: { $c } (las de * son obligatorias).
+importar-arquivo = Archivo CSV
+importar-escolha = Elija la planilla en CSV
+importar-ler = Leer
+importar-lido = { $n } líneas y { $c } columnas, separadas por "{ $s }".
+importar-colunas_do_arquivo = La columna del archivo de cada campo
+importar-criar_postos = Crear los puestos que cita el archivo y no están registrados
+importar-previa = Vista previa
+importar-resumo = nuevas: { $i } · actualizaciones: { $a } · puestos nuevos: { $p } · con error: { $e }
+importar-importar = { $n ->
+    [0] Nada que importar
+    [one] Importar 1 línea
+   *[other] Importar { $n } líneas
+}
+importar-col_linha = Línea
+importar-col_registro = Registro
+importar-col_situacao = Situación
+importar-nova = nueva
+importar-atualiza = actualiza la existente
+importar-posto_novo = crea el puesto { $p }
+importar-mais = y { $n } líneas más, que se importan igual.
+importar-sem_unidade = Abra una unidad antes de importar.
+importar-erro_falta = falta { $c }
+importar-erro_numero = "{ $v }" no es un número
+importar-erro_inteiro = "{ $v }" no es un número entero
+importar-erro_positivo = "{ $v }" tiene que ser mayor que cero
+importar-erro_data = "{ $v }" no es una fecha (use AAAA-MM-DD o DD/MM/AAAA)
+importar-erro_posto = el puesto "{ $p }" no está registrado
+importar-erro_lie_lse = el LIE es mayor que el LSE
+importar-erro_amostra = muestra de { $v } fuera de 1 a 1000
+importar-erro_carta = el gráfico "{ $v }" no es conocido (imr, xbarr, xbars, p, np, c, u)
+importar-erro_repetida = repite la línea { $n }
+importar-campo_nome = Nombre
+importar-campo_area = Área
+importar-campo_descricao = Descripción
+importar-campo_posto = Puesto
+importar-campo_caracteristica = Característica
+importar-campo_lie = LIE
+importar-campo_lse = LSE
+importar-campo_alvo = Objetivo
+importar-campo_unidade = Unidad
+importar-campo_metodo = Método
+importar-campo_frequencia = Frecuencia
+importar-campo_intervalo_horas = Intervalo (h)
+importar-campo_tamanho_amostra = Muestra
+importar-campo_carta = Gráfico
+importar-campo_reacao = Reacción
+importar-campo_o_que = Qué
+importar-campo_como = Cómo
+importar-campo_quando = Cuándo
+importar-campo_quem = Quién
+importar-campo_lote = Lote
+importar-campo_codigo = Código
+importar-campo_calibrado_em = Calibrado el
+importar-campo_intervalo_calibracao = Intervalo de calibración (días)
+importar-campo_validade_msa = Validez del MSA (días)
