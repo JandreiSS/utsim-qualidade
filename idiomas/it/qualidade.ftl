@@ -304,9 +304,17 @@ simulacao-csv_gravado_em = CSV salvato in { $p }
 
 ## textos de várias linhas
 
-cep-origem_subgrupo_s_sha_256 = Origine: { $origem } · { $conjunto } · { $subgrupos } sottogruppo/i · SHA-256 { $hash }
+cep-origem_subgrupo_s_sha_256 = Origine: { $origem } · { $conjunto } · { $subgrupos ->
+    [0] { $subgrupos } sottogruppi
+    [one] 1 sottogruppo
+   *[other] { $subgrupos } sottogruppi
+} · SHA-256 { $hash }
 cep-limites_congelados_de_em_dados = Limiti di '{ $caracteristica }' congelati il { $congelado_em } (dati { $dados }).
-cep-origem_subgrupo_s = Origine: { $origem } · { $conjunto } · { $subgrupos } sottogruppo/i
+cep-origem_subgrupo_s = Origine: { $origem } · { $conjunto } · { $subgrupos ->
+    [0] { $subgrupos } sottogruppi
+    [one] 1 sottogruppo
+   *[other] { $subgrupos } sottogruppi
+}
 cep-real_n_media_desvio_simulado = Reale: n = { $n_real }, media { $media_real }, deviazione { $dp_real }. Simulato: n = { $n_simulado }, media { $media_simulada }, deviazione { $dp_simulado }.
 cep-diferenca_das_medias_ic_95 = Differenza delle medie { $diferenca } (IC 95% { $ic_de } a { $ic_ate }), p = { $p_valor }. Rapporto delle deviazioni { $razao_dp }.
 custos-replicacoes_origem_simulado = { $modelo } · { $replicacoes } repliche · Origine: Simulato
@@ -376,6 +384,7 @@ projeto-escolha_o_projeto_acima = Scegli il modello del progetto nella fascia so
 app-nao_conformidades = Non conformità
 app-nc_ligada_ao_8d = La non conformità è collegata all’8D.
 custos-nc_entram = { $n ->
+    [0] Il costo di { $n } non conformità entra nel calcolo (guasto interno o esterno).
     [one] Il costo di 1 non conformità entra nel calcolo (guasto interno o esterno).
    *[other] Il costo di { $n } non conformità entra nel calcolo (guasto interno o esterno).
 }
@@ -448,6 +457,7 @@ cep-calcular_com_a_gravacao = Calcola con la registrazione
 cep-gemeo = Gemello digitale:
 cep-gemeo_sem_gravacao = Per usare i sensori della fabbrica, scegli la registrazione del gemello digitale nella fascia sopra.
 cep-gravacao_lida = { $n ->
+    [0] Registrazione letta: { $n } tag con valori numerici.
     [one] Registrazione letta: 1 tag con valori numerici.
    *[other] Registrazione letta: { $n } tag con valori numerici.
 }
@@ -459,11 +469,13 @@ cep-tag_n = { $tag } ({ $n } letture)
 cep-tag_no_objeto = { $tag } in { $o } ({ $n } letture)
 gemeo-a_tag_nao_tem_valores = Il tag { $tag } non ha letture numeriche buone nella registrazione.
 gemeo-leituras_fora = { $n ->
+    [0] { $n } letture cattive, incerte o non numeriche sono state escluse.
     [one] 1 lettura cattiva, incerta o non numerica è stata esclusa.
    *[other] { $n } letture cattive, incerte o non numeriche sono state escluse.
 }
 gemeo-sessao_em_gravacao = La sessione è ancora in registrazione: l'ultima riga, tagliata a metà, è stata esclusa.
 gemeo-subgrupo_incompleto = { $n ->
+    [0] L'ultimo sottogruppo era incompleto: { $n } letture sono state escluse.
     [one] L'ultimo sottogruppo era incompleto: 1 lettura è stata esclusa.
    *[other] L'ultimo sottogruppo era incompleto: { $n } letture sono state escluse.
 }
@@ -481,15 +493,18 @@ painel-abrir_a_tela = Apri la schermata
 painel-nc_abertas = Non conformità aperte
 painel-nenhuma_nc = Nessuna registrata
 painel-nc_sem_disposicao = { $n ->
+    [0] { $n } senza disposizione
     [one] 1 senza disposizione
    *[other] { $n } senza disposizione
 }
 painel-nc_pecas = { $n ->
+    [0] { $n } pezzi non conformi
     [one] 1 pezzo non conforme
    *[other] { $n } pezzi non conformi
 }
 painel-8d_abertos = 8D aperti
 painel-8d_atrasados = { $n ->
+    [0] { $n } con contenimento in ritardo
     [one] 1 con contenimento in ritardo
    *[other] { $n } con contenimento in ritardo
 }
@@ -497,6 +512,7 @@ painel-8d_em_dia = Contenimenti in regola
 painel-cep = Limiti congelati (CEP)
 painel-cep_caracteristicas = Caratteristiche sotto CEP
 painel-cep_sinais = { $n ->
+    [0] { $n } segnali non trattati
     [one] 1 segnale non trattato
    *[other] { $n } segnali non trattati
 }
@@ -581,7 +597,8 @@ coleta-lancar_em = Inserisci misure: { $c }
 coleta-fechar = Chiudi
 coleta-valores = Valori
 coleta-dica_valores = { $n ->
-    [one] un valore per sottogruppo, separati da spazio o ;
+    [0] { $n } valori per sottogruppo, separati da spazio o ;
+    [one] un valore per sottogruppo; i sottogruppi separati da spazio o ;
    *[other] { $n } valori per sottogruppo, separati da spazio o ;
 }
 coleta-lancar = Inserisci
@@ -595,10 +612,12 @@ coleta-digite_os_valores = Digita i valori misurati.
 coleta-sem_unidade = Nessuna unità aperta.
 coleta-lancamentos_de = inserimenti di { $c }
 coleta-lancado_sem_sinal = { $n ->
+    [0] { $n } sottogruppi inseriti, senza segnale.
     [one] Sottogruppo inserito, senza segnale.
    *[other] { $n } sottogruppi inseriti, senza segnale.
 }
 coleta-lancado_com_sinal = { $n ->
+    [0] Inserito: { $n } segnali, schede di reazione aperte.
     [one] Inserito: 1 segnale, scheda di reazione aperta.
    *[other] Inserito: { $n } segnali, schede di reazione aperte.
 }
@@ -649,11 +668,13 @@ acoes-tipo_corretiva = Correttiva
 acoes-tipo_preventiva = Preventiva
 acoes-tipo_disposicao = Disposizione della NC
 acoes-atrasada_ha = { $n ->
+    [0] in ritardo di { $n } giorni
     [one] in ritardo di 1 giorno
    *[other] in ritardo di { $n } giorni
 }
 acoes-vence_hoje = scade oggi
 acoes-vence_em = { $n ->
+    [0] scade tra { $n } giorni
     [one] scade domani
    *[other] scade tra { $n } giorni
 }
@@ -690,6 +711,7 @@ oito-d-incluir_acao_preventiva_dica = Un’azione che impedisce al problema di t
 painel-acoes_vencidas = Azioni scadute
 painel-nenhuma_acao_aberta = Nessuna azione aperta
 painel-acoes_em_aberto = { $n ->
+    [0] su { $n } aperte
     [one] su 1 aperta
    *[other] su { $n } aperte
 }
@@ -705,10 +727,12 @@ eficacia-sem_medicoes = Nessuna caratteristica con misure inserite e limiti cong
 eficacia-escolha_a_caracteristica = Scegliete la caratteristica SPC.
 eficacia-informe_a_data = Indicate la data in cui l’azione è entrata in vigore (AAAA-MM-GG).
 eficacia-poucos_antes = { $n ->
+    [0] Nessun sottogruppo prima della data: ne servono almeno 2.
     [one] Solo 1 sottogruppo prima della data: ne servono almeno 2.
    *[other] Solo { $n } sottogruppi prima della data: ne servono almeno 2.
 }
 eficacia-poucos_depois = { $n ->
+    [0] Nessun sottogruppo dopo la data: ne servono almeno 2.
     [one] Solo 1 sottogruppo dopo la data: ne servono almeno 2.
    *[other] Solo { $n } sottogruppi dopo la data: ne servono almeno 2.
 }
@@ -777,18 +801,22 @@ instrumentos-vencem_em_30_dias = Scadono entro 30 giorni
 painel-instrumentos_vencidos = Strumenti scaduti
 painel-nenhum_instrumento = Nessuno strumento registrato
 instrumentos-vencido_ha = { $n ->
+    [0] scaduto da { $n } giorni
     [one] scaduto da 1 giorno
    *[other] scaduto da { $n } giorni
 }
 instrumentos-vence_em = { $n ->
+    [0] scade tra { $n } giorni
     [one] scade domani
    *[other] scade tra { $n } giorni
 }
 painel-instrumentos_a_vencer = { $n ->
+    [0] { $n } scadono entro 30 giorni
     [one] 1 scade entro 30 giorni
    *[other] { $n } scadono entro 30 giorni
 }
 painel-instrumentos_de = { $n ->
+    [0] su { $n } strumenti
     [one] su 1 strumento
    *[other] su { $n } strumenti
 }
@@ -886,10 +914,12 @@ pfmea-novo_modo_dica = Avvia un modo di guasto con la postazione, la caratterist
 
 # PFMEA: revisão pelo 8D, importação, relatório e painel
 pfmea-medias = { $n ->
+    [0] { $n } con AP media
     [one] { $n } con AP media
    *[other] { $n } con AP media
 }
 pfmea-linhas_no_plano = { $n ->
+    [0] { $n } righe nel piano di controllo
     [one] { $n } riga nel piano di controllo
    *[other] { $n } righe nel piano di controllo
 }
@@ -900,6 +930,7 @@ pfmea-exportada_em = FMEA salvata in HTML e PDF in { $p }
 pfmea-importar = Importa dalla FMEA degli Strumenti
 pfmea-importar_dica = Porta le righe di una FMEA fatta in uno studio degli Strumenti nella postazione scelta nel modulo. Quelle già presenti (stessa postazione, modo e causa) sono escluse.
 pfmea-importadas = { $n ->
+    [0] { $n } modi di guasto importati nella FMEA.
     [one] { $n } modo di guasto importato nella FMEA.
    *[other] { $n } modi di guasto importati nella FMEA.
 }
@@ -917,14 +948,17 @@ pfmea-revisada_dica = Registra la revisione dall'8D su questa riga, senza cambia
 painel-pfmea = FMEA: AP alta
 painel-pfmea_vazia = Nessun modo di guasto
 painel-pfmea_lacunas = { $n ->
+    [0] { $n } lacune nel piano di controllo
     [one] { $n } lacuna nel piano di controllo
    *[other] { $n } lacune nel piano di controllo
 }
 painel-pfmea_revisar = { $n ->
+    [0] { $n } 8D chiusi da rivedere
     [one] { $n } 8D chiuso da rivedere
    *[other] { $n } 8D chiusi da rivedere
 }
 painel-pfmea_modos = { $n ->
+    [0] su { $n } modi di guasto
     [one] su { $n } modo di guasto
    *[other] su { $n } modi di guasto
 }
@@ -1000,10 +1034,12 @@ oito-d-respondida_em = risposta il { $d }
 painel-reclamacoes = Reclami senza risposta
 painel-nenhuma_reclamacao = Nessun reclamo cliente
 painel-respostas_vencidas = { $n ->
+    [0] { $n } risposte scadute
     [one] { $n } risposta scaduta
    *[other] { $n } risposte scadute
 }
 painel-reclamacoes_no_total = { $n ->
+    [0] di { $n } reclami
     [one] di { $n } reclamo
    *[other] di { $n } reclami
 }
@@ -1052,6 +1088,7 @@ auditorias-pergunta = { $c }: misurato con { $m }, { $f }, campione di { $n }, e
 auditorias-reacao = L'operatore conosce la reazione: { $r }
 auditorias-frequencias = Frequenza per livello:
 auditorias-n_dias = { $n ->
+    [0] { $n } giorni
     [one] { $n } giorno
    *[other] { $n } giorni
 }
@@ -1093,14 +1130,17 @@ auditorias-nc_descricao = Audit a livelli ({ $camada }, { $data }).
 painel-auditorias = Audit in ritardo
 painel-auditorias_sem_plano = Nessuna postazione con piano di controllo
 auditorias-atrasadas_n = { $n ->
+    [0] { $n } in ritardo
     [one] { $n } in ritardo
    *[other] { $n } in ritardo
 }
 auditorias-gravada_com_reprovados = { $n ->
+    [0] Audit salvato, { $n } voci non conformi.
     [one] Audit salvato, { $n } voce non conforme.
    *[other] Audit salvato, { $n } voci non conformi.
 }
 painel-auditorias_previstas = { $n ->
+    [0] su { $n } previsti
     [one] su { $n } previsto
    *[other] su { $n } previsti
 }
@@ -1163,10 +1203,12 @@ painel-documentos = Documenti da rivedere
 painel-documentos_vazios = Nessun documento ancora
 painel-documentos_aprovados = Tutti approvati alla revisione attuale
 revisoes-mudou_depois = { $m ->
+    [0] cambiato dopo la rev. { $n } ({ $m } modifiche)
     [one] cambiato dopo la rev. { $n } ({ $m } modifica)
    *[other] cambiato dopo la rev. { $n } ({ $m } modifiche)
 }
 painel-documentos_de = { $n ->
+    [0] su { $n } documenti
     [one] su { $n } documento
    *[other] su { $n } documenti
 }
@@ -1231,6 +1273,7 @@ remessas-ficha_dica = Salva la scheda del fornitore nel periodo (HTML e PDF), pe
 remessas-ficha_titulo = Scheda fornitore: { $f }
 remessas-ficha_subtitulo = { $u } · { $p } · emessa il { $d }
 remessas-ficha_n_recebimentos = { $n ->
+    [0] { $n } ricevimenti
     [one] { $n } ricevimento
    *[other] { $n } ricevimenti
 }
@@ -1264,9 +1307,11 @@ producao-real = Reale
 producao-real_dica = Letto dalla registrazione del gemello: non si modifica qui. In questa postazione e giorno, le registrazioni manuali sono escluse.
 producao-do_gemeo_explicacao = I pezzi di ogni nodo per giorno, letti dai contatori { $saidas } (prodotti), { $refugo } e { $retrabalho }. Nulla viene salvato nella produzione registrata; in una postazione e giorno misurati dal gemello, vale il gemello.
 producao-gravacao_lida = sessione { $sessao }: { $nos ->
+    [0] { $nos } postazioni o nodi
     [one] 1 postazione o nodo
    *[other] { $nos } postazioni o nodi
 } in { $dias ->
+    [0] { $dias } giorni
     [one] 1 giorno
    *[other] { $dias } giorni
 }
@@ -1288,6 +1333,7 @@ rastreio-nada = Nulla trovato
 rastreio-nada_explicacao = Nessun ricevimento, misura, NC, 8D o contenimento cita questo lotto.
 rastreio-resumo = Lotti: { $l }. { $n } registrazioni.
 rastreio-n_pedem_atencao = { $n ->
+    [0] { $n } richiedono attenzione.
     [one] 1 richiede attenzione.
    *[other] { $n } richiedono attenzione.
 }
@@ -1307,6 +1353,7 @@ rastreio-8d = 8D
 rastreio-contencao = Contenimento
 rastreio-pecas_recebidas = { $n } pezzi ricevuti
 rastreio-n_valores = { $n ->
+    [0] { $n } valori misurati
     [one] 1 valore misurato
    *[other] { $n } valori misurati
 }
@@ -1353,6 +1400,7 @@ capacidade-minimo = Minimo
 capacidade-minimo_de = Minimo { $m }
 
 auditorias-taxa = { $p } ({ $n ->
+    [0] { $n } audit
     [one] 1 audit
    *[other] { $n } audit
 })
@@ -1421,6 +1469,7 @@ qualificacoes-treinado_em = Formata il
 qualificacoes-validade = Validità
 qualificacoes-nao_vence = non scade
 qualificacoes-n_meses = { $n ->
+    [0] { $n } mesi
     [one] 1 mese
    *[other] { $n } mesi
 }

@@ -3801,6 +3801,7 @@ version = "0.1.0"
 dependencies = [
  "eframe",
  "egui_plot",
+ "fluent-syntax",
  "serde",
  "serde_json",
  "tempfile",

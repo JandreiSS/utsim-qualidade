@@ -41,6 +41,8 @@ eframe = { version = "=0.36.2", default-features = false, features = ["default_f
 egui_plot = { version = "=0.37.0", default-features = false }
 
 [dev-dependencies]
+# A mesma versão da família (utsim-idiomas), para o teste dos textos ler os arquivos.
+fluent-syntax = "=0.12.0"
 tempfile = "=3.27.0"
 utsim-ui-tema = { workspace = true, features = ["captura"] }
 

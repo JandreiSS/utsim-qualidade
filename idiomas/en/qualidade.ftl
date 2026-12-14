@@ -301,9 +301,17 @@ simulacao-csv_gravado_em = CSV saved to { $p }
 
 ## textos de várias linhas
 
-cep-origem_subgrupo_s_sha_256 = Origin: { $origem } · { $conjunto } · { $subgrupos } subgroup(s) · SHA-256 { $hash }
+cep-origem_subgrupo_s_sha_256 = Origin: { $origem } · { $conjunto } · { $subgrupos ->
+    [0] { $subgrupos } subgroups
+    [one] 1 subgroup
+   *[other] { $subgrupos } subgroups
+} · SHA-256 { $hash }
 cep-limites_congelados_de_em_dados = Limits of '{ $caracteristica }' frozen on { $congelado_em } (data { $dados }).
-cep-origem_subgrupo_s = Origin: { $origem } · { $conjunto } · { $subgrupos } subgroup(s)
+cep-origem_subgrupo_s = Origin: { $origem } · { $conjunto } · { $subgrupos ->
+    [0] { $subgrupos } subgroups
+    [one] 1 subgroup
+   *[other] { $subgrupos } subgroups
+}
 cep-real_n_media_desvio_simulado = Real: n = { $n_real }, mean { $media_real }, std. dev. { $dp_real }. Simulated: n = { $n_simulado }, mean { $media_simulada }, std. dev. { $dp_simulado }.
 cep-diferenca_das_medias_ic_95 = Difference of the means { $diferenca } (95% CI { $ic_de } to { $ic_ate }), p = { $p_valor }. Ratio of the std. devs. { $razao_dp }.
 custos-replicacoes_origem_simulado = { $modelo } · { $replicacoes } replications · Origin: Simulated
@@ -373,6 +381,7 @@ projeto-escolha_o_projeto_acima = Choose the project model in the bar above.
 app-nao_conformidades = Nonconformities
 app-nc_ligada_ao_8d = The nonconformity is now linked to the 8D.
 custos-nc_entram = { $n ->
+    [0] The cost of { $n } nonconformities goes into the calculation (internal or external failure).
     [one] The cost of 1 nonconformity goes into the calculation (internal or external failure).
    *[other] The cost of { $n } nonconformities goes into the calculation (internal or external failure).
 }
@@ -445,6 +454,7 @@ cep-calcular_com_a_gravacao = Calculate with the recording
 cep-gemeo = Digital twin:
 cep-gemeo_sem_gravacao = To use the plant sensors, choose the digital twin recording in the bar above.
 cep-gravacao_lida = { $n ->
+    [0] Recording read: { $n } tags with numeric values.
     [one] Recording read: 1 tag with numeric values.
    *[other] Recording read: { $n } tags with numeric values.
 }
@@ -456,11 +466,13 @@ cep-tag_n = { $tag } ({ $n } readings)
 cep-tag_no_objeto = { $tag } at { $o } ({ $n } readings)
 gemeo-a_tag_nao_tem_valores = The tag { $tag } has no good numeric readings in the recording.
 gemeo-leituras_fora = { $n ->
+    [0] { $n } bad, uncertain or non-numeric readings were left out.
     [one] 1 bad, uncertain or non-numeric reading was left out.
    *[other] { $n } bad, uncertain or non-numeric readings were left out.
 }
 gemeo-sessao_em_gravacao = The session is still being recorded: the last line, cut in the middle, was left out.
 gemeo-subgrupo_incompleto = { $n ->
+    [0] The last subgroup was incomplete: { $n } readings were left out.
     [one] The last subgroup was incomplete: 1 reading was left out.
    *[other] The last subgroup was incomplete: { $n } readings were left out.
 }
@@ -478,15 +490,18 @@ painel-abrir_a_tela = Open the screen
 painel-nc_abertas = Open nonconformities
 painel-nenhuma_nc = None recorded
 painel-nc_sem_disposicao = { $n ->
+    [0] { $n } without disposition
     [one] 1 without disposition
    *[other] { $n } without disposition
 }
 painel-nc_pecas = { $n ->
+    [0] { $n } nonconforming parts
     [one] 1 nonconforming part
    *[other] { $n } nonconforming parts
 }
 painel-8d_abertos = Open 8Ds
 painel-8d_atrasados = { $n ->
+    [0] { $n } with late containment
     [one] 1 with late containment
    *[other] { $n } with late containment
 }
@@ -494,6 +509,7 @@ painel-8d_em_dia = Containment on time
 painel-cep = Frozen limits (SPC)
 painel-cep_caracteristicas = Characteristics under SPC
 painel-cep_sinais = { $n ->
+    [0] { $n } signals not handled
     [one] 1 signal not handled
    *[other] { $n } signals not handled
 }
@@ -578,7 +594,8 @@ coleta-lancar_em = Enter measurements: { $c }
 coleta-fechar = Close
 coleta-valores = Values
 coleta-dica_valores = { $n ->
-    [one] one value per subgroup, separated by space or ;
+    [0] { $n } values per subgroup, separated by space or ;
+    [one] one value per subgroup; subgroups separated by space or ;
    *[other] { $n } values per subgroup, separated by space or ;
 }
 coleta-lancar = Enter
@@ -592,10 +609,12 @@ coleta-digite_os_valores = Type the measured values.
 coleta-sem_unidade = No unit open.
 coleta-lancamentos_de = entries of { $c }
 coleta-lancado_sem_sinal = { $n ->
+    [0] { $n } subgroups entered, no signal.
     [one] Subgroup entered, no signal.
    *[other] { $n } subgroups entered, no signal.
 }
 coleta-lancado_com_sinal = { $n ->
+    [0] Entered: { $n } signals, reaction cards opened.
     [one] Entered: 1 signal, reaction card opened.
    *[other] Entered: { $n } signals, reaction cards opened.
 }
@@ -646,11 +665,13 @@ acoes-tipo_corretiva = Corrective
 acoes-tipo_preventiva = Preventive
 acoes-tipo_disposicao = NC disposition
 acoes-atrasada_ha = { $n ->
+    [0] { $n } days overdue
     [one] 1 day overdue
    *[other] { $n } days overdue
 }
 acoes-vence_hoje = due today
 acoes-vence_em = { $n ->
+    [0] due in { $n } days
     [one] due tomorrow
    *[other] due in { $n } days
 }
@@ -687,6 +708,7 @@ oito-d-incluir_acao_preventiva_dica = An action that keeps the problem from comi
 painel-acoes_vencidas = Overdue actions
 painel-nenhuma_acao_aberta = No open actions
 painel-acoes_em_aberto = { $n ->
+    [0] of { $n } open
     [one] of 1 open
    *[other] of { $n } open
 }
@@ -702,10 +724,12 @@ eficacia-sem_medicoes = No characteristic with entered measurements and frozen l
 eficacia-escolha_a_caracteristica = Choose the SPC characteristic.
 eficacia-informe_a_data = Enter the date the action took effect (YYYY-MM-DD).
 eficacia-poucos_antes = { $n ->
+    [0] No subgroup before the date: at least 2 are needed.
     [one] Only 1 subgroup before the date: at least 2 are needed.
    *[other] Only { $n } subgroups before the date: at least 2 are needed.
 }
 eficacia-poucos_depois = { $n ->
+    [0] No subgroup after the date: at least 2 are needed.
     [one] Only 1 subgroup after the date: at least 2 are needed.
    *[other] Only { $n } subgroups after the date: at least 2 are needed.
 }
@@ -774,18 +798,22 @@ instrumentos-vencem_em_30_dias = Due in 30 days
 painel-instrumentos_vencidos = Overdue instruments
 painel-nenhum_instrumento = No instruments registered
 instrumentos-vencido_ha = { $n ->
+    [0] { $n } days overdue
     [one] 1 day overdue
    *[other] { $n } days overdue
 }
 instrumentos-vence_em = { $n ->
+    [0] due in { $n } days
     [one] due tomorrow
    *[other] due in { $n } days
 }
 painel-instrumentos_a_vencer = { $n ->
+    [0] { $n } due in 30 days
     [one] 1 due in 30 days
    *[other] { $n } due in 30 days
 }
 painel-instrumentos_de = { $n ->
+    [0] of { $n } instruments
     [one] of 1 instrument
    *[other] of { $n } instruments
 }
@@ -883,10 +911,12 @@ pfmea-novo_modo_dica = Starts a failure mode with the station, the characteristi
 
 # PFMEA: revisão pelo 8D, importação, relatório e painel
 pfmea-medias = { $n ->
+    [0] { $n } with medium AP
     [one] { $n } with medium AP
    *[other] { $n } with medium AP
 }
 pfmea-linhas_no_plano = { $n ->
+    [0] { $n } lines in the control plan
     [one] { $n } line in the control plan
    *[other] { $n } lines in the control plan
 }
@@ -897,6 +927,7 @@ pfmea-exportada_em = PFMEA saved as HTML and PDF in { $p }
 pfmea-importar = Import from a Tools FMEA
 pfmea-importar_dica = Brings the rows of an FMEA made in a Tools study into the station chosen in the form. Rows that already exist (same station, mode and cause) are skipped.
 pfmea-importadas = { $n ->
+    [0] { $n } failure modes imported into the PFMEA.
     [one] { $n } failure mode imported into the PFMEA.
    *[other] { $n } failure modes imported into the PFMEA.
 }
@@ -914,14 +945,17 @@ pfmea-revisada_dica = Records the review from the 8D on this row, without changi
 painel-pfmea = PFMEA: high AP
 painel-pfmea_vazia = No failure mode
 painel-pfmea_lacunas = { $n ->
+    [0] { $n } gaps in the control plan
     [one] { $n } gap in the control plan
    *[other] { $n } gaps in the control plan
 }
 painel-pfmea_revisar = { $n ->
+    [0] { $n } closed 8Ds to review
     [one] { $n } closed 8D to review
    *[other] { $n } closed 8Ds to review
 }
 painel-pfmea_modos = { $n ->
+    [0] of { $n } failure modes
     [one] of { $n } failure mode
    *[other] of { $n } failure modes
 }
@@ -997,10 +1031,12 @@ oito-d-respondida_em = replied on { $d }
 painel-reclamacoes = Unanswered complaints
 painel-nenhuma_reclamacao = No customer complaints
 painel-respostas_vencidas = { $n ->
+    [0] { $n } replies overdue
     [one] { $n } reply overdue
    *[other] { $n } replies overdue
 }
 painel-reclamacoes_no_total = { $n ->
+    [0] of { $n } complaints
     [one] of { $n } complaint
    *[other] of { $n } complaints
 }
@@ -1049,6 +1085,7 @@ auditorias-pergunta = { $c }: measured with { $m }, { $f }, sample of { $n }, an
 auditorias-reacao = The operator knows the reaction: { $r }
 auditorias-frequencias = Frequency per layer:
 auditorias-n_dias = { $n ->
+    [0] { $n } days
     [one] { $n } day
    *[other] { $n } days
 }
@@ -1090,14 +1127,17 @@ auditorias-nc_descricao = Layered audit ({ $camada }, { $data }).
 painel-auditorias = Overdue audits
 painel-auditorias_sem_plano = No station with a control plan
 auditorias-atrasadas_n = { $n ->
+    [0] { $n } overdue
     [one] { $n } overdue
    *[other] { $n } overdue
 }
 auditorias-gravada_com_reprovados = { $n ->
+    [0] Audit saved, { $n } items not OK.
     [one] Audit saved, { $n } item not OK.
    *[other] Audit saved, { $n } items not OK.
 }
 painel-auditorias_previstas = { $n ->
+    [0] of { $n } scheduled
     [one] of { $n } scheduled
    *[other] of { $n } scheduled
 }
@@ -1160,10 +1200,12 @@ painel-documentos = Documents to review
 painel-documentos_vazios = No documents yet
 painel-documentos_aprovados = All approved at the current revision
 revisoes-mudou_depois = { $m ->
+    [0] changed after rev. { $n } ({ $m } changes)
     [one] changed after rev. { $n } ({ $m } change)
    *[other] changed after rev. { $n } ({ $m } changes)
 }
 painel-documentos_de = { $n ->
+    [0] of { $n } documents
     [one] of { $n } document
    *[other] of { $n } documents
 }
@@ -1228,6 +1270,7 @@ remessas-ficha_dica = Saves the supplier's sheet for the period (HTML and PDF), 
 remessas-ficha_titulo = Supplier sheet: { $f }
 remessas-ficha_subtitulo = { $u } · { $p } · issued on { $d }
 remessas-ficha_n_recebimentos = { $n ->
+    [0] { $n } receipts
     [one] { $n } receipt
    *[other] { $n } receipts
 }
@@ -1261,9 +1304,11 @@ producao-real = Real
 producao-real_dica = Read from the twin recording: not edited here. On this station and day, the manual entries are left out.
 producao-do_gemeo_explicacao = The parts of each node per day, read from the counters { $saidas } (produced), { $refugo } and { $retrabalho }. Nothing is saved in the entered production; on a station and day the twin measured, the twin counts.
 producao-gravacao_lida = session { $sessao }: { $nos ->
+    [0] { $nos } stations or nodes
     [one] 1 station or node
    *[other] { $nos } stations or nodes
 } over { $dias ->
+    [0] { $dias } days
     [one] 1 day
    *[other] { $dias } days
 }
@@ -1285,6 +1330,7 @@ rastreio-nada = Nothing found
 rastreio-nada_explicacao = No receipt, measurement, NC, 8D or containment mentions this lot.
 rastreio-resumo = Lots: { $l }. { $n } records.
 rastreio-n_pedem_atencao = { $n ->
+    [0] { $n } need attention.
     [one] 1 needs attention.
    *[other] { $n } need attention.
 }
@@ -1304,6 +1350,7 @@ rastreio-8d = 8D
 rastreio-contencao = Containment
 rastreio-pecas_recebidas = { $n } parts received
 rastreio-n_valores = { $n ->
+    [0] { $n } values measured
     [one] 1 value measured
    *[other] { $n } values measured
 }
@@ -1350,6 +1397,7 @@ capacidade-minimo = Minimum
 capacidade-minimo_de = Minimum { $m }
 
 auditorias-taxa = { $p } ({ $n ->
+    [0] { $n } audits
     [one] 1 audit
    *[other] { $n } audits
 })
@@ -1418,6 +1466,7 @@ qualificacoes-treinado_em = Trained on
 qualificacoes-validade = Validity
 qualificacoes-nao_vence = no expiry
 qualificacoes-n_meses = { $n ->
+    [0] { $n } months
     [one] 1 month
    *[other] { $n } months
 }
