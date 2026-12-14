@@ -121,15 +121,19 @@ pub struct Controle {
 /// característica).
 pub fn controles(linhas: &[LinhaControle], lancs: &[Lancamento], agora: &str) -> Vec<Controle> {
     let agora = minutos(agora).unwrap_or(0);
+    // O último lançamento (com momento legível) de cada linha, numa passada só.
+    let mut ultimos: std::collections::HashMap<&str, &Lancamento> = Default::default();
+    for x in lancs.iter().filter(|x| minutos(&x.quando).is_some()) {
+        let e = ultimos.entry(x.linha.as_str()).or_insert(x);
+        if (x.quando.as_str(), x.ordem) > (e.quando.as_str(), e.ordem) {
+            *e = x;
+        }
+    }
     let mut v: Vec<Controle> = linhas
         .iter()
         .filter_map(|l| {
             let h = l.intervalo_horas.filter(|h| *h > 0.0)?;
-            let ultimo = lancs
-                .iter()
-                .filter(|x| x.linha == l.id && minutos(&x.quando).is_some())
-                .max_by(|a, b| a.quando.cmp(&b.quando).then(a.ordem.cmp(&b.ordem)))
-                .map(|x| x.quando.clone());
+            let ultimo = ultimos.get(l.id.as_str()).map(|x| x.quando.clone());
             let u = ultimo.as_deref().and_then(minutos);
             Some(Controle {
                 linha: l.clone(),
@@ -150,11 +154,7 @@ pub fn controles(linhas: &[LinhaControle], lancs: &[Lancamento], agora: &str) ->
 
 /// Os controles da unidade agora.
 pub fn da_unidade(s: &Sessao, agora: &str) -> Vec<Controle> {
-    let lancs: Vec<Lancamento> = s
-        .unidade
-        .as_ref()
-        .map(|u| u.estado().lista(MEDICOES))
-        .unwrap_or_default();
+    let lancs = crate::comum::lista::<Lancamento>(s, MEDICOES);
     controles(&crate::cep::TelaCep::linhas(s), &lancs, agora)
 }
 

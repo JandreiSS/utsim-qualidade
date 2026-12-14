@@ -10,7 +10,7 @@ use utsim_qualidade_core::cep::{Cartao, Conjunto, Origem, cartoes, fase2};
 use utsim_qualidade_core::planos::LinhaControle;
 use utsim_quality::{Chart, RuleSet};
 
-use crate::cep::{LimitesCongelados, TelaCep};
+use crate::cep::LimitesCongelados;
 use crate::comum::{AMBAR, VERMELHO};
 use crate::texto::{fx, tx, vx};
 
@@ -79,19 +79,38 @@ pub fn ler_valores(texto: &str) -> Result<Vec<f64>, String> {
 /// Os limites congelados que valem para a linha: os do nó dela; sem esses, os sem nó; ou
 /// o único registro da característica ([`utsim_qualidade_core::coleta::limites_da_linha`]).
 pub fn limites_da_linha(s: &Sessao, l: &LinhaControle) -> Option<LimitesCongelados> {
-    let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
-    let todos = TelaCep::congelados(s);
+    let postos = crate::comum::postos(s);
+    let todos = crate::comum::lista::<LimitesCongelados>(s, crate::cep::LIMITES);
     utsim_qualidade_core::coleta::limites_da_linha(l, &postos, &todos).cloned()
 }
 
 /// Os lançamentos de uma linha, em ordem.
 pub fn lancamentos(s: &Sessao, linha: &str) -> Vec<Lancamento> {
-    let todos: Vec<Lancamento> = s
-        .unidade
-        .as_ref()
-        .map(|u| u.estado().lista(MEDICOES))
-        .unwrap_or_default();
-    utsim_qualidade_core::coleta::da_linha(&todos, linha)
+    let todos = crate::comum::lista::<Lancamento>(s, MEDICOES);
+    match por_linha(s).get(linha) {
+        Some(v) => v.iter().map(|&i| todos[i].clone()).collect(),
+        None => Vec::new(),
+    }
+}
+
+/// Onde estão, na lista de [`crate::comum::lista`] das medições, os lançamentos de cada
+/// linha do plano, em ordem (repartido entre as telas, sem copiar os lançamentos).
+pub fn por_linha(s: &Sessao) -> std::rc::Rc<std::collections::HashMap<String, Vec<usize>>> {
+    crate::comum::guardado_de(s, "medicoes:por_linha", &[MEDICOES], |_| {
+        let todos = crate::comum::lista::<Lancamento>(s, MEDICOES);
+        let mut m: std::collections::HashMap<String, Vec<usize>> = Default::default();
+        for (i, l) in todos.iter().enumerate() {
+            m.entry(l.linha.clone()).or_default().push(i);
+        }
+        // A ordem de `utsim_qualidade_core::coleta::ordenar`: o momento, depois o número.
+        for v in m.values_mut() {
+            v.sort_by(|&a, &b| {
+                let (a, b) = (&todos[a], &todos[b]);
+                a.quando.cmp(&b.quando).then(a.ordem.cmp(&b.ordem))
+            });
+        }
+        m
+    })
 }
 
 /// A fase II sobre todos os lançamentos da linha. `novos` diz quantos valores, no fim,

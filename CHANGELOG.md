@@ -5,6 +5,9 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 
 ## [Não lançado]
 
+### Alterado
+- Desempenho com dados grandes (5 anos de lançamentos, 5 mil NC, 300 postos e 20 mil remessas): as telas leem cada coleção da unidade uma vez a cada mudança dela e repartem o que leram, a capacidade do painel não recalcula mais os intervalos de confiança que não mostra, os controles e a capacidade agrupam os lançamentos por linha numa passada só, e o painel guarda os números do período entre os quadros. Com esses dados o painel caiu de 2,6 s para 22 ms por quadro e as outras telas ficam abaixo de 35 ms; gravar uma NC não descarta mais os lançamentos lidos. O registro das NC mostra as 100 mais recentes, com "Mostrar mais". Usa a família v0.25.1.
+
 ### Corrigido
 - A faixa do nó dizia "1 registrada" quando o nó não tinha NC (em pt-BR e em francês o 0 cai no singular).
 

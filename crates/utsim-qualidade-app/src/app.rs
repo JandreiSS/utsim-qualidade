@@ -68,6 +68,11 @@ pub struct App {
     pub revisoes: crate::revisoes::TelaRevisoes,
     /// O período da faixa "No período" do painel.
     pub painel: crate::painel::EstadoPainel,
+    /// Os números do painel, refeitos só quando a unidade, o período ou o dia mudam.
+    painel_feito: crate::comum::Cache<
+        (crate::nc::Periodo, String, String, String),
+        crate::painel::Comparativo,
+    >,
     /// A NC que abriu um 8D ainda não gravado: quando o 8D aparece na unidade, a NC passa a
     /// apontar para ele.
     nc_ligar: Option<(String, String)>,
@@ -129,6 +134,7 @@ impl App {
             importar: crate::importar::TelaImportar::default(),
             revisoes: crate::revisoes::TelaRevisoes::default(),
             painel: crate::painel::EstadoPainel::default(),
+            painel_feito: Default::default(),
             nc_ligar: None,
         }
     }
@@ -544,7 +550,15 @@ impl App {
         // O painel da qualidade, abaixo das ações, com a unidade aberta.
         let (cartoes, periodo) = if self.sessao.unidade.is_some() {
             let hoje = utsim_posto_ui::util::hoje();
-            let mut p = crate::painel::comparativo(&self.sessao, &self.painel, &hoje);
+            let e = &self.painel;
+            let mut p = self
+                .painel_feito
+                .valor(
+                    &self.sessao,
+                    (e.periodo, e.de.clone(), e.ate.clone(), hoje.clone()),
+                    |s| crate::painel::comparativo(s, e, &hoje),
+                )
+                .clone();
             p.simulado = crate::painel::simulados(self);
             (crate::painel::indicadores(self), p)
         } else {

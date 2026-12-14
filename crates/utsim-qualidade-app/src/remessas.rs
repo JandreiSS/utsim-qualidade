@@ -107,25 +107,39 @@ fn no_intervalo(data: &str, de: &str, ate: &str) -> bool {
 
 /// As remessas de um lado, das mais recentes para as mais antigas.
 pub fn da_unidade(s: &Sessao, lado: Sentido) -> Vec<Remessa> {
-    let Some(u) = s.unidade.as_ref() else {
-        return Vec::new();
+    da_unidade_rc(s, lado).as_ref().clone()
+}
+
+/// Como [`da_unidade`], repartida entre as telas ([`crate::comum::guardado`]).
+pub fn da_unidade_rc(s: &Sessao, lado: Sentido) -> std::rc::Rc<Vec<Remessa>> {
+    let ordenar = |mut v: Vec<Remessa>| {
+        v.sort_by(|a, b| b.data.cmp(&a.data).then(a.quem.cmp(&b.quem)));
+        v
     };
-    let mut v: Vec<Remessa> = match lado {
-        Sentido::Expedicao => u
-            .estado()
-            .lista::<Expedicao>(EXPEDICAO)
-            .iter()
-            .map(Remessa::from)
-            .collect(),
-        Sentido::Recebimento => u
-            .estado()
-            .lista::<Recebimento>(RECEBIMENTO)
-            .iter()
-            .map(Remessa::from)
-            .collect(),
-    };
-    v.sort_by(|a, b| b.data.cmp(&a.data).then(a.quem.cmp(&b.quem)));
-    v
+    match lado {
+        Sentido::Expedicao => {
+            crate::comum::guardado_de(s, "remessas:expedicao", &[EXPEDICAO], |u| {
+                ordenar(
+                    u.estado()
+                        .lista::<Expedicao>(EXPEDICAO)
+                        .iter()
+                        .map(Remessa::from)
+                        .collect(),
+                )
+            })
+        }
+        Sentido::Recebimento => {
+            crate::comum::guardado_de(s, "remessas:recebimento", &[RECEBIMENTO], |u| {
+                ordenar(
+                    u.estado()
+                        .lista::<Recebimento>(RECEBIMENTO)
+                        .iter()
+                        .map(Remessa::from)
+                        .collect(),
+                )
+            })
+        }
+    }
 }
 
 /// As peças de cada cliente ou fornecedor no período `[de, ate]`, pelo nome como foi

@@ -148,13 +148,16 @@ fn nome_do_posto(postos: &[Posto], id: &str) -> String {
 
 /// As NC gravadas na unidade, das mais novas para as mais antigas.
 pub fn lista(s: &Sessao) -> Vec<NaoConformidade> {
-    let mut v: Vec<NaoConformidade> = s
-        .unidade
-        .as_ref()
-        .map(|u| u.estado().lista(COLECAO))
-        .unwrap_or_default();
-    utsim_qualidade_core::nc::ordenar(&mut v);
-    v
+    lista_rc(s).as_ref().clone()
+}
+
+/// As NC da unidade, em ordem, repartidas entre as telas ([`crate::comum::guardado`]).
+pub fn lista_rc(s: &Sessao) -> std::rc::Rc<Vec<NaoConformidade>> {
+    crate::comum::guardado_de(s, "nc:ordenadas", &[COLECAO], |_| {
+        let mut v: Vec<NaoConformidade> = crate::comum::lista(s, COLECAO).as_ref().clone();
+        utsim_qualidade_core::nc::ordenar(&mut v);
+        v
+    })
 }
 
 /// Por onde agrupar o Pareto.
@@ -363,6 +366,8 @@ pub struct TelaNc {
     pub periodo: Periodo,
     pub de: String,
     pub ate: String,
+    /// Quantas linhas do registro aparecem ([`crate::comum::mais_linhas`]).
+    pub mostrar: usize,
 }
 
 impl Default for TelaNc {
@@ -379,6 +384,7 @@ impl Default for TelaNc {
             periodo: Periodo::Tudo,
             de: String::new(),
             ate: String::new(),
+            mostrar: crate::comum::LINHAS,
         }
     }
 }
@@ -767,10 +773,21 @@ impl TelaNc {
             ui.strong(tx("nc-registro"));
             ui.checkbox(&mut self.so_abertas, tx("nc-so_as_abertas"));
         });
+        let filtradas: Vec<&NaoConformidade> = todas
+            .iter()
+            .filter(|n| !self.so_abertas || !n.encerrada)
+            .collect();
+        if filtradas.len() > self.mostrar {
+            ui.weak(fx(
+                "comum-mostrando",
+                &[("n", vx(&self.mostrar)), ("t", vx(&filtradas.len()))],
+            ));
+        }
         let mut pedido = None;
         let mut regravar: Option<(NaoConformidade, &str)> = None;
         let mut tirar = None;
         let mut editar = None;
+        let hoje = util::hoje();
         egui::Grid::new("nc_tabela")
             .striped(true)
             .spacing([12.0, 4.0])
@@ -789,7 +806,7 @@ impl TelaNc {
                     ui.strong(c);
                 }
                 ui.end_row();
-                for n in todas.iter().filter(|n| !self.so_abertas || !n.encerrada) {
+                for &n in filtradas.iter().take(self.mostrar) {
                     ui.label(&n.data);
                     ui.label(n.onde(postos));
                     let defeito = if n.caracteristica.is_empty() {
@@ -800,7 +817,7 @@ impl TelaNc {
                     ui.label(defeito).on_hover_text(&n.descricao);
                     ui.label(n.quantidade.to_string());
                     let origem = n.origem_por_extenso();
-                    if n.resposta_atrasada(&util::hoje()) {
+                    if n.resposta_atrasada(&hoje) {
                         ui.colored_label(AMBAR, origem)
                     } else {
                         ui.label(origem)
@@ -882,6 +899,7 @@ impl TelaNc {
                     ui.end_row();
                 }
             });
+        crate::comum::mais_linhas(ui, filtradas.len(), &mut self.mostrar);
         if let Some(n) = editar {
             self.nova = n;
         }

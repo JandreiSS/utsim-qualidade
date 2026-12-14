@@ -1573,3 +1573,6 @@ importar-erro_ja_lancado = already launched (at { $q })
 importar-erro_subgrupo = launch at { $q } with values: { $v }; the line subgroup is { $n }
 importar-cep_da_linha = { $c }: subgroups since the import: { $s } · signals: { $n }
 importar-ver_no_cep = See in SPC
+
+comum-mostrando = Showing { $n } of { $t }
+comum-mostrar_mais = Show { $n } more

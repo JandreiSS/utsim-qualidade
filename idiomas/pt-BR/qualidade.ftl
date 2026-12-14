@@ -1573,3 +1573,6 @@ importar-erro_ja_lancado = já lançado (em { $q })
 importar-erro_subgrupo = lançamento de { $q } com valores: { $v }; o subgrupo da linha é de { $n }
 importar-cep_da_linha = { $c }: subgrupos desde a importação: { $s } · sinais: { $n }
 importar-ver_no_cep = Ver no CEP
+
+comum-mostrando = Mostrando { $n } de { $t }
+comum-mostrar_mais = Mostrar mais { $n }

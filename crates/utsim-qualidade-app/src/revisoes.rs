@@ -111,15 +111,17 @@ impl Revisao {
 
 /// O documento como está agora na unidade.
 pub fn retrato(s: &Sessao, d: Documento) -> BTreeMap<String, Value> {
-    s.unidade
-        .as_ref()
-        .map(|u| {
-            u.estado()
-                .brutos(d.colecao())
-                .map(|(k, v)| (k.clone(), v.clone()))
-                .collect()
-        })
-        .unwrap_or_default()
+    retrato_rc(s, d).as_ref().clone()
+}
+
+/// Como [`retrato`], repartido entre as telas ([`crate::comum::guardado`]).
+fn retrato_rc(s: &Sessao, d: Documento) -> std::rc::Rc<BTreeMap<String, Value>> {
+    crate::comum::guardado_de(s, d.colecao(), &[d.colecao()], |u| {
+        u.estado()
+            .brutos(d.colecao())
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect()
+    })
 }
 
 fn texto_de(v: &Value, campo: &str) -> String {
@@ -197,13 +199,10 @@ pub fn diferencas(
 /// As revisões de um documento feitas para `posto` (vazio: as da unidade inteira), da mais
 /// nova para a mais antiga.
 pub fn revisoes_no(s: &Sessao, d: Documento, posto: &str) -> Vec<Revisao> {
-    let mut v: Vec<Revisao> = s
-        .unidade
-        .as_ref()
-        .map(|u| u.estado().lista(COLECAO))
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|r: &Revisao| r.documento == d && r.posto == posto)
+    let mut v: Vec<Revisao> = crate::comum::lista::<Revisao>(s, COLECAO)
+        .iter()
+        .filter(|r| r.documento == d && r.posto == posto)
+        .cloned()
         .collect();
     v.sort_by_key(|r| std::cmp::Reverse(r.numero));
     v
@@ -224,7 +223,7 @@ fn do_posto(r: &BTreeMap<String, Value>, posto: &str) -> BTreeMap<String, Value>
 
 /// O documento de `posto` como está agora (vazio: o da unidade inteira).
 pub fn retrato_no(s: &Sessao, d: Documento, posto: &str) -> BTreeMap<String, Value> {
-    do_posto(&retrato(s, d), posto)
+    do_posto(&retrato_rc(s, d), posto)
 }
 
 /// A revisão que vale para o documento de um posto: a última dele, ou, sem nenhuma, a
@@ -310,7 +309,7 @@ pub fn situacao_no(s: &Sessao, d: Documento, posto: &str) -> Situacao {
     };
     let n = b.revisao.numero;
     if b.retrato != agora {
-        let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
+        let postos = crate::comum::postos(s);
         return Situacao::Mudou(n, diferencas(d, &b.retrato, &agora, &postos));
     }
     if b.revisao.aprovada() {
@@ -470,22 +469,22 @@ pub fn aprovar_no(s: &mut Sessao, d: Documento, posto: &str, aprovador: &str) ->
 
 /// Os postos com algum documento por posto (com registros ou revisões), em ordem de nome.
 pub fn postos_com_documentos(s: &Sessao) -> Vec<String> {
-    let Some(u) = s.unidade.as_ref() else {
+    if s.unidade.is_none() {
         return Vec::new();
-    };
-    let mut ids: Vec<String> = Vec::new();
+    }
+    let mut ids: std::collections::HashSet<String> = Default::default();
     for d in Documento::TODOS.into_iter().filter(|d| d.por_posto()) {
-        for v in retrato(s, d).values() {
-            ids.push(texto_de(v, "posto"));
+        for v in retrato_rc(s, d).values() {
+            ids.insert(texto_de(v, "posto"));
         }
     }
-    for r in u.estado().lista::<Revisao>(COLECAO) {
-        ids.push(r.posto);
+    for r in crate::comum::lista::<Revisao>(s, COLECAO).iter() {
+        ids.insert(r.posto.clone());
     }
-    let mut v: Vec<Posto> = u
-        .postos()
-        .into_iter()
+    let mut v: Vec<Posto> = crate::comum::postos(s)
+        .iter()
         .filter(|p| ids.contains(&p.id))
+        .cloned()
         .collect();
     v.sort_by_key(|p| p.nome.to_lowercase());
     v.into_iter().map(|p| p.id).collect()
@@ -537,6 +536,25 @@ impl LinhaMestra {
 /// A lista mestra: cada documento de cada posto com conteúdo ou revisão, e os limites do
 /// CEP da unidade.
 pub fn lista_mestra(s: &Sessao) -> Vec<LinhaMestra> {
+    crate::comum::guardado_de(
+        s,
+        "revisoes:lista_mestra",
+        // Os documentos, as revisões e os nomes dos postos.
+        &[
+            CONTROLE,
+            INSPECAO,
+            crate::pfmea::COLECAO,
+            crate::cep::LIMITES,
+            COLECAO,
+            utsim_posto::POSTOS,
+        ],
+        |_| lista_mestra_agora(s),
+    )
+    .as_ref()
+    .clone()
+}
+
+fn lista_mestra_agora(s: &Sessao) -> Vec<LinhaMestra> {
     let mut v = Vec::new();
     for p in postos_com_documentos(s) {
         for d in Documento::TODOS.into_iter().filter(|d| d.por_posto()) {

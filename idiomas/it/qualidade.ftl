@@ -1576,3 +1576,6 @@ importar-erro_ja_lancado = già registrato (il { $q })
 importar-erro_subgrupo = registrazione del { $q } con valori: { $v }; il sottogruppo della riga è di { $n }
 importar-cep_da_linha = { $c }: sottogruppi dall’importazione: { $s } · segnali: { $n }
 importar-ver_no_cep = Vedi nello SPC
+
+comum-mostrando = Visualizzate { $n } di { $t }
+comum-mostrar_mais = Mostra altre { $n }

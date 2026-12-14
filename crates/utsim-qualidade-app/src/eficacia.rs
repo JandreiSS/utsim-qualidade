@@ -8,7 +8,6 @@ use utsim_posto_ui::Sessao;
 use utsim_qualidade_core::cep::{Conjunto, Origem, fase2};
 use utsim_qualidade_core::oito_d::{ComparacaoCep, Verificacao};
 use utsim_qualidade_core::planos::LinhaControle;
-use utsim_quality::capability::{Options, capability};
 use utsim_quality::{Limits, RuleSet, Spec};
 
 use crate::cep::TelaCep;
@@ -22,13 +21,16 @@ pub const CPK_MINIMO: f64 = crate::painel::CPK_MINIMO;
 pub fn pares(s: &Sessao) -> Vec<(String, String)> {
     let congelados = TelaCep::congelados(s);
     let mut v: Vec<(String, String)> = todos_os_lancamentos(s)
+        .iter()
+        .map(|l| (l.caracteristica.as_str(), l.objeto.as_str()))
+        .collect::<std::collections::BTreeSet<_>>()
         .into_iter()
-        .map(|l| (l.caracteristica, l.objeto))
         .filter(|(c, o)| {
             congelados
                 .iter()
-                .any(|r| &r.caracteristica == c && &r.objeto == o)
+                .any(|r| r.caracteristica == *c && r.objeto == *o)
         })
+        .map(|(c, o)| (c.to_string(), o.to_string()))
         .collect();
     v.sort();
     v.dedup();
@@ -44,14 +46,43 @@ pub fn nome_do_par(caracteristica: &str, objeto: &str) -> String {
     }
 }
 
-fn todos_os_lancamentos(s: &Sessao) -> Vec<Lancamento> {
-    let mut v: Vec<Lancamento> = s
-        .unidade
-        .as_ref()
-        .map(|u| u.estado().lista(MEDICOES))
-        .unwrap_or_default();
-    v.sort_by(|a, b| a.quando.cmp(&b.quando).then(a.ordem.cmp(&b.ordem)));
-    v
+/// Todos os lançamentos da unidade em ordem (o momento, depois o número), sem copiá-los:
+/// a lista lida e a ordem dela.
+struct EmOrdem {
+    todos: std::rc::Rc<Vec<Lancamento>>,
+    ordem: std::rc::Rc<Vec<usize>>,
+}
+
+impl EmOrdem {
+    fn iter(&self) -> impl Iterator<Item = &Lancamento> {
+        self.ordem.iter().map(|&i| &self.todos[i])
+    }
+}
+
+fn todos_os_lancamentos(s: &Sessao) -> EmOrdem {
+    let todos = crate::comum::lista::<Lancamento>(s, MEDICOES);
+    let ordem = crate::comum::guardado_de(s, "medicoes:em_ordem", &[MEDICOES], |_| {
+        let mut v: Vec<usize> = (0..todos.len()).collect();
+        v.sort_by(|&a, &b| {
+            let (a, b) = (&todos[a], &todos[b]);
+            a.quando.cmp(&b.quando).then(a.ordem.cmp(&b.ordem))
+        });
+        v
+    });
+    EmOrdem { todos, ordem }
+}
+
+/// Os lançamentos de cada linha no período, na ordem de [`todos_os_lancamentos`].
+fn da_linha_no_periodo<'a>(
+    ls: &'a EmOrdem,
+    de: &str,
+    ate: &str,
+) -> std::collections::HashMap<&'a str, Vec<&'a Lancamento>> {
+    let mut m: std::collections::HashMap<&str, Vec<&Lancamento>> = Default::default();
+    for l in ls.iter().filter(|l| dentro(l, de, ate)) {
+        m.entry(l.linha.as_str()).or_default().push(l);
+    }
+    m
 }
 
 /// Os subgrupos de tamanho `n`, na ordem dos lançamentos.
@@ -86,11 +117,67 @@ fn sinais(limites: &Limits, g: &[Vec<f64>]) -> Result<usize, String> {
 }
 
 fn cpk(g: &[Vec<f64>], spec: Option<&Spec>) -> Option<f64> {
-    let spec = spec?;
-    capability(g, spec, &Options::default())
-        .ok()
-        .map(|c| c.cpk.value)
-        .filter(|k| k.is_finite())
+    indices(g, spec?).map(|(k, _)| k).filter(|k| k.is_finite())
+}
+
+/// A constante d2 de subgrupos de `n`, calculada uma vez por tamanho.
+fn d2(n: usize) -> f64 {
+    thread_local! {
+        static D2: std::cell::RefCell<std::collections::HashMap<usize, f64>> =
+            Default::default();
+    }
+    D2.with(|m| {
+        *m.borrow_mut()
+            .entry(n)
+            .or_insert_with(|| utsim_quality::constants::d2(n))
+    })
+}
+
+/// O Cpk e o Ppk dos subgrupos `g` contra `spec`, com as mesmas regras do estudo de
+/// capacidade (`utsim_quality::capability::capability`: o sigma de dentro por R̄/d2 com
+/// subgrupos iguais de 2 ou mais, senão pela amplitude móvel) mas sem os intervalos de
+/// confiança, que custam milissegundos por linha e o painel não mostra. `None` onde o
+/// estudo dá erro (menos de 2 valores, valor não finito, sem variação, especificação
+/// inválida).
+pub fn indices(g: &[Vec<f64>], spec: &Spec) -> Option<(f64, f64)> {
+    spec.validate().ok()?;
+    let all: Vec<f64> = g.iter().flatten().copied().collect();
+    let n = all.len();
+    if n < 2 || all.iter().any(|x| !x.is_finite()) {
+        return None;
+    }
+    let size = g.first().map_or(1, Vec::len);
+    let iguais = g.iter().all(|x| x.len() == size);
+    // O sigma de dentro como `sigma_within`, com o d2 guardado (ele sai de uma integral).
+    let sw = if size >= 2 && iguais {
+        g.iter()
+            .map(|x| {
+                let (lo, hi) = x.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |a, &v| {
+                    (a.0.min(v), a.1.max(v))
+                });
+                hi - lo
+            })
+            .sum::<f64>()
+            / g.len() as f64
+            / d2(size)
+    } else {
+        all.windows(2).map(|w| (w[1] - w[0]).abs()).sum::<f64>() / (n - 1) as f64 / d2(2)
+    };
+    let mu = all.iter().sum::<f64>() / n as f64;
+    let so = (all.iter().map(|x| (x - mu).powi(2)).sum::<f64>() / (n as f64 - 1.0)).sqrt();
+    if !(sw > 0.0 && so > 0.0) {
+        return None;
+    }
+    let k = |s: f64| {
+        let cu = spec.usl.map(|u| (u - mu) / (3.0 * s));
+        let cl = spec.lsl.map(|l| (mu - l) / (3.0 * s));
+        match (cu, cl) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (Some(a), None) | (None, Some(a)) => Some(a),
+            _ => None,
+        }
+    };
+    Some((k(sw)?, k(so)?))
 }
 
 /// A comparação de dois lados já em subgrupos, com os mesmos limites e a mesma
@@ -180,23 +267,24 @@ pub fn comparar(
 /// características com limites congelados, e quantos deles têm sinal com esses limites:
 /// (subgrupos, com sinal).
 pub fn sinais_no_periodo(s: &Sessao, de: &str, ate: &str) -> (usize, usize) {
+    // Os lançamentos do período por característica e nó, em ordem.
+    let mut grupos: std::collections::HashMap<(&str, &str), Vec<&Lancamento>> = Default::default();
     let ls = todos_os_lancamentos(s);
-    let dentro = |l: &Lancamento| {
-        let d = l.quando.get(..10).unwrap_or("");
-        (de.is_empty() || d >= de) && (ate.is_empty() || d <= ate)
-    };
+    for l in ls.iter().filter(|l| dentro(l, de, ate)) {
+        grupos
+            .entry((l.caracteristica.as_str(), l.objeto.as_str()))
+            .or_default()
+            .push(l);
+    }
     let mut total = (0, 0);
-    for reg in TelaCep::congelados(s) {
+    for reg in crate::comum::lista::<crate::cep::LimitesCongelados>(s, crate::cep::LIMITES).iter() {
         let Some(n) = coleta::tamanho(&reg.limites) else {
             continue;
         };
-        let da: Vec<&Lancamento> = ls
-            .iter()
-            .filter(|l| {
-                l.caracteristica == reg.caracteristica && l.objeto == reg.objeto && dentro(l)
-            })
-            .collect();
-        let g = subgrupos(&da, n);
+        let Some(da) = grupos.get(&(reg.caracteristica.as_str(), reg.objeto.as_str())) else {
+            continue;
+        };
+        let g = subgrupos(da, n);
         if g.is_empty() {
             continue;
         }
@@ -294,16 +382,12 @@ pub struct CapReal {
 /// vazio fica aberto), do menor Cpk para o maior (sem índice por último).
 pub fn capacidade_no_periodo(s: &Sessao, de: &str, ate: &str) -> Vec<CapReal> {
     let ls = todos_os_lancamentos(s);
-    let mut v: Vec<CapReal> = TelaCep::linhas(s)
-        .into_iter()
-        .filter_map(|linha| {
-            let da: Vec<&Lancamento> = ls
-                .iter()
-                .filter(|l| l.linha == linha.id && dentro(l, de, ate))
-                .collect();
-            cap_de(s, &linha, &da)
-        })
-        .collect();
+    let por_linha = da_linha_no_periodo(&ls, de, ate);
+    let mut v: Vec<CapReal> =
+        crate::comum::lista::<LinhaControle>(s, utsim_qualidade_core::planos::CONTROLE)
+            .iter()
+            .filter_map(|linha| cap_de(s, linha, por_linha.get(linha.id.as_str())?))
+            .collect();
     v.sort_by(|a, b| {
         a.cpk
             .unwrap_or(f64::INFINITY)
@@ -339,15 +423,15 @@ fn cap_de(s: &Sessao, linha: &LinhaControle, da: &[&Lancamento]) -> Option<CapRe
     let cap = spec
         .as_ref()
         .filter(|_| g.len() >= 2)
-        .and_then(|sp| capability(&g, sp, &Options::default()).ok());
+        .and_then(|sp| indices(&g, sp));
     let fin = |x: f64| x.is_finite().then_some(x);
     Some(CapReal {
         caracteristica: linha.caracteristica.clone(),
         objeto: primeiro.objeto.clone(),
         posto: linha.posto.clone(),
         subgrupos: g.len(),
-        cpk: cap.as_ref().and_then(|c| fin(c.cpk.value)),
-        ppk: cap.as_ref().and_then(|c| fin(c.ppk.value)),
+        cpk: cap.and_then(|c| fin(c.0)),
+        ppk: cap.and_then(|c| fin(c.1)),
         linha: linha.id.clone(),
     })
 }
@@ -448,27 +532,25 @@ impl SerieCap {
 /// aberto), período a período, na ordem das linhas do plano.
 pub fn capacidade_ao_longo(s: &Sessao, de: &str, ate: &str, passo: Passo) -> Vec<SerieCap> {
     let ls = todos_os_lancamentos(s);
+    let por_linha = da_linha_no_periodo(&ls, de, ate);
     let mut v = Vec::new();
     for linha in TelaCep::linhas(s) {
-        let da: Vec<&Lancamento> = ls
-            .iter()
-            .filter(|l| l.linha == linha.id && dentro(l, de, ate))
-            .collect();
+        let Some(da) = por_linha.get(linha.id.as_str()) else {
+            continue;
+        };
         let Some(primeiro) = da.first() else {
             continue;
         };
-        let mut periodos: Vec<String> =
-            da.iter().filter_map(|l| passo.periodo(&l.quando)).collect();
-        periodos.sort();
-        periodos.dedup();
+        // Os lançamentos de cada período, na ordem.
+        let mut periodos: std::collections::BTreeMap<String, Vec<&Lancamento>> = Default::default();
+        for l in da {
+            if let Some(p) = passo.periodo(&l.quando) {
+                periodos.entry(p).or_default().push(l);
+            }
+        }
         let pontos = periodos
             .into_iter()
-            .filter_map(|p| {
-                let deste: Vec<&Lancamento> = da
-                    .iter()
-                    .copied()
-                    .filter(|l| passo.periodo(&l.quando).as_deref() == Some(p.as_str()))
-                    .collect();
+            .filter_map(|(p, deste)| {
                 cap_de(s, &linha, &deste).map(|c| PontoCap {
                     periodo: p,
                     subgrupos: c.subgrupos,

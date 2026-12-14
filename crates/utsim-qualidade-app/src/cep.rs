@@ -81,17 +81,11 @@ impl TelaCep {
     }
 
     pub fn linhas(s: &Sessao) -> Vec<LinhaControle> {
-        s.unidade
-            .as_ref()
-            .map(|u| u.estado().lista(CONTROLE))
-            .unwrap_or_default()
+        crate::comum::lista(s, CONTROLE).as_ref().clone()
     }
 
     pub fn congelados(s: &Sessao) -> Vec<LimitesCongelados> {
-        s.unidade
-            .as_ref()
-            .map(|u| u.estado().lista(LIMITES))
-            .unwrap_or_default()
+        crate::comum::lista(s, LIMITES).as_ref().clone()
     }
 
     /// O 8D de um sinal da fase II: o problema descrito pela carta (característica, regra,

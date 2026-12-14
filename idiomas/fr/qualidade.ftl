@@ -1576,3 +1576,6 @@ importar-erro_ja_lancado = déjà saisi (le { $q })
 importar-erro_subgrupo = saisie du { $q } avec valeurs : { $v } ; le sous-groupe de la ligne est de { $n }
 importar-cep_da_linha = { $c } : sous-groupes depuis l’import : { $s } · signaux : { $n }
 importar-ver_no_cep = Voir dans la MSP
+
+comum-mostrando = Affichage de { $n } sur { $t }
+comum-mostrar_mais = Afficher { $n } de plus
