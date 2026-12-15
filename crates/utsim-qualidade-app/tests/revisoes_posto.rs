@@ -48,12 +48,15 @@ fn com_dois_postos(dir: &std::path::Path) -> (App, String, String, String) {
     )
     .unwrap();
     app.sessao.mudou();
+    cadastrar_aprovadores(&mut app);
     let d = Documento::PlanoControle;
     assert_eq!(
         revisoes::revisar(&mut app.sessao, d, "Primeira emissão"),
         Some(1)
     );
-    assert!(revisoes::aprovar(&mut app.sessao, d, "Bruno"));
+    como(&mut app, "Bruno");
+    assert!(revisoes::aprovar(&mut app.sessao, d, "1111"));
+    como(&mut app, "Ana");
     app.tela = Tela::Revisoes;
     (app, torno, fresa, diametro)
 }
@@ -122,8 +125,10 @@ fn cada_posto_com_a_sua_revisao() {
     assert_eq!(r.posto, torno);
     assert_eq!(r.retrato.len(), 1);
     assert_eq!(r.mudancas, ["alterado: Diâmetro (Torno CNC) (reacao)"]);
-    assert!(!revisoes::aprovar_no(&mut app.sessao, d, &torno, "ana"));
-    assert!(revisoes::aprovar_no(&mut app.sessao, d, &torno, "Carla"));
+    assert!(!revisoes::aprovar_no(&mut app.sessao, d, &torno, "9999"));
+    como(&mut app, "Carla");
+    assert!(revisoes::aprovar_no(&mut app.sessao, d, &torno, "2222"));
+    como(&mut app, "Ana");
     assert_eq!(
         revisoes::situacao_no(&app.sessao, d, &torno),
         Situacao::Aprovado(2)
@@ -223,4 +228,19 @@ fn revisoes_posto_picture() {
             .unwrap();
         }
     }
+}
+
+/// Ana (a autora) cadastra os aprovadores das revisões: ela mesma (PIN 9999), Bruno (1111)
+/// e Carla (2222).
+fn cadastrar_aprovadores(app: &mut App) {
+    use utsim_qualidade_app::aprovadores::{Doc, cadastrar};
+    cadastrar(&mut app.sessao, "Ana", &[Doc::Revisao], "9999", "").unwrap();
+    cadastrar(&mut app.sessao, "Bruno", &[Doc::Revisao], "1111", "9999").unwrap();
+    cadastrar(&mut app.sessao, "Carla", &[Doc::Revisao], "2222", "9999").unwrap();
+}
+
+/// Abre a unidade de novo em nome de `nome`: quem aprova é quem está com ela aberta.
+fn como(app: &mut App, nome: &str) {
+    let raiz = app.sessao.unidade.as_ref().unwrap().raiz().to_path_buf();
+    assert!(app.sessao.abrir(&raiz, nome));
 }

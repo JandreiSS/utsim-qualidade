@@ -3,6 +3,7 @@
 
 pub mod acoes;
 pub mod app;
+pub mod aprovadores;
 pub mod auditorias;
 pub mod cep;
 pub mod coleta;

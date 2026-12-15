@@ -40,6 +40,7 @@ pub enum Tela {
     Qualificacoes,
     Controles,
     Importar,
+    Aprovadores,
 }
 
 pub struct App {
@@ -65,6 +66,7 @@ pub struct App {
     pub qualificacoes: crate::qualificacoes::TelaQualificacoes,
     pub controles: crate::controles::TelaControles,
     pub importar: crate::importar::TelaImportar,
+    pub aprovadores: crate::aprovadores::TelaAprovadores,
     pub revisoes: crate::revisoes::TelaRevisoes,
     /// O período da faixa "No período" do painel.
     pub painel: crate::painel::EstadoPainel,
@@ -132,6 +134,7 @@ impl App {
             qualificacoes: crate::qualificacoes::TelaQualificacoes::default(),
             controles: crate::controles::TelaControles::default(),
             importar: crate::importar::TelaImportar::default(),
+            aprovadores: crate::aprovadores::TelaAprovadores::default(),
             revisoes: crate::revisoes::TelaRevisoes::default(),
             painel: crate::painel::EstadoPainel::default(),
             painel_feito: Default::default(),
@@ -408,6 +411,7 @@ impl App {
                 Tela::Qualificacoes => self.qualificacoes.ui(ui, &mut self.sessao),
                 Tela::Controles => self.controles.ui(ui, &mut self.sessao),
                 Tela::Importar => self.importar.ui(ui, &mut self.sessao),
+                Tela::Aprovadores => self.aprovadores.ui(ui, &mut self.sessao),
                 Tela::Instrumentos => {
                     ir_instrumento = self.instrumentos.ui(ui, &mut self.sessao);
                 }
@@ -526,6 +530,7 @@ impl App {
                     it(Tela::Instrumentos, tx("app-instrumentos")),
                     it(Tela::Qualificacoes, tx("app-qualificacoes")),
                     it(Tela::Importar, tx("app-importar")),
+                    it(Tela::Aprovadores, tx("app-aprovadores")),
                 ],
             },
         ];

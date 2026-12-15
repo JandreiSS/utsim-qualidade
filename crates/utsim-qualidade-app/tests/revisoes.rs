@@ -51,8 +51,24 @@ fn com_plano(dir: &std::path::Path) -> (App, String, String) {
     };
     let id = u.gravar(CONTROLE, "", &l).unwrap();
     app.sessao.mudou();
+    cadastrar_aprovadores(&mut app);
     app.tela = Tela::Revisoes;
     (app, torno, id)
+}
+
+/// Ana (a autora) cadastra os aprovadores das revisões: ela mesma (PIN 9999), Bruno (1111)
+/// e Carla (2222).
+fn cadastrar_aprovadores(app: &mut App) {
+    use utsim_qualidade_app::aprovadores::{Doc, cadastrar};
+    cadastrar(&mut app.sessao, "Ana", &[Doc::Revisao], "9999", "").unwrap();
+    cadastrar(&mut app.sessao, "Bruno", &[Doc::Revisao], "1111", "9999").unwrap();
+    cadastrar(&mut app.sessao, "Carla", &[Doc::Revisao], "2222", "9999").unwrap();
+}
+
+/// Abre a unidade de novo em nome de `nome`: quem aprova é quem está com ela aberta.
+fn como(app: &mut App, nome: &str) {
+    let raiz = app.sessao.unidade.as_ref().unwrap().raiz().to_path_buf();
+    assert!(app.sessao.abrir(&raiz, nome));
 }
 
 #[test]
@@ -103,12 +119,17 @@ fn revisa_aprova_e_ve_o_que_mudou() {
     );
 
     // Quem revisou não aprova.
-    assert!(!revisoes::aprovar(&mut app.sessao, d, "ana"));
+    assert!(!revisoes::aprovar(&mut app.sessao, d, "9999"));
     assert_eq!(
         app.sessao.mensagem,
         "Quem aprova não pode ser quem fez a revisão."
     );
-    assert!(revisoes::aprovar(&mut app.sessao, d, "Bruno"));
+    // Bruno aprova com o seu PIN; o PIN errado não aprova.
+    como(&mut app, "Bruno");
+    assert!(!revisoes::aprovar(&mut app.sessao, d, "2222"));
+    assert_eq!(app.sessao.mensagem, "PIN errado.");
+    assert!(revisoes::aprovar(&mut app.sessao, d, "1111"));
+    como(&mut app, "Ana");
     assert_eq!(revisoes::situacao(&app.sessao, d), Situacao::Aprovado(1));
     let h = hoje();
     assert_eq!(
@@ -161,7 +182,9 @@ fn revisa_aprova_e_ve_o_que_mudou() {
     let u = app.sessao.unidade.as_mut().unwrap();
     u.remover(CONTROLE, &id).unwrap();
     app.sessao.mudou();
-    assert!(!revisoes::aprovar(&mut app.sessao, d, "Bruno"));
+    como(&mut app, "Bruno");
+    assert!(!revisoes::aprovar(&mut app.sessao, d, "1111"));
+    como(&mut app, "Ana");
     let Situacao::Mudou(2, m) = revisoes::situacao(&app.sessao, d) else {
         panic!()
     };
@@ -172,7 +195,8 @@ fn revisa_aprova_e_ve_o_que_mudou() {
         revisoes::revisar(&mut app.sessao, d, "Diâmetro saiu"),
         Some(3)
     );
-    assert!(revisoes::aprovar(&mut app.sessao, d, "Carla"));
+    como(&mut app, "Carla");
+    assert!(revisoes::aprovar(&mut app.sessao, d, "2222"));
     assert!(revisoes::exportar(&mut app.sessao, d));
     let raiz = app.sessao.unidade.as_ref().unwrap().raiz().to_path_buf();
     let h = std::fs::read_to_string(raiz.join("relatorios").join("plano_controle.html")).unwrap();
@@ -191,7 +215,9 @@ fn revisoes_picture() {
         revisoes::revisar(&mut app.sessao, d, "Primeira emissão"),
         Some(1)
     );
-    assert!(revisoes::aprovar(&mut app.sessao, d, "Bruno"));
+    como(&mut app, "Bruno");
+    assert!(revisoes::aprovar(&mut app.sessao, d, "1111"));
+    como(&mut app, "Ana");
     let u = app.sessao.unidade.as_mut().unwrap();
     let mut l: LinhaControle = u.estado().um(CONTROLE, &id).unwrap();
     l.reacao = "Parar e separar desde a última medição".into();
@@ -231,10 +257,11 @@ fn revisoes_picture() {
     )
     .unwrap();
     app.sessao.mudou();
-    app.revisoes.aprovador[0] = "Bruno".into();
+    como(&mut app, "Bruno");
+    app.revisoes.aprovador[0] = "1111".into();
     let mut cap = Captura::new(Context::default(), vec2(1440.0, 760.0));
     let img = cap.imagem(3, |ui| app.draw(ui));
-    assert!(revisoes::aprovar(&mut app.sessao, d, "Bruno"));
+    assert!(revisoes::aprovar(&mut app.sessao, d, "1111"));
     assert!(revisoes::exportar(&mut app.sessao, d));
     if let Some(c) = std::env::var_os("UTSIM_CAPTURAS") {
         let c = std::path::PathBuf::from(c);

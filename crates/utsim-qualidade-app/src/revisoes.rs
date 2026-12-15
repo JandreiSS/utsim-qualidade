@@ -425,24 +425,21 @@ pub fn revisar_no(s: &mut Sessao, d: Documento, posto: &str, motivo: &str) -> Op
 }
 
 /// Aprova a última revisão do documento da unidade inteira.
-pub fn aprovar(s: &mut Sessao, d: Documento, aprovador: &str) -> bool {
-    aprovar_no(s, d, "", aprovador)
+pub fn aprovar(s: &mut Sessao, d: Documento, pin: &str) -> bool {
+    aprovar_no(s, d, "", pin)
 }
 
-/// Aprova a última revisão do documento de `posto`. Quem aprova não pode ser quem revisou,
-/// e a revisão tem de ser o documento de agora. Um posto sem revisão própria aprova a da
-/// unidade inteira que vale para ele.
-pub fn aprovar_no(s: &mut Sessao, d: Documento, posto: &str, aprovador: &str) -> bool {
-    let aprovador = aprovador.trim();
-    if aprovador.is_empty() {
-        s.falhar(tx("revisoes-informe_aprovador"));
-        return false;
-    }
+/// Aprova a última revisão do documento de `posto` em nome de quem está com a unidade
+/// aberta, que tem de aprovar revisões e confirmar o seu PIN
+/// ([`crate::aprovadores::conferir`]). Quem aprova não pode ser quem revisou, e a revisão
+/// tem de ser o documento de agora. Um posto sem revisão própria aprova a da unidade
+/// inteira que vale para ele.
+pub fn aprovar_no(s: &mut Sessao, d: Documento, posto: &str, pin: &str) -> bool {
     let Some(b) = base(s, d, posto) else {
         return false;
     };
-    if b.da_unidade {
-        return aprovar_no(s, d, "", aprovador);
+    if b.da_unidade && !posto.is_empty() {
+        return aprovar_no(s, d, "", pin);
     }
     let mut r = b.revisao;
     if r.aprovada() {
@@ -452,10 +449,21 @@ pub fn aprovar_no(s: &mut Sessao, d: Documento, posto: &str, aprovador: &str) ->
         s.falhar(tx("revisoes-mudou_antes_de_aprovar"));
         return false;
     }
-    if aprovador.eq_ignore_ascii_case(r.autor.trim()) {
+    if crate::aprovadores::autor(s)
+        .to_lowercase()
+        .eq(&r.autor.trim().to_lowercase())
+    {
         s.falhar(tx("revisoes-mesmo_autor"));
         return false;
     }
+    let aprovador =
+        match crate::aprovadores::conferir(s, Some(crate::aprovadores::Doc::Revisao), pin) {
+            Ok(n) => n,
+            Err(e) => {
+                s.falhar(e);
+                return false;
+            }
+        };
     r.aprovado_por = aprovador.to_string();
     r.aprovado_em = util::hoje();
     let Some(u) = s.unidade.as_mut() else {
@@ -1052,25 +1060,16 @@ impl TelaRevisoes {
                     });
                 }
             }
-            if let Situacao::AguardandoAprovacao(_) = sit {
-                ui.horizontal(|ui| {
-                    ui.label(tx("revisoes-aprovador"));
-                    ui.add(
-                        egui::TextEdit::singleline(&mut self.aprovador[k])
-                            .hint_text(tx("revisoes-aprovador_dica"))
-                            .desired_width(180.0),
-                    );
-                    if ui
-                        .add_enabled(
-                            !self.aprovador[k].trim().is_empty(),
-                            egui::Button::new(tx("revisoes-aprovar")),
-                        )
-                        .clicked()
-                        && aprovar_no(s, d, posto, &self.aprovador[k])
-                    {
-                        self.aprovador[k].clear();
-                    }
-                });
+            if let Situacao::AguardandoAprovacao(_) = sit
+                && crate::aprovadores::pin_ui(
+                    ui,
+                    &crate::aprovadores::autor(s),
+                    &mut self.aprovador[k],
+                    ("rev_pin", k),
+                )
+            {
+                aprovar_no(s, d, posto, &self.aprovador[k]);
+                self.aprovador[k].clear();
             }
             if revs.is_empty() {
                 return;

@@ -30,6 +30,8 @@ utsim-troca.workspace = true
 utsim-gemeo.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+# O hash do PIN dos aprovadores (a mesma versão que a família já usa).
+sha2 = "0.10"
 # Envio do 8D para a carteira do Seis Sigma.
 utsim-lss-core = { workspace = true }
 utsim-lss-store = { workspace = true }

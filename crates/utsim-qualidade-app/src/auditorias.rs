@@ -872,9 +872,41 @@ pub struct TelaAuditorias {
     pub frequencias: Option<Frequencias>,
     /// O período da conformidade e do relatório (de saída, este mês).
     pub periodo: crate::painel::EstadoPainel,
+    /// A auditoria gravada que está sendo aprovada, e o PIN (nunca gravado).
+    pub aprovando: Option<String>,
+    pub pin: String,
 }
 
 impl TelaAuditorias {
+    /// Aprova a auditoria [`Self::aprovando`] em nome de quem está com a unidade aberta,
+    /// que não pode ser o auditor dela.
+    pub fn aprovar(&mut self, s: &mut Sessao) -> bool {
+        let pin = std::mem::take(&mut self.pin);
+        let Some(id) = self.aprovando.clone() else {
+            return false;
+        };
+        let Some(a) = da_unidade(s).into_iter().find(|a| a.id == id) else {
+            return false;
+        };
+        match crate::aprovadores::aprovar(
+            s,
+            crate::aprovadores::Doc::Auditoria,
+            &id,
+            &a.auditor,
+            &pin,
+        ) {
+            Ok(x) => {
+                s.avisar(crate::aprovadores::texto(&x));
+                self.aprovando = None;
+                true
+            }
+            Err(e) => {
+                s.falhar(e);
+                false
+            }
+        }
+    }
+
     /// Começa a auditoria de hoje de uma camada num posto, com a lista do plano.
     pub fn auditar(&mut self, s: &Sessao, posto: &str, camada: Camada) {
         let linhas = crate::cep::TelaCep::linhas(s);
@@ -1126,6 +1158,7 @@ impl TelaAuditorias {
                     tx("auditorias-camada"),
                     tx("auditorias-auditor"),
                     tx("auditorias-resultado"),
+                    tx("auditorias-aprovacao"),
                 ] {
                     ui.strong(c);
                 }
@@ -1151,11 +1184,54 @@ impl TelaAuditorias {
                     } else {
                         ui.label(t);
                     }
+                    match crate::aprovadores::aprovacao(
+                        s,
+                        crate::aprovadores::Doc::Auditoria,
+                        &a.id,
+                    ) {
+                        Some(x) => {
+                            ui.label(crate::aprovadores::texto(&x));
+                        }
+                        None => {
+                            if ui.small_button(tx("auditorias-aprovar")).clicked() {
+                                self.aprovando = Some(a.id.clone());
+                                self.pin.clear();
+                            }
+                        }
+                    }
                     ui.end_row();
                 }
             });
         if let Some(a) = editar {
             self.aberta = Some(a);
+        }
+        if let Some(id) = self.aprovando.clone() {
+            let a = auditorias.iter().find(|a| a.id == id);
+            ui.horizontal(|ui| {
+                if let Some(a) = a {
+                    ui.label(fx(
+                        "auditorias-aprovando",
+                        &[
+                            ("d", vx(&a.data)),
+                            ("p", vx(&nome_do_posto(&postos, &a.posto))),
+                        ],
+                    ));
+                }
+                if ui
+                    .small_button(tx("auditorias-cancelar_aprovacao"))
+                    .clicked()
+                {
+                    self.aprovando = None;
+                }
+            });
+            if crate::aprovadores::pin_ui(
+                ui,
+                &crate::aprovadores::autor(s),
+                &mut self.pin,
+                "aud_pin",
+            ) {
+                self.aprovar(s);
+            }
         }
 
         let reprovados: Vec<(&Auditoria, usize, &Item)> = auditorias

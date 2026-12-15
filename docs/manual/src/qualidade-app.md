@@ -99,6 +99,22 @@ As linhas do arquivo com a mesma linha do plano, o mesmo momento e o mesmo lote 
 
 Depois de "Importar", a tela mostra a fase II de cada linha do plano que recebeu medições, com os subgrupos desde a primeira medição importada, os sinais e os lotes suspeitos, e "Ver no CEP" abre a carta da linha.
 
+## Aprovadores
+
+A tela Aprovadores (grupo Unidade) diz quem aprova a **revisão dos documentos**, o **encerramento do 8D** e as **auditorias**. Aprova sempre quem está com a unidade aberta (o nome com que ela foi aberta), confirmando o seu PIN, de 4 a 8 algarismos; ninguém digita o nome de outra pessoa.
+
+A lista começa vazia, e o primeiro aprovador é quem está com a unidade aberta: ele se cadastra com o seu PIN e os documentos que aprova. Depois, cada aprovador novo é cadastrado (ou mudado, ou tirado) por alguém que já está na lista, que confirma com o próprio PIN em "Seu PIN". Para trocar o PIN de alguém, use "Editar" e digite um PIN novo; deixar o PIN novo vazio mantém o de antes.
+
+O PIN não fica na unidade: ela guarda um sal aleatório e um código calculado do sal e do PIN (SHA-256 repetido), que não permite descobri-lo; a conferência calcula o mesmo e compara. Cinco PINs errados seguidos da mesma pessoa travam a aprovação dela até o programa ser aberto de novo.
+
+Onde se aprova:
+
+- **Revisões**: "Aprovar como ..." na revisão a aprovar. Quem fez a revisão não a aprova.
+- **8D**: depois de encerrado, a D8 mostra "Encerramento a aprovar" e o PIN; aprovado, diz por quem e quando.
+- **Auditorias em camadas**: a lista das auditorias feitas ganhou a coluna Aprovação, com "Aprovar". O auditor não aprova a própria auditoria.
+
+As aprovações do 8D e da auditoria ficam na coleção `aprovacoes`, uma por documento; a da revisão fica na própria revisão, como antes. As revisões aprovadas antes, com o nome digitado, continuam como estavam.
+
 ## Qualificação dos operadores
 
 A tela Qualificação dos operadores, no grupo Unidade, mostra quem está treinado em cada posto. A matriz de um posto tem uma coluna por linha do plano de controle (a característica) e por instrução do plano de inspeção (o que se inspeciona, com "(inspeção)"), e uma linha por pessoa treinada em alguma delas. Cada célula diz até quando a pessoa está qualificada, pelo último treinamento naquela linha: "até 2027-12-11", "qualificada" quando o treinamento não vence, "vencida em …" em âmbar forte, e "–" sem treinamento. O que vence nos próximos 30 dias também sai em âmbar.
@@ -237,7 +253,7 @@ Cada posto revisa os seus documentos sem mexer nos dos outros. Um posto que aind
 
 Ao criar uma revisão, o app guarda o retrato do documento naquele momento. O que mudou sai da comparação com o retrato da revisão anterior, sem ser escrito à mão: "incluído", "removido" e "alterado", com os campos que mudaram. Se o documento muda depois da última revisão, a tela diz "mudou depois da rev. N" em âmbar, com a lista das mudanças, e pede o motivo da revisão nova. Sem mudanças, não há revisão nova.
 
-A revisão nova fica "a aprovar". Quem aprova escreve o nome e usa "Aprovar"; quem fez a revisão não pode aprovar a própria, e um documento que mudou depois da revisão pede outra revisão antes de aprovar. No Início, o cartão "Documentos a revisar" conta os documentos sem revisão, com mudanças por revisar ou à espera de aprovação.
+A revisão nova fica "a aprovar". Aprova quem está com a unidade aberta, se está na lista de aprovadores de revisões (tela Aprovadores): ele digita o seu PIN em "Aprovar como ..." e usa "Aprovar"; ninguém digita o nome de outra pessoa. Quem fez a revisão não pode aprovar a própria, e um documento que mudou depois da revisão pede outra revisão antes de aprovar. No Início, o cartão "Documentos a revisar" conta os documentos sem revisão, com mudanças por revisar ou à espera de aprovação.
 
 "Exportar HTML e PDF" grava o documento nos relatórios da unidade (`plano_controle`, `plano_inspecao`, `pfmea` e `limites_cep`), com a revisão no rodapé: "Rev. 3 de 2026-12-04, aprovada por Bruno em 2026-12-05", ou "aguardando aprovação", ou "com mudanças depois da revisão". Com revisões por posto, o rodapé diz a de cada posto: "Fresa: rev. 1 aprovada; Torno CNC: rev. 2 aprovada". O relatório da PFMEA exportado pela tela dela também leva a revisão.
 

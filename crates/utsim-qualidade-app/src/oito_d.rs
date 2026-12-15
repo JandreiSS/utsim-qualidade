@@ -51,6 +51,8 @@ pub struct TelaOitoD {
     /// O 8D gravado mudou (Desfazer, Refazer ou outra pessoa) enquanto o rascunho tinha
     /// mudanças: a tela avisa e oferece recarregar.
     pub conflito: bool,
+    /// O PIN de quem aprova o encerramento (nunca gravado).
+    pub pin_encerramento: String,
 }
 
 fn proximo_id(prefixo: &str, existentes: &[&str]) -> String {
@@ -271,6 +273,28 @@ impl TelaOitoD {
         }
     }
 
+    /// Aprova o encerramento do 8D aberto (já gravado e encerrado) em nome de quem está com
+    /// a unidade aberta, com o PIN de [`Self::pin_encerramento`].
+    pub fn aprovar_encerramento(&mut self, s: &mut Sessao) -> bool {
+        let pin = std::mem::take(&mut self.pin_encerramento);
+        let Some(d) = self.atual.as_ref() else {
+            return false;
+        };
+        if d.encerrado_em.is_empty() {
+            return false;
+        }
+        match crate::aprovadores::aprovar(s, crate::aprovadores::Doc::OitoD, &d.id, "", &pin) {
+            Ok(a) => {
+                s.avisar(crate::aprovadores::texto(&a));
+                true
+            }
+            Err(e) => {
+                s.falhar(e);
+                false
+            }
+        }
+    }
+
     /// Confere a ação corretiva `k` pelo CEP: a característica dela antes e depois da data
     /// em que passou a valer (sem data, o prazo da ação), com os mesmos limites congelados.
     /// O resultado vai para a verificação; gravar continua com "Gravar".
@@ -439,6 +463,12 @@ impl TelaOitoD {
         let mut fechar = false;
         let mut remover = false;
         let mut encerrar = false;
+        let mut aprovar_encerramento = false;
+        let quem = crate::aprovadores::autor(s);
+        let aprovacao_enc = self
+            .atual
+            .as_ref()
+            .and_then(|d| crate::aprovadores::aprovacao(s, crate::aprovadores::Doc::OitoD, &d.id));
         let enviar;
         let pares = crate::eficacia::pares(s);
         let mut pedido_cep: Option<usize> = None;
@@ -681,6 +711,21 @@ impl TelaOitoD {
                                         "oito-d-encerrado_em",
                                         &[("encerrado_em", vx(&d.encerrado_em))],
                                     ));
+                                    // O encerramento aprovado por quem está na unidade.
+                                    match &aprovacao_enc {
+                                        Some(a) => {
+                                            ui.label(crate::aprovadores::texto(a));
+                                        }
+                                        None => {
+                                            ui.weak(tx("oito-d-encerramento_a_aprovar"));
+                                            aprovar_encerramento = crate::aprovadores::pin_ui(
+                                                ui,
+                                                &quem,
+                                                &mut self.pin_encerramento,
+                                                "oito_d_pin",
+                                            );
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -717,6 +762,9 @@ impl TelaOitoD {
         }
         if encerrar {
             self.encerrar(s);
+        }
+        if aprovar_encerramento {
+            self.aprovar_encerramento(s);
         }
         if gravar {
             self.gravar(s);

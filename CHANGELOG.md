@@ -6,6 +6,11 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 ## [Não lançado]
 
 ### Adicionado
+- Aprovação por quem está na unidade: a tela nova Aprovadores (grupo Unidade) diz quem aprova revisões, o encerramento do 8D e auditorias, cada um com um PIN de 4 a 8 algarismos guardado só como hash com sal (coleção nova `aprovadores`). Aprova quem está com a unidade aberta, confirmando o PIN; o primeiro aprovador se cadastra a si mesmo e os seguintes são cadastrados por um aprovador. Cinco PINs errados travam a pessoa até o programa ser aberto de novo.
+- O encerramento do 8D e as auditorias em camadas passam a ser aprovados (coleção nova `aprovacoes`); o auditor não aprova a própria auditoria.
+
+### Alterado
+- A revisão dos documentos não pede mais o nome de quem aprova: aprova quem está com a unidade aberta, se é aprovador de revisões, com o seu PIN.
 - Medições lidas do gêmeo no CEP: "Trazer as medições do gêmeo" lê as gravações da unidade e lança, na linha do plano de controle do posto ligado ao nó, cada subgrupo completo do que a linha mede de cada característica (a medida `Characteristic` do gêmeo), com a fase II, os sinais e os cartões de reação. O subgrupo incompleto espera; trazer de novo não repete nada; as características sem linha do plano são ditas.
 - "Registrar NC" no cartão de reação do CEP: grava a não conformidade do sinal (posto, característica, regra, peças do subgrupo e lotes suspeitos) e a abre para completar.
 - Família v0.26.0.
