@@ -1739,3 +1739,24 @@ analise-origem = Source
 analise-nao_informado = not given
 analise-participantes_sao = Attendees: { $p }.
 analise-sem_decisoes = The meeting recorded no decisions.
+
+# Arquivos com problema (arquivos.rs)
+arquivos-titulo = Files with problems
+arquivos-explicacao = The unit opened and everything else is fine; only these files were left out.
+arquivos-arquivo = File
+arquivos-problema = Problem
+arquivos-o_que_fazer = What to do
+arquivos-operacao_ilegivel = The operation cannot be read ({ $e }).
+arquivos-operacao_fazer = If the folder is syncing, wait: the file may still be arriving. If it persists, move it out of the ops folder (keep a copy) and record again what it had.
+arquivos-colecao = { $c } (collection)
+arquivos-registros_ilegiveis = { $n ->
+    [0] No unreadable record
+    [one] 1 record that cannot be read was left out
+   *[other] { $n } records that cannot be read were left out
+}
+arquivos-registros_fazer = They may have been written by a newer version of the app: update the app. The other records are fine.
+arquivos-e_mais = { $n ->
+    [0] and no other
+    [one] and 1 more
+   *[other] and { $n } more
+}

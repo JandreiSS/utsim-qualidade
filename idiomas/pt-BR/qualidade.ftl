@@ -1739,3 +1739,24 @@ analise-origem = Origem
 analise-nao_informado = não informado
 analise-participantes_sao = Participantes: { $p }.
 analise-sem_decisoes = A reunião não registrou decisões.
+
+# Arquivos com problema (arquivos.rs)
+arquivos-titulo = Arquivos com problema
+arquivos-explicacao = A unidade abriu e o resto está normal; só estes arquivos ficaram de fora.
+arquivos-arquivo = Arquivo
+arquivos-problema = Problema
+arquivos-o_que_fazer = O que fazer
+arquivos-operacao_ilegivel = A operação não se lê ({ $e }).
+arquivos-operacao_fazer = Se a pasta está sincronizando, espere: o arquivo pode estar chegando. Se continuar, tire-o da pasta ops (guarde uma cópia) e grave de novo o que ele tinha.
+arquivos-colecao = { $c } (coleção)
+arquivos-registros_ilegiveis = { $n ->
+    [0] Nenhum registro ilegível
+    [one] 1 registro que não se lê ficou de fora
+   *[other] { $n } registros que não se leem ficaram de fora
+}
+arquivos-registros_fazer = Podem ter sido gravados por uma versão mais nova do app: atualize o app. Os outros registros seguem normais.
+arquivos-e_mais = { $n ->
+    [0] e nenhum outro
+    [one] e mais 1
+   *[other] e mais { $n }
+}

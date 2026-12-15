@@ -584,11 +584,13 @@ impl App {
             .as_ref()
             .map(|u| u.postos())
             .unwrap_or_default();
+        let problemas = crate::arquivos::problemas(&self.sessao);
         let mut ir = None;
         let estado = &mut self.painel;
         let saida = self
             .inicial
             .ui_com(ui, &mut self.sessao, &marca(), &extras, |ui| {
+                crate::arquivos::quadro(ui, &problemas);
                 if !cartoes.is_empty() {
                     ir = crate::painel::mostrar(ui, &cartoes, &periodo, estado, &postos);
                 }

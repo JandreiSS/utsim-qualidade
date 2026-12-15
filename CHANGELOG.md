@@ -5,6 +5,11 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 
 ## [Não lançado]
 
+## [0.64.0] - 2026-12-15
+
+### Adicionado
+- Nenhum arquivo ruim derruba o app: o Início mostra o quadro "Arquivos com problema" quando uma operação da unidade não se lê ou uma coleção tem registros que não se leem, com o arquivo, o problema e o que fazer; o resto da unidade segue normal. Um teste abre, um por vez, a configuração corrompida, a unidade com operações ilegíveis e registros de tipo errado em todas as coleções, o manifesto corrompido e de formato mais novo, o modelo do projeto corrompido, a gravação do gêmeo cortada e CSVs quebrados, e desenha todas as telas.
+
 ## [0.63.0] - 2026-12-14
 
 ### Adicionado

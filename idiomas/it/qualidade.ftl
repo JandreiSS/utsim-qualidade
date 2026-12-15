@@ -1742,3 +1742,24 @@ analise-origem = Origine
 analise-nao_informado = non indicato
 analise-participantes_sao = Partecipanti: { $p }.
 analise-sem_decisoes = La riunione non ha registrato decisioni.
+
+# Arquivos com problema (arquivos.rs)
+arquivos-titulo = File con problemi
+arquivos-explicacao = L'unità si è aperta e il resto è normale; solo questi file sono rimasti fuori.
+arquivos-arquivo = File
+arquivos-problema = Problema
+arquivos-o_que_fazer = Cosa fare
+arquivos-operacao_ilegivel = L'operazione non si legge ({ $e }).
+arquivos-operacao_fazer = Se la cartella si sta sincronizzando, attendi: il file potrebbe essere in arrivo. Se continua, toglilo dalla cartella ops (conserva una copia) e registra di nuovo ciò che conteneva.
+arquivos-colecao = { $c } (collezione)
+arquivos-registros_ilegiveis = { $n ->
+    [0] Nessun record illeggibile
+    [one] 1 record illeggibile è rimasto fuori
+   *[other] { $n } record illeggibili sono rimasti fuori
+}
+arquivos-registros_fazer = Potrebbero essere stati scritti da una versione più recente dell'app: aggiornala. Gli altri record sono normali.
+arquivos-e_mais = { $n ->
+    [0] e nessun altro
+    [one] e 1 altro
+   *[other] e altri { $n }
+}

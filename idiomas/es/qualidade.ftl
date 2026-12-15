@@ -1739,3 +1739,24 @@ analise-origem = Origen
 analise-nao_informado = no indicado
 analise-participantes_sao = Participantes: { $p }.
 analise-sem_decisoes = La reunión no registró decisiones.
+
+# Arquivos com problema (arquivos.rs)
+arquivos-titulo = Archivos con problemas
+arquivos-explicacao = La unidad se abrió y el resto está normal; solo estos archivos quedaron fuera.
+arquivos-arquivo = Archivo
+arquivos-problema = Problema
+arquivos-o_que_fazer = Qué hacer
+arquivos-operacao_ilegivel = La operación no se puede leer ({ $e }).
+arquivos-operacao_fazer = Si la carpeta se está sincronizando, espere: el archivo puede estar llegando. Si sigue, sáquelo de la carpeta ops (guarde una copia) y vuelva a registrar lo que tenía.
+arquivos-colecao = { $c } (colección)
+arquivos-registros_ilegiveis = { $n ->
+    [0] Ningún registro ilegible
+    [one] 1 registro que no se puede leer quedó fuera
+   *[other] { $n } registros que no se pueden leer quedaron fuera
+}
+arquivos-registros_fazer = Pueden haber sido grabados por una versión más nueva de la aplicación: actualícela. Los demás registros siguen normales.
+arquivos-e_mais = { $n ->
+    [0] y ningún otro
+    [one] y 1 más
+   *[other] y { $n } más
+}

@@ -99,6 +99,12 @@ As linhas do arquivo com a mesma linha do plano, o mesmo momento e o mesmo lote 
 
 Depois de "Importar", a tela mostra a fase II de cada linha do plano que recebeu medições, com os subgrupos desde a primeira medição importada, os sinais e os lotes suspeitos, e "Ver no CEP" abre a carta da linha.
 
+## Arquivos com problema
+
+Um arquivo ruim não derruba o app. Se uma operação da unidade não se lê (cortada no meio, ou ainda chegando pela pasta sincronizada) ou se um registro de uma coleção não tem o formato que o app espera (por exemplo, gravado por uma versão mais nova do app), a unidade abre do mesmo jeito: o arquivo ou o registro fica de fora e o resto segue normal. O Início mostra então o quadro "Arquivos com problema", com o arquivo (ou a coleção), o problema e o que fazer: esperar a sincronização ou tirar a operação da pasta `ops` (guardando uma cópia), e atualizar o app quando os registros vêm de uma versão mais nova.
+
+A configuração do app corrompida volta ao padrão. O manifesto da unidade corrompido, ou de um formato mais novo, não abre a unidade, e a mensagem diz qual arquivo e por quê. O modelo do projeto corrompido, a gravação do gêmeo cortada e o CSV com linhas quebradas viram mensagens na tela de onde vieram.
+
 ## Análise crítica do mês
 
 A tela Análise crítica do mês (grupo Análises) prepara a reunião mensal da qualidade com a direção. Ela abre no mês anterior ao de hoje; as setas e o campo `AAAA-MM` trocam o mês, e os botões de "Gravadas" voltam aos meses que já têm ata.

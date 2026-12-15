@@ -1742,3 +1742,24 @@ analise-origem = Origine
 analise-nao_informado = non indiqué
 analise-participantes_sao = Participants : { $p }.
 analise-sem_decisoes = La réunion n'a enregistré aucune décision.
+
+# Arquivos com problema (arquivos.rs)
+arquivos-titulo = Fichiers à problème
+arquivos-explicacao = L'unité s'est ouverte et le reste est normal ; seuls ces fichiers ont été laissés de côté.
+arquivos-arquivo = Fichier
+arquivos-problema = Problème
+arquivos-o_que_fazer = Que faire
+arquivos-operacao_ilegivel = L'opération ne se lit pas ({ $e }).
+arquivos-operacao_fazer = Si le dossier se synchronise, attendez : le fichier est peut-être en train d'arriver. Si cela continue, sortez-le du dossier ops (gardez une copie) et enregistrez de nouveau ce qu'il contenait.
+arquivos-colecao = { $c } (collection)
+arquivos-registros_ilegiveis = { $n ->
+    [0] Aucun enregistrement illisible
+    [one] 1 enregistrement illisible a été laissé de côté
+   *[other] { $n } enregistrements illisibles ont été laissés de côté
+}
+arquivos-registros_fazer = Ils ont peut-être été écrits par une version plus récente de l'application : mettez-la à jour. Les autres enregistrements sont normaux.
+arquivos-e_mais = { $n ->
+    [0] et aucun autre
+    [one] et 1 autre
+   *[other] et { $n } autres
+}

@@ -5,6 +5,7 @@ pub mod acoes;
 pub mod analise;
 pub mod app;
 pub mod aprovadores;
+pub mod arquivos;
 pub mod auditorias;
 pub mod cep;
 pub mod coleta;
