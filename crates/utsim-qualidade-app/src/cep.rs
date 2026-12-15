@@ -9,6 +9,7 @@ use utsim_posto_ui::{Sessao, Trabalho, util};
 use utsim_qualidade_core::cep::{
     Cartao, Comparacao, Conjunto, Origem, cartoes, comparar, fase1, fase2,
 };
+use utsim_qualidade_core::nc::NaoConformidade;
 use utsim_qualidade_core::oito_d::{OitoD, Problema, Tarefa};
 use utsim_qualidade_core::planos::{CONTROLE, LinhaControle};
 use utsim_quality::{Chart, Limits, RuleSet};
@@ -56,6 +57,10 @@ pub struct TelaCep {
     pub objeto: String,
     /// A capacidade ao longo do tempo da linha escolhida: por semana ou por mês.
     pub passo: crate::eficacia::Passo,
+    /// O que a última leitura das medições do gêmeo trouxe.
+    pub do_gemeo: Option<crate::medicoes_gemeo::Trazidas>,
+    /// A NC que um cartão de reação registrou (o app a abre na tela Não conformidades).
+    pub pedido_nc: Option<String>,
 }
 
 fn ler_conjunto(caminho: &str, subgrupo: usize) -> Result<Conjunto, String> {
@@ -91,6 +96,114 @@ impl TelaCep {
     /// O 8D de um sinal da fase II: o problema descrito pela carta (característica, regra,
     /// subgrupo, dados e limites), o posto da linha do plano e a reação do plano como a
     /// primeira ação de contenção.
+    /// As medições lidas do gêmeo: o botão que as traz das gravações da unidade e o que a
+    /// última vez trouxe, linha por linha, com os sinais. Só aparece com gravações.
+    fn do_gemeo_ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao) {
+        if crate::producao::gravacoes(s).is_empty() {
+            return;
+        }
+        ui.horizontal(|ui| {
+            crate::projeto::selo(ui, tx("cep-medicoes_do_gemeo"), crate::projeto::GEMEO);
+            if ui
+                .button(tx("cep-trazer_do_gemeo"))
+                .on_hover_text(tx("cep-trazer_do_gemeo_dica"))
+                .clicked()
+            {
+                match crate::medicoes_gemeo::trazer(s) {
+                    Ok(t) => {
+                        s.avisar(t.texto());
+                        self.do_gemeo = Some(t);
+                    }
+                    Err(e) => s.falhar(e),
+                }
+            }
+        });
+        let Some(t) = &self.do_gemeo else {
+            return;
+        };
+        ui.weak(t.texto());
+        if !t.sem_linha.is_empty() {
+            ui.colored_label(
+                AMBAR,
+                fx("cep-gemeo_sem_linha", &[("l", vx(&t.sem_linha.join(", ")))]),
+            );
+        }
+        if t.fora > 0 {
+            ui.weak(fx("gemeo-leituras_fora", &[("n", vx(&t.fora))]));
+        }
+        for e in &t.erros {
+            ui.colored_label(VERMELHO, e);
+        }
+        let mut ver = None;
+        for (k, r) in t.resultados.iter().enumerate() {
+            ui.horizontal(|ui| {
+                let texto = fx(
+                    "cep-gemeo_da_linha",
+                    &[
+                        ("c", vx(&r.caracteristica)),
+                        ("s", vx(&(r.novos.end() + 1 - r.novos.start()))),
+                        ("n", vx(&r.cartoes.len())),
+                    ],
+                );
+                if r.cartoes.is_empty() {
+                    ui.label(texto);
+                } else {
+                    ui.colored_label(VERMELHO, texto);
+                }
+                if ui.small_button(tx("cep-ver_a_carta")).clicked() {
+                    ver = Some(k);
+                }
+            });
+        }
+        if let Some(k) = ver {
+            let r = t.resultados[k].clone();
+            self.mostrar_coleta(r);
+        }
+        ui.add_space(4.0);
+    }
+
+    /// A NC de um sinal da fase II: o posto e a característica da linha do plano, a regra
+    /// violada, as peças do subgrupo e os lotes suspeitos. Ainda não gravada.
+    pub fn nc_do_sinal(&self, s: &Sessao, c: &Cartao) -> NaoConformidade {
+        let linha = Self::linhas(s).into_iter().find(|l| l.id == self.linha);
+        let caracteristica = if self.caracteristica.trim().is_empty() {
+            linha
+                .as_ref()
+                .map_or(String::new(), |l| l.caracteristica.clone())
+        } else {
+            self.caracteristica.trim().to_string()
+        };
+        let pecas = self
+            .conjunto2
+            .as_ref()
+            .and_then(|d| d.subgrupos.get(c.subgrupo.saturating_sub(1)))
+            .map_or(1, |g| g.len().max(1));
+        let lote = self
+            .lotes_suspeitos(c.subgrupo)
+            .map_or(String::new(), |(_, _, l)| l.join(", "));
+        NaoConformidade {
+            data: util::hoje(),
+            posto: linha.as_ref().map_or(String::new(), |l| l.posto.clone()),
+            objeto: self.objeto.clone(),
+            caracteristica: caracteristica.clone(),
+            defeito: fx(
+                "cep-nc_defeito",
+                &[("c", vx(&caracteristica)), ("regra", vx(&c.regra))],
+            ),
+            descricao: fx(
+                "cep-nc_descricao",
+                &[("subgrupo", vx(&c.subgrupo)), ("painel", vx(&c.painel))],
+            ),
+            quantidade: u32::try_from(pecas).unwrap_or(u32::MAX),
+            lote,
+            autor: s
+                .unidade
+                .as_ref()
+                .map_or(String::new(), |u| u.autor().to_string()),
+            ..NaoConformidade::default()
+        }
+    }
+
     pub fn oito_d_do_sinal(&self, s: &Sessao, c: &Cartao) -> OitoD {
         let linha = Self::linhas(s).into_iter().find(|l| l.id == self.linha);
         let caracteristica = if self.caracteristica.trim().is_empty() {
@@ -520,6 +633,7 @@ impl TelaCep {
         if self.conjunto.is_none() && Self::congelados(s).is_empty() {
             crate::comum::primeiro_passo(ui, tx("passo-cep"));
         }
+        self.do_gemeo_ui(ui, s);
         ui.horizontal(|ui| {
             ui.label(tx("cep-caracteristica"));
             ui.add(egui::TextEdit::singleline(&mut self.caracteristica).desired_width(160.0));
@@ -651,6 +765,7 @@ impl TelaCep {
             ui.separator();
             ui.strong(tx("cep-cartoes_de_reacao"));
             let mut abrir = None;
+            let mut registrar = None;
             let suspeitos: Vec<_> = self
                 .cartoes
                 .iter()
@@ -691,7 +806,27 @@ impl TelaCep {
                     {
                         abrir = Some(i);
                     }
+                    if ui
+                        .button(tx("cep-registrar_nc"))
+                        .on_hover_text(tx("cep-registrar_nc_dica"))
+                        .clicked()
+                    {
+                        registrar = Some(i);
+                    }
                 });
+            }
+            if let Some(i) = registrar {
+                let n = self.nc_do_sinal(s, &self.cartoes[i]);
+                if let Some(u) = s.unidade.as_mut() {
+                    match u.gravar(utsim_qualidade_core::nc::COLECAO, "", &n) {
+                        Ok(id) => {
+                            self.cartoes[i].tratado = true;
+                            s.mudou();
+                            self.pedido_nc = Some(id);
+                        }
+                        Err(e) => s.falhar(e.to_string()),
+                    }
+                }
             }
             if let Some(i) = abrir {
                 let d = self.oito_d_do_sinal(s, &self.cartoes[i]);

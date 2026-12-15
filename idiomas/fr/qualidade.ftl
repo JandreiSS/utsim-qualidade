@@ -1628,3 +1628,24 @@ importar-ver_no_cep = Voir dans la MSP
 
 comum-mostrando = Affichage de { $n } sur { $t }
 comum-mostrar_mais = Afficher { $n } de plus
+
+# Medições lidas do gêmeo no CEP (medicoes_gemeo.rs, cep.rs)
+cep-medicoes_do_gemeo = Mesures du jumeau
+cep-trazer_do_gemeo = Récupérer les mesures du jumeau
+cep-trazer_do_gemeo_dica = Lit les enregistrements de l'écran Production et saisit chaque sous-groupe complet sur la ligne du plan du nœud et de la caractéristique, avec la phase II. Ce qui a déjà été récupéré ne se répète pas.
+cep-gemeo_sem_linha = Pas de ligne du plan avec des limites figées : { $l }
+cep-ver_a_carta = Voir la carte
+cep-registrar_nc = Enregistrer une NC
+cep-registrar_nc_dica = Enregistre une non-conformité avec le poste, la caractéristique, la règle, les pièces du sous-groupe et les lots suspects, et l'ouvre pour la compléter ; la fiche est marquée traitée.
+cep-nc_defeito = { $c } hors contrôle ({ $regra })
+cep-nc_descricao = Signal au sous-groupe { $subgrupo } de la carte { $painel }.
+medicoes_gemeo-resumo = { $n ->
+    [0] Aucun nouveau sous-groupe du jumeau
+    [one] 1 nouveau sous-groupe du jumeau
+   *[other] { $n } nouveaux sous-groupes du jumeau
+} · déjà saisis : { $j } · lectures en attente de compléter le sous-groupe : { $e }
+cep-gemeo_da_linha = { $c } : { $s ->
+    [0] aucun nouveau sous-groupe
+    [one] 1 nouveau sous-groupe
+   *[other] { $s } nouveaux sous-groupes
+} · signaux : { $n }

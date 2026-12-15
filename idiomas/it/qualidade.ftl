@@ -1628,3 +1628,24 @@ importar-ver_no_cep = Vedi nello SPC
 
 comum-mostrando = Visualizzate { $n } di { $t }
 comum-mostrar_mais = Mostra altre { $n }
+
+# Medições lidas do gêmeo no CEP (medicoes_gemeo.rs, cep.rs)
+cep-medicoes_do_gemeo = Misure del gemello
+cep-trazer_do_gemeo = Porta le misure del gemello
+cep-trazer_do_gemeo_dica = Legge le registrazioni della schermata Produzione e registra ogni sottogruppo completo nella riga del piano del nodo e della caratteristica, con la fase II. Ciò che è già stato portato non si ripete.
+cep-gemeo_sem_linha = Nessuna riga del piano con limiti congelati: { $l }
+cep-ver_a_carta = Vedi la carta
+cep-registrar_nc = Registra NC
+cep-registrar_nc_dica = Salva una non conformità con la postazione, la caratteristica, la regola, i pezzi del sottogruppo e i lotti sospetti, e la apre da completare; la scheda risulta trattata.
+cep-nc_defeito = { $c } fuori controllo ({ $regra })
+cep-nc_descricao = Segnale nel sottogruppo { $subgrupo } della carta { $painel }.
+medicoes_gemeo-resumo = { $n ->
+    [0] Nessun nuovo sottogruppo dal gemello
+    [one] 1 nuovo sottogruppo dal gemello
+   *[other] { $n } nuovi sottogruppi dal gemello
+} · già registrati: { $j } · letture in attesa di completare il sottogruppo: { $e }
+cep-gemeo_da_linha = { $c }: { $s ->
+    [0] nessun nuovo sottogruppo
+    [one] 1 nuovo sottogruppo
+   *[other] { $s } nuovi sottogruppi
+} · segnali: { $n }

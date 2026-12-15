@@ -432,6 +432,10 @@ impl App {
         if let Some(crate::auditorias::Ir::Nc(id)) = ir_auditoria {
             self.editar_nc(&id);
         }
+        // Um cartão de reação do CEP registrou a NC do sinal: abre-a para completar.
+        if let Some(id) = self.cep.pedido_nc.take() {
+            self.editar_nc(&id);
+        }
         if let Some(crate::instrumentos::Ir::Estudo { estudo, aplicacao }) = ir_instrumento {
             self.ferramentas.sincronizar(&self.sessao);
             self.ferramentas.abrir_estudo(&mut self.sessao, &estudo);

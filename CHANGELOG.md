@@ -5,6 +5,11 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 
 ## [Não lançado]
 
+### Adicionado
+- Medições lidas do gêmeo no CEP: "Trazer as medições do gêmeo" lê as gravações da unidade e lança, na linha do plano de controle do posto ligado ao nó, cada subgrupo completo do que a linha mede de cada característica (a medida `Characteristic` do gêmeo), com a fase II, os sinais e os cartões de reação. O subgrupo incompleto espera; trazer de novo não repete nada; as características sem linha do plano são ditas.
+- "Registrar NC" no cartão de reação do CEP: grava a não conformidade do sinal (posto, característica, regra, peças do subgrupo e lotes suspeitos) e a abre para completar.
+- Família v0.26.0.
+
 ### Alterado
 - Consistência das telas: a Não conformidades, a Revisões e, sem modelo, a Simulação e o Custo da qualidade mostram o que fazer primeiro no mesmo quadro das outras telas; um teste confere que toda tela de registro numa unidade vazia tem esse quadro.
 - O mesmo nome para a mesma coisa: em inglês, posto é sempre "workstation" (havia "station" e "work station"); em francês e italiano, a sigla NC não leva plural.

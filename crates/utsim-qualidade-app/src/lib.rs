@@ -13,6 +13,7 @@ pub mod eficacia;
 pub mod gemeo;
 pub mod importar;
 pub mod instrumentos;
+pub mod medicoes_gemeo;
 pub mod modelo;
 pub mod nc;
 pub mod no;

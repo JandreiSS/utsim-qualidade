@@ -1625,3 +1625,24 @@ importar-ver_no_cep = See in SPC
 
 comum-mostrando = Showing { $n } of { $t }
 comum-mostrar_mais = Show { $n } more
+
+# Medições lidas do gêmeo no CEP (medicoes_gemeo.rs, cep.rs)
+cep-medicoes_do_gemeo = Twin measurements
+cep-trazer_do_gemeo = Bring the twin measurements
+cep-trazer_do_gemeo_dica = Reads the recordings of the Production screen and launches each complete subgroup on the plan line of the node and characteristic, with phase II. What was already brought is not repeated.
+cep-gemeo_sem_linha = No plan line with frozen limits: { $l }
+cep-ver_a_carta = See the chart
+cep-registrar_nc = Record NC
+cep-registrar_nc_dica = Saves a nonconformity with the workstation, the characteristic, the rule, the parts of the subgroup and the suspect lots, and opens it to complete; the card is marked handled.
+cep-nc_defeito = { $c } out of control ({ $regra })
+cep-nc_descricao = Signal in subgroup { $subgrupo } of the { $painel } chart.
+medicoes_gemeo-resumo = { $n ->
+    [0] No new subgroup from the twin
+    [one] 1 new subgroup from the twin
+   *[other] { $n } new subgroups from the twin
+} · already launched: { $j } · readings waiting to complete the subgroup: { $e }
+cep-gemeo_da_linha = { $c }: { $s ->
+    [0] no new subgroup
+    [one] 1 new subgroup
+   *[other] { $s } new subgroups
+} · signals: { $n }

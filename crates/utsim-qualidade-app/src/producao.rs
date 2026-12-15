@@ -189,7 +189,7 @@ pub fn gravacoes(s: &Sessao) -> Vec<GravacaoProducao> {
 }
 
 /// O caminho de uma gravação: relativo à pasta da unidade, ou absoluto.
-fn caminho_da_gravacao(s: &Sessao, caminho: &str) -> std::path::PathBuf {
+pub fn caminho_da_gravacao(s: &Sessao, caminho: &str) -> std::path::PathBuf {
     let p = std::path::PathBuf::from(caminho.trim());
     match s.unidade.as_ref() {
         Some(u) if p.is_relative() => u.raiz().join(p),
