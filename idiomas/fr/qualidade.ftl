@@ -1691,3 +1691,54 @@ auditorias-aprovacao = Approbation
 auditorias-aprovar = Approuver
 auditorias-aprovando = Approuver l'audit du { $d } au { $p }
 auditorias-cancelar_aprovacao = Annuler
+
+# Análise crítica do mês (analise.rs)
+app-analise_critica = Revue de direction du mois
+analise-titulo = Revue de direction du mois
+analise-explicacao = Le rapport de la réunion mensuelle qualité avec la direction : les chiffres du mois comparés au mois précédent, le Pareto des non-conformités, ce qui reste en attente et les décisions de la réunion, enregistrées avec le rapport.
+analise-primeiro_passo = Choisissez le mois (par défaut, le précédent), vérifiez les chiffres, indiquez qui était à la réunion et ce qu'elle a décidé, puis enregistrez. « Exporter HTML et PDF » enregistre le compte rendu et le rapport complet, avec la capabilité réelle, les clients et fournisseurs, les audits, les documents et les actions ouvertes.
+analise-mes = Mois
+analise-mes_dica = AAAA-MM
+analise-mes_anterior = Mois précédent
+analise-mes_seguinte = Mois suivant
+analise-mes_invalido = Le mois s'écrit AAAA-MM, par exemple 2026-11.
+analise-gravadas = Enregistrées :
+analise-no_mes = Dans le mois : { $p }
+analise-pareto = Pareto des non-conformités (pièces par défaut)
+analise-sem_nc = Aucune non-conformité dans le mois.
+analise-defeito = Défaut
+analise-pecas = Pièces
+analise-parte = Part
+analise-acumulado = Cumul
+analise-pendente_hoje = En attente aujourd'hui
+analise-ata = Compte rendu de la réunion
+analise-participantes = Participants
+analise-participantes_dica = qui était à la réunion
+analise-decisoes = Décisions
+analise-decisoes_dica = ce que la réunion a décidé : actions, responsables et délais
+analise-gravar = Enregistrer le compte rendu
+analise-gravada = Compte rendu de { $m } enregistré.
+analise-gravada_por = Enregistré par { $a } le { $e }
+analise-exportar_dica = Enregistre le compte rendu et le rapport du mois en HTML et PDF dans le dossier des rapports de l'unité.
+analise-exportada_em = Revue de direction enregistrée en HTML et PDF dans { $p }
+analise-titulo_mes = Revue de direction de { $m }
+analise-documentos = Documents à réviser ou à approuver
+analise-documentos_em_dia = Tous les documents sont révisés et approuvés.
+analise-acoes = Actions ouvertes
+analise-sem_acoes = Aucune action ouverte.
+analise-acoes_resumo = { $n ->
+    [0] Aucune action ouverte
+    [one] 1 action ouverte
+   *[other] { $n } actions ouvertes
+}, { $a ->
+    [0] aucune en retard
+    [one] 1 en retard
+   *[other] { $a } en retard
+}.
+analise-acao = Action
+analise-responsavel = Responsable
+analise-prazo = Délai
+analise-origem = Origine
+analise-nao_informado = non indiqué
+analise-participantes_sao = Participants : { $p }.
+analise-sem_decisoes = La réunion n'a enregistré aucune décision.

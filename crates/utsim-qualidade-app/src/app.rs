@@ -41,6 +41,7 @@ pub enum Tela {
     Controles,
     Importar,
     Aprovadores,
+    Analise,
 }
 
 pub struct App {
@@ -67,6 +68,7 @@ pub struct App {
     pub controles: crate::controles::TelaControles,
     pub importar: crate::importar::TelaImportar,
     pub aprovadores: crate::aprovadores::TelaAprovadores,
+    pub analise: crate::analise::TelaAnalise,
     pub revisoes: crate::revisoes::TelaRevisoes,
     /// O período da faixa "No período" do painel.
     pub painel: crate::painel::EstadoPainel,
@@ -135,6 +137,7 @@ impl App {
             controles: crate::controles::TelaControles::default(),
             importar: crate::importar::TelaImportar::default(),
             aprovadores: crate::aprovadores::TelaAprovadores::default(),
+            analise: crate::analise::TelaAnalise::default(),
             revisoes: crate::revisoes::TelaRevisoes::default(),
             painel: crate::painel::EstadoPainel::default(),
             painel_feito: Default::default(),
@@ -412,6 +415,7 @@ impl App {
                 Tela::Controles => self.controles.ui(ui, &mut self.sessao),
                 Tela::Importar => self.importar.ui(ui, &mut self.sessao),
                 Tela::Aprovadores => self.aprovadores.ui(ui, &mut self.sessao),
+                Tela::Analise => crate::analise::ui(self, ui),
                 Tela::Instrumentos => {
                     ir_instrumento = self.instrumentos.ui(ui, &mut self.sessao);
                 }
@@ -505,6 +509,7 @@ impl App {
                     it(Tela::Simulacao, tx("app-simulacao_de_qualidade")),
                     it(Tela::Custos, tx("app-custo_da_qualidade")),
                     it(Tela::Cep, tx("app-cep")),
+                    it(Tela::Analise, tx("app-analise_critica")),
                 ],
             },
             Grupo {

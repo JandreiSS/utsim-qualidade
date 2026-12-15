@@ -591,7 +591,7 @@ fn lista_mestra_agora(s: &Sessao) -> Vec<LinhaMestra> {
 }
 
 /// O nome do posto na lista mestra (vazio: a unidade inteira).
-fn nome_na_lista(postos: &[Posto], id: &str) -> String {
+pub(crate) fn nome_na_lista(postos: &[Posto], id: &str) -> String {
     if id.is_empty() {
         tx("revisoes-unidade_inteira").into()
     } else {

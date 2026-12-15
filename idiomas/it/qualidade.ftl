@@ -1691,3 +1691,54 @@ auditorias-aprovacao = Approvazione
 auditorias-aprovar = Approva
 auditorias-aprovando = Approva l'audit del { $d } in { $p }
 auditorias-cancelar_aprovacao = Annulla
+
+# Análise crítica do mês (analise.rs)
+app-analise_critica = Riesame mensile della direzione
+analise-titulo = Riesame mensile della direzione
+analise-explicacao = Il rapporto della riunione mensile della qualità con la direzione: i numeri del mese confrontati con il mese precedente, il Pareto delle non conformità, ciò che è in sospeso e le decisioni della riunione, salvate con il rapporto.
+analise-primeiro_passo = Scegli il mese (di norma il precedente), controlla i numeri, scrivi chi ha partecipato alla riunione e cosa ha deciso, e salva. "Esporta HTML e PDF" salva il verbale e il rapporto completo, con la capacità reale, i clienti e i fornitori, gli audit, i documenti e le azioni aperte.
+analise-mes = Mese
+analise-mes_dica = AAAA-MM
+analise-mes_anterior = Mese precedente
+analise-mes_seguinte = Mese successivo
+analise-mes_invalido = Il mese si scrive AAAA-MM, per esempio 2026-11.
+analise-gravadas = Salvati:
+analise-no_mes = Nel mese: { $p }
+analise-pareto = Pareto delle non conformità (pezzi per difetto)
+analise-sem_nc = Nessuna non conformità nel mese.
+analise-defeito = Difetto
+analise-pecas = Pezzi
+analise-parte = Quota
+analise-acumulado = Cumulato
+analise-pendente_hoje = In sospeso oggi
+analise-ata = Verbale della riunione
+analise-participantes = Partecipanti
+analise-participantes_dica = chi ha partecipato alla riunione
+analise-decisoes = Decisioni
+analise-decisoes_dica = cosa ha deciso la riunione: azioni, responsabili e scadenze
+analise-gravar = Salva il verbale
+analise-gravada = Verbale di { $m } salvato.
+analise-gravada_por = Salvato da { $a } il { $e }
+analise-exportar_dica = Salva il verbale e il rapporto del mese in HTML e PDF nella cartella dei rapporti dell'unità.
+analise-exportada_em = Riesame salvato in HTML e PDF in { $p }
+analise-titulo_mes = Riesame di { $m }
+analise-documentos = Documenti da revisionare o approvare
+analise-documentos_em_dia = Tutti i documenti sono revisionati e approvati.
+analise-acoes = Azioni aperte
+analise-sem_acoes = Nessuna azione aperta.
+analise-acoes_resumo = { $n ->
+    [0] Nessuna azione aperta
+    [one] 1 azione aperta
+   *[other] { $n } azioni aperte
+}, { $a ->
+    [0] nessuna in ritardo
+    [one] 1 in ritardo
+   *[other] { $a } in ritardo
+}.
+analise-acao = Azione
+analise-responsavel = Responsabile
+analise-prazo = Scadenza
+analise-origem = Origine
+analise-nao_informado = non indicato
+analise-participantes_sao = Partecipanti: { $p }.
+analise-sem_decisoes = La riunione non ha registrato decisioni.

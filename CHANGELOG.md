@@ -6,6 +6,7 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 ## [Não lançado]
 
 ### Adicionado
+- Análise crítica do mês (grupo Análises): os números do mês comparados com o mês anterior inteiro, o Pareto das NC por defeito, o que está pendente e a ata da reunião (participantes e decisões, coleção nova `analises_criticas`, uma por mês). "Exportar HTML e PDF" grava o relatório `analise_critica_AAAA-MM`, com a capacidade real, os clientes e fornecedores, as auditorias, os documentos por revisar e as ações em aberto.
 - Aprovação por quem está na unidade: a tela nova Aprovadores (grupo Unidade) diz quem aprova revisões, o encerramento do 8D e auditorias, cada um com um PIN de 4 a 8 algarismos guardado só como hash com sal (coleção nova `aprovadores`). Aprova quem está com a unidade aberta, confirmando o PIN; o primeiro aprovador se cadastra a si mesmo e os seguintes são cadastrados por um aprovador. Cinco PINs errados travam a pessoa até o programa ser aberto de novo.
 - O encerramento do 8D e as auditorias em camadas passam a ser aprovados (coleção nova `aprovacoes`); o auditor não aprova a própria auditoria.
 

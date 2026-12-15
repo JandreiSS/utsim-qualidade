@@ -2,6 +2,7 @@
 //! trabalho da unidade e qualidade simulada de um modelo. Janela nativa (eframe/egui).
 
 pub mod acoes;
+pub mod analise;
 pub mod app;
 pub mod aprovadores;
 pub mod auditorias;

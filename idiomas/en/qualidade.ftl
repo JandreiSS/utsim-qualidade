@@ -1688,3 +1688,54 @@ auditorias-aprovacao = Approval
 auditorias-aprovar = Approve
 auditorias-aprovando = Approve the audit of { $d } at { $p }
 auditorias-cancelar_aprovacao = Cancel
+
+# Análise crítica do mês (analise.rs)
+app-analise_critica = Monthly management review
+analise-titulo = Monthly management review
+analise-explicacao = The report for the monthly quality meeting with management: the month's figures compared with the previous month, the Pareto of nonconformities, what is pending and the meeting's decisions, saved with the report.
+analise-primeiro_passo = Choose the month (the previous one by default), check the figures, write who attended the meeting and what it decided, and save. "Export HTML and PDF" saves the minutes and the full report, with the actual capability, customers and suppliers, audits, documents and open actions.
+analise-mes = Month
+analise-mes_dica = YYYY-MM
+analise-mes_anterior = Previous month
+analise-mes_seguinte = Next month
+analise-mes_invalido = Write the month as YYYY-MM, for example 2026-11.
+analise-gravadas = Saved:
+analise-no_mes = In the month: { $p }
+analise-pareto = Pareto of nonconformities (parts by defect)
+analise-sem_nc = No nonconformity in the month.
+analise-defeito = Defect
+analise-pecas = Parts
+analise-parte = Share
+analise-acumulado = Cumulative
+analise-pendente_hoje = Pending today
+analise-ata = Meeting minutes
+analise-participantes = Attendees
+analise-participantes_dica = who attended the meeting
+analise-decisoes = Decisions
+analise-decisoes_dica = what the meeting decided: actions, owners and deadlines
+analise-gravar = Save the minutes
+analise-gravada = Minutes of { $m } saved.
+analise-gravada_por = Saved by { $a } on { $e }
+analise-exportar_dica = Saves the minutes and the month's report in HTML and PDF in the unit's reports folder.
+analise-exportada_em = Management review saved in HTML and PDF in { $p }
+analise-titulo_mes = Management review of { $m }
+analise-documentos = Documents to revise or approve
+analise-documentos_em_dia = All documents are revised and approved.
+analise-acoes = Open actions
+analise-sem_acoes = No open action.
+analise-acoes_resumo = { $n ->
+    [0] No open action
+    [one] 1 open action
+   *[other] { $n } open actions
+}, { $a ->
+    [0] none overdue
+    [one] 1 overdue
+   *[other] { $a } overdue
+}.
+analise-acao = Action
+analise-responsavel = Owner
+analise-prazo = Deadline
+analise-origem = Source
+analise-nao_informado = not given
+analise-participantes_sao = Attendees: { $p }.
+analise-sem_decisoes = The meeting recorded no decisions.

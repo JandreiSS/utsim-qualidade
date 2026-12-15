@@ -1688,3 +1688,54 @@ auditorias-aprovacao = Aprobación
 auditorias-aprovar = Aprobar
 auditorias-aprovando = Aprobar la auditoría del { $d } en { $p }
 auditorias-cancelar_aprovacao = Cancelar
+
+# Análise crítica do mês (analise.rs)
+app-analise_critica = Análisis crítico del mes
+analise-titulo = Análisis crítico del mes
+analise-explicacao = El informe de la reunión mensual de calidad con la dirección: los números del mes comparados con el mes anterior, el Pareto de las no conformidades, lo pendiente y las decisiones de la reunión, guardadas con el informe.
+analise-primeiro_passo = Elija el mes (por defecto, el anterior), revise los números, escriba quién asistió a la reunión y qué decidió, y guarde. "Exportar HTML y PDF" guarda el acta y el informe completo, con la capacidad real, los clientes y proveedores, las auditorías, los documentos y las acciones abiertas.
+analise-mes = Mes
+analise-mes_dica = AAAA-MM
+analise-mes_anterior = Mes anterior
+analise-mes_seguinte = Mes siguiente
+analise-mes_invalido = El mes se escribe AAAA-MM, por ejemplo 2026-11.
+analise-gravadas = Guardados:
+analise-no_mes = En el mes: { $p }
+analise-pareto = Pareto de las no conformidades (piezas por defecto)
+analise-sem_nc = Ninguna no conformidad en el mes.
+analise-defeito = Defecto
+analise-pecas = Piezas
+analise-parte = Parte
+analise-acumulado = Acumulado
+analise-pendente_hoje = Pendiente hoy
+analise-ata = Acta de la reunión
+analise-participantes = Participantes
+analise-participantes_dica = quién asistió a la reunión
+analise-decisoes = Decisiones
+analise-decisoes_dica = lo que decidió la reunión: acciones, responsables y plazos
+analise-gravar = Guardar el acta
+analise-gravada = Acta de { $m } guardada.
+analise-gravada_por = Guardada por { $a } el { $e }
+analise-exportar_dica = Guarda el acta y el informe del mes en HTML y PDF en la carpeta de informes de la unidad.
+analise-exportada_em = Análisis crítico guardado en HTML y PDF en { $p }
+analise-titulo_mes = Análisis crítico de { $m }
+analise-documentos = Documentos por revisar o aprobar
+analise-documentos_em_dia = Todos los documentos están revisados y aprobados.
+analise-acoes = Acciones abiertas
+analise-sem_acoes = Ninguna acción abierta.
+analise-acoes_resumo = { $n ->
+    [0] Ninguna acción abierta
+    [one] 1 acción abierta
+   *[other] { $n } acciones abiertas
+}, { $a ->
+    [0] ninguna atrasada
+    [one] 1 atrasada
+   *[other] { $a } atrasadas
+}.
+analise-acao = Acción
+analise-responsavel = Responsable
+analise-prazo = Plazo
+analise-origem = Origen
+analise-nao_informado = no indicado
+analise-participantes_sao = Participantes: { $p }.
+analise-sem_decisoes = La reunión no registró decisiones.

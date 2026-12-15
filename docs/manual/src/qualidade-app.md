@@ -99,6 +99,21 @@ As linhas do arquivo com a mesma linha do plano, o mesmo momento e o mesmo lote 
 
 Depois de "Importar", a tela mostra a fase II de cada linha do plano que recebeu medições, com os subgrupos desde a primeira medição importada, os sinais e os lotes suspeitos, e "Ver no CEP" abre a carta da linha.
 
+## Análise crítica do mês
+
+A tela Análise crítica do mês (grupo Análises) prepara a reunião mensal da qualidade com a direção. Ela abre no mês anterior ao de hoje; as setas e o campo `AAAA-MM` trocam o mês, e os botões de "Gravadas" voltam aos meses que já têm ata.
+
+Na tela ficam:
+
+- os números do mês (NC, peças, custo, CEP, 8D, produção, clientes, fornecedores, capacidade real e auditorias) ao lado dos do mês anterior inteiro, com a variação e, em âmbar, o que piorou;
+- o Pareto das peças não conformes do mês por defeito, com a parte de cada um e o acumulado;
+- o que está pendente hoje, isto é, os cartões do Início que pedem ação;
+- a ata da reunião: os participantes e as decisões.
+
+"Gravar a ata" guarda os participantes e as decisões do mês na coleção `analises_criticas`, uma por mês, com quem gravou e quando. "Exportar HTML e PDF" grava a ata e o relatório `analise_critica_AAAA-MM` nos relatórios da unidade. O relatório traz os cartões do painel, o mês comparado com o anterior, a capacidade real, as auditorias, os clientes e os fornecedores (como o relatório do painel), e depois o Pareto, os documentos por revisar ou aprovar, as ações em aberto com o prazo e a ata.
+
+As ações, os documentos e os cartões são os de hoje, porque a unidade não guarda como estavam no fim do mês. Os números do mês e o Pareto são do mês escolhido.
+
 ## Aprovadores
 
 A tela Aprovadores (grupo Unidade) diz quem aprova a **revisão dos documentos**, o **encerramento do 8D** e as **auditorias**. Aprova sempre quem está com a unidade aberta (o nome com que ela foi aberta), confirmando o seu PIN, de 4 a 8 algarismos; ninguém digita o nome de outra pessoa.
