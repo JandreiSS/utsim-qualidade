@@ -125,6 +125,7 @@ fn toda_tela_vazia_tem_o_primeiro_passo() {
         Tela::Qualificacoes,
         Tela::Aprovadores,
         Tela::Analise,
+        Tela::Copias,
     ] {
         app.tela = tela;
         if !texto(&mut app, &ctx).contains("PRIMEIRO PASSO") {

@@ -1763,3 +1763,65 @@ arquivos-e_mais = { $n ->
     [one] et 1 autre
    *[other] et { $n } autres
 }
+
+# Cópias e conferência (copias.rs)
+app-copias = Copies et vérification
+copias-titulo = Copies et vérification
+copias-explicacao = Une copie de l'unité dans un seul fichier daté et la vérification de chaque opération. La copie reste hors du dossier de l'unité ; restaurer ouvre la copie dans un nouveau dossier, sans toucher à l'unité actuelle.
+copias-primeiro_passo = Il n'y a pas encore de copies dans ce dossier. Utilisez « Copier l'unité » et gardez les copies ailleurs que l'unité (un autre disque, un autre dossier synchronisé).
+copias-pasta = Dossier des copies
+copias-pasta_dica = Vide : à côté du dossier de l'unité, avec le même nom terminé par _copias.
+copias-copiar = Copier l'unité
+copias-copiar_dica = Enregistre maintenant un fichier .zip avec tout le contenu du dossier de l'unité et le code de vérification de chaque fichier.
+copias-conferir = Vérifier l'unité
+copias-conferir_dica = Lit chaque opération et chaque enregistrement et compare les opérations avec la dernière bonne copie.
+copias-salve_antes = Des modifications attendent l'enregistrement : enregistrez avant de copier.
+copias-copiada = Unité copiée dans { $p }
+copias-tudo_certo = La vérification n'a trouvé aucun problème.
+copias-com_problemas = { $n ->
+    [0] La vérification n'a trouvé aucun problème.
+    [one] La vérification a trouvé 1 problème.
+   *[other] La vérification a trouvé { $n } problèmes.
+}
+copias-conferencia = Vérification
+copias-operacoes_lidas = { $n ->
+    [0] Aucune opération lue
+    [one] 1 opération lue sans problème
+   *[other] { $n } opérations lues sans problème
+}
+copias-ultima_boa = Dernière bonne copie : { $q }
+copias-sem_copia_boa = Aucune bonne copie dans ce dossier.
+copias-copias_ruins = { $n ->
+    [0] Aucune copie à problème
+    [one] 1 copie ne s'ouvre pas ou ne correspond pas
+   *[other] { $n } copies ne s'ouvrent pas ou ne correspondent pas
+}
+copias-copias = Copies
+copias-nenhuma = Aucune copie.
+copias-quando = Quand
+copias-arquivo = Fichier
+copias-operacoes = Opérations
+copias-situacao = État
+copias-boa = Correspond
+copias-restaurar = Restaurer…
+copias-restaurar_em = Restaurer { $c } dans un nouveau dossier :
+copias-destino_dica = Un dossier qui n'existe pas encore, ou vide.
+copias-restaurar_abrir = Restaurer et ouvrir
+copias-cancelar = Annuler
+copias-restaurada = Copie restaurée et ouverte dans { $p }
+copias-destino_ocupado = Le dossier { $p } contient déjà des fichiers : choisissez un nouveau dossier.
+copias-nome_fora = La copie contient un fichier dont le chemin sort du dossier ({ $n }).
+copias-sem_indice = La copie n'a pas d'index : elle n'a pas été faite par cette application.
+copias-falta_arquivo = Il manque dans la copie le fichier { $a }.
+copias-arquivo_mudou = Le fichier { $a } de la copie ne correspond pas à l'index.
+copias-nome_nao_confere = Le nom du fichier ne correspond pas à l'opération qu'il contient.
+copias-nome_fazer = Il a été copié ou renommé à la main : voyez avec ceux qui écrivent dans l'unité ; si c'est une copie, sortez-la du dossier ops.
+copias-no_futuro = L'opération est datée dans le futur ({ $d }).
+copias-futuro_fazer = L'horloge de l'ordinateur qui l'a écrite avançait : corrigez-la. L'opération reste valable, à l'ordre de sa date.
+copias-duas_versoes = La même opération apparaît avec un autre contenu dans { $o }.
+copias-duas_fazer = L'une des deux a été modifiée à la main : restaurez l'opération depuis la dernière bonne copie.
+copias-sumiu = L'opération a disparu après la copie du { $q }.
+copias-mudou = L'opération a changé après la copie du { $q }.
+copias-restaurar_fazer = Les opérations ne changent jamais après leur écriture : restaurez la copie dans un nouveau dossier et comparez, ou rapportez-en l'opération.
+copias-problemas_explicacao = Ce que la vérification a trouvé. L'unité reste ouverte.
+copias-nao_abre = La copie ne s'ouvre pas ({ $e }).

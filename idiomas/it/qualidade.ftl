@@ -1763,3 +1763,65 @@ arquivos-e_mais = { $n ->
     [one] e 1 altro
    *[other] e altri { $n }
 }
+
+# Cópias e conferência (copias.rs)
+app-copias = Copie e verifica
+copias-titulo = Copie e verifica
+copias-explicacao = Una copia dell'unità in un unico file datato e la verifica di ogni operazione. La copia resta fuori dalla cartella dell'unità; il ripristino apre la copia in una cartella nuova, senza toccare l'unità attuale.
+copias-primeiro_passo = Non ci sono ancora copie in questa cartella. Usa "Copia l'unità" e conserva le copie in un posto diverso dall'unità (un altro disco, un'altra cartella sincronizzata).
+copias-pasta = Cartella delle copie
+copias-pasta_dica = Vuota: accanto alla cartella dell'unità, con lo stesso nome che finisce in _copias.
+copias-copiar = Copia l'unità
+copias-copiar_dica = Salva ora un file .zip con tutto il contenuto della cartella dell'unità e il codice di verifica di ogni file.
+copias-conferir = Verifica l'unità
+copias-conferir_dica = Legge ogni operazione e ogni record e confronta le operazioni con l'ultima copia buona.
+copias-salve_antes = Ci sono modifiche in attesa di salvataggio: salva prima di copiare.
+copias-copiada = Unità copiata in { $p }
+copias-tudo_certo = La verifica non ha trovato problemi.
+copias-com_problemas = { $n ->
+    [0] La verifica non ha trovato problemi.
+    [one] La verifica ha trovato 1 problema.
+   *[other] La verifica ha trovato { $n } problemi.
+}
+copias-conferencia = Verifica
+copias-operacoes_lidas = { $n ->
+    [0] Nessuna operazione letta
+    [one] 1 operazione letta senza problemi
+   *[other] { $n } operazioni lette senza problemi
+}
+copias-ultima_boa = Ultima copia buona: { $q }
+copias-sem_copia_boa = Nessuna copia buona in questa cartella.
+copias-copias_ruins = { $n ->
+    [0] Nessuna copia con problemi
+    [one] 1 copia non si apre o non corrisponde
+   *[other] { $n } copie non si aprono o non corrispondono
+}
+copias-copias = Copie
+copias-nenhuma = Nessuna copia.
+copias-quando = Quando
+copias-arquivo = File
+copias-operacoes = Operazioni
+copias-situacao = Stato
+copias-boa = Corrisponde
+copias-restaurar = Ripristina…
+copias-restaurar_em = Ripristina { $c } in una cartella nuova:
+copias-destino_dica = Una cartella che non esiste ancora, o vuota.
+copias-restaurar_abrir = Ripristina e apri
+copias-cancelar = Annulla
+copias-restaurada = Copia ripristinata e aperta in { $p }
+copias-destino_ocupado = La cartella { $p } contiene già dei file: scegli una cartella nuova.
+copias-nome_fora = La copia ha un file con un percorso fuori dalla cartella ({ $n }).
+copias-sem_indice = La copia non ha l'indice: non è stata fatta da questa app.
+copias-falta_arquivo = Nella copia manca il file { $a }.
+copias-arquivo_mudou = Il file { $a } della copia non corrisponde all'indice.
+copias-nome_nao_confere = Il nome del file non corrisponde all'operazione che contiene.
+copias-nome_fazer = È stato copiato o rinominato a mano: verifica con chi scrive nell'unità; se è una copia, toglila dalla cartella ops.
+copias-no_futuro = L'operazione ha una data nel futuro ({ $d }).
+copias-futuro_fazer = L'orologio del computer che l'ha scritta era avanti: correggilo. L'operazione vale e resta nell'ordine della sua data.
+copias-duas_versoes = La stessa operazione compare con un altro contenuto in { $o }.
+copias-duas_fazer = Una delle due è stata modificata a mano: ripristina l'operazione dall'ultima copia buona.
+copias-sumiu = L'operazione è sparita dopo la copia del { $q }.
+copias-mudou = L'operazione è cambiata dopo la copia del { $q }.
+copias-restaurar_fazer = Le operazioni non cambiano mai dopo essere state scritte: ripristina la copia in una cartella nuova e confronta, o riporta l'operazione da lì.
+copias-problemas_explicacao = Ciò che la verifica ha trovato. L'unità resta aperta.
+copias-nao_abre = La copia non si apre ({ $e }).

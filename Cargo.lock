@@ -3821,6 +3821,7 @@ dependencies = [
  "utsim-troca",
  "utsim-ui-tema",
  "winresource",
+ "zip 2.6.1",
 ]
 
 [[package]]

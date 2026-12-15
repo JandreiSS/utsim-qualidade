@@ -1760,3 +1760,65 @@ arquivos-e_mais = { $n ->
     [one] y 1 más
    *[other] y { $n } más
 }
+
+# Cópias e conferência (copias.rs)
+app-copias = Copias y verificación
+copias-titulo = Copias y verificación
+copias-explicacao = Una copia de la unidad en un solo archivo fechado y la verificación de cada operación. La copia queda fuera de la carpeta de la unidad; restaurar abre la copia en una carpeta nueva, sin tocar la unidad actual.
+copias-primeiro_passo = Todavía no hay copias en esta carpeta. Use "Copiar la unidad" y guarde las copias en un lugar distinto del de la unidad (otro disco, otra carpeta sincronizada).
+copias-pasta = Carpeta de las copias
+copias-pasta_dica = Vacía: junto a la carpeta de la unidad, con el mismo nombre terminado en _copias.
+copias-copiar = Copiar la unidad
+copias-copiar_dica = Guarda ahora un archivo .zip con todo lo que hay en la carpeta de la unidad y el código de verificación de cada archivo.
+copias-conferir = Verificar la unidad
+copias-conferir_dica = Lee cada operación y cada registro y compara las operaciones con la última copia buena.
+copias-salve_antes = Hay cambios esperando a guardarse: guarde antes de copiar.
+copias-copiada = Unidad copiada en { $p }
+copias-tudo_certo = La verificación no encontró problemas.
+copias-com_problemas = { $n ->
+    [0] La verificación no encontró problemas.
+    [one] La verificación encontró 1 problema.
+   *[other] La verificación encontró { $n } problemas.
+}
+copias-conferencia = Verificación
+copias-operacoes_lidas = { $n ->
+    [0] Ninguna operación leída
+    [one] 1 operación leída sin problemas
+   *[other] { $n } operaciones leídas sin problemas
+}
+copias-ultima_boa = Última copia buena: { $q }
+copias-sem_copia_boa = Ninguna copia buena en esta carpeta.
+copias-copias_ruins = { $n ->
+    [0] Ninguna copia con problemas
+    [one] 1 copia no abre o no coincide
+   *[other] { $n } copias no abren o no coinciden
+}
+copias-copias = Copias
+copias-nenhuma = Ninguna copia.
+copias-quando = Cuándo
+copias-arquivo = Archivo
+copias-operacoes = Operaciones
+copias-situacao = Situación
+copias-boa = Coincide
+copias-restaurar = Restaurar…
+copias-restaurar_em = Restaurar { $c } en una carpeta nueva:
+copias-destino_dica = Una carpeta que todavía no existe, o vacía.
+copias-restaurar_abrir = Restaurar y abrir
+copias-cancelar = Cancelar
+copias-restaurada = Copia restaurada y abierta en { $p }
+copias-destino_ocupado = La carpeta { $p } ya tiene archivos: elija una carpeta nueva.
+copias-nome_fora = La copia tiene un archivo con una ruta fuera de la carpeta ({ $n }).
+copias-sem_indice = La copia no tiene el índice: no la hizo esta aplicación.
+copias-falta_arquivo = Falta en la copia el archivo { $a }.
+copias-arquivo_mudou = El archivo { $a } de la copia no coincide con el índice.
+copias-nome_nao_confere = El nombre del archivo no coincide con la operación que contiene.
+copias-nome_fazer = Se copió o renombró a mano: consulte a quien graba en la unidad; si es una copia, sáquela de la carpeta ops.
+copias-no_futuro = La operación tiene fecha en el futuro ({ $d }).
+copias-futuro_fazer = El reloj del equipo de quien grabó estaba adelantado: ajústelo. La operación vale y queda en el orden de su fecha.
+copias-duas_versoes = La misma operación aparece con otro contenido en { $o }.
+copias-duas_fazer = Una de las dos se editó a mano: restaure la operación desde la última copia buena.
+copias-sumiu = La operación desapareció después de la copia de { $q }.
+copias-mudou = La operación cambió después de la copia de { $q }.
+copias-restaurar_fazer = Las operaciones nunca cambian después de grabadas: restaure la copia en una carpeta nueva y compare, o traiga la operación de allí.
+copias-problemas_explicacao = Lo que encontró la verificación. La unidad sigue abierta.
+copias-nao_abre = La copia no se abre ({ $e }).

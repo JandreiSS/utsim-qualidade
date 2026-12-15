@@ -32,6 +32,8 @@ serde.workspace = true
 serde_json.workspace = true
 # O hash do PIN dos aprovadores (a mesma versão que a família já usa).
 sha2 = "0.10"
+# A cópia de segurança da unidade (a mesma versão que a família já usa).
+zip = { version = "=2.6.1", default-features = false, features = ["deflate"] }
 # Envio do 8D para a carteira do Seis Sigma.
 utsim-lss-core = { workspace = true }
 utsim-lss-store = { workspace = true }

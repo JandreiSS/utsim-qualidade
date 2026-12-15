@@ -15,7 +15,7 @@ use utsim_qualidade_app::nc::NaoConformidade;
 use utsim_qualidade_app::{App, Tela, arquivos};
 use utsim_ui_tema::captura::Captura;
 
-const TELAS: [Tela; 23] = [
+const TELAS: [Tela; 24] = [
     Tela::Inicial,
     Tela::Postos,
     Tela::Modelo,
@@ -39,6 +39,7 @@ const TELAS: [Tela; 23] = [
     Tela::Importar,
     Tela::Aprovadores,
     Tela::Analise,
+    Tela::Copias,
 ];
 
 /// As coleções que o app lê, para gravar nelas um registro que não se lê.

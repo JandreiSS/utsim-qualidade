@@ -5,6 +5,11 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 
 ## [Não lançado]
 
+## [0.65.0] - 2026-12-15
+
+### Adicionado
+- Cópias e conferência (grupo Unidade): "Copiar a unidade" grava um `.zip` datado com toda a pasta da unidade e o SHA-256 de cada arquivo, fora da pasta da unidade. "Conferir a unidade" acha a operação ilegível, a de nome trocado, a duplicada com outro conteúdo, a de data no futuro, os registros que não se leem e, contra a última cópia boa, a operação que mudou ou sumiu, e diz de quando é essa cópia. "Restaurar…" abre uma cópia numa pasta nova, conferindo cada arquivo, sem tocar na unidade de agora.
+
 ## [0.64.0] - 2026-12-15
 
 ### Adicionado

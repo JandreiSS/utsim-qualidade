@@ -1760,3 +1760,65 @@ arquivos-e_mais = { $n ->
     [one] and 1 more
    *[other] and { $n } more
 }
+
+# Cópias e conferência (copias.rs)
+app-copias = Backups and check
+copias-titulo = Backups and check
+copias-explicacao = A copy of the unit in a single dated file and a check of every operation. The copy stays outside the unit folder; restoring opens the copy in a new folder, without touching the current unit.
+copias-primeiro_passo = There are no copies in this folder yet. Use "Copy the unit" and keep the copies somewhere other than the unit (another disk, another synced folder).
+copias-pasta = Copies folder
+copias-pasta_dica = Empty: next to the unit folder, with the same name ending in _copias.
+copias-copiar = Copy the unit
+copias-copiar_dica = Saves now a .zip file with everything in the unit folder and a check code for each file.
+copias-conferir = Check the unit
+copias-conferir_dica = Reads every operation and record and compares the operations with the last good copy.
+copias-salve_antes = There are changes waiting to be saved: save before copying.
+copias-copiada = Unit copied to { $p }
+copias-tudo_certo = The check found no problem.
+copias-com_problemas = { $n ->
+    [0] The check found no problem.
+    [one] The check found 1 problem.
+   *[other] The check found { $n } problems.
+}
+copias-conferencia = Check
+copias-operacoes_lidas = { $n ->
+    [0] No operation read
+    [one] 1 operation read without problems
+   *[other] { $n } operations read without problems
+}
+copias-ultima_boa = Last good copy: { $q }
+copias-sem_copia_boa = No good copy in this folder.
+copias-copias_ruins = { $n ->
+    [0] No copy with problems
+    [one] 1 copy does not open or does not match
+   *[other] { $n } copies do not open or do not match
+}
+copias-copias = Copies
+copias-nenhuma = No copy.
+copias-quando = When
+copias-arquivo = File
+copias-operacoes = Operations
+copias-situacao = Status
+copias-boa = Matches
+copias-restaurar = Restore…
+copias-restaurar_em = Restore { $c } in a new folder:
+copias-destino_dica = A folder that does not exist yet, or an empty one.
+copias-restaurar_abrir = Restore and open
+copias-cancelar = Cancel
+copias-restaurada = Copy restored and opened in { $p }
+copias-destino_ocupado = The folder { $p } already has files: choose a new folder.
+copias-nome_fora = The copy has a file with a path outside the folder ({ $n }).
+copias-sem_indice = The copy has no index: it was not made by this app.
+copias-falta_arquivo = The file { $a } is missing from the copy.
+copias-arquivo_mudou = The file { $a } in the copy does not match the index.
+copias-nome_nao_confere = The file name does not match the operation inside it.
+copias-nome_fazer = It was copied or renamed by hand: check with whoever writes to the unit; if it is a copy, take it out of the ops folder.
+copias-no_futuro = The operation is dated in the future ({ $d }).
+copias-futuro_fazer = The clock of the computer that wrote it was ahead: fix it. The operation is valid and stays in the order of its date.
+copias-duas_versoes = The same operation appears with different content in { $o }.
+copias-duas_fazer = One of the two was edited by hand: restore the operation from the last good copy.
+copias-sumiu = The operation disappeared after the copy of { $q }.
+copias-mudou = The operation changed after the copy of { $q }.
+copias-restaurar_fazer = Operations never change after being written: restore the copy in a new folder and compare, or bring the operation back from it.
+copias-problemas_explicacao = What the check found. The unit stays open.
+copias-nao_abre = The copy does not open ({ $e }).

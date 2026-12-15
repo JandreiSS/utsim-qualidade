@@ -42,6 +42,7 @@ pub enum Tela {
     Importar,
     Aprovadores,
     Analise,
+    Copias,
 }
 
 pub struct App {
@@ -69,6 +70,7 @@ pub struct App {
     pub importar: crate::importar::TelaImportar,
     pub aprovadores: crate::aprovadores::TelaAprovadores,
     pub analise: crate::analise::TelaAnalise,
+    pub copias: crate::copias::TelaCopias,
     pub revisoes: crate::revisoes::TelaRevisoes,
     /// O período da faixa "No período" do painel.
     pub painel: crate::painel::EstadoPainel,
@@ -138,6 +140,7 @@ impl App {
             importar: crate::importar::TelaImportar::default(),
             aprovadores: crate::aprovadores::TelaAprovadores::default(),
             analise: crate::analise::TelaAnalise::default(),
+            copias: crate::copias::TelaCopias::default(),
             revisoes: crate::revisoes::TelaRevisoes::default(),
             painel: crate::painel::EstadoPainel::default(),
             painel_feito: Default::default(),
@@ -416,6 +419,7 @@ impl App {
                 Tela::Importar => self.importar.ui(ui, &mut self.sessao),
                 Tela::Aprovadores => self.aprovadores.ui(ui, &mut self.sessao),
                 Tela::Analise => crate::analise::ui(self, ui),
+                Tela::Copias => self.copias.ui(ui, &mut self.sessao),
                 Tela::Instrumentos => {
                     ir_instrumento = self.instrumentos.ui(ui, &mut self.sessao);
                 }
@@ -536,6 +540,7 @@ impl App {
                     it(Tela::Qualificacoes, tx("app-qualificacoes")),
                     it(Tela::Importar, tx("app-importar")),
                     it(Tela::Aprovadores, tx("app-aprovadores")),
+                    it(Tela::Copias, tx("app-copias")),
                 ],
             },
         ];
@@ -590,7 +595,7 @@ impl App {
         let saida = self
             .inicial
             .ui_com(ui, &mut self.sessao, &marca(), &extras, |ui| {
-                crate::arquivos::quadro(ui, &problemas);
+                crate::arquivos::quadro(ui, &problemas, tx("arquivos-explicacao"));
                 if !cartoes.is_empty() {
                     ir = crate::painel::mostrar(ui, &cartoes, &periodo, estado, &postos);
                 }

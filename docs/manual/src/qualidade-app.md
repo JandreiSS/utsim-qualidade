@@ -105,6 +105,25 @@ Um arquivo ruim não derruba o app. Se uma operação da unidade não se lê (co
 
 A configuração do app corrompida volta ao padrão. O manifesto da unidade corrompido, ou de um formato mais novo, não abre a unidade, e a mensagem diz qual arquivo e por quê. O modelo do projeto corrompido, a gravação do gêmeo cortada e o CSV com linhas quebradas viram mensagens na tela de onde vieram.
 
+## Cópias e conferência
+
+A tela Cópias e conferência (grupo Unidade) guarda a unidade num arquivo único e confere se nada se estragou.
+
+"Copiar a unidade" grava um `.zip` datado com tudo o que está na pasta da unidade, mais um índice com o código de conferência (SHA-256) de cada arquivo. De saída, as cópias vão para uma pasta ao lado da unidade, com o mesmo nome terminado em `_copias`, fora da pasta sincronizada; o campo "Pasta das cópias" escolhe outra (outro disco, por exemplo). Com o salvamento automático desligado, salve antes de copiar.
+
+"Conferir a unidade" lê cada operação da pasta `ops` e diz:
+
+- a operação que não se lê;
+- o arquivo cujo nome não confere com a operação dentro dele (copiado ou renomeado à mão);
+- a mesma operação em dois arquivos com conteúdos diferentes;
+- a operação com data no futuro (relógio adiantado);
+- os registros que não se leem;
+- comparando com a última cópia boa: a operação que mudou ou sumiu depois dela. As operações são gravadas uma vez e nunca mudam, então qualquer diferença é um arquivo estragado ou mexido à mão.
+
+A conferência diz também de quando é a última cópia boa (a mais nova que abre e cujos arquivos conferem com o índice) e quantas cópias da pasta não abrem.
+
+A lista mostra cada cópia, com a data (UTC), o número de operações e a situação. "Restaurar…" abre a cópia numa pasta nova (de saída, ao lado da unidade, com `_restaurada_` e a data), conferindo cada arquivo; a unidade de agora não é tocada. A pasta nova tem de não existir ou estar vazia.
+
 ## Análise crítica do mês
 
 A tela Análise crítica do mês (grupo Análises) prepara a reunião mensal da qualidade com a direção. Ela abre no mês anterior ao de hoje; as setas e o campo `AAAA-MM` trocam o mês, e os botões de "Gravadas" voltam aos meses que já têm ata.

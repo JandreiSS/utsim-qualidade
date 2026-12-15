@@ -1760,3 +1760,65 @@ arquivos-e_mais = { $n ->
     [one] e mais 1
    *[other] e mais { $n }
 }
+
+# Cópias e conferência (copias.rs)
+app-copias = Cópias e conferência
+copias-titulo = Cópias e conferência
+copias-explicacao = Uma cópia da unidade num arquivo único datado e a conferência de cada operação. A cópia fica fora da pasta da unidade; restaurar abre a cópia numa pasta nova, sem tocar na unidade de agora.
+copias-primeiro_passo = Ainda não há cópias nesta pasta. Use "Copiar a unidade" e guarde as cópias num lugar diferente do da unidade (outro disco, outra pasta sincronizada).
+copias-pasta = Pasta das cópias
+copias-pasta_dica = Vazia: ao lado da pasta da unidade, com o mesmo nome terminado em _copias.
+copias-copiar = Copiar a unidade
+copias-copiar_dica = Grava agora um arquivo .zip com tudo o que está na pasta da unidade e o código de conferência de cada arquivo.
+copias-conferir = Conferir a unidade
+copias-conferir_dica = Lê cada operação e cada registro e compara as operações com a última cópia boa.
+copias-salve_antes = Há alterações esperando a gravação: salve antes de copiar.
+copias-copiada = Unidade copiada em { $p }
+copias-tudo_certo = A conferência não achou problema.
+copias-com_problemas = { $n ->
+    [0] A conferência não achou problema.
+    [one] A conferência achou 1 problema.
+   *[other] A conferência achou { $n } problemas.
+}
+copias-conferencia = Conferência
+copias-operacoes_lidas = { $n ->
+    [0] Nenhuma operação lida
+    [one] 1 operação lida sem problema
+   *[other] { $n } operações lidas sem problema
+}
+copias-ultima_boa = Última cópia boa: { $q }
+copias-sem_copia_boa = Nenhuma cópia boa nesta pasta.
+copias-copias_ruins = { $n ->
+    [0] Nenhuma cópia com problema
+    [one] 1 cópia não abre ou não confere
+   *[other] { $n } cópias não abrem ou não conferem
+}
+copias-copias = Cópias
+copias-nenhuma = Nenhuma cópia.
+copias-quando = Quando
+copias-arquivo = Arquivo
+copias-operacoes = Operações
+copias-situacao = Situação
+copias-boa = Confere
+copias-restaurar = Restaurar…
+copias-restaurar_em = Restaurar { $c } numa pasta nova:
+copias-destino_dica = Uma pasta que ainda não existe, ou vazia.
+copias-restaurar_abrir = Restaurar e abrir
+copias-cancelar = Cancelar
+copias-restaurada = Cópia restaurada e aberta em { $p }
+copias-destino_ocupado = A pasta { $p } já tem arquivos: escolha uma pasta nova.
+copias-nome_fora = A cópia tem um arquivo com caminho fora da pasta ({ $n }).
+copias-sem_indice = A cópia não tem o índice: não foi feita por este app.
+copias-falta_arquivo = Falta na cópia o arquivo { $a }.
+copias-arquivo_mudou = O arquivo { $a } da cópia não confere com o índice.
+copias-nome_nao_confere = O nome do arquivo não confere com a operação dentro dele.
+copias-nome_fazer = Foi copiado ou renomeado à mão: confira com quem grava na unidade; se for uma cópia, tire-a da pasta ops.
+copias-no_futuro = A operação tem data no futuro ({ $d }).
+copias-futuro_fazer = O relógio do computador de quem gravou estava adiantado: acerte-o. A operação vale e fica na ordem da data dela.
+copias-duas_versoes = A mesma operação aparece com outro conteúdo em { $o }.
+copias-duas_fazer = Uma das duas foi editada à mão: restaure a operação da última cópia boa.
+copias-sumiu = A operação sumiu depois da cópia de { $q }.
+copias-mudou = A operação mudou depois da cópia de { $q }.
+copias-restaurar_fazer = As operações nunca mudam depois de gravadas: restaure a cópia numa pasta nova e compare, ou traga a operação de lá.
+copias-problemas_explicacao = O que a conferência achou. A unidade segue aberta.
+copias-nao_abre = A cópia não abre ({ $e }).

@@ -150,7 +150,7 @@ pub fn problemas(s: &Sessao) -> Vec<Problema> {
 const MOSTRAR: usize = 8;
 
 /// O quadro "Arquivos com problema", se houver algum.
-pub fn quadro(ui: &mut egui::Ui, v: &[Problema]) {
+pub fn quadro(ui: &mut egui::Ui, v: &[Problema], explicacao: &str) {
     if v.is_empty() {
         return;
     }
@@ -161,7 +161,7 @@ pub fn quadro(ui: &mut egui::Ui, v: &[Problema]) {
                 crate::comum::AMBAR,
                 egui::RichText::new(tx("arquivos-titulo")).strong(),
             );
-            ui.weak(tx("arquivos-explicacao"));
+            ui.weak(explicacao);
             egui::Grid::new("arquivos_problemas")
                 .striped(true)
                 .spacing([14.0, 4.0])
