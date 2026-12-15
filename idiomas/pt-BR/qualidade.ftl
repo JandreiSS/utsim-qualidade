@@ -1822,3 +1822,20 @@ copias-mudou = A operação mudou depois da cópia de { $q }.
 copias-restaurar_fazer = As operações nunca mudam depois de gravadas: restaure a cópia numa pasta nova e compare, ou traga a operação de lá.
 copias-problemas_explicacao = O que a conferência achou. A unidade segue aberta.
 copias-nao_abre = A cópia não abre ({ $e }).
+
+# Teclado (teclado.rs)
+teclado-titulo = Atalhos do teclado
+teclado-seguinte = A tela seguinte da barra lateral
+teclado-anterior = A tela anterior da barra lateral
+teclado-numero = As nove primeiras telas da barra (1 = Início)
+teclado-buscar = Rastrear lote, com o cursor na busca
+teclado-salvar = Salvar a unidade
+teclado-salvar_como = Salvar a unidade como
+teclado-desfazer = Desfazer a última gravação
+teclado-refazer = Refazer
+teclado-tab = Ir ao campo ou botão seguinte (ou anterior)
+teclado-tecla_enter = Enter / Espaço
+teclado-enter = Apertar o botão com o foco; Enter no PIN aprova
+teclado-esc = Sair do campo; fora dele, cancelar o que está aberto na tela
+teclado-f1 = Abrir ou fechar esta lista
+producao-gravacao = Gravação do gêmeo:

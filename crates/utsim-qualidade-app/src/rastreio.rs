@@ -442,6 +442,8 @@ pub fn arquivo(busca: &str) -> String {
 pub struct TelaRastreio {
     /// O lote ou a OP digitada.
     pub busca: String,
+    /// Pôr o cursor na busca no próximo quadro (Ctrl+F).
+    pub focar: bool,
 }
 
 impl TelaRastreio {
@@ -489,12 +491,17 @@ impl TelaRastreio {
         crate::comum::cabecalho(ui, tx("rastreio-titulo"), tx("rastreio-explicacao"), None);
         let mut exportar = false;
         ui.horizontal(|ui| {
-            ui.label(tx("rastreio-lote_ou_op"));
-            ui.add(
-                egui::TextEdit::singleline(&mut self.busca)
-                    .hint_text(tx("rastreio-busca_dica"))
-                    .desired_width(220.0),
-            );
+            let rotulo = ui.label(tx("rastreio-lote_ou_op"));
+            let campo = ui
+                .add(
+                    egui::TextEdit::singleline(&mut self.busca)
+                        .hint_text(tx("rastreio-busca_dica"))
+                        .desired_width(220.0),
+                )
+                .labelled_by(rotulo.id);
+            if std::mem::take(&mut self.focar) {
+                campo.request_focus();
+            }
             exportar = ui
                 .add_enabled(
                     !self.busca.trim().is_empty(),

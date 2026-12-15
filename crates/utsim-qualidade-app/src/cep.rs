@@ -635,8 +635,9 @@ impl TelaCep {
         }
         self.do_gemeo_ui(ui, s);
         ui.horizontal(|ui| {
-            ui.label(tx("cep-caracteristica"));
-            ui.add(egui::TextEdit::singleline(&mut self.caracteristica).desired_width(160.0));
+            let rotulo = ui.label(tx("cep-caracteristica"));
+            ui.add(egui::TextEdit::singleline(&mut self.caracteristica).desired_width(160.0))
+                .labelled_by(rotulo.id);
             // No projeto, o nó da característica: escolhido quando ela está em mais de um.
             let nos = self.nos_da_caracteristica();
             if nos.len() > 1 {
@@ -680,8 +681,9 @@ impl TelaCep {
         ui.strong(tx("cep-fase_i_estimar_os_limites"));
         csv_campo(ui, tx("cep-csv_do_estudo"), &mut self.csv);
         ui.horizontal(|ui| {
-            ui.label(tx("cep-tamanho_do_subgrupo_0_valores"));
-            ui.add(egui::DragValue::new(&mut self.subgrupo).range(0..=25));
+            let rotulo = ui.label(tx("cep-tamanho_do_subgrupo_0_valores"));
+            ui.add(egui::DragValue::new(&mut self.subgrupo).range(0..=25))
+                .labelled_by(rotulo.id);
             if ui
                 .add_enabled(
                     !self.csv.trim().is_empty(),
@@ -847,12 +849,13 @@ impl TelaCep {
         }
         ui.horizontal(|ui| {
             // O modelo vem do projeto (a faixa do alto); a característica, da lista dele.
-            ui.label(tx("cep-caracteristica_do_modelo"));
+            let rotulo = ui.label(tx("cep-caracteristica_do_modelo"));
             if self.caracteristicas.is_empty() {
                 ui.add(
                     egui::TextEdit::singleline(&mut self.caracteristica_modelo)
                         .desired_width(120.0),
-                );
+                )
+                .labelled_by(rotulo.id);
             } else {
                 let atual = if self.caracteristica_modelo.is_empty() {
                     tx("cep-escolha").to_string()
@@ -874,8 +877,9 @@ impl TelaCep {
                         }
                     });
             }
-            ui.label(tx("cep-replicacoes"));
-            ui.add(egui::DragValue::new(&mut self.replicacoes).range(1..=1000));
+            let rotulo = ui.label(tx("cep-replicacoes"));
+            ui.add(egui::DragValue::new(&mut self.replicacoes).range(1..=1000))
+                .labelled_by(rotulo.id);
             let livre = !self.trabalho.ocupado()
                 && !self.modelo.trim().is_empty()
                 && !self.caracteristica_modelo.trim().is_empty();

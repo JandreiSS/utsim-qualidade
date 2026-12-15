@@ -487,8 +487,9 @@ impl TelaPlanos {
                     ui.weak(tx("planos-intervalo_horas_dica"));
                 });
                 ui.horizontal(|ui| {
-                    ui.label(tx("planos-tamanho_da_amostra"));
-                    ui.add(egui::DragValue::new(&mut l.tamanho_amostra).range(1..=1000));
+                    let rotulo = ui.label(tx("planos-tamanho_da_amostra"));
+                    ui.add(egui::DragValue::new(&mut l.tamanho_amostra).range(1..=1000))
+                        .labelled_by(rotulo.id);
                     ui.label(tx("planos-carta"));
                     // As cartas que o CEP e as ferramentas leem (`planos::CARTAS`).
                     egui::ComboBox::from_id_salt("carta_controle")
@@ -630,34 +631,38 @@ impl TelaPlanos {
         ui.strong(tx("planos-amostragem_por_atributos"));
         let a = &mut self.amostragem;
         ui.horizontal(|ui| {
-            ui.label(tx("planos-p1"));
+            let rotulo = ui.label(tx("planos-p1"));
             ui.add(
                 egui::DragValue::new(&mut a.riscos.p1)
                     .speed(0.001)
                     .range(0.0..=1.0)
                     .custom_parser(utsim_ui_tema::campos::ler_numero),
-            );
-            ui.label(tx("planos-alfa"));
+            )
+            .labelled_by(rotulo.id);
+            let rotulo = ui.label(tx("planos-alfa"));
             ui.add(
                 egui::DragValue::new(&mut a.riscos.alfa)
                     .speed(0.005)
                     .range(0.0..=1.0)
                     .custom_parser(utsim_ui_tema::campos::ler_numero),
-            );
-            ui.label(tx("planos-p2"));
+            )
+            .labelled_by(rotulo.id);
+            let rotulo = ui.label(tx("planos-p2"));
             ui.add(
                 egui::DragValue::new(&mut a.riscos.p2)
                     .speed(0.001)
                     .range(0.0..=1.0)
                     .custom_parser(utsim_ui_tema::campos::ler_numero),
-            );
-            ui.label(tx("planos-beta"));
+            )
+            .labelled_by(rotulo.id);
+            let rotulo = ui.label(tx("planos-beta"));
             ui.add(
                 egui::DragValue::new(&mut a.riscos.beta)
                     .speed(0.005)
                     .range(0.0..=1.0)
                     .custom_parser(utsim_ui_tema::campos::ler_numero),
-            );
+            )
+            .labelled_by(rotulo.id);
         });
         ui.horizontal(|ui| {
             egui::ComboBox::from_id_salt("dist_amostragem")
@@ -668,17 +673,20 @@ impl TelaPlanos {
                     }
                 });
             ui.checkbox(&mut a.duplo, tx("planos-plano_duplo"));
-            ui.label(tx("planos-lote"));
-            ui.add(egui::DragValue::new(&mut a.lote).range(0..=10_000_000));
+            let rotulo = ui.label(tx("planos-lote"));
+            ui.add(egui::DragValue::new(&mut a.lote).range(0..=10_000_000))
+                .labelled_by(rotulo.id);
             if ui.button(tx("planos-projetar_pelos_riscos")).clicked() {
                 a.projetar();
             }
         });
         ui.horizontal(|ui| {
-            ui.label(tx("planos-ou_digite_n"));
-            ui.add(egui::DragValue::new(&mut a.n).range(1..=100_000));
-            ui.label(tx("planos-c"));
-            ui.add(egui::DragValue::new(&mut a.c).range(0..=100_000));
+            let rotulo = ui.label(tx("planos-ou_digite_n"));
+            ui.add(egui::DragValue::new(&mut a.n).range(1..=100_000))
+                .labelled_by(rotulo.id);
+            let rotulo = ui.label(tx("planos-c"));
+            ui.add(egui::DragValue::new(&mut a.c).range(0..=100_000))
+                .labelled_by(rotulo.id);
             if ui.button(tx("planos-usar_n_e_c")).clicked() {
                 a.digitado();
             }

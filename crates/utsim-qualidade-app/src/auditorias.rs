@@ -1006,7 +1006,7 @@ impl TelaAuditorias {
         ui.horizontal_wrapped(|ui| {
             ui.label(tx("auditorias-frequencias"));
             for c in Camada::TODAS {
-                ui.label(c.nome());
+                let rotulo = ui.label(c.nome());
                 ui.add(
                     egui::DragValue::new(f.dias_mut(c))
                         .range(1..=365)
@@ -1018,7 +1018,8 @@ impl TelaAuditorias {
                                 .parse::<f64>()
                                 .ok()
                         }),
-                );
+                )
+                .labelled_by(rotulo.id);
             }
         });
         let mudou = self.frequencias.is_some_and(|f| {
@@ -1124,8 +1125,8 @@ impl TelaAuditorias {
                 ui.selectable_value(&mut self.periodo.periodo, p, nome);
             }
             if self.periodo.periodo == nc::Periodo::Intervalo {
-                ui.label(tx("nc-de"));
-                util::campo_data(ui, &mut self.periodo.de, None, 100.0);
+                let rotulo = ui.label(tx("nc-de"));
+                util::campo_data(ui, &mut self.periodo.de, None, 100.0).labelled_by(rotulo.id);
                 ui.label(tx("nc-ate"));
                 let de = self.periodo.de.clone();
                 util::campo_data(ui, &mut self.periodo.ate, Some(&de), 100.0);
@@ -1321,16 +1322,18 @@ impl TelaAuditorias {
                 ],
             ));
             ui.horizontal(|ui| {
-                ui.label(tx("auditorias-data"));
-                util::campo_data(ui, &mut a.data, None, 100.0);
-                ui.label(tx("auditorias-auditor"));
-                ui.add(egui::TextEdit::singleline(&mut a.auditor).desired_width(150.0));
-                ui.label(tx("auditorias-operador"));
+                let rotulo = ui.label(tx("auditorias-data"));
+                util::campo_data(ui, &mut a.data, None, 100.0).labelled_by(rotulo.id);
+                let rotulo = ui.label(tx("auditorias-auditor"));
+                ui.add(egui::TextEdit::singleline(&mut a.auditor).desired_width(150.0))
+                    .labelled_by(rotulo.id);
+                let rotulo = ui.label(tx("auditorias-operador"));
                 ui.add(
                     egui::TextEdit::singleline(&mut a.operador)
                         .hint_text(tx("auditorias-operador_dica"))
                         .desired_width(150.0),
-                );
+                )
+                .labelled_by(rotulo.id);
             });
             if a.itens.is_empty() {
                 ui.colored_label(AMBAR, tx("auditorias-sem_itens"));

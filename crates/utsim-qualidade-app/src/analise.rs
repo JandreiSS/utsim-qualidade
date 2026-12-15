@@ -417,7 +417,7 @@ impl TelaAnalise {
         }
 
         ui.horizontal(|ui| {
-            ui.label(tx("analise-mes"));
+            let rotulo_mes = ui.label(tx("analise-mes")).id;
             if ui
                 .small_button("◀")
                 .on_hover_text(tx("analise-mes_anterior"))
@@ -427,7 +427,8 @@ impl TelaAnalise {
                 self.escolher(s, &m);
             }
             ui.add(egui::TextEdit::singleline(&mut self.mes).desired_width(70.0))
-                .on_hover_text(tx("analise-mes_dica"));
+                .on_hover_text(tx("analise-mes_dica"))
+                .labelled_by(rotulo_mes);
             if ui
                 .small_button("▶")
                 .on_hover_text(tx("analise-mes_seguinte"))
@@ -532,20 +533,22 @@ impl TelaAnalise {
             .num_columns(2)
             .spacing([10.0, 6.0])
             .show(ui, |ui| {
-                ui.label(tx("analise-participantes"));
+                let r = ui.label(tx("analise-participantes"));
                 ui.add(
                     egui::TextEdit::singleline(&mut self.participantes)
                         .desired_width(520.0)
                         .hint_text(tx("analise-participantes_dica")),
-                );
+                )
+                .labelled_by(r.id);
                 ui.end_row();
-                ui.label(tx("analise-decisoes"));
+                let r = ui.label(tx("analise-decisoes"));
                 ui.add(
                     egui::TextEdit::multiline(&mut self.decisoes)
                         .desired_width(520.0)
                         .desired_rows(5)
                         .hint_text(tx("analise-decisoes_dica")),
-                );
+                )
+                .labelled_by(r.id);
                 ui.end_row();
             });
         if let Some(a) = do_mes(s, &mes) {

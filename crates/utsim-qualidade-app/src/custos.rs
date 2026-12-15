@@ -162,8 +162,9 @@ impl TelaCustos {
         }
         let modelos = crate::projeto::modelos_dos_postos(s.unidade.as_ref());
         ui.horizontal(|ui| {
-            ui.label(tx("custos-replicacoes"));
-            ui.add(egui::DragValue::new(&mut self.replicacoes).range(1..=1000));
+            let rotulo = ui.label(tx("custos-replicacoes"));
+            ui.add(egui::DragValue::new(&mut self.replicacoes).range(1..=1000))
+                .labelled_by(rotulo.id);
             let livre = !self.trabalho.ocupado() && !self.modelo.trim().is_empty();
             if ui
                 .add_enabled(livre, egui::Button::new(tx("custos-rodar")))
@@ -230,16 +231,19 @@ impl TelaCustos {
                         ui.selectable_value(&mut self.novo.categoria, Some(c), nome_categoria(c));
                     }
                 });
-            ui.label(tx("custos-descricao-2"));
-            ui.add(egui::TextEdit::singleline(&mut self.novo.descricao).desired_width(200.0));
-            ui.label(tx("custos-valor-2"));
+            let rotulo = ui.label(tx("custos-descricao-2"));
+            ui.add(egui::TextEdit::singleline(&mut self.novo.descricao).desired_width(200.0))
+                .labelled_by(rotulo.id);
+            let rotulo = ui.label(tx("custos-valor-2"));
             ui.add(
                 egui::DragValue::new(&mut self.novo.valor)
                     .speed(1.0)
                     .custom_parser(utsim_ui_tema::campos::ler_numero),
-            );
-            ui.label(tx("custos-posto-2"));
-            ui.add(egui::TextEdit::singleline(&mut self.novo.posto).desired_width(100.0));
+            )
+            .labelled_by(rotulo.id);
+            let rotulo = ui.label(tx("custos-posto-2"));
+            ui.add(egui::TextEdit::singleline(&mut self.novo.posto).desired_width(100.0))
+                .labelled_by(rotulo.id);
             if ui.button(tx("custos-lancar")).clicked() {
                 self.lancar(s);
             }

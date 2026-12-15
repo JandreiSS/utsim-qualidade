@@ -562,8 +562,9 @@ impl TelaQualificacoes {
         egui::Frame::group(ui.style()).show(ui, |ui| {
             ui.strong(tx("qualificacoes-registrar_treinamento"));
             ui.horizontal_wrapped(|ui| {
-                ui.label(tx("qualificacoes-pessoa"));
-                ui.add(egui::TextEdit::singleline(&mut self.novo.pessoa).desired_width(140.0));
+                let rotulo = ui.label(tx("qualificacoes-pessoa"));
+                ui.add(egui::TextEdit::singleline(&mut self.novo.pessoa).desired_width(140.0))
+                    .labelled_by(rotulo.id);
                 ui.label(tx("qualificacoes-linha"));
                 let atual = self
                     .novo
@@ -598,9 +599,10 @@ impl TelaQualificacoes {
                             }
                         }
                     });
-                ui.label(tx("qualificacoes-treinado_em"));
-                util::campo_data(ui, &mut self.novo.treinado_em, None, 100.0);
-                ui.label(tx("qualificacoes-validade"));
+                let rotulo = ui.label(tx("qualificacoes-treinado_em"));
+                util::campo_data(ui, &mut self.novo.treinado_em, None, 100.0)
+                    .labelled_by(rotulo.id);
+                let rotulo = ui.label(tx("qualificacoes-validade"));
                 ui.add(
                     egui::DragValue::new(&mut self.novo.meses)
                         .range(0..=120)
@@ -620,9 +622,11 @@ impl TelaQualificacoes {
                                     .unwrap_or(0.0),
                             )
                         }),
-                );
-                ui.label(tx("qualificacoes-instrutor"));
-                ui.add(egui::TextEdit::singleline(&mut self.novo.instrutor).desired_width(120.0));
+                )
+                .labelled_by(rotulo.id);
+                let rotulo = ui.label(tx("qualificacoes-instrutor"));
+                ui.add(egui::TextEdit::singleline(&mut self.novo.instrutor).desired_width(120.0))
+                    .labelled_by(rotulo.id);
                 registrar = ui.button(tx("qualificacoes-registrar")).clicked();
             });
         });

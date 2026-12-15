@@ -98,8 +98,9 @@ impl TelaSimulacao {
             crate::projeto::sem_projeto_passo(ui);
         }
         ui.horizontal(|ui| {
-            ui.label(tx("simulacao-replicacoes"));
-            ui.add(egui::DragValue::new(&mut self.replicacoes).range(1..=1000));
+            let rotulo = ui.label(tx("simulacao-replicacoes"));
+            ui.add(egui::DragValue::new(&mut self.replicacoes).range(1..=1000))
+                .labelled_by(rotulo.id);
             let livre = !self.trabalho.ocupado() && !self.modelo.trim().is_empty();
             if ui
                 .add_enabled(livre, egui::Button::new(tx("simulacao-rodar")))

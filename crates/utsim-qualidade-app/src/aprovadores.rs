@@ -339,20 +339,27 @@ pub fn pin_ui(
     let mut clicou = false;
     ui.horizontal(|ui| {
         ui.push_id(id, |ui| {
-            ui.label(fx("aprovadores-aprovar_como", &[("n", vx(&autor))]));
-            ui.add(
-                egui::TextEdit::singleline(pin)
-                    .password(true)
-                    .hint_text(tx("aprovadores-pin"))
-                    .desired_width(70.0),
-            );
-            clicou = ui
+            let rotulo = ui.label(fx("aprovadores-aprovar_como", &[("n", vx(&autor))]));
+            let campo = ui
+                .add(
+                    egui::TextEdit::singleline(pin)
+                        .password(true)
+                        .hint_text(tx("aprovadores-pin"))
+                        .desired_width(70.0),
+                )
+                .labelled_by(rotulo.id);
+            // Enter no campo do PIN aprova, como o botão.
+            let enter = campo.lost_focus()
+                && ui.input(|i| i.key_pressed(egui::Key::Enter))
+                && !pin.trim().is_empty();
+            let botao = ui
                 .add_enabled(
                     !pin.trim().is_empty(),
                     egui::Button::new(tx("aprovadores-aprovar")),
                 )
                 .on_hover_text(tx("aprovadores-aprovar_dica"))
                 .clicked();
+            clicou = enter || botao;
         });
     });
     clicou
@@ -464,12 +471,13 @@ impl TelaAprovadores {
             egui::Grid::new("aprovadores_form")
                 .spacing([10.0, 6.0])
                 .show(ui, |ui| {
-                    ui.label(tx("aprovadores-nome"));
+                    let r = ui.label(tx("aprovadores-nome"));
                     ui.add(
                         egui::TextEdit::singleline(&mut self.nome)
                             .hint_text(tx("aprovadores-nome_dica"))
                             .desired_width(200.0),
-                    );
+                    )
+                    .labelled_by(r.id);
                     ui.end_row();
                     ui.label(tx("aprovadores-aprova"));
                     ui.horizontal(|ui| {
@@ -485,22 +493,24 @@ impl TelaAprovadores {
                         }
                     });
                     ui.end_row();
-                    ui.label(tx("aprovadores-pin_novo"));
+                    let r = ui.label(tx("aprovadores-pin_novo"));
                     ui.add(
                         egui::TextEdit::singleline(&mut self.pin_novo)
                             .password(true)
                             .hint_text(tx("aprovadores-pin_novo_dica"))
                             .desired_width(90.0),
-                    );
+                    )
+                    .labelled_by(r.id);
                     ui.end_row();
                     if !vazia {
-                        ui.label(fx("aprovadores-seu_pin", &[("n", vx(&autor(s)))]));
+                        let r = ui.label(fx("aprovadores-seu_pin", &[("n", vx(&autor(s)))]));
                         ui.add(
                             egui::TextEdit::singleline(&mut self.meu_pin)
                                 .password(true)
                                 .hint_text(tx("aprovadores-seu_pin_dica"))
                                 .desired_width(90.0),
-                        );
+                        )
+                        .labelled_by(r.id);
                         ui.end_row();
                     }
                 });

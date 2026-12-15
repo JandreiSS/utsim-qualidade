@@ -173,7 +173,7 @@ impl Projeto {
         });
         // A gravação do gêmeo: os dados reais que o CEP lê.
         ui.horizontal(|ui| {
-            ui.label(
+            let rotulo = ui.label(
                 egui::RichText::new(tx("projeto-gravacao_do_gemeo"))
                     .small()
                     .color(ui.visuals().weak_text_color()),
@@ -182,7 +182,8 @@ impl Projeto {
                 egui::TextEdit::singleline(&mut self.gravacao)
                     .hint_text(tx("projeto-gravacao_dica"))
                     .desired_width(380.0),
-            );
+            )
+            .labelled_by(rotulo.id);
             if ui
                 .button(utsim_ui_tema::arquivos::Textos::atual().procurar)
                 .on_hover_text(tx("projeto-procurar_gravacao_dica"))

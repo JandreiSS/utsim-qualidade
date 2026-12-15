@@ -1822,3 +1822,20 @@ copias-mudou = La operación cambió después de la copia de { $q }.
 copias-restaurar_fazer = Las operaciones nunca cambian después de grabadas: restaure la copia en una carpeta nueva y compare, o traiga la operación de allí.
 copias-problemas_explicacao = Lo que encontró la verificación. La unidad sigue abierta.
 copias-nao_abre = La copia no se abre ({ $e }).
+
+# Teclado (teclado.rs)
+teclado-titulo = Atajos de teclado
+teclado-seguinte = La pantalla siguiente de la barra lateral
+teclado-anterior = La pantalla anterior de la barra lateral
+teclado-numero = Las nueve primeras pantallas de la barra (1 = Inicio)
+teclado-buscar = Rastrear lote, con el cursor en la búsqueda
+teclado-salvar = Guardar la unidad
+teclado-salvar_como = Guardar la unidad como
+teclado-desfazer = Deshacer el último cambio
+teclado-refazer = Rehacer
+teclado-tab = Ir al campo o botón siguiente (o anterior)
+teclado-tecla_enter = Enter / Espacio
+teclado-enter = Pulsar el botón con el foco; Enter en el PIN aprueba
+teclado-esc = Salir del campo; fuera de él, cancelar lo que está abierto en la pantalla
+teclado-f1 = Abrir o cerrar esta lista
+producao-gravacao = Grabación del gemelo:

@@ -1825,3 +1825,20 @@ copias-mudou = L'opération a changé après la copie du { $q }.
 copias-restaurar_fazer = Les opérations ne changent jamais après leur écriture : restaurez la copie dans un nouveau dossier et comparez, ou rapportez-en l'opération.
 copias-problemas_explicacao = Ce que la vérification a trouvé. L'unité reste ouverte.
 copias-nao_abre = La copie ne s'ouvre pas ({ $e }).
+
+# Teclado (teclado.rs)
+teclado-titulo = Raccourcis clavier
+teclado-seguinte = Écran suivant de la barre latérale
+teclado-anterior = Écran précédent de la barre latérale
+teclado-numero = Les neuf premiers écrans de la barre (1 = Accueil)
+teclado-buscar = Tracer un lot, avec le curseur dans la recherche
+teclado-salvar = Enregistrer l'unité
+teclado-salvar_como = Enregistrer l'unité sous
+teclado-desfazer = Annuler la dernière modification
+teclado-refazer = Rétablir
+teclado-tab = Aller au champ ou bouton suivant (ou précédent)
+teclado-tecla_enter = Entrée / Espace
+teclado-enter = Appuyer sur le bouton qui a le focus ; Entrée dans le PIN approuve
+teclado-esc = Quitter le champ ; en dehors, annuler ce qui est ouvert à l'écran
+teclado-f1 = Ouvrir ou fermer cette liste
+producao-gravacao = Enregistrement du jumeau :

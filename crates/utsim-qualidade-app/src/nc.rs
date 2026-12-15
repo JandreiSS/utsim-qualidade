@@ -550,8 +550,8 @@ impl TelaNc {
                 .num_columns(4)
                 .spacing([10.0, 6.0])
                 .show(ui, |ui| {
-                    ui.label(tx("nc-data"));
-                    util::campo_data(ui, &mut self.nova.data, None, 110.0);
+                    let rotulo = ui.label(tx("nc-data"));
+                    util::campo_data(ui, &mut self.nova.data, None, 110.0).labelled_by(rotulo.id);
                     ui.label(tx("nc-posto"));
                     let nome = if self.nova.posto.is_empty() {
                         tx("nc-nenhum").to_string()
@@ -579,9 +579,10 @@ impl TelaNc {
                         });
                     ui.end_row();
 
-                    ui.label(tx("nc-no_do_modelo"));
-                    texto_ou_menu(ui, "nc_objeto", &mut self.nova.objeto, &projeto.objetos);
-                    ui.label(tx("nc-caracteristica"));
+                    let rotulo = ui.label(tx("nc-no_do_modelo"));
+                    texto_ou_menu(ui, "nc_objeto", &mut self.nova.objeto, &projeto.objetos)
+                        .labelled_by(rotulo.id);
+                    let rotulo = ui.label(tx("nc-caracteristica"));
                     let nomes: Vec<String> = projeto
                         .caracteristicas
                         .iter()
@@ -592,13 +593,16 @@ impl TelaNc {
                         "nc_caracteristica",
                         &mut self.nova.caracteristica,
                         &nomes,
-                    );
+                    )
+                    .labelled_by(rotulo.id);
                     ui.end_row();
 
-                    ui.label(tx("nc-defeito"));
-                    texto_ou_menu(ui, "nc_defeito", &mut self.nova.defeito, &projeto.defeitos);
-                    ui.label(tx("nc-quantidade"));
-                    ui.add(egui::DragValue::new(&mut self.nova.quantidade).range(0..=u32::MAX));
+                    let rotulo = ui.label(tx("nc-defeito"));
+                    texto_ou_menu(ui, "nc_defeito", &mut self.nova.defeito, &projeto.defeitos)
+                        .labelled_by(rotulo.id);
+                    let rotulo = ui.label(tx("nc-quantidade"));
+                    ui.add(egui::DragValue::new(&mut self.nova.quantidade).range(0..=u32::MAX))
+                        .labelled_by(rotulo.id);
                     ui.end_row();
 
                     ui.label(tx("nc-origem"));
@@ -619,40 +623,45 @@ impl TelaNc {
                         });
                     ui.end_row();
 
-                    ui.label(tx("nc-custo"));
+                    let rotulo = ui.label(tx("nc-custo"));
                     ui.add(
                         egui::DragValue::new(&mut self.nova.custo)
                             .speed(1.0)
                             .range(0.0..=f64::MAX)
                             .custom_parser(utsim_ui_tema::campos::ler_numero),
                     )
+                    .labelled_by(rotulo.id)
                     .on_hover_text(tx("nc-custo_dica"));
-                    ui.label(tx("nc-descricao"));
+                    let rotulo = ui.label(tx("nc-descricao"));
                     ui.add(
                         egui::TextEdit::singleline(&mut self.nova.descricao).desired_width(260.0),
-                    );
+                    )
+                    .labelled_by(rotulo.id);
                     ui.end_row();
 
-                    ui.label(tx("nc-responsavel"));
+                    let rotulo = ui.label(tx("nc-responsavel"));
                     ui.add(
                         egui::TextEdit::singleline(&mut self.nova.responsavel).desired_width(140.0),
-                    );
-                    ui.label(tx("nc-prazo"));
+                    )
+                    .labelled_by(rotulo.id);
+                    let rotulo = ui.label(tx("nc-prazo"));
                     util::campo_data_com_dica(
                         ui,
                         &mut self.nova.prazo,
                         None,
                         110.0,
                         tx("nc-prazo_dica"),
-                    );
+                    )
+                    .labelled_by(rotulo.id);
                     ui.end_row();
 
-                    ui.label(tx("nc-operador"));
+                    let rotulo = ui.label(tx("nc-operador"));
                     ui.add(
                         egui::TextEdit::singleline(&mut self.nova.operador)
                             .hint_text(tx("nc-operador_dica"))
                             .desired_width(140.0),
-                    );
+                    )
+                    .labelled_by(rotulo.id);
                     match &qualificacao {
                         Some(e) => {
                             ui.label("");
@@ -667,14 +676,16 @@ impl TelaNc {
 
                     match self.nova.origem {
                         Origem::Cliente => {
-                            ui.label(tx("nc-cliente"));
-                            texto_ou_menu(ui, "nc_cliente", &mut self.nova.cliente, &clientes);
-                            ui.label(tx("nc-reclamacao"));
+                            let rotulo = ui.label(tx("nc-cliente"));
+                            texto_ou_menu(ui, "nc_cliente", &mut self.nova.cliente, &clientes)
+                                .labelled_by(rotulo.id);
+                            let rotulo = ui.label(tx("nc-reclamacao"));
                             ui.add(
                                 egui::TextEdit::singleline(&mut self.nova.reclamacao)
                                     .hint_text(tx("nc-reclamacao_dica"))
                                     .desired_width(140.0),
-                            );
+                            )
+                            .labelled_by(rotulo.id);
                             ui.end_row();
 
                             ui.label(tx("nc-responder_em"));
@@ -701,41 +712,45 @@ impl TelaNc {
                                     ));
                                 }
                             });
-                            ui.label(tx("nc-respondida_em"));
+                            let rotulo = ui.label(tx("nc-respondida_em"));
                             util::campo_data_com_dica(
                                 ui,
                                 &mut self.nova.respondida_em,
                                 None,
                                 110.0,
                                 tx("nc-respondida_em_dica"),
-                            );
+                            )
+                            .labelled_by(rotulo.id);
                             ui.end_row();
                         }
                         Origem::Fornecedor => {
-                            ui.label(tx("nc-fornecedor"));
+                            let rotulo = ui.label(tx("nc-fornecedor"));
                             texto_ou_menu(
                                 ui,
                                 "nc_fornecedor",
                                 &mut self.nova.fornecedor,
                                 &fornecedores,
-                            );
-                            ui.label(tx("nc-lote"));
+                            )
+                            .labelled_by(rotulo.id);
+                            let rotulo = ui.label(tx("nc-lote"));
                             ui.add(
                                 egui::TextEdit::singleline(&mut self.nova.lote)
                                     .hint_text(tx("nc-lote_dica"))
                                     .desired_width(140.0),
-                            );
+                            )
+                            .labelled_by(rotulo.id);
                             ui.end_row();
                         }
                         Origem::Interna => {}
                     }
                     if self.nova.origem != Origem::Fornecedor {
-                        ui.label(tx("nc-lote_op"));
+                        let rotulo = ui.label(tx("nc-lote_op"));
                         ui.add(
                             egui::TextEdit::singleline(&mut self.nova.lote)
                                 .hint_text(tx("nc-lote_op_dica"))
                                 .desired_width(140.0),
                         )
+                        .labelled_by(rotulo.id)
                         .on_hover_text(tx("nc-lote_op_ajuda"));
                         ui.end_row();
                     }
@@ -1047,8 +1062,8 @@ impl TelaNc {
                 ui.selectable_value(&mut self.periodo, p, nome);
             }
             if self.periodo == Periodo::Intervalo {
-                ui.label(tx("nc-de"));
-                util::campo_data(ui, &mut self.de, None, 100.0);
+                let rotulo = ui.label(tx("nc-de"));
+                util::campo_data(ui, &mut self.de, None, 100.0).labelled_by(rotulo.id);
                 ui.label(tx("nc-ate"));
                 let de = self.de.clone();
                 util::campo_data(ui, &mut self.ate, Some(&de), 100.0);
@@ -1202,9 +1217,14 @@ pub fn texto_periodo(de: &str, ate: &str) -> String {
 }
 
 /// Um campo de texto com o menu do modelo ao lado, quando o projeto tem o que oferecer.
-fn texto_ou_menu(ui: &mut egui::Ui, id: &str, texto: &mut String, opcoes: &[String]) {
+fn texto_ou_menu(
+    ui: &mut egui::Ui,
+    id: &str,
+    texto: &mut String,
+    opcoes: &[String],
+) -> egui::Response {
     ui.horizontal(|ui| {
-        ui.add(egui::TextEdit::singleline(texto).desired_width(150.0));
+        let campo = ui.add(egui::TextEdit::singleline(texto).desired_width(150.0));
         if !opcoes.is_empty() {
             egui::ComboBox::from_id_salt(id)
                 .selected_text("")
@@ -1215,5 +1235,7 @@ fn texto_ou_menu(ui: &mut egui::Ui, id: &str, texto: &mut String, opcoes: &[Stri
                     }
                 });
         }
-    });
+        campo
+    })
+    .inner
 }

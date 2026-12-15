@@ -283,16 +283,18 @@ impl TelaInstrumentos {
                 .num_columns(4)
                 .spacing([10.0, 6.0])
                 .show(ui, |ui| {
-                    ui.label(tx("instrumentos-codigo"));
+                    let rotulo = ui.label(tx("instrumentos-codigo"));
                     ui.add(
                         egui::TextEdit::singleline(&mut self.novo.codigo)
                             .hint_text(tx("instrumentos-codigo_dica"))
                             .desired_width(140.0),
-                    );
-                    ui.label(tx("instrumentos-descricao"));
+                    )
+                    .labelled_by(rotulo.id);
+                    let rotulo = ui.label(tx("instrumentos-descricao"));
                     ui.add(
                         egui::TextEdit::singleline(&mut self.novo.descricao).desired_width(240.0),
-                    );
+                    )
+                    .labelled_by(rotulo.id);
                     ui.end_row();
 
                     ui.label(tx("instrumentos-posto"));
@@ -313,28 +315,31 @@ impl TelaInstrumentos {
                                 ui.selectable_value(&mut self.novo.posto, p.id.clone(), &p.nome);
                             }
                         });
-                    ui.label(tx("instrumentos-calibrado_em"));
+                    let rotulo = ui.label(tx("instrumentos-calibrado_em"));
                     util::campo_data_com_dica(
                         ui,
                         &mut self.novo.calibrado_em,
                         None,
                         110.0,
                         tx("instrumentos-data_dica"),
-                    );
+                    )
+                    .labelled_by(rotulo.id);
                     ui.end_row();
 
-                    ui.label(tx("instrumentos-calibrar_a_cada"));
+                    let rotulo = ui.label(tx("instrumentos-calibrar_a_cada"));
                     ui.add(
                         egui::DragValue::new(&mut self.novo.intervalo_calibracao)
                             .range(1..=3650)
                             .suffix(format!(" {}", tx("instrumentos-dias"))),
-                    );
-                    ui.label(tx("instrumentos-msa_vale_por"));
+                    )
+                    .labelled_by(rotulo.id);
+                    let rotulo = ui.label(tx("instrumentos-msa_vale_por"));
                     ui.add(
                         egui::DragValue::new(&mut self.novo.validade_msa)
                             .range(1..=3650)
                             .suffix(format!(" {}", tx("instrumentos-dias"))),
                     )
+                    .labelled_by(rotulo.id)
                     .on_hover_text(tx("instrumentos-msa_vale_por_dica"));
                     ui.end_row();
                 });

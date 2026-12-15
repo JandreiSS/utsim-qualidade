@@ -328,18 +328,20 @@ impl Coleta {
                 &[("l", vx(&ja.len())), ("s", vx(&subgrupos))],
             ));
             ui.horizontal(|ui| {
-                ui.label(tx("coleta-valores"));
+                let rotulo = ui.label(tx("coleta-valores"));
                 ui.add(
                     egui::TextEdit::singleline(&mut self.texto)
                         .hint_text(fx("coleta-dica_valores", &[("n", vx(&n))]))
                         .desired_width(320.0),
-                );
-                ui.label(tx("coleta-lote"));
+                )
+                .labelled_by(rotulo.id);
+                let rotulo = ui.label(tx("coleta-lote"));
                 ui.add(
                     egui::TextEdit::singleline(&mut self.lote)
                         .hint_text(tx("coleta-lote_dica"))
                         .desired_width(110.0),
                 )
+                .labelled_by(rotulo.id)
                 .on_hover_text(tx("coleta-lote_ajuda"));
                 if ui
                     .add_enabled(

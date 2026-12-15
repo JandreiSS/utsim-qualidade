@@ -575,12 +575,13 @@ impl TelaCopias {
             crate::comum::primeiro_passo(ui, tx("copias-primeiro_passo"));
         }
         ui.horizontal(|ui| {
-            ui.label(tx("copias-pasta"));
+            let r = ui.label(tx("copias-pasta"));
             ui.add(
                 egui::TextEdit::singleline(&mut self.pasta)
                     .desired_width(460.0)
                     .hint_text(pasta.display().to_string()),
             )
+            .labelled_by(r.id)
             .on_hover_text(tx("copias-pasta_dica"));
         });
         ui.horizontal(|ui| {

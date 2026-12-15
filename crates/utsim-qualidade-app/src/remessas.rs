@@ -324,8 +324,8 @@ impl TelaRemessas {
                 ui.selectable_value(&mut self.periodo.periodo, p, nome);
             }
             if self.periodo.periodo == Periodo::Intervalo {
-                ui.label(tx("nc-de"));
-                util::campo_data(ui, &mut self.periodo.de, None, 100.0);
+                let rotulo = ui.label(tx("nc-de"));
+                util::campo_data(ui, &mut self.periodo.de, None, 100.0).labelled_by(rotulo.id);
                 ui.label(tx("nc-ate"));
                 let de = self.periodo.de.clone();
                 util::campo_data(ui, &mut self.periodo.ate, Some(&de), 100.0);
@@ -477,13 +477,15 @@ impl TelaRemessas {
             });
             let r = &mut self.nova;
             ui.horizontal_wrapped(|ui| {
-                ui.label(tx("remessas-data"));
-                util::campo_data_com_dica(ui, &mut r.data, None, 100.0, tx("remessas-data_dica"));
-                ui.label(match lado {
+                let rotulo = ui.label(tx("remessas-data"));
+                util::campo_data_com_dica(ui, &mut r.data, None, 100.0, tx("remessas-data_dica"))
+                    .labelled_by(rotulo.id);
+                let rotulo = ui.label(match lado {
                     Sentido::Expedicao => tx("remessas-cliente"),
                     Sentido::Recebimento => tx("remessas-fornecedor"),
                 });
-                ui.add(egui::TextEdit::singleline(&mut r.quem).desired_width(160.0));
+                ui.add(egui::TextEdit::singleline(&mut r.quem).desired_width(160.0))
+                    .labelled_by(rotulo.id);
                 // Os nomes já usados, para não digitar o mesmo cliente de dois jeitos.
                 let mut nomes: Vec<String> = Vec::new();
                 for x in todas {
@@ -503,19 +505,22 @@ impl TelaRemessas {
                         });
                 }
                 if lado == Sentido::Recebimento {
-                    ui.label(tx("remessas-lote"));
-                    ui.add(egui::TextEdit::singleline(&mut r.lote).desired_width(90.0));
+                    let rotulo = ui.label(tx("remessas-lote"));
+                    ui.add(egui::TextEdit::singleline(&mut r.lote).desired_width(90.0))
+                        .labelled_by(rotulo.id);
                 }
             });
             ui.horizontal_wrapped(|ui| {
-                ui.label(tx("remessas-pecas"));
-                ui.add(egui::DragValue::new(&mut r.pecas).range(0..=100_000_000));
-                ui.label(tx("remessas-documento"));
+                let rotulo = ui.label(tx("remessas-pecas"));
+                ui.add(egui::DragValue::new(&mut r.pecas).range(0..=100_000_000))
+                    .labelled_by(rotulo.id);
+                let rotulo = ui.label(tx("remessas-documento"));
                 ui.add(
                     egui::TextEdit::singleline(&mut r.documento)
                         .hint_text(tx("remessas-documento_dica"))
                         .desired_width(120.0),
-                );
+                )
+                .labelled_by(rotulo.id);
             });
             ui.horizontal(|ui| {
                 let botao = if editando {

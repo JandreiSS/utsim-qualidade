@@ -5,6 +5,13 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 
 ## [Não lançado]
 
+## [0.66.0] - 2026-12-15
+
+### Adicionado
+- Teclado: Ctrl+PageDown e Ctrl+PageUp trocam de tela na ordem da barra lateral, Alt+1 a Alt+9 abrem as nove primeiras, Ctrl+F leva ao Rastrear lote com o cursor na busca, F1 mostra a lista dos atalhos e Esc, fora de um campo, cancela o que está aberto na tela.
+- Enter no campo do PIN aprova, como o botão Aprovar.
+- Leitor de tela: o app passa a conversar com o leitor de tela do sistema, e cada campo de texto ou de número das telas diz o rótulo ao lado dele.
+
 ## [0.65.0] - 2026-12-15
 
 ### Adicionado

@@ -71,6 +71,25 @@ O projeto é o modelo do UTSim que a Simulação de qualidade, o Custo da qualid
 
 Num projeto **Gêmeo Digital**, a fábrica tem sensores ligados ao UTSim, e o gêmeo grava as leituras numa pasta. Na linha "Gravação do gêmeo" da faixa, escolha essa pasta (a sessão mais recente dela é lida), a pasta de uma sessão ou um arquivo `.jsonl`. O selo passa a "Gêmeo digital", e o CEP lê os dados reais dessa gravação. "Sem gravação" volta ao projeto simulado, e "Trabalhar sem modelo" larga o modelo e a gravação.
 
+## Teclado e leitor de tela
+
+O app inteiro anda sem mouse. F1 abre a lista dos atalhos:
+
+| Tecla | O que faz |
+|---|---|
+| Ctrl+PageDown, Ctrl+PageUp | a tela seguinte ou a anterior da barra lateral |
+| Alt+1 a Alt+9 | as nove primeiras telas da barra (Alt+1 é o Início) |
+| Ctrl+F | Rastrear lote, com o cursor na busca |
+| Ctrl+S, Ctrl+Shift+S | salvar, salvar como |
+| Ctrl+Z, Ctrl+Y | desfazer, refazer |
+| Tab, Shift+Tab | o campo ou botão seguinte, o anterior |
+| Enter, Espaço | aperta o botão com o foco; Enter no campo do PIN aprova |
+| Esc | sai do campo; fora dele, cancela o que está aberto na tela (a aprovação, a auditoria em preenchimento, a restauração de uma cópia, o cadastro de aprovador) |
+
+Telas que ainda pedem uma unidade aberta ficam de fora do Ctrl+PageDown. Na tela Modelo, o editor do modelo fica com o Ctrl+S, o Ctrl+Z e o Ctrl+Y dele.
+
+O app conversa com o leitor de tela do sistema: botões, listas e campos chegam a ele com o nome. Cada campo de texto ou de número diz o rótulo que está ao lado dele ("Lote ou OP", "Aprovar como Bruno"); os campos de arquivo e o filtro das ferramentas dizem a dica escrita dentro deles.
+
 ## Instrumentos
 
 A tela Instrumentos, no grupo Unidade, é o cadastro dos instrumentos de medição: o código (o mesmo que os estudos de MSA usam), a descrição, o posto, a data da última calibração, de quantos em quantos dias calibrar e por quantos dias um estudo de MSA vale (365 dias, se não mudar). A tabela mostra, por instrumento, a próxima calibração, o último MSA (a data; o estudo e a ferramenta aparecem ao passar o mouse), o resultado dele (aprovado, condicional ou reprovado, o veredito do próprio estudo) e até quando ele vale. O último MSA é o de data mais recente entre os estudos de MSA das Ferramentas que dizem o instrumento, sem diferença de maiúsculas. Um instrumento que só aparece num estudo entra como "não cadastrado", e "Cadastrar" o leva ao formulário. O vencido sai em âmbar, como o que vence nos próximos 30 dias e o que não tem data. "Calibrado hoje" registra a calibração com a data de hoje, "Abrir o MSA" leva ao estudo nas Ferramentas, e "Remover" fica no formulário de um instrumento em edição.

@@ -925,36 +925,37 @@ impl TelaPfmea {
                                 ui.selectable_value(&mut f.posto, p.id.clone(), &p.nome);
                             }
                         });
-                    ui.label(tx("pfmea-etapa"));
-                    texto(ui, &mut f.etapa, tx("pfmea-etapa_dica"));
+                    let rotulo = ui.label(tx("pfmea-etapa"));
+                    texto(ui, &mut f.etapa, tx("pfmea-etapa_dica")).labelled_by(rotulo.id);
                     ui.end_row();
 
-                    ui.label(tx("pfmea-caracteristica"));
-                    texto(ui, &mut f.caracteristica, "");
-                    ui.label(tx("pfmea-modo"));
-                    texto(ui, &mut f.modo, tx("pfmea-modo_dica"));
+                    let rotulo = ui.label(tx("pfmea-caracteristica"));
+                    texto(ui, &mut f.caracteristica, "").labelled_by(rotulo.id);
+                    let rotulo = ui.label(tx("pfmea-modo"));
+                    texto(ui, &mut f.modo, tx("pfmea-modo_dica")).labelled_by(rotulo.id);
                     ui.end_row();
 
-                    ui.label(tx("pfmea-efeito"));
-                    texto(ui, &mut f.efeito, tx("pfmea-efeito_dica"));
-                    ui.label(tx("pfmea-severidade"));
-                    nota_ui(ui, &mut f.s, tx("pfmea-severidade_dica"));
+                    let rotulo = ui.label(tx("pfmea-efeito"));
+                    texto(ui, &mut f.efeito, tx("pfmea-efeito_dica")).labelled_by(rotulo.id);
+                    let rotulo = ui.label(tx("pfmea-severidade"));
+                    nota_ui(ui, &mut f.s, tx("pfmea-severidade_dica")).labelled_by(rotulo.id);
                     ui.end_row();
 
-                    ui.label(tx("pfmea-causa"));
-                    texto(ui, &mut f.causa, "");
-                    ui.label(tx("pfmea-ocorrencia"));
-                    nota_ui(ui, &mut f.o, tx("pfmea-ocorrencia_dica"));
+                    let rotulo = ui.label(tx("pfmea-causa"));
+                    texto(ui, &mut f.causa, "").labelled_by(rotulo.id);
+                    let rotulo = ui.label(tx("pfmea-ocorrencia"));
+                    nota_ui(ui, &mut f.o, tx("pfmea-ocorrencia_dica")).labelled_by(rotulo.id);
                     ui.end_row();
 
-                    ui.label(tx("pfmea-prevencao"));
-                    texto(ui, &mut f.prevencao, tx("pfmea-prevencao_dica"));
-                    ui.label(tx("pfmea-deteccao"));
-                    nota_ui(ui, &mut f.d, tx("pfmea-deteccao_dica"));
+                    let rotulo = ui.label(tx("pfmea-prevencao"));
+                    texto(ui, &mut f.prevencao, tx("pfmea-prevencao_dica")).labelled_by(rotulo.id);
+                    let rotulo = ui.label(tx("pfmea-deteccao"));
+                    nota_ui(ui, &mut f.d, tx("pfmea-deteccao_dica")).labelled_by(rotulo.id);
                     ui.end_row();
 
-                    ui.label(tx("pfmea-controle_de_deteccao"));
-                    texto(ui, &mut f.deteccao, tx("pfmea-controle_de_deteccao_dica"));
+                    let rotulo = ui.label(tx("pfmea-controle_de_deteccao"));
+                    texto(ui, &mut f.deteccao, tx("pfmea-controle_de_deteccao_dica"))
+                        .labelled_by(rotulo.id);
                     ui.label(tx("pfmea-ap"));
                     ui.horizontal(|ui| {
                         ap_ui(ui, f.ap());
@@ -964,13 +965,14 @@ impl TelaPfmea {
                     });
                     ui.end_row();
 
-                    ui.label(tx("pfmea-acao"));
-                    texto(ui, &mut f.acao, "");
-                    ui.label(tx("pfmea-responsavel"));
+                    let rotulo = ui.label(tx("pfmea-acao"));
+                    texto(ui, &mut f.acao, "").labelled_by(rotulo.id);
+                    let rotulo = ui.label(tx("pfmea-responsavel"));
                     ui.horizontal(|ui| {
-                        ui.add(egui::TextEdit::singleline(&mut f.responsavel).desired_width(110.0));
-                        ui.label(tx("pfmea-prazo"));
-                        util::campo_data(ui, &mut f.prazo, None, 100.0);
+                        ui.add(egui::TextEdit::singleline(&mut f.responsavel).desired_width(110.0))
+                            .labelled_by(rotulo.id);
+                        let rotulo = ui.label(tx("pfmea-prazo"));
+                        util::campo_data(ui, &mut f.prazo, None, 100.0).labelled_by(rotulo.id);
                     });
                     ui.end_row();
                 });
@@ -1035,15 +1037,15 @@ impl TelaPfmea {
     }
 }
 
-fn texto(ui: &mut egui::Ui, t: &mut String, dica: &str) {
+fn texto(ui: &mut egui::Ui, t: &mut String, dica: &str) -> egui::Response {
     ui.add(
         egui::TextEdit::singleline(t)
             .hint_text(dica)
             .desired_width(240.0),
-    );
+    )
 }
 
-fn nota_ui(ui: &mut egui::Ui, n: &mut u8, dica: &str) {
+fn nota_ui(ui: &mut egui::Ui, n: &mut u8, dica: &str) -> egui::Response {
     ui.add(
         egui::DragValue::new(n)
             .range(0..=10)
@@ -1055,7 +1057,7 @@ fn nota_ui(ui: &mut egui::Ui, n: &mut u8, dica: &str) {
                 }
             }),
     )
-    .on_hover_text(dica);
+    .on_hover_text(dica)
 }
 
 fn ap_ui(ui: &mut egui::Ui, a: Option<Ap>) {

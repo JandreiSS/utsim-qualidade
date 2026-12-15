@@ -1360,8 +1360,8 @@ pub fn mostrar(
             ui.selectable_value(&mut estado.periodo, p, nome);
         }
         if estado.periodo == Periodo::Intervalo {
-            ui.label(tx("nc-de"));
-            util::campo_data(ui, &mut estado.de, None, 100.0);
+            let rotulo = ui.label(tx("nc-de"));
+            util::campo_data(ui, &mut estado.de, None, 100.0).labelled_by(rotulo.id);
             ui.label(tx("nc-ate"));
             let de = estado.de.clone();
             util::campo_data(ui, &mut estado.ate, Some(&de), 100.0);

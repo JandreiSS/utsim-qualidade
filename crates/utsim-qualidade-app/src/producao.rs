@@ -505,11 +505,13 @@ impl TelaProducao {
                 });
             }
             ui.horizontal(|ui| {
+                let rotulo = ui.label(tx("producao-gravacao"));
                 ui.add(
                     egui::TextEdit::singleline(&mut self.nova_gravacao)
                         .hint_text(tx("producao-gravacao_dica"))
                         .desired_width(320.0),
-                );
+                )
+                .labelled_by(rotulo.id);
                 if ui
                     .add_enabled(
                         !self.nova_gravacao.trim().is_empty(),
@@ -562,8 +564,8 @@ impl TelaProducao {
                 ui.selectable_value(&mut self.periodo.periodo, p, nome);
             }
             if self.periodo.periodo == Periodo::Intervalo {
-                ui.label(tx("nc-de"));
-                util::campo_data(ui, &mut self.periodo.de, None, 100.0);
+                let rotulo = ui.label(tx("nc-de"));
+                util::campo_data(ui, &mut self.periodo.de, None, 100.0).labelled_by(rotulo.id);
                 ui.label(tx("nc-ate"));
                 let de = self.periodo.de.clone();
                 util::campo_data(ui, &mut self.periodo.ate, Some(&de), 100.0);
@@ -683,8 +685,9 @@ impl TelaProducao {
             });
             let a = &mut self.novo;
             ui.horizontal_wrapped(|ui| {
-                ui.label(tx("producao-data"));
-                util::campo_data_com_dica(ui, &mut a.data, None, 100.0, tx("producao-data_dica"));
+                let rotulo = ui.label(tx("producao-data"));
+                util::campo_data_com_dica(ui, &mut a.data, None, 100.0, tx("producao-data_dica"))
+                    .labelled_by(rotulo.id);
                 ui.label(tx("producao-posto"));
                 let nome = nome_do_posto(postos, &a.posto);
                 egui::ComboBox::from_id_salt("producao_posto")
@@ -695,21 +698,25 @@ impl TelaProducao {
                             ui.selectable_value(&mut a.posto, p.id.clone(), &p.nome);
                         }
                     });
-                ui.label(tx("producao-turno"));
+                let rotulo = ui.label(tx("producao-turno"));
                 ui.add(
                     egui::TextEdit::singleline(&mut a.turno)
                         .hint_text(tx("producao-turno_dica"))
                         .desired_width(70.0),
-                );
+                )
+                .labelled_by(rotulo.id);
             });
             ui.horizontal_wrapped(|ui| {
-                ui.label(tx("producao-produzidas"));
+                let rotulo = ui.label(tx("producao-produzidas"));
                 ui.add(egui::DragValue::new(&mut a.produzidas).range(0..=10_000_000))
+                    .labelled_by(rotulo.id)
                     .on_hover_text(tx("producao-produzidas_dica"));
-                ui.label(tx("producao-refugo"));
-                ui.add(egui::DragValue::new(&mut a.refugo).range(0..=10_000_000));
-                ui.label(tx("producao-retrabalho"));
-                ui.add(egui::DragValue::new(&mut a.retrabalho).range(0..=10_000_000));
+                let rotulo = ui.label(tx("producao-refugo"));
+                ui.add(egui::DragValue::new(&mut a.refugo).range(0..=10_000_000))
+                    .labelled_by(rotulo.id);
+                let rotulo = ui.label(tx("producao-retrabalho"));
+                ui.add(egui::DragValue::new(&mut a.retrabalho).range(0..=10_000_000))
+                    .labelled_by(rotulo.id);
                 if a.refugo + a.retrabalho > a.produzidas {
                     ui.colored_label(AMBAR, tx("producao-perdas_acima"));
                 }

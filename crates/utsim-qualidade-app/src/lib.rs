@@ -32,6 +32,7 @@ pub mod rastreio;
 pub mod remessas;
 pub mod revisoes;
 pub mod simulacao;
+pub mod teclado;
 pub mod texto;
 
 pub use app::{App, Tela};

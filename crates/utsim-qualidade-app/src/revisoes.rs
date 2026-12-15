@@ -1041,12 +1041,13 @@ impl TelaRevisoes {
                 Situacao::Vazio | Situacao::Aprovado(_) | Situacao::AguardandoAprovacao(_) => {}
                 _ => {
                     ui.horizontal(|ui| {
-                        ui.label(tx("revisoes-motivo"));
+                        let rotulo = ui.label(tx("revisoes-motivo"));
                         ui.add(
                             egui::TextEdit::singleline(&mut self.motivo[k])
                                 .hint_text(tx("revisoes-motivo_dica"))
                                 .desired_width(420.0),
-                        );
+                        )
+                        .labelled_by(rotulo.id);
                         if ui
                             .add_enabled(
                                 !self.motivo[k].trim().is_empty(),

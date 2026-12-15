@@ -688,12 +688,13 @@ impl TelaOitoD {
                                 }
                             }
                             _ => {
-                                ui.label(tx("oito-d-licoes_aprendidas"));
+                                let rotulo = ui.label(tx("oito-d-licoes_aprendidas"));
                                 ui.add(
                                     egui::TextEdit::multiline(&mut d.licoes)
                                         .desired_width(f32::INFINITY)
                                         .desired_rows(3),
-                                );
+                                )
+                                .labelled_by(rotulo.id);
                                 if d.encerrado_em.is_empty() {
                                     ui.horizontal(|ui| {
                                         encerrar = ui
@@ -744,10 +745,12 @@ impl TelaOitoD {
             }
             campo(ui, tx("oito-d-pasta_da_carteira"), &mut self.carteira);
             ui.horizontal(|ui| {
-                ui.label(tx("oito-d-nome"));
-                ui.add(egui::TextEdit::singleline(&mut self.nome).desired_width(180.0));
-                ui.label(tx("oito-d-e_mail"));
-                ui.add(egui::TextEdit::singleline(&mut self.email).desired_width(220.0));
+                let rotulo = ui.label(tx("oito-d-nome"));
+                ui.add(egui::TextEdit::singleline(&mut self.nome).desired_width(180.0))
+                    .labelled_by(rotulo.id);
+                let rotulo = ui.label(tx("oito-d-e_mail"));
+                ui.add(egui::TextEdit::singleline(&mut self.email).desired_width(220.0))
+                    .labelled_by(rotulo.id);
             });
             enviar = ui
                 .add_enabled(
@@ -822,8 +825,9 @@ fn causas_ui(ui: &mut egui::Ui, d: &mut OitoD) {
             let w = &mut d.porques[i];
             ui.horizontal(|ui| {
                 ui.add_space(16.0 * nivel as f32);
-                ui.label(fx("oito-d-o_porque", &[("nivel", vx(&(nivel + 1)))]));
-                ui.add(egui::TextEdit::singleline(&mut w.texto).desired_width(280.0));
+                let rotulo = ui.label(fx("oito-d-o_porque", &[("nivel", vx(&(nivel + 1)))]));
+                ui.add(egui::TextEdit::singleline(&mut w.texto).desired_width(280.0))
+                    .labelled_by(rotulo.id);
                 ui.checkbox(&mut w.raiz, tx("oito-d-raiz"));
                 if ui.small_button(tx("oito-d-sob_este")).clicked() {
                     mais_porque = Some(w.id.clone());
@@ -933,18 +937,20 @@ fn acoes_ui(
                                 .hint_text(tx("oito-d-indicador"))
                                 .desired_width(140.0),
                         );
-                        ui.label(tx("oito-d-antes"));
+                        let rotulo = ui.label(tx("oito-d-antes"));
                         ui.add(
                             egui::DragValue::new(&mut v.antes)
                                 .speed(0.01)
                                 .custom_parser(utsim_ui_tema::campos::ler_numero),
-                        );
-                        ui.label(tx("oito-d-depois"));
+                        )
+                        .labelled_by(rotulo.id);
+                        let rotulo = ui.label(tx("oito-d-depois"));
                         ui.add(
                             egui::DragValue::new(&mut v.depois)
                                 .speed(0.01)
                                 .custom_parser(utsim_ui_tema::campos::ler_numero),
-                        );
+                        )
+                        .labelled_by(rotulo.id);
                         ui.checkbox(&mut v.confirmada, tx("oito-d-melhora_confirmada"));
                     });
                     campo(ui, tx("oito-d-nota"), &mut v.nota);

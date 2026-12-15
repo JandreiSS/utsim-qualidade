@@ -71,6 +71,7 @@ pub struct App {
     pub aprovadores: crate::aprovadores::TelaAprovadores,
     pub analise: crate::analise::TelaAnalise,
     pub copias: crate::copias::TelaCopias,
+    pub teclado: crate::teclado::Teclado,
     pub revisoes: crate::revisoes::TelaRevisoes,
     /// O período da faixa "No período" do painel.
     pub painel: crate::painel::EstadoPainel,
@@ -141,6 +142,7 @@ impl App {
             aprovadores: crate::aprovadores::TelaAprovadores::default(),
             analise: crate::analise::TelaAnalise::default(),
             copias: crate::copias::TelaCopias::default(),
+            teclado: crate::teclado::Teclado::default(),
             revisoes: crate::revisoes::TelaRevisoes::default(),
             painel: crate::painel::EstadoPainel::default(),
             painel_feito: Default::default(),
@@ -175,7 +177,9 @@ impl App {
         });
         self.documento
             .atalhos(ui.ctx(), &mut self.sessao, self.tela != Tela::Modelo);
+        crate::teclado::atalhos(self, &ui.ctx().clone());
         self.telas(ui);
+        crate::teclado::janela(self, &ui.ctx().clone());
         // Fechar, abrir ou começar com trabalho não salvo: pergunta antes.
         self.documento
             .quadro(ui.ctx(), &mut self.sessao, crate::TITULO);
