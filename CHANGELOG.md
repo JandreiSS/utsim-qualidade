@@ -11,6 +11,10 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 - Análise crítica do mês: gravar a ata guarda um retrato datado dos cartões, dos documentos por revisar ou aprovar e das ações em aberto. A tela e o relatório de um mês passado mostram o retrato, e não o estado de hoje; "Refazer o retrato" o troca pelo de hoje.
 - Análise crítica do mês: "Desde a análise anterior" diz quantas ações fecharam, quantas continuam e quantas são novas, e lista as que fecharam, na tela e no relatório.
 - Linha de comando: `--utsim-unidade=<pasta>` abre o app já na unidade da pasta.
+- Créditos: o botão no pé da barra lateral abre a janela com as fontes embutidas e as bibliotecas Rust do executável, cada uma com autoria, licença, endereço e o texto da licença, nas 5 línguas. O texto se seleciona, tem busca e "Copiar tudo".
+
+### Alterado
+- A descrição do executável nas propriedades do arquivo e a do app no launcher são mais curtas.
 
 ## [0.66.0] - 2026-12-15
 

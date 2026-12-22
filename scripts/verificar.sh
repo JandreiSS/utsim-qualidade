@@ -39,6 +39,10 @@ DUP=$(cargo tree -d -e normal --workspace 2>/dev/null | grep -E '^(utsim-[a-z-]+
 [ -z "$DUP" ] || falha "dependência em duas versões (tipos não batem com a família):
 $DUP"
 
+# Só avisa: a lista velha não quebra o app, mas não pode ir publicada.
+CREDITOS=0
+bash scripts/creditos.sh --conferir || CREDITOS=1
+
 passo "3/5 Lints (cargo clippy -D warnings)"
 cargo clippy --workspace --all-targets -- -D warnings || falha "clippy"
 
@@ -49,4 +53,5 @@ passo "5/5 Build de release"
 cargo build --workspace --release || falha "build de release"
 
 echo
+[ "$CREDITOS" = 0 ] || echo "AVISO: os créditos estão velhos (rode: bash scripts/creditos.sh e recompile)"
 echo "Tudo certo"

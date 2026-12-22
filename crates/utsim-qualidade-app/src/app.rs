@@ -72,6 +72,8 @@ pub struct App {
     pub analise: crate::analise::TelaAnalise,
     pub copias: crate::copias::TelaCopias,
     pub teclado: crate::teclado::Teclado,
+    /// A janela Créditos (o botão fica no pé da barra lateral).
+    pub creditos: utsim_ui_tema::creditos::Creditos,
     pub revisoes: crate::revisoes::TelaRevisoes,
     /// O período da faixa "No período" do painel.
     pub painel: crate::painel::EstadoPainel,
@@ -92,6 +94,9 @@ pub struct App {
     /// O arquivo que a tela Modelo tinha aberto no último quadro (abrir outro muda o projeto).
     arquivo_do_modelo: Option<PathBuf>,
 }
+
+/// As bibliotecas do executável, geradas por `scripts/creditos.sh`.
+pub const CREDITOS: &str = include_str!("../creditos.json");
 
 /// Separa `--utsim-unidade=<pasta>` dos outros argumentos da linha de comando.
 pub fn unidade_dos_args(args: impl IntoIterator<Item = String>) -> (Option<PathBuf>, Vec<String>) {
@@ -173,6 +178,7 @@ impl App {
             analise: crate::analise::TelaAnalise::default(),
             copias: crate::copias::TelaCopias::default(),
             teclado: crate::teclado::Teclado::default(),
+            creditos: utsim_ui_tema::creditos::Creditos::novo(crate::TITULO, CREDITOS),
             revisoes: crate::revisoes::TelaRevisoes::default(),
             painel: crate::painel::EstadoPainel::default(),
             painel_feito: Default::default(),
@@ -210,6 +216,9 @@ impl App {
         crate::teclado::atalhos(self, &ui.ctx().clone());
         self.telas(ui);
         crate::teclado::janela(self, &ui.ctx().clone());
+        // O app não traz de fora nada além das fontes e das bibliotecas: os dados de exemplo,
+        // os textos e os ícones são dele.
+        self.creditos.janela(ui.ctx(), &[]);
         // Fechar, abrir ou começar com trabalho não salvo: pergunta antes.
         self.documento
             .quadro(ui.ctx(), &mut self.sessao, crate::TITULO);
@@ -587,7 +596,10 @@ impl App {
             grupos: &grupos,
         }
         .mostrar_com_pe(ui, &mut self.tela, |ui| {
-            self.sessao.seletor_de_idioma(ui);
+            ui.horizontal(|ui| {
+                self.sessao.seletor_de_idioma(ui);
+                self.creditos.botao(ui);
+            });
         });
     }
 

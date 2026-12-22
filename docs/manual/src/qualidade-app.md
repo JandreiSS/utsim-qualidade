@@ -392,6 +392,10 @@ Outros programas da família abrem o UTSim Qualidade já no lugar certo:
 
 Na linha de comando, o mesmo se faz com `utsim-qualidade --utsim-abrir=<modelo.ron> --utsim-no=<nó>` ou `utsim-qualidade --utsim-abrir=<dados.csv> --utsim-ferramenta=capacidade --utsim-lie=24,985 --utsim-lse=25,015`. Outro app da família também pode mandar um pedido (`--utsim-pedido=<arquivo>`): o UTSim Qualidade confere se os arquivos de dados são os mesmos do pedido, abre o estudo e, ao fechar, grava a resposta com os indicadores de cada aplicação para o app que pediu. Quando o pedido traz um modelo e nenhum dado (é o caso do UTSim Produto), a resposta leva a capacidade simulada de cada característica do modelo como ele está no disco ao fechar, com LIE, LSE, média, desvio, Cp, Cpk e o intervalo dele, Pp, Ppk e PPM (resultado `capacidade_simulada`, até 30 replicações). `utsim-qualidade --utsim-unidade=<pasta>` abre o app já na unidade da pasta. As opções aparecem em `utsim-qualidade --ajuda`.
 
+## Créditos
+
+O botão Créditos, no pé da barra lateral, ao lado da língua, abre a lista do que o app usa de outras pessoas: as fontes que vão dentro do executável e as bibliotecas Rust, com a autoria, a licença, o endereço, onde são usadas e o texto da licença. O texto se seleciona; "Copiar tudo" leva a lista inteira para a área de transferência. Esc fecha.
+
 ## Limites desta versão
 
 O UTSim Qualidade trabalha com estudos: as ferramentas, os relatórios em PDF e HTML, o CEP, os planos e o 8D. A gestão de um projeto de melhoria inteiro (as fases do DMAIC, os portões com aprovação, o cronograma, os ganhos validados e o painel do MBB) fica no UTSim LSS, que usa os mesmos desenhos das ferramentas. A simulação de qualidade roda o modelo do disco; para mudar o processo, edite o modelo no UTSim ou na tela Modelo.

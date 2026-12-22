@@ -9,7 +9,7 @@ fn main() {
         res.set("ProductName", "UTSim Qualidade");
         res.set(
             "FileDescription",
-            "UTSim Qualidade: engenharia da qualidade sobre a simulação, da família UTSim",
+            "UTSim Qualidade: engenharia da qualidade sobre a simulação",
         );
         res.set("LegalCopyright", "© 2026 Jandrei");
         if let Err(e) = res.compile() {

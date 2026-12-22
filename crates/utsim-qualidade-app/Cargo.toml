@@ -21,7 +21,7 @@ utsim-estudo.workspace = true
 utsim-qualidade-core.workspace = true
 utsim-model.workspace = true
 utsim-edit.workspace = true
-utsim-ui-tema = { workspace = true, features = ["familia", "arquivos", "abertura"] }
+utsim-ui-tema = { workspace = true, features = ["familia", "arquivos", "abertura", "creditos"] }
 utsim-quality.workspace = true
 utsim-ferramentas.workspace = true
 # Resposta ao pedido de outro app com a capacidade simulada (`capacidade_do_modelo`).

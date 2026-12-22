@@ -108,6 +108,8 @@ pub fn atalhos(app: &mut App, ctx: &egui::Context) {
     if esc {
         if app.teclado.ajuda {
             app.teclado.ajuda = false;
+        } else if app.creditos.aberta() {
+            // A janela Créditos se fecha sozinha com Esc.
         } else if !ctx.egui_wants_keyboard_input() {
             cancelar(app);
         }
