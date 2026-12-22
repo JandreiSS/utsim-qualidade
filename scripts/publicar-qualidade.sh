@@ -51,7 +51,7 @@ fi
     --saida "$SAIDA" \
     --produto qualidade \
     --nome "UTSim Qualidade" \
-    --descricao "Engenharia da qualidade da família UTSim" \
+    --descricao "Controle, inspeção, não conformidades e melhoria da qualidade" \
     --subtitulo "Engenharia da qualidade" \
     --autor "UTSim" \
     --cor "#3A6EE0" \
