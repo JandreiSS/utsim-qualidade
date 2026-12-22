@@ -73,6 +73,8 @@ pub struct Lida {
     pub nos_sem_posto: Vec<String>,
     /// A sessão ainda está sendo gravada.
     pub em_gravacao: bool,
+    /// O relógio da última leitura gravada.
+    pub ultima: Option<u64>,
 }
 
 /// Uma gravação e o resultado da leitura.
@@ -198,7 +200,7 @@ pub fn caminho_da_gravacao(s: &Sessao, caminho: &str) -> std::path::PathBuf {
 }
 
 /// O tamanho e a hora dos arquivos da gravação: muda quando o gêmeo grava mais.
-fn marca(p: &std::path::Path) -> Option<(u64, std::time::SystemTime)> {
+pub(crate) fn marca(p: &std::path::Path) -> Option<(u64, std::time::SystemTime)> {
     let pasta = if p.is_file() {
         return std::fs::metadata(p)
             .ok()
@@ -254,6 +256,7 @@ fn ler(p: &std::path::Path, postos: &[Posto]) -> Result<Lida, String> {
                 apontamentos,
                 nos_sem_posto,
                 em_gravacao: rec.truncated,
+                ultima: rec.observations().map(|o| o.wall_ms).max(),
             })
         });
     cache.insert(chave, (m, r.clone()));
@@ -354,6 +357,10 @@ pub struct TelaProducao {
     pub periodo: EstadoPainel,
     /// O caminho da gravação do gêmeo a acrescentar.
     pub nova_gravacao: String,
+    /// As peças de cada gravação na última vez que a tela abriu.
+    vistas: std::collections::BTreeMap<std::path::PathBuf, u32>,
+    /// O que as gravações tinham de novo ao abrir a tela.
+    pub novidade: Option<String>,
 }
 
 impl Default for TelaProducao {
@@ -365,6 +372,8 @@ impl Default for TelaProducao {
                 ..EstadoPainel::default()
             },
             nova_gravacao: String::new(),
+            vistas: Default::default(),
+            novidade: None,
         }
     }
 }
@@ -446,13 +455,43 @@ impl TelaProducao {
         }
     }
 
+    /// Ao abrir a tela, com a opção de trazer sozinho ligada: diz quantas peças as gravações
+    /// têm a mais do que na última vez (a produção do gêmeo se lê, não se grava).
+    pub fn ao_abrir(&mut self, s: &Sessao) {
+        self.novidade = None;
+        if !crate::medicoes_gemeo::ligado(s) {
+            return;
+        }
+        let mut novas = 0;
+        for l in leituras(s) {
+            let p = caminho_da_gravacao(s, &l.gravacao.caminho);
+            let Ok(r) = &l.resultado else {
+                // Uma sessão que ainda não contou peças não se lê: as próximas são novas.
+                self.vistas.entry(p).or_insert(0);
+                continue;
+            };
+            let n: u32 = r.apontamentos.iter().map(|a| a.produzidas).sum();
+            let antes = self.vistas.insert(p, n);
+            novas += antes.map_or(0, |a| n.saturating_sub(a));
+        }
+        if novas > 0 {
+            self.novidade = Some(fx("producao-gemeo_novas", &[("n", vx(&novas))]));
+        }
+    }
+
     fn gemeo(&mut self, ui: &mut egui::Ui, s: &mut Sessao, leituras: &[Leitura]) {
         let mut tirar = None;
         egui::Frame::group(ui.style()).show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.colored_label(crate::projeto::GEMEO, tx("producao-do_gemeo"));
                 crate::projeto::selo(ui, tx("producao-real"), crate::projeto::GEMEO);
+                if !leituras.is_empty() {
+                    crate::medicoes_gemeo::opcao_ui(ui, s);
+                }
             });
+            if let Some(n) = &self.novidade {
+                ui.label(n);
+            }
             ui.weak(fx(
                 "producao-do_gemeo_explicacao",
                 &[
@@ -478,6 +517,10 @@ impl TelaProducao {
                                     ("dias", vx(&dias.len())),
                                 ],
                             ));
+                            if let Some(ms) = r.ultima {
+                                let h = crate::medicoes_gemeo::hora_da_leitura(ms);
+                                ui.weak(fx("medicoes_gemeo-ultima", &[("h", vx(&h))]));
+                            }
                             if r.em_gravacao {
                                 ui.colored_label(AMBAR, tx("gemeo-sessao_em_gravacao"));
                             }

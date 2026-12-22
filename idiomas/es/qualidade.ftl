@@ -1871,3 +1871,16 @@ analise-e_mais = { $n ->
    *[other] y { $n } más
 }
 analise-estado_em = estado de la unidad el { $d }
+
+# O gêmeo trazido sozinho (medicoes_gemeo.rs, producao.rs)
+medicoes_gemeo-sozinho = Traer solo al abrir
+medicoes_gemeo-sozinho_dica = Vale para toda la unidad: al abrir el CEP o la Producción, la aplicación trae lo nuevo de la grabación. Deshacer quita de una vez todo lo que entró.
+medicoes_gemeo-sozinho_ligado = El gemelo pasa a traer las mediciones solo en esta unidad.
+medicoes_gemeo-sozinho_desligado = Las mediciones del gemelo vuelven a entrar solo con el botón.
+medicoes_gemeo-ultima = última lectura { $h } (UTC)
+medicoes_gemeo-entraram = Traído automáticamente: { $resumo }. Deshacer lo quita todo.
+producao-gemeo_novas = { $n ->
+    [0] Ninguna pieza nueva en las grabaciones desde la última vez.
+    [one] 1 pieza nueva en las grabaciones desde la última vez.
+   *[other] { $n } piezas nuevas en las grabaciones desde la última vez.
+}

@@ -1871,3 +1871,16 @@ analise-e_mais = { $n ->
    *[other] and { $n } more
 }
 analise-estado_em = state of the unit on { $d }
+
+# O gêmeo trazido sozinho (medicoes_gemeo.rs, producao.rs)
+medicoes_gemeo-sozinho = Bring in on opening
+medicoes_gemeo-sozinho_dica = Applies to the whole unit: when SPC or Production opens, the app brings in what is new in the recording. Undo takes everything that came in back at once.
+medicoes_gemeo-sozinho_ligado = The twin now brings in the measurements by itself in this unit.
+medicoes_gemeo-sozinho_desligado = The twin measurements come in only with the button again.
+medicoes_gemeo-ultima = last reading { $h } (UTC)
+medicoes_gemeo-entraram = Brought in automatically: { $resumo }. Undo takes it all back.
+producao-gemeo_novas = { $n ->
+    [0] No new pieces in the recordings since last time.
+    [one] 1 new piece in the recordings since last time.
+   *[other] { $n } new pieces in the recordings since last time.
+}

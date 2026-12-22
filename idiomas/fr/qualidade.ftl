@@ -1874,3 +1874,16 @@ analise-e_mais = { $n ->
    *[other] et { $n } de plus
 }
 analise-estado_em = état de l'unité le { $d }
+
+# O gêmeo trazido sozinho (medicoes_gemeo.rs, producao.rs)
+medicoes_gemeo-sozinho = Importer à l'ouverture
+medicoes_gemeo-sozinho_dica = Vaut pour toute l'unité : à l'ouverture de la MSP ou de la Production, l'application importe ce que l'enregistrement a de nouveau. Annuler retire tout en une fois.
+medicoes_gemeo-sozinho_ligado = Le jumeau importe désormais les mesures tout seul dans cette unité.
+medicoes_gemeo-sozinho_desligado = Les mesures du jumeau n'entrent de nouveau qu'avec le bouton.
+medicoes_gemeo-ultima = dernière lecture { $h } (UTC)
+medicoes_gemeo-entraram = Importé automatiquement : { $resumo }. Annuler retire tout.
+producao-gemeo_novas = { $n ->
+    [0] Aucune nouvelle pièce dans les enregistrements depuis la dernière fois.
+    [one] 1 nouvelle pièce dans les enregistrements depuis la dernière fois.
+   *[other] { $n } nouvelles pièces dans les enregistrements depuis la dernière fois.
+}

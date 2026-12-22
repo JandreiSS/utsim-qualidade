@@ -1871,3 +1871,16 @@ analise-e_mais = { $n ->
    *[other] e mais { $n }
 }
 analise-estado_em = estado da unidade em { $d }
+
+# O gêmeo trazido sozinho (medicoes_gemeo.rs, producao.rs)
+medicoes_gemeo-sozinho = Trazer sozinho ao abrir
+medicoes_gemeo-sozinho_dica = Vale para a unidade inteira: ao abrir o CEP ou a Produção, o app traz o que a gravação tem de novo. O Desfazer tira tudo o que entrou de uma vez.
+medicoes_gemeo-sozinho_ligado = O gêmeo passa a trazer as medições sozinho nesta unidade.
+medicoes_gemeo-sozinho_desligado = As medições do gêmeo voltam a entrar só pelo botão.
+medicoes_gemeo-ultima = última leitura { $h } (UTC)
+medicoes_gemeo-entraram = Trazido sozinho: { $resumo }. O Desfazer tira tudo.
+producao-gemeo_novas = { $n ->
+    [0] Nenhuma peça nova nas gravações desde a última vez.
+    [one] 1 peça nova nas gravações desde a última vez.
+   *[other] { $n } peças novas nas gravações desde a última vez.
+}

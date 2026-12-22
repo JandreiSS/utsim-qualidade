@@ -83,6 +83,8 @@ pub struct App {
     /// A NC que abriu um 8D ainda não gravado: quando o 8D aparece na unidade, a NC passa a
     /// apontar para ele.
     nc_ligar: Option<(String, String)>,
+    /// A tela, a unidade e a opção do gêmeo do último quadro: quando mudam, a tela abriu.
+    aberta_antes: Option<(Tela, std::path::PathBuf, bool)>,
     /// O pedido de outro app (`--utsim-pedido`), respondido ao fechar.
     pub pedido: Option<utsim_posto_ui::abrir::Atendido>,
     /// A unidade como documento: começa sem pasta, Salvar, Salvar como e a guarda.
@@ -177,6 +179,25 @@ impl App {
             painel: crate::painel::EstadoPainel::default(),
             painel_feito: Default::default(),
             nc_ligar: None,
+            aberta_antes: None,
+        }
+    }
+
+    /// Ao abrir o CEP ou a Produção (ou ao ligar a opção neles), traz o que o gêmeo gravou
+    /// de novo, se a unidade pede.
+    fn trazer_do_gemeo(&mut self) {
+        let agora = self.sessao.unidade.as_ref().map(|u| {
+            let ligado = crate::medicoes_gemeo::ligado(&self.sessao);
+            (self.tela, u.raiz().to_path_buf(), ligado)
+        });
+        if agora == self.aberta_antes {
+            return;
+        }
+        let do_gemeo = matches!(agora, Some((Tela::Cep | Tela::Producao, _, _)));
+        self.aberta_antes = agora;
+        if do_gemeo {
+            self.cep.trazer_ao_abrir(&mut self.sessao);
+            self.producao.ao_abrir(&self.sessao);
         }
     }
 
@@ -418,6 +439,7 @@ impl App {
                 .show(ui, |ui| crate::no::mostrar(ui, &n))
                 .inner;
         }
+        self.trazer_do_gemeo();
         let mut pedido_nc = None;
         let mut ir_acao = None;
         let mut ir_auditoria = None;

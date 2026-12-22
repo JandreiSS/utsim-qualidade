@@ -8,9 +8,14 @@
 //! e da hora da primeira leitura: trazer a mesma gravação de novo (ou outra pessoa da
 //! equipe trazê-la) não lança nada duas vezes. O subgrupo incompleto do fim espera as
 //! próximas leituras.
+//!
+//! Com a opção da unidade ligada ([`Opcoes`]), abrir o CEP ou a Produção traz o que a
+//! gravação tem de novo sem clicar em nada ([`Sozinho`]); um Desfazer tira tudo o que entrou.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
+use eframe::egui;
+use serde::{Deserialize, Serialize};
 use utsim_gemeo::Recording;
 use utsim_posto::Posto;
 use utsim_posto_ui::Sessao;
@@ -22,6 +27,56 @@ use crate::texto::{fx, tx, vx};
 
 /// O autor dos lançamentos lidos do gêmeo.
 pub const AUTOR: &str = "gêmeo";
+
+/// Coleção das opções do gêmeo na unidade (um registro só, [`OPCAO`]).
+pub const OPCOES: &str = "gemeo_opcoes";
+pub const OPCAO: &str = "opcoes";
+
+/// As opções do gêmeo, que valem para a unidade inteira.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Opcoes {
+    /// Trazer o que a gravação tem de novo ao abrir o CEP e a Produção.
+    #[serde(default)]
+    pub sozinho: bool,
+}
+
+/// A opção de trazer sozinho está ligada na unidade.
+pub fn ligado(s: &Sessao) -> bool {
+    s.unidade
+        .as_ref()
+        .and_then(|u| u.estado().um::<Opcoes>(OPCOES, OPCAO))
+        .is_some_and(|o| o.sozinho)
+}
+
+/// Liga ou desliga a opção na unidade.
+pub fn ligar(s: &mut Sessao, sozinho: bool) {
+    if let Some(u) = s.unidade.as_mut() {
+        let r = u.gravar(OPCOES, OPCAO, &Opcoes { sozinho }).map(|_| ());
+        let ok = if sozinho {
+            tx("medicoes_gemeo-sozinho_ligado")
+        } else {
+            tx("medicoes_gemeo-sozinho_desligado")
+        };
+        s.resultado(r, ok);
+    }
+}
+
+/// A caixa da opção, igual no CEP e na Produção.
+pub fn opcao_ui(ui: &mut egui::Ui, s: &mut Sessao) {
+    let mut v = ligado(s);
+    if ui
+        .checkbox(&mut v, tx("medicoes_gemeo-sozinho"))
+        .on_hover_text(tx("medicoes_gemeo-sozinho_dica"))
+        .changed()
+    {
+        ligar(s, v);
+    }
+}
+
+/// A hora de uma leitura como a tela a mostra (UTC).
+pub fn hora_da_leitura(ms: u64) -> String {
+    utsim_gemeo::record::date_time(ms)
+}
 
 /// O que se leu de uma gravação para as linhas do plano.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -35,6 +90,8 @@ pub struct Leitura {
     pub esperando: usize,
     /// Leituras ruins, que não são número ou fora da faixa da regra.
     pub fora: usize,
+    /// O relógio da última leitura gravada, de qualquer tag.
+    pub ultima: Option<u64>,
 }
 
 /// O que [`trazer`] fez.
@@ -49,6 +106,10 @@ pub struct Trazidas {
     pub fora: usize,
     /// As gravações que não se leram, com o motivo.
     pub erros: Vec<String>,
+    /// Cada gravação lida e o relógio da última leitura dela.
+    pub ultimas: Vec<(String, u64)>,
+    /// Os ids dos subgrupos das gravações, os novos e os que já estavam.
+    pub ids: Vec<String>,
     /// A fase II das linhas que receberam subgrupos novos, com os cartões deles.
     pub resultados: Vec<Resultado>,
 }
@@ -105,6 +166,7 @@ pub fn ler(
         .map_or(String::new(), |n| n.to_string_lossy().to_string());
     let mut leitura = Leitura {
         fora: medidas.left_out,
+        ultima: rec.observations().map(|o| o.wall_ms).max(),
         ..Leitura::default()
     };
     // As leituras de cada linha, na ordem gravada.
@@ -175,6 +237,11 @@ pub fn ler(
 /// Lê as gravações da unidade e grava os subgrupos novos nas linhas do plano, com a fase
 /// II de cada linha que recebeu algum.
 pub fn trazer(s: &mut Sessao) -> Result<Trazidas, String> {
+    trazer_menos(s, &BTreeSet::new())
+}
+
+/// [`trazer`] sem os subgrupos de `menos` que não estão na unidade: os que alguém desfez.
+fn trazer_menos(s: &mut Sessao, menos: &BTreeSet<String>) -> Result<Trazidas, String> {
     let linhas = crate::cep::TelaCep::linhas(s);
     let postos = crate::comum::postos(s);
     let tamanho_da_linha = |l: &LinhaControle| {
@@ -192,6 +259,9 @@ pub fn trazer(s: &mut Sessao) -> Result<Trazidas, String> {
             Ok(l) => {
                 feito.esperando += l.esperando;
                 feito.fora += l.fora;
+                if let Some(ms) = l.ultima {
+                    feito.ultimas.push((g.caminho.clone(), ms));
+                }
                 for t in l.sem_linha {
                     if !feito.sem_linha.contains(&t) {
                         feito.sem_linha.push(t);
@@ -210,9 +280,15 @@ pub fn trazer(s: &mut Sessao) -> Result<Trazidas, String> {
     let mut ordem: BTreeMap<String, usize> = BTreeMap::new();
     let mut desde: BTreeMap<String, String> = BTreeMap::new();
     lidos.sort_by(|a, b| a.quando.cmp(&b.quando));
+    let na_unidade: BTreeSet<&str> = ja.iter().map(|y| y.id.as_str()).collect();
+    let mut novos = Vec::new();
     for mut x in lidos {
-        if ja.iter().any(|y| y.id == x.id) {
+        feito.ids.push(x.id.clone());
+        if na_unidade.contains(x.id.as_str()) {
             feito.ja += 1;
+            continue;
+        }
+        if menos.contains(&x.id) {
             continue;
         }
         let k = ordem
@@ -226,12 +302,20 @@ pub fn trazer(s: &mut Sessao) -> Result<Trazidas, String> {
         if x.quando < *d {
             *d = x.quando.clone();
         }
-        let id = x.id.clone();
-        u.gravar(MEDICOES, &id, &x).map_err(|e| e.to_string())?;
-        feito.novos += 1;
+        novos.push(x);
     }
-    if feito.novos > 0 {
+    feito.novos = novos.len();
+    if !novos.is_empty() {
+        // Um passo só: o Desfazer tira tudo o que entrou.
+        let r = u.em_grupo(|u| {
+            for x in &novos {
+                u.gravar(MEDICOES, &x.id, x)?;
+            }
+            Ok(())
+        });
+        // O que chegou a ser gravado antes de um erro já está na unidade.
         s.mudou();
+        r.map_err(|e| e.to_string())?;
     }
     feito.resultados = desde
         .iter()
@@ -241,4 +325,70 @@ pub fn trazer(s: &mut Sessao) -> Result<Trazidas, String> {
         })
         .collect();
     Ok(feito)
+}
+
+/// O que a leitura depende: a pasta da unidade, os arquivos de cada gravação e as versões
+/// das coleções que dizem para onde a medição vai.
+type Marca = (
+    std::path::PathBuf,
+    Vec<(String, Option<(u64, std::time::SystemTime)>)>,
+    Vec<u64>,
+);
+
+/// O que o app traz sozinho das gravações, nesta sessão.
+#[derive(Default)]
+pub struct Sozinho {
+    marca: Option<Marca>,
+    /// Os subgrupos já vistos nas gravações: o que esteve na unidade e não está mais foi
+    /// desfeito, e não volta sozinho (o botão traz).
+    vistos: BTreeSet<String>,
+}
+
+impl Sozinho {
+    /// Anota o que o botão trouxe, para um Desfazer dele também valer aqui.
+    pub fn anotar(&mut self, t: &Trazidas) {
+        self.vistos.extend(t.ids.iter().cloned());
+    }
+
+    /// Ao abrir a tela: com a opção ligada, e se as gravações ou o plano mudaram desde a
+    /// última vez, traz o que há de novo.
+    pub fn ao_abrir(&mut self, s: &mut Sessao) -> Option<Result<Trazidas, String>> {
+        if !ligado(s) {
+            // Religar a opção lê de novo.
+            self.marca = None;
+            return None;
+        }
+        let gravacoes = crate::producao::gravacoes(s);
+        if gravacoes.is_empty() {
+            return None;
+        }
+        let u = s.unidade.as_ref()?;
+        let marca = (
+            u.raiz().to_path_buf(),
+            gravacoes
+                .iter()
+                .map(|g| {
+                    let p = crate::producao::caminho_da_gravacao(s, &g.caminho);
+                    (g.caminho.clone(), crate::producao::marca(&p))
+                })
+                .collect(),
+            [
+                utsim_posto::POSTOS,
+                utsim_qualidade_core::planos::CONTROLE,
+                crate::cep::LIMITES,
+            ]
+            .iter()
+            .map(|c| u.estado().versao(c))
+            .collect(),
+        );
+        if self.marca.as_ref() == Some(&marca) {
+            return None;
+        }
+        self.marca = Some(marca);
+        let r = trazer_menos(s, &self.vistos);
+        if let Ok(t) = &r {
+            self.anotar(t);
+        }
+        Some(r)
+    }
 }

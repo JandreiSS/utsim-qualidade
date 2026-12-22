@@ -50,6 +50,10 @@ const COLECOES: &[(&str, Le)] = &[
         crate::producao::GRAVACOES,
         le::<crate::producao::GravacaoProducao>,
     ),
+    (
+        crate::medicoes_gemeo::OPCOES,
+        le::<crate::medicoes_gemeo::Opcoes>,
+    ),
     (crate::remessas::EXPEDICAO, le::<crate::remessas::Expedicao>),
     (
         crate::remessas::RECEBIMENTO,

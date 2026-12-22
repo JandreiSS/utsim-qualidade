@@ -59,6 +59,8 @@ pub struct TelaCep {
     pub passo: crate::eficacia::Passo,
     /// O que a última leitura das medições do gêmeo trouxe.
     pub do_gemeo: Option<crate::medicoes_gemeo::Trazidas>,
+    /// O que o app traz sozinho das gravações do gêmeo.
+    pub sozinho: crate::medicoes_gemeo::Sozinho,
     /// A NC que um cartão de reação registrou (o app a abre na tela Não conformidades).
     pub pedido_nc: Option<String>,
 }
@@ -96,6 +98,21 @@ impl TelaCep {
     /// O 8D de um sinal da fase II: o problema descrito pela carta (característica, regra,
     /// subgrupo, dados e limites), o posto da linha do plano e a reação do plano como a
     /// primeira ação de contenção.
+    /// Ao abrir o CEP ou a Produção, com a opção da unidade ligada: traz as medições novas
+    /// do gêmeo e avisa o que entrou.
+    pub fn trazer_ao_abrir(&mut self, s: &mut Sessao) {
+        match self.sozinho.ao_abrir(s) {
+            Some(Ok(t)) => {
+                if t.novos > 0 {
+                    s.avisar(fx("medicoes_gemeo-entraram", &[("resumo", vx(&t.texto()))]));
+                }
+                self.do_gemeo = Some(t);
+            }
+            Some(Err(e)) => s.falhar(e),
+            None => {}
+        }
+    }
+
     /// As medições lidas do gêmeo: o botão que as traz das gravações da unidade e o que a
     /// última vez trouxe, linha por linha, com os sinais. Só aparece com gravações.
     fn do_gemeo_ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao) {
@@ -112,16 +129,25 @@ impl TelaCep {
                 match crate::medicoes_gemeo::trazer(s) {
                     Ok(t) => {
                         s.avisar(t.texto());
+                        self.sozinho.anotar(&t);
                         self.do_gemeo = Some(t);
                     }
                     Err(e) => s.falhar(e),
                 }
             }
+            crate::medicoes_gemeo::opcao_ui(ui, s);
         });
         let Some(t) = &self.do_gemeo else {
             return;
         };
         ui.weak(t.texto());
+        for (g, ms) in &t.ultimas {
+            let h = crate::medicoes_gemeo::hora_da_leitura(*ms);
+            ui.weak(format!(
+                "{g} · {}",
+                fx("medicoes_gemeo-ultima", &[("h", vx(&h))])
+            ));
+        }
         if !t.sem_linha.is_empty() {
             ui.colored_label(
                 AMBAR,

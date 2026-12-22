@@ -1874,3 +1874,16 @@ analise-e_mais = { $n ->
    *[other] e altre { $n }
 }
 analise-estado_em = stato dell'unità il { $d }
+
+# O gêmeo trazido sozinho (medicoes_gemeo.rs, producao.rs)
+medicoes_gemeo-sozinho = Importa all'apertura
+medicoes_gemeo-sozinho_dica = Vale per tutta l'unità: all'apertura dell'SPC o della Produzione, l'app importa ciò che la registrazione ha di nuovo. Annulla toglie tutto in una volta.
+medicoes_gemeo-sozinho_ligado = Il gemello ora importa le misurazioni da solo in questa unità.
+medicoes_gemeo-sozinho_desligado = Le misurazioni del gemello entrano di nuovo solo con il pulsante.
+medicoes_gemeo-ultima = ultima lettura { $h } (UTC)
+medicoes_gemeo-entraram = Importato automaticamente: { $resumo }. Annulla toglie tutto.
+producao-gemeo_novas = { $n ->
+    [0] Nessun nuovo pezzo nelle registrazioni dall'ultima volta.
+    [one] 1 nuovo pezzo nelle registrazioni dall'ultima volta.
+   *[other] { $n } nuovi pezzi nelle registrazioni dall'ultima volta.
+}
