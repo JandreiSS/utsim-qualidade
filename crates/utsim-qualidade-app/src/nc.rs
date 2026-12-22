@@ -470,10 +470,7 @@ impl TelaNc {
         self.indicadores(ui, &todas);
         ui.add_space(6.0);
         // Aberto sem registros, em edição ou já começado; senão, o registro vem primeiro.
-        let ja = todas.is_empty()
-            || !self.nova.id.is_empty()
-            || !self.nova.defeito.is_empty()
-            || !self.nova.posto.is_empty();
+        let ja = todas.is_empty() || !self.nova.id.is_empty() || !self.nova.defeito.is_empty();
         if crate::comum::formulario_aberto(ui, "nc", tx("nc-nova_nc"), ja) {
             self.formulario(ui, s, &postos, projeto, &todas);
         }

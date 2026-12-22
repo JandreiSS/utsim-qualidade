@@ -71,6 +71,8 @@ pub struct App {
     pub aprovadores: crate::aprovadores::TelaAprovadores,
     pub analise: crate::analise::TelaAnalise,
     pub completo: crate::completo::TelaCompleto,
+    /// O último nome de autor que o app tentou levar à unidade aberta.
+    autor_levado: String,
     pub copias: crate::copias::TelaCopias,
     pub teclado: crate::teclado::Teclado,
     pub revisoes: crate::revisoes::TelaRevisoes,
@@ -175,6 +177,7 @@ impl App {
             aprovadores: crate::aprovadores::TelaAprovadores::default(),
             analise: crate::analise::TelaAnalise::default(),
             completo: Default::default(),
+            autor_levado: String::new(),
             copias: crate::copias::TelaCopias::default(),
             teclado: crate::teclado::Teclado::default(),
             revisoes: crate::revisoes::TelaRevisoes::default(),
@@ -230,6 +233,7 @@ impl App {
         });
         self.documento
             .atalhos(ui.ctx(), &mut self.sessao, self.tela != Tela::Modelo);
+        self.levar_autor();
         crate::teclado::atalhos(self, &ui.ctx().clone());
         self.telas(ui);
         crate::teclado::janela(self, &ui.ctx().clone());
@@ -243,6 +247,32 @@ impl App {
             self.projeto.largar();
             self.projeto.sugerir(self.sessao.unidade.as_ref());
             self.tela = self.tela_de_trabalho();
+        }
+    }
+
+    /// Quem troca o nome no Início passa a gravar com o nome novo: a unidade aberta guarda o
+    /// autor de quando foi aberta, então abre de novo. Com trabalho não salvo, espera o Salvar.
+    fn levar_autor(&mut self) {
+        let autor = self.sessao.config.autor.trim().to_string();
+        let Some(u) = self.sessao.unidade.as_ref() else {
+            return;
+        };
+        if autor.is_empty()
+            || autor == u.autor()
+            || autor == self.autor_levado
+            || self.sessao.nao_salvo()
+        {
+            return;
+        }
+        self.autor_levado = autor.clone();
+        if u.eh_rascunho() {
+            self.sessao.rascunho();
+        } else {
+            let raiz = u.raiz().to_path_buf();
+            let aviso = self.sessao.mensagem.clone();
+            if self.sessao.abrir(&raiz, &autor) {
+                self.sessao.avisar(aviso);
+            }
         }
     }
 

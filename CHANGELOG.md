@@ -17,6 +17,7 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 - Início: "Comece por aqui" diz os cinco primeiros passos de uma unidade nova, com um botão para cada um, no lugar do painel de zeros.
 - Rastrear lote: a lista dos lotes recentes, com as NC abertas de cada um.
 - As telas ainda sem registros trazem o botão que leva ao primeiro passo.
+- Guia de uso "Da não conformidade ao relatório", em `docs/guias/fluxo-principal`. O `scripts/guia.sh` segue os passos no app, refaz as capturas e gera o HTML e o PDF.
 
 ### Alterado
 - Análise crítica do mês: os seis números principais em cartões, o Pareto em barras e a ata ao lado do que está pendente. Os indicadores sem dado ficam numa linha só.
@@ -24,12 +25,15 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 - CEP, NC, PFMEA e Instrumentos: os formulários e as fases com arquivo ficam recolhidos quando já há registros.
 - NC e Ações em aberto: os botões e a situação vêm no começo da linha e não somem à direita numa tela estreita.
 - 8D: os abertos vêm primeiro, e o encerrado diz a data.
+- Análise crítica do mês: numa unidade nova, só com registros deste mês, a tela abre no mês atual.
+- NC: depois do primeiro registro, o formulário se recolhe e a lista aparece.
 - A faixa do projeto fica recolhida enquanto não há modelo escolhido.
 - Os valores em dinheiro saem com separador de milhar.
 
 ### Corrigido
 - Um número já escrito com separador de milhar, como "9.401", não aparece mais como "9,401" nas frases.
 - A variação que some no arredondamento aparece como "igual", e não como "-0,0".
+- Trocar o nome no Início vale na hora para a unidade aberta. Antes, os registros seguintes saíam com o nome antigo.
 - Gêmeo: um Desfazer tira de uma vez todas as medições trazidas; antes saía um subgrupo por vez.
 
 ## [0.66.0] - 2026-12-15

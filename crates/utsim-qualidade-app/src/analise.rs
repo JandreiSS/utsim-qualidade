@@ -83,6 +83,21 @@ pub fn mes_padrao(hoje: &str) -> String {
     mes_anterior(hoje.get(..7).unwrap_or(hoje))
 }
 
+/// O mês em que a tela abre: o [`mes_padrao`] ou, numa unidade nova, que só tem não
+/// conformidades de agora, o mês de `hoje`.
+pub fn mes_para_abrir(s: &Sessao, hoje: &str) -> String {
+    let padrao = mes_padrao(hoje);
+    let ncs = nc::lista(s);
+    let nova = gravadas(s).is_empty()
+        && !ncs.is_empty()
+        && ncs.iter().all(|n| n.data.get(..7) > Some(padrao.as_str()));
+    if nova {
+        hoje.get(..7).unwrap_or(hoje).to_string()
+    } else {
+        padrao
+    }
+}
+
 /// O primeiro e o último dia do mês.
 pub fn limites(mes: &str) -> (String, String) {
     nc::limites_do_periodo(
@@ -515,7 +530,8 @@ impl TelaAnalise {
         }
         let hoje = util::hoje();
         if self.mes.is_empty() {
-            self.escolher(s, &mes_padrao(&hoje));
+            let m = mes_para_abrir(s, &hoje);
+            self.escolher(s, &m);
         } else if self.carregado.as_deref() != Some(self.mes.trim()) && mes_valido(&self.mes) {
             let m = self.mes.trim().to_string();
             self.escolher(s, &m);
