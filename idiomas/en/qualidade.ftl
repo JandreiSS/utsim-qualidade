@@ -1839,3 +1839,35 @@ teclado-enter = Press the focused button; Enter in the PIN approves
 teclado-esc = Leave the field; outside it, cancel what is open on the screen
 teclado-f1 = Open or close this list
 producao-gravacao = Twin recording:
+
+# O retrato da análise crítica (analise.rs e retrato.rs)
+analise-pendente_em = Pending on { $d } (snapshot of the minutes)
+analise-refazer_retrato = Retake the snapshot
+analise-refazer_retrato_dica = Replaces the cards, documents and actions kept with the minutes by the ones of today. Saving the minutes or exporting again does not replace them.
+analise-retrato_refeito = Snapshot of the { $m } minutes retaken.
+analise-retrato_de = The cards, documents and actions are those of { $d }, the day of the snapshot of this review.
+analise-seguimento = Since the previous review
+analise-fechadas = Actions closed since the previous review
+analise-seguimento_resumo = Review of { $m } (snapshot of { $d }): { $t ->
+    [0] no open actions
+    [one] 1 open action
+   *[other] { $t } open actions
+}, { $f ->
+    [0] none closed
+    [one] 1 closed
+   *[other] { $f } closed
+}, { $c ->
+    [0] none remain
+    [one] 1 remains
+   *[other] { $c } remain
+}. { $n ->
+    [0] No new ones.
+    [one] 1 new one.
+   *[other] { $n } new ones.
+}
+analise-e_mais = { $n ->
+    [0] no more
+    [one] and 1 more
+   *[other] and { $n } more
+}
+analise-estado_em = state of the unit on { $d }

@@ -24,7 +24,7 @@ pub const CPK_MINIMO: f64 = 1.33;
 #[derive(Clone, Debug, PartialEq)]
 pub struct Indicador {
     pub tela: Tela,
-    pub titulo: &'static str,
+    pub titulo: String,
     pub valor: String,
     pub detalhe: String,
     /// Pede ação: o número sai em âmbar.
@@ -58,7 +58,7 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
     let pecas: u32 = abertas.iter().map(|n| n.quantidade).sum();
     v.push(Indicador {
         tela: Tela::Nc,
-        titulo: tx("painel-nc_abertas"),
+        titulo: tx("painel-nc_abertas").into(),
         valor: abertas.len().to_string(),
         detalhe: if ncs.is_empty() {
             tx("painel-nenhuma_nc").to_string()
@@ -80,7 +80,7 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
     let vencidas = ncs.iter().filter(|n| n.resposta_atrasada(&hoje)).count();
     v.push(Indicador {
         tela: Tela::Nc,
-        titulo: tx("painel-reclamacoes"),
+        titulo: tx("painel-reclamacoes").into(),
         valor: pendentes.to_string(),
         detalhe: if reclamacoes == 0 {
             tx("painel-nenhuma_reclamacao").to_string()
@@ -103,7 +103,7 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
         .count();
     v.push(Indicador {
         tela: Tela::OitoD,
-        titulo: tx("painel-8d_abertos"),
+        titulo: tx("painel-8d_abertos").into(),
         valor: oito.len().to_string(),
         detalhe: if atrasados > 0 {
             fx("painel-8d_atrasados", &[("n", vx(&atrasados))])
@@ -118,7 +118,7 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
     let (abertas_acoes, vencidas) = crate::acoes::contagem(&acoes, &hoje);
     v.push(Indicador {
         tela: Tela::Acoes,
-        titulo: tx("painel-acoes_vencidas"),
+        titulo: tx("painel-acoes_vencidas").into(),
         valor: vencidas.to_string(),
         detalhe: if abertas_acoes == 0 {
             tx("painel-nenhuma_acao_aberta").to_string()
@@ -133,7 +133,7 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
     let (vencidos, a_vencer) = crate::instrumentos::contagem(&instrumentos, &hoje);
     v.push(Indicador {
         tela: Tela::Instrumentos,
-        titulo: tx("painel-instrumentos_vencidos"),
+        titulo: tx("painel-instrumentos_vencidos").into(),
         valor: vencidos.to_string(),
         detalhe: if instrumentos.is_empty() {
             tx("painel-nenhum_instrumento").to_string()
@@ -150,7 +150,7 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
     let (atrasados, nunca, logo) = crate::controles::contagem(&ctl);
     v.push(Indicador {
         tela: Tela::Controles,
-        titulo: tx("painel-controles_atrasados"),
+        titulo: tx("painel-controles_atrasados").into(),
         valor: (atrasados + nunca).to_string(),
         detalhe: if ctl.is_empty() {
             tx("painel-controles_sem_intervalo").to_string()
@@ -166,7 +166,7 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
     let (vencidas, a_vencer, pessoas) = crate::qualificacoes::contagem(s, &hoje);
     v.push(Indicador {
         tela: Tela::Qualificacoes,
-        titulo: tx("painel-qualificacoes_vencidas"),
+        titulo: tx("painel-qualificacoes_vencidas").into(),
         valor: vencidas.to_string(),
         detalhe: if pessoas == 0 {
             tx("painel-qualificacoes_vazias").to_string()
@@ -183,7 +183,7 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
     let sinais = app.cep.cartoes.iter().filter(|c| !c.tratado).count();
     v.push(Indicador {
         tela: Tela::Cep,
-        titulo: tx("painel-cep"),
+        titulo: tx("painel-cep").into(),
         valor: congelados.to_string(),
         detalhe: if sinais > 0 {
             fx("painel-cep_sinais", &[("n", vx(&sinais))])
@@ -204,7 +204,7 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
     v.push(match menor {
         Some((c, k)) => Indicador {
             tela: Tela::Simulacao,
-            titulo: tx("painel-menor_cpk"),
+            titulo: tx("painel-menor_cpk").into(),
             valor: utsim_idiomas::marca_decimal(&format!("{k:.2}")),
             detalhe: fx(
                 "painel-cpk_de",
@@ -214,7 +214,7 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
         },
         None => Indicador {
             tela: Tela::Simulacao,
-            titulo: tx("painel-menor_cpk"),
+            titulo: tx("painel-menor_cpk").into(),
             valor: "–".into(),
             detalhe: tx("painel-rode_a_simulacao").to_string(),
             alerta: false,
@@ -225,7 +225,7 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
     v.push(match app.custos.trabalho.ok() {
         Some(r) => Indicador {
             tela: Tela::Custos,
-            titulo: tx("painel-custo_da_qualidade"),
+            titulo: tx("painel-custo_da_qualidade").into(),
             valor: dinheiro(r.total),
             detalhe: fx("painel-custo_modelo", &[("m", vx(&r.modelo))]),
             alerta: false,
@@ -237,7 +237,7 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
                 .sum();
             Indicador {
                 tela: Tela::Custos,
-                titulo: tx("painel-custo_da_qualidade"),
+                titulo: tx("painel-custo_da_qualidade").into(),
                 valor: dinheiro(lancado),
                 detalhe: tx("painel-custo_lancado").to_string(),
                 alerta: false,
@@ -262,7 +262,7 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
     let revisar = crate::pfmea::a_revisar(&fmea, &crate::pfmea::oitos(s)).len();
     v.push(Indicador {
         tela: Tela::Pfmea,
-        titulo: tx("painel-pfmea"),
+        titulo: tx("painel-pfmea").into(),
         valor: altas.to_string(),
         detalhe: if modos == 0 {
             tx("painel-pfmea_vazia").to_string()
@@ -288,7 +288,7 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
         .count();
     v.push(Indicador {
         tela: Tela::Revisoes,
-        titulo: tx("painel-documentos"),
+        titulo: tx("painel-documentos").into(),
         valor: pedem.to_string(),
         detalhe: if com_conteudo == 0 {
             tx("painel-documentos_vazios").to_string()
@@ -305,7 +305,7 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
     let atrasadas = ag.iter().filter(|d| d.situacao.atrasada()).count();
     v.push(Indicador {
         tela: Tela::Auditorias,
-        titulo: tx("painel-auditorias"),
+        titulo: tx("painel-auditorias").into(),
         valor: atrasadas.to_string(),
         detalhe: if ag.is_empty() {
             tx("painel-auditorias_sem_plano").to_string()
@@ -317,7 +317,7 @@ pub fn indicadores(app: &App) -> Vec<Indicador> {
 
     v.push(Indicador {
         tela: Tela::Planos,
-        titulo: tx("painel-planos"),
+        titulo: tx("painel-planos").into(),
         valor: (controle + inspecao).to_string(),
         detalhe: fx(
             "painel-planos_detalhe",
@@ -1033,7 +1033,7 @@ impl Comparativo {
                 }
                 Indicador {
                     tela: l.tela,
-                    titulo: l.titulo,
+                    titulo: l.titulo.into(),
                     valor: l.valor,
                     detalhe,
                     alerta: l.piorou,
@@ -1118,7 +1118,7 @@ pub fn documento(
         cartoes
             .iter()
             .map(|c| Kpi {
-                label: c.titulo.into(),
+                label: c.titulo.clone(),
                 value: c.valor.clone(),
                 note: c.detalhe.clone(),
             })
@@ -1150,7 +1150,7 @@ pub fn documento(
             .iter()
             .map(|c| {
                 vec![
-                    c.titulo.into(),
+                    c.titulo.clone(),
                     c.valor.clone(),
                     c.detalhe.clone(),
                     tx(if c.alerta {
@@ -1171,7 +1171,7 @@ pub fn documento(
             .cartoes()
             .into_iter()
             .map(|c| Kpi {
-                label: c.titulo.into(),
+                label: c.titulo,
                 value: c.valor,
                 note: c.detalhe,
             })
@@ -1512,7 +1512,7 @@ fn cartao(ui: &mut egui::Ui, c: &Indicador, largura: f32) -> egui::Response {
             ui.set_width(largura);
             ui.vertical(|ui| {
                 ui.label(
-                    egui::RichText::new(c.titulo)
+                    egui::RichText::new(&c.titulo)
                         .small()
                         .color(ui.visuals().weak_text_color()),
                 );

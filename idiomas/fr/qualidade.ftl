@@ -1842,3 +1842,35 @@ teclado-enter = Appuyer sur le bouton qui a le focus ; Entrée dans le PIN appro
 teclado-esc = Quitter le champ ; en dehors, annuler ce qui est ouvert à l'écran
 teclado-f1 = Ouvrir ou fermer cette liste
 producao-gravacao = Enregistrement du jumeau :
+
+# O retrato da análise crítica (analise.rs e retrato.rs)
+analise-pendente_em = En attente le { $d } (état joint au compte rendu)
+analise-refazer_retrato = Refaire l'état
+analise-refazer_retrato_dica = Remplace les cartes, les documents et les actions gardés avec le compte rendu par ceux d'aujourd'hui. Enregistrer le compte rendu ou exporter de nouveau ne les remplace pas.
+analise-retrato_refeito = État du compte rendu de { $m } refait.
+analise-retrato_de = Les cartes, les documents et les actions sont ceux du { $d }, le jour de l'état de cette revue.
+analise-seguimento = Depuis la revue précédente
+analise-fechadas = Actions clôturées depuis la revue précédente
+analise-seguimento_resumo = Revue de { $m } (état du { $d }) : { $t ->
+    [0] aucune action ouverte
+    [one] 1 action ouverte
+   *[other] { $t } actions ouvertes
+}, { $f ->
+    [0] aucune clôturée
+    [one] 1 clôturée
+   *[other] { $f } clôturées
+}, { $c ->
+    [0] aucune ne reste
+    [one] 1 reste
+   *[other] { $c } restent
+}. { $n ->
+    [0] Aucune nouvelle.
+    [one] 1 nouvelle.
+   *[other] { $n } nouvelles.
+}
+analise-e_mais = { $n ->
+    [0] aucune de plus
+    [one] et 1 de plus
+   *[other] et { $n } de plus
+}
+analise-estado_em = état de l'unité le { $d }

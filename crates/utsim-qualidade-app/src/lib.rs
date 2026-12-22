@@ -30,6 +30,7 @@ pub mod projeto;
 pub mod qualificacoes;
 pub mod rastreio;
 pub mod remessas;
+pub mod retrato;
 pub mod revisoes;
 pub mod simulacao;
 pub mod teclado;

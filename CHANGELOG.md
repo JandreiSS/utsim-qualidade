@@ -5,6 +5,13 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 
 ## [Não lançado]
 
+## [0.67.0] - 2026-12-22
+
+### Adicionado
+- Análise crítica do mês: gravar a ata guarda um retrato datado dos cartões, dos documentos por revisar ou aprovar e das ações em aberto. A tela e o relatório de um mês passado mostram o retrato, e não o estado de hoje; "Refazer o retrato" o troca pelo de hoje.
+- Análise crítica do mês: "Desde a análise anterior" diz quantas ações fecharam, quantas continuam e quantas são novas, e lista as que fecharam, na tela e no relatório.
+- Linha de comando: `--utsim-unidade=<pasta>` abre o app já na unidade da pasta.
+
 ## [0.66.0] - 2026-12-15
 
 ### Adicionado

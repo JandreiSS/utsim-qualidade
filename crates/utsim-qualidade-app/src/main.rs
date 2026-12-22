@@ -17,12 +17,15 @@ fn main() -> ExitCode {
   --utsim-abrir=<modelo.ron> --utsim-no=<nome>   abre o modelo no nó
   --utsim-abrir=<dados.csv|.xlsx> --utsim-ferramenta=<chave>   abre os dados numa ferramenta
   (opcionais: --utsim-aba, --utsim-lie, --utsim-lse, --utsim-subgrupo)
+  --utsim-unidade=<pasta>   abre a unidade da pasta
   --utsim-pedido=<id.utsim-pedido.json>   atende o pedido de outro app e responde ao fechar",
     ) {
         return c;
     }
     // `--utsim-abrir=<modelo.ron> --utsim-no=<nome>` ou `--utsim-abrir=<dados.csv>`.
-    let pedido = utsim_posto_ui::Abrir::de_args(std::env::args().skip(1));
+    // `--utsim-unidade=<pasta>` é só deste app; o resto é da família.
+    let (unidade, resto) = utsim_qualidade_app::app::unidade_dos_args(std::env::args().skip(1));
+    let pedido = utsim_posto_ui::Abrir::de_args(resto);
     let options = eframe::NativeOptions {
         viewport: utsim_ui_tema::janela::viewport(
             TITULO,
@@ -39,6 +42,9 @@ fn main() -> ExitCode {
             utsim_ui_tema::install(&cc.egui_ctx);
             utsim_ui_tema::usar_cor_do_app(&cc.egui_ctx, utsim_qualidade_app::app::COR_APP);
             let mut app = App::new(utsim_posto_ui::sessao::arquivo_padrao());
+            if let Some(pasta) = &unidade {
+                app.abrir_unidade(pasta);
+            }
             if !pedido.vazio() {
                 app.atender(&pedido);
             }

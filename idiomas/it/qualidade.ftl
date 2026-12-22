@@ -1842,3 +1842,35 @@ teclado-enter = Premi il pulsante con il focus; Invio nel PIN approva
 teclado-esc = Esci dal campo; fuori, annulla ciò che è aperto nella schermata
 teclado-f1 = Apri o chiudi questo elenco
 producao-gravacao = Registrazione del gemello:
+
+# O retrato da análise crítica (analise.rs e retrato.rs)
+analise-pendente_em = In sospeso il { $d } (stato del verbale)
+analise-refazer_retrato = Rifai lo stato
+analise-refazer_retrato_dica = Sostituisce le schede, i documenti e le azioni conservati con il verbale con quelli di oggi. Salvare il verbale o esportare di nuovo non li sostituisce.
+analise-retrato_refeito = Stato del verbale di { $m } rifatto.
+analise-retrato_de = Le schede, i documenti e le azioni sono quelli del { $d }, il giorno dello stato di questa analisi.
+analise-seguimento = Dall'analisi precedente
+analise-fechadas = Azioni chiuse dall'analisi precedente
+analise-seguimento_resumo = Analisi di { $m } (stato del { $d }): { $t ->
+    [0] nessuna azione aperta
+    [one] 1 azione aperta
+   *[other] { $t } azioni aperte
+}, { $f ->
+    [0] nessuna chiusa
+    [one] 1 chiusa
+   *[other] { $f } chiuse
+}, { $c ->
+    [0] nessuna resta
+    [one] 1 resta
+   *[other] { $c } restano
+}. { $n ->
+    [0] Nessuna nuova.
+    [one] 1 nuova.
+   *[other] { $n } nuove.
+}
+analise-e_mais = { $n ->
+    [0] nessun altra
+    [one] e 1 altra
+   *[other] e altre { $n }
+}
+analise-estado_em = stato dell'unità il { $d }

@@ -151,12 +151,15 @@ Na tela ficam:
 
 - os números do mês (NC, peças, custo, CEP, 8D, produção, clientes, fornecedores, capacidade real e auditorias) ao lado dos do mês anterior inteiro, com a variação e, em âmbar, o que piorou;
 - o Pareto das peças não conformes do mês por defeito, com a parte de cada um e o acumulado;
-- o que está pendente hoje, isto é, os cartões do Início que pedem ação;
+- o que está pendente, isto é, os cartões do Início que pedem ação: os de hoje ou, depois de gravada a ata, os do retrato dela;
+- as ações em aberto na análise anterior que fecharam desde então, as que continuam e as novas;
 - a ata da reunião: os participantes e as decisões.
 
 "Gravar a ata" guarda os participantes e as decisões do mês na coleção `analises_criticas`, uma por mês, com quem gravou e quando. "Exportar HTML e PDF" grava a ata e o relatório `analise_critica_AAAA-MM` nos relatórios da unidade. O relatório traz os cartões do painel, o mês comparado com o anterior, a capacidade real, as auditorias, os clientes e os fornecedores (como o relatório do painel), e depois o Pareto, os documentos por revisar ou aprovar, as ações em aberto com o prazo e a ata.
 
-As ações, os documentos e os cartões são os de hoje, porque a unidade não guarda como estavam no fim do mês. Os números do mês e o Pareto são do mês escolhido.
+Ao gravar a ata, a unidade guarda com ela um retrato datado: os cartões, os documentos por revisar ou aprovar e as ações em aberto naquele dia. O relatório de um mês passado mostra o retrato, e não o estado de hoje. Corrigir a ata ou exportar de novo em outro dia não troca o retrato; "Refazer o retrato" troca. Os números do mês e o Pareto são sempre calculados do mês escolhido.
+
+A comparação usa a análise anterior mais recente que tem retrato. Uma ação que mudou de texto ou de prazo continua a mesma; a que sumiu da lista conta como fechada, tenha sido feita, encerrada ou tirada. As atas gravadas antes da versão 0.67.0 não têm retrato: elas mostram o estado de hoje até a ata ser gravada de novo, e o retrato fica com a data desse dia.
 
 ## Aprovadores
 
@@ -387,7 +390,7 @@ Outros programas da família abrem o UTSim Qualidade já no lugar certo:
 - **Do UTSim 3D**, "Abrir no UTSim Qualidade" nas abas do nó abre a tela Modelo com o nó escolhido, mesmo sem unidade aberta. O UTSim grava o que estiver pendente e entrega a edição. Se outra pessoa ou outro programa estiver editando, o modelo abre só para leitura, com o aviso de quem edita.
 - **Do UTSim Ensino**, "Analisar no UTSim Qualidade" abre os dados da missão (CSV ou xlsx) num estudo novo, "Análise de ...", com a ferramenta da missão e os limites já preenchidos. O estudo fica na última unidade aberta ou, sem unidade, na unidade "Análises avulsas", que o aplicativo cria sozinho. Os dados ficam com a origem Importado. Se a missão não diz a ferramenta, a tela Ferramentas pergunta qual usar.
 
-Na linha de comando, o mesmo se faz com `utsim-qualidade --utsim-abrir=<modelo.ron> --utsim-no=<nó>` ou `utsim-qualidade --utsim-abrir=<dados.csv> --utsim-ferramenta=capacidade --utsim-lie=24,985 --utsim-lse=25,015`. Outro app da família também pode mandar um pedido (`--utsim-pedido=<arquivo>`): o UTSim Qualidade confere se os arquivos de dados são os mesmos do pedido, abre o estudo e, ao fechar, grava a resposta com os indicadores de cada aplicação para o app que pediu. Quando o pedido traz um modelo e nenhum dado (é o caso do UTSim Produto), a resposta leva a capacidade simulada de cada característica do modelo como ele está no disco ao fechar, com LIE, LSE, média, desvio, Cp, Cpk e o intervalo dele, Pp, Ppk e PPM (resultado `capacidade_simulada`, até 30 replicações). As opções aparecem em `utsim-qualidade --ajuda`.
+Na linha de comando, o mesmo se faz com `utsim-qualidade --utsim-abrir=<modelo.ron> --utsim-no=<nó>` ou `utsim-qualidade --utsim-abrir=<dados.csv> --utsim-ferramenta=capacidade --utsim-lie=24,985 --utsim-lse=25,015`. Outro app da família também pode mandar um pedido (`--utsim-pedido=<arquivo>`): o UTSim Qualidade confere se os arquivos de dados são os mesmos do pedido, abre o estudo e, ao fechar, grava a resposta com os indicadores de cada aplicação para o app que pediu. Quando o pedido traz um modelo e nenhum dado (é o caso do UTSim Produto), a resposta leva a capacidade simulada de cada característica do modelo como ele está no disco ao fechar, com LIE, LSE, média, desvio, Cp, Cpk e o intervalo dele, Pp, Ppk e PPM (resultado `capacidade_simulada`, até 30 replicações). `utsim-qualidade --utsim-unidade=<pasta>` abre o app já na unidade da pasta. As opções aparecem em `utsim-qualidade --ajuda`.
 
 ## Limites desta versão
 

@@ -1839,3 +1839,35 @@ teclado-enter = Pulsar el botón con el foco; Enter en el PIN aprueba
 teclado-esc = Salir del campo; fuera de él, cancelar lo que está abierto en la pantalla
 teclado-f1 = Abrir o cerrar esta lista
 producao-gravacao = Grabación del gemelo:
+
+# O retrato da análise crítica (analise.rs e retrato.rs)
+analise-pendente_em = Pendiente el { $d } (retrato del acta)
+analise-refazer_retrato = Rehacer el retrato
+analise-refazer_retrato_dica = Cambia las tarjetas, los documentos y las acciones guardados con el acta por los de hoy. Guardar el acta o exportar de nuevo no los cambia.
+analise-retrato_refeito = Retrato del acta de { $m } rehecho.
+analise-retrato_de = Las tarjetas, los documentos y las acciones son los del { $d }, el día del retrato de este análisis.
+analise-seguimento = Desde el análisis anterior
+analise-fechadas = Acciones cerradas desde el análisis anterior
+analise-seguimento_resumo = Análisis de { $m } (retrato del { $d }): { $t ->
+    [0] ninguna acción abierta
+    [one] 1 acción abierta
+   *[other] { $t } acciones abiertas
+}, { $f ->
+    [0] ninguna se cerró
+    [one] 1 se cerró
+   *[other] { $f } se cerraron
+}, { $c ->
+    [0] ninguna continúa
+    [one] 1 continúa
+   *[other] { $c } continúan
+}. { $n ->
+    [0] Ninguna nueva.
+    [one] 1 nueva.
+   *[other] { $n } nuevas.
+}
+analise-e_mais = { $n ->
+    [0] ninguna más
+    [one] y 1 más
+   *[other] y { $n } más
+}
+analise-estado_em = estado de la unidad el { $d }

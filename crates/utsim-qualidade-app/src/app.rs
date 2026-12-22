@@ -93,7 +93,37 @@ pub struct App {
     arquivo_do_modelo: Option<PathBuf>,
 }
 
+/// Separa `--utsim-unidade=<pasta>` dos outros argumentos da linha de comando.
+pub fn unidade_dos_args(args: impl IntoIterator<Item = String>) -> (Option<PathBuf>, Vec<String>) {
+    let mut pasta = None;
+    let mut resto = Vec::new();
+    for a in args {
+        match a.strip_prefix("--utsim-unidade=") {
+            Some(p) => pasta = Some(PathBuf::from(p)),
+            None => resto.push(a),
+        }
+    }
+    (pasta, resto)
+}
+
 impl App {
+    /// Abre a unidade da pasta (`--utsim-unidade`), em nome do autor guardado ou, na primeira
+    /// vez, do usuário do computador. Se ela não abre, a barra de estado diz por quê.
+    pub fn abrir_unidade(&mut self, pasta: &std::path::Path) -> bool {
+        let mut autor = self.sessao.config.autor.trim().to_string();
+        if autor.is_empty() {
+            autor = std::env::var("USERNAME")
+                .or_else(|_| std::env::var("USER"))
+                .unwrap_or_default();
+        }
+        let abriu = self.sessao.abrir(pasta, &autor);
+        if abriu {
+            self.projeto.largar();
+            self.projeto.sugerir(self.sessao.unidade.as_ref());
+        }
+        abriu
+    }
+
     pub fn new(config: Option<PathBuf>) -> App {
         let mut sessao = Sessao::nova(config);
         sessao.usar_idioma_guardado();
