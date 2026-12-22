@@ -43,9 +43,34 @@ pub struct Projeto {
     pub defeitos: Vec<String>,
     /// O erro ao ler o modelo do projeto, se houve.
     pub erro: Option<String>,
+    /// A pessoa pediu para ver a faixa sem ter modelo nem gravação.
+    pub aberta: bool,
 }
 
 impl Projeto {
+    /// Sem modelo, gravação nem posto ligado a um modelo, a faixa fica numa linha até a
+    /// pessoa pedir.
+    pub fn fechada(&self, u: Option<&Unidade>) -> bool {
+        !self.aberta && self.avulso() && !self.gemeo() && modelos_dos_postos(u).is_empty()
+    }
+
+    /// A faixa fechada: o botão que a abre.
+    pub fn faixa_fechada(&mut self, ui: &mut egui::Ui) {
+        if ui
+            .add(
+                egui::Button::new(
+                    egui::RichText::new(tx("projeto-abrir_faixa"))
+                        .color(ui.visuals().weak_text_color()),
+                )
+                .frame(false),
+            )
+            .on_hover_text(tx("projeto-abrir_faixa_dica"))
+            .clicked()
+        {
+            self.aberta = true;
+        }
+    }
+
     /// Sem modelo: estudo avulso.
     pub fn avulso(&self) -> bool {
         self.modelo.trim().is_empty()

@@ -138,7 +138,11 @@ oito-d-aberto_em = Aberto em
 oito-d-proxima_disciplina = Próxima disciplina
 oito-d-alertas = Alertas
 oito-d-todas_feitas = todas feitas
-oito-d-contencao_oes_atrasada_s = { $n } contenção(ões) atrasada(s)
+oito-d-contencao_oes_atrasada_s = { $n ->
+    [0] Nenhuma contenção atrasada
+    [one] 1 contenção atrasada
+   *[other] { $n } contenções atrasadas
+}
 oito-d-abrir = Abrir
 oito-d-gravar = Gravar
 oito-d-voltar_a_lista = Voltar à lista
@@ -205,7 +209,11 @@ planos-linha_do_plano_de_controle = Linha do plano de controle gravada.
 planos-informe_o_que_e_inspecionado = Informe o que é inspecionado.
 planos-linha_do_plano_de_inspecao = Linha do plano de inspeção gravada.
 planos-linha_removida = Linha removida.
-planos-linha_s_gravada_s = { $n } linha(s) gravada(s).
+planos-linha_s_gravada_s = { $n ->
+    [0] Nenhuma linha gravada.
+    [one] 1 linha gravada.
+   *[other] { $n } linhas gravadas.
+}
 planos-projete_ou_digite_um_plano = Projete ou digite um plano antes.
 planos-relatorio_gravado_em = Relatório gravado em { $p }
 planos-planos_de_controle_e_de = Planos de controle e de inspeção
@@ -263,7 +271,11 @@ planos-usar_n_e_c = Usar n e c
 planos-planos_cadastrados_csv = Planos cadastrados (CSV):
 planos-escolha_o_arquivo_csv = Escolha o arquivo CSV
 planos-importar = Importar
-planos-plano_s_importado_s = { $n } plano(s) importado(s).
+planos-plano_s_importado_s = { $n ->
+    [0] Nenhum plano importado.
+    [one] 1 plano importado.
+   *[other] { $n } planos importados.
+}
 planos-usar = Usar { $nome }
 planos-plano_simples_n_c = Plano simples: n = { $n }, c = { $c }
 planos-plano_duplo_n1_c1_r1 = Plano duplo: n1 = { $n1 }, c1 = { $c1 }, r1 = { $r1 }, n2 = { $n2 }, c2 = { $c2 }
@@ -374,7 +386,7 @@ projeto-caracteristicas_medidas = { $n ->
     [one] O modelo tem 1 característica medida.
    *[other] O modelo tem { $n } características medidas.
 }
-projeto-esta_tela_roda_o_modelo = Esta tela roda o modelo do projeto. Escolha o modelo do simulador na faixa PROJETO, acima.
+projeto-esta_tela_roda_o_modelo = Esta parte roda o modelo do projeto. Escolha o modelo do simulador no alto da tela.
 projeto-escolha_o_projeto_acima = Escolha o modelo do projeto na faixa acima.
 
 # Não conformidades (nc.rs)
@@ -1884,3 +1896,86 @@ producao-gemeo_novas = { $n ->
     [one] 1 peça nova nas gravações desde a última vez.
    *[other] { $n } peças novas nas gravações desde a última vez.
 }
+
+# Revisão das telas (0.67.0).
+comum-abrir_tela = Ir para { $t }
+comum-recolher = Recolher o formulário
+comeco-titulo = Comece por aqui
+comeco-feitos = { $n } de { $t } passos feitos.
+comeco-postos = Cadastre os postos de trabalho.
+comeco-plano = Diga o que se controla em cada posto, com os limites e o intervalo.
+comeco-limites = Calcule e congele os limites da carta com medições que já tem.
+comeco-medir = Lance as medições do dia: a carta avisa quando o processo sai de controle.
+comeco-producao = Aponte a produção, para ver o refugo e o PPM.
+comeco-planilha = Já tem isso numa planilha? Traga de uma vez.
+cep_quadro-sem_limites = sem limites congelados
+cep_quadro-n_medidas = { $n ->
+    [0] Nenhuma característica medida
+    [one] 1 característica medida
+   *[other] { $n } características medidas
+}
+cep_quadro-n_fora = { $n ->
+    [0] nenhuma fora de controle agora
+    [one] 1 fora de controle agora
+   *[other] { $n } fora de controle agora
+}
+cep_quadro-n_cpk_baixo = { $n } com Cpk abaixo de { $m }
+cep_quadro-caracteristica = Característica
+cep_quadro-posto = Posto
+cep_quadro-ultimos = Últimos 30 subgrupos
+cep_quadro-sinais = Sinais
+cep_quadro-ultima = Última medição
+cep_quadro-ver = Ver carta
+cep_quadro-fora_agora = { $n }, fora agora
+projeto-abrir_faixa = Usar um modelo ou a gravação do gêmeo
+projeto-abrir_faixa_dica = Mostra a faixa do projeto: o modelo do simulador e as medições dos sensores.
+rastreio-recentes = Lotes recentes
+rastreio-nc_abertas = { $n ->
+    [0] nenhuma NC aberta
+    [one] 1 NC aberta
+   *[other] { $n } NC abertas
+}
+custos-simular = Calcular com o modelo do simulador
+custos-registrado = Registrado na unidade: os lançamentos e o custo das não conformidades.
+custos-parte_das_falhas = { $p } em falhas
+analise-pareto_dica = Em âmbar, os defeitos que somam os primeiros 80 % das peças.
+analise-outros = Os outros números
+analise-sem_dado = Sem dado nos dois meses: { $l }.
+custos-primeiro_passo = Lance abaixo o que se gasta com prevenção e inspeção. O custo das não conformidades entra sozinho, como falha interna ou externa.
+completo-botao = Relatório completo
+completo-botao_dica = Um documento só com tudo da unidade, em HTML e PDF.
+completo-titulo = Relatório da qualidade
+completo-explicacao = Capa, resumo de uma página para a direção e as seções marcadas.
+completo-secoes = Seções
+completo-vazia = sem dados
+completo-gravar = Gravar HTML e PDF
+completo-mostrar = Mostrar na pasta
+completo-gravado = Relatório gravado: { $p }
+completo-indicadores = Indicadores
+completo-cep = CEP e capacidade
+completo-planos = Planos de controle e de inspeção
+completo-documentos = Documentos e revisões
+completo-resumo = Resumo para a direção
+completo-como_foi = Como foi o período
+completo-balanco = Em relação ao período anterior, { $m } indicadores melhoraram e { $p } pioraram.
+completo-melhorou = Melhoraram: { $l }.
+completo-piorou = Pioraram: { $l }.
+completo-defeito = O defeito que mais pesa é "{ $d }": { $n } peças, { $p } do total do período.
+completo-pede_decisao = O que pede decisão agora
+completo-nc_abertas = Não conformidades abertas
+completo-8d_em = Em andamento, em { $d }
+completo-8d_problema = Problema
+completo-8d_causa = Causa raiz
+completo-8d_licoes = O que se aprendeu
+completo-cartas = Cartas de controle
+completo-cartas_dica = Os últimos 30 subgrupos de cada característica, com os limites congelados. Os pontos marcados têm sinal.
+completo-linha_central = LC
+completo-custo_dica = Tudo o que a unidade registrou até hoje: os lançamentos e o custo das não conformidades. Os lançamentos não têm data, por isso o período não vale aqui.
+completo-total = Total
+completo-item = O que se verificou
+completo-fora = Fora deste relatório
+completo-sem_dados = Seções sem dados na unidade
+completo-tiradas = Seções tiradas por quem emitiu
+completo-caracteristica = Característica
+completo-carta_milesimos = { $c }, em milésimos a partir da linha central
+completo-pfmea_dica = A tabela com todas as colunas sai no relatório da tela PFMEA.

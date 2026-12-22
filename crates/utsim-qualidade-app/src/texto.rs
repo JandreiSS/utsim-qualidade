@@ -28,7 +28,12 @@ pub fn vx(x: &impl Display) -> Valor<'static> {
     {
         return n.into();
     }
-    if let Ok(f) = s.parse::<f64>()
+    // Só um número de verdade: o texto "9.401" já está escrito na língua (nove mil).
+    let numero = std::any::type_name_of_val(x)
+        .trim_start_matches('&')
+        .starts_with('f');
+    if numero
+        && let Ok(f) = s.parse::<f64>()
         && f.is_finite()
         && f.to_string() == s
     {

@@ -565,65 +565,55 @@ impl TelaAnalise {
         let periodo = comparativo(s, &mes);
         ui.add_space(6.0);
         ui.strong(fx("analise-no_mes", &[("p", vx(&periodo.texto()))]));
-        egui::Grid::new("analise_numeros")
-            .striped(true)
-            .spacing([18.0, 4.0])
-            .show(ui, |ui| {
-                for c in [
-                    tx("painel-p_indicador"),
-                    tx("painel-p_no_periodo"),
-                    tx("painel-p_no_anterior"),
-                    tx("painel-p_variacao"),
-                ] {
-                    ui.strong(c);
-                }
-                ui.end_row();
-                for l in periodo.linhas() {
-                    ui.label(l.titulo);
-                    if l.piorou {
-                        ui.colored_label(crate::comum::AMBAR, &l.valor);
-                    } else {
-                        ui.label(&l.valor);
-                    }
-                    ui.label(l.anterior.unwrap_or_else(|| "–".into()));
-                    ui.label(l.variacao.unwrap_or_else(|| "–".into()));
-                    ui.end_row();
-                }
-            });
+        ui.add_space(4.0);
+        let linhas = periodo.linhas();
+        let destaques: Vec<Indicador> = DESTAQUES
+            .iter()
+            .filter_map(|c| linhas.iter().find(|l| l.chave == *c))
+            .filter(|l| !l.vazia())
+            .map(|l| Indicador {
+                tela: l.tela,
+                titulo: l.titulo.into(),
+                valor: l.valor.clone(),
+                detalhe: match (&l.anterior, &l.variacao) {
+                    (Some(a), Some(v)) => fx("painel-p_anterior", &[("v", vx(a)), ("d", vx(v))]),
+                    _ => String::new(),
+                },
+                alerta: l.piorou,
+            })
+            .collect();
+        let mut ir = None;
+        crate::painel::grade(ui, &destaques, &mut ir);
+        if let Some(crate::painel::Acao::Ir(t)) = ir {
+            crate::comum::pedir_tela(ui.ctx(), t);
+        }
 
         let postos = crate::comum::postos(s);
         let par = pareto(s, &mes, &postos);
-        ui.add_space(8.0);
-        ui.strong(tx("analise-pareto"));
-        if par.is_empty() {
-            ui.weak(tx("analise-sem_nc"));
+        if ui.available_width() < 820.0 {
+            numeros_ui(ui, &linhas, &par);
+            ui.add_space(10.0);
+            self.reuniao_ui(ui, s, &mes, &hoje, cartoes, simulado);
         } else {
-            egui::Grid::new("analise_pareto")
-                .striped(true)
-                .spacing([18.0, 4.0])
-                .show(ui, |ui| {
-                    for c in [
-                        tx("analise-defeito"),
-                        tx("analise-pecas"),
-                        tx("analise-parte"),
-                        tx("analise-acumulado"),
-                    ] {
-                        ui.strong(c);
-                    }
-                    ui.end_row();
-                    for l in par.iter().take(PARETO_MAX) {
-                        ui.label(&l.grupo);
-                        ui.label(format!("{:.0}", l.pecas));
-                        ui.label(pct(l.parte));
-                        ui.label(pct(l.acumulado));
-                        ui.end_row();
-                    }
-                });
+            ui.columns(2, |c| {
+                numeros_ui(&mut c[0], &linhas, &par);
+                self.reuniao_ui(&mut c[1], s, &mes, &hoje, cartoes, simulado);
+            });
         }
+    }
 
+    /// O lado da reunião: o que está pendente, o que andou desde a anterior e a ata.
+    fn reuniao_ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        s: &mut Sessao,
+        mes: &str,
+        hoje: &str,
+        cartoes: &[Indicador],
+        simulado: Vec<(String, String, f64)>,
+    ) {
         // O que estava pendente no retrato da ata ou, antes dela, o que está hoje.
-        let guardado = do_mes(s, &mes).and_then(|a| a.retrato);
-        ui.add_space(8.0);
+        let guardado = do_mes(s, mes).and_then(|a| a.retrato);
         match &guardado {
             Some(r) => {
                 let d = r.em.clone();
@@ -634,7 +624,7 @@ impl TelaAnalise {
                         .on_hover_text(tx("analise-refazer_retrato_dica"))
                         .clicked()
                     {
-                        refazer_retrato(s, &mes, cartoes, &hoje);
+                        refazer_retrato(s, mes, cartoes, hoje);
                     }
                 });
             }
@@ -642,7 +632,7 @@ impl TelaAnalise {
                 ui.strong(tx("analise-pendente_hoje"));
             }
         }
-        let retrato = guardado.unwrap_or_else(|| Retrato::tirar(s, cartoes, &hoje));
+        let retrato = guardado.unwrap_or_else(|| Retrato::tirar(s, cartoes, hoje));
         if retrato.cartoes.iter().any(|c| c.alerta) {
             for c in retrato.cartoes.iter().filter(|c| c.alerta) {
                 ui.colored_label(
@@ -654,7 +644,7 @@ impl TelaAnalise {
             ui.weak(tx("painel-nada_pede_acao"));
         }
 
-        if let Some(g) = seguimento(s, &mes, &retrato) {
+        if let Some(g) = seguimento(s, mes, &retrato) {
             ui.add_space(8.0);
             ui.strong(tx("analise-seguimento"));
             ui.label(texto_seguimento(&g));
@@ -672,28 +662,30 @@ impl TelaAnalise {
         ui.add_space(10.0);
         ui.strong(tx("analise-ata"));
         egui::Grid::new("analise_ata")
-            .num_columns(2)
+            .num_columns(1)
             .spacing([10.0, 6.0])
             .show(ui, |ui| {
                 let r = ui.label(tx("analise-participantes"));
+                ui.end_row();
                 ui.add(
                     egui::TextEdit::singleline(&mut self.participantes)
-                        .desired_width(520.0)
+                        .desired_width(ui.available_width().min(520.0))
                         .hint_text(tx("analise-participantes_dica")),
                 )
                 .labelled_by(r.id);
                 ui.end_row();
                 let r = ui.label(tx("analise-decisoes"));
+                ui.end_row();
                 ui.add(
                     egui::TextEdit::multiline(&mut self.decisoes)
-                        .desired_width(520.0)
+                        .desired_width(ui.available_width().min(520.0))
                         .desired_rows(5)
                         .hint_text(tx("analise-decisoes_dica")),
                 )
                 .labelled_by(r.id);
                 ui.end_row();
             });
-        if let Some(a) = do_mes(s, &mes) {
+        if let Some(a) = do_mes(s, mes) {
             ui.weak(fx(
                 "analise-gravada_por",
                 &[("a", vx(&a.autor)), ("e", vx(&a.gravado_em))],
@@ -701,7 +693,7 @@ impl TelaAnalise {
         }
         ui.horizontal(|ui| {
             if ui.button(tx("analise-gravar")).clicked() {
-                gravar(s, &mes, &self.participantes, &self.decisoes, cartoes);
+                gravar(s, mes, &self.participantes, &self.decisoes, cartoes);
             }
             if ui
                 .button(tx("painel-exportar"))
@@ -711,6 +703,84 @@ impl TelaAnalise {
                 self.exportar(cartoes, simulado, s);
             }
         });
+    }
+}
+
+/// Os números que abrem a análise, na ordem: o cliente, o processo, o custo e o sistema.
+pub const DESTAQUES: [&str; 6] = [
+    "painel-p_ppm_cliente",
+    "painel-p_reclamacoes",
+    "painel-p_ppm",
+    "painel-p_custo",
+    "painel-p_menor_cpk",
+    "painel-p_conformidade_auditorias",
+];
+
+/// O lado dos números: o Pareto em barras e os outros indicadores. Os que não têm dado nos
+/// dois meses saem da tabela e ficam numa linha só.
+fn numeros_ui(ui: &mut egui::Ui, linhas: &[crate::painel::LinhaPeriodo], par: &[LinhaPareto]) {
+    ui.strong(tx("analise-pareto"));
+    if par.is_empty() {
+        ui.weak(tx("analise-sem_nc"));
+    } else {
+        let mut antes = 0.0;
+        let barras: Vec<crate::comum::Barra> = par
+            .iter()
+            .take(PARETO_MAX)
+            .map(|l| {
+                // Os poucos que somam os primeiros 80 %.
+                let vital = antes < 80.0;
+                antes = l.acumulado;
+                crate::comum::Barra {
+                    nome: l.grupo.clone(),
+                    valor: l.pecas,
+                    texto: format!("{:.0} · {}", l.pecas, pct(l.parte)),
+                    cor: if vital {
+                        crate::comum::AMBAR
+                    } else {
+                        crate::comum::BARRA
+                    },
+                }
+            })
+            .collect();
+        crate::comum::barras(ui, &barras);
+        ui.weak(tx("analise-pareto_dica"));
+    }
+    ui.add_space(10.0);
+    ui.strong(tx("analise-outros"));
+    let outros = || linhas.iter().filter(|l| !DESTAQUES.contains(&l.chave));
+    egui::Grid::new("analise_numeros")
+        .striped(true)
+        .spacing([18.0, 4.0])
+        .show(ui, |ui| {
+            for c in [
+                tx("painel-p_indicador"),
+                tx("painel-p_no_periodo"),
+                tx("painel-p_no_anterior"),
+                tx("painel-p_variacao"),
+            ] {
+                ui.strong(c);
+            }
+            ui.end_row();
+            for l in outros().filter(|l| !l.vazia()) {
+                ui.label(l.titulo);
+                if l.piorou {
+                    ui.colored_label(crate::comum::AMBAR, &l.valor);
+                } else {
+                    ui.label(&l.valor);
+                }
+                ui.label(l.anterior.as_deref().unwrap_or("–"));
+                ui.label(l.variacao.as_deref().unwrap_or("–"));
+                ui.end_row();
+            }
+        });
+    let sem: Vec<&str> = linhas
+        .iter()
+        .filter(|l| l.vazia())
+        .map(|l| l.titulo)
+        .collect();
+    if !sem.is_empty() {
+        ui.weak(fx("analise-sem_dado", &[("l", vx(&sem.join(", ")))]));
     }
 }
 

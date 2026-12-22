@@ -469,7 +469,14 @@ impl TelaNc {
         crate::comum::cabecalho(ui, tx("nc-nao_conformidades"), tx("nc-explicacao"), None);
         self.indicadores(ui, &todas);
         ui.add_space(6.0);
-        self.formulario(ui, s, &postos, projeto, &todas);
+        // Aberto sem registros, em edição ou já começado; senão, o registro vem primeiro.
+        let ja = todas.is_empty()
+            || !self.nova.id.is_empty()
+            || !self.nova.defeito.is_empty()
+            || !self.nova.posto.is_empty();
+        if crate::comum::formulario_aberto(ui, "nc", tx("nc-nova_nc"), ja) {
+            self.formulario(ui, s, &postos, projeto, &todas);
+        }
         ui.add_space(8.0);
         if todas.is_empty() {
             crate::comum::primeiro_passo(ui, tx("nc-nenhuma_nc_nesta_unidade"));
@@ -809,55 +816,20 @@ impl TelaNc {
             .spacing([12.0, 4.0])
             .show(ui, |ui| {
                 for c in [
+                    "",
                     tx("nc-data"),
+                    tx("nc-situacao"),
+                    tx("nc-disposicao"),
                     tx("nc-onde"),
                     tx("nc-defeito"),
                     tx("nc-quantidade"),
-                    tx("nc-origem"),
-                    tx("nc-disposicao"),
                     tx("nc-custo"),
-                    tx("nc-situacao"),
-                    "",
+                    tx("nc-origem"),
                 ] {
                     ui.strong(c);
                 }
                 ui.end_row();
                 for &n in filtradas.iter().take(self.mostrar) {
-                    ui.label(&n.data);
-                    ui.label(n.onde(postos));
-                    let defeito = if n.caracteristica.is_empty() {
-                        n.defeito.clone()
-                    } else {
-                        format!("{} ({})", n.defeito, n.caracteristica)
-                    };
-                    ui.label(defeito).on_hover_text(&n.descricao);
-                    ui.label(n.quantidade.to_string());
-                    let origem = n.origem_por_extenso();
-                    if n.resposta_atrasada(&hoje) {
-                        ui.colored_label(AMBAR, origem)
-                    } else {
-                        ui.label(origem)
-                    }
-                    .on_hover_text(
-                        match (n.prazo_resposta(), n.respondida_em.is_empty()) {
-                            (Some(r), true) => fx("nc-responder_ate", &[("r", vx(&r))]),
-                            (Some(_), false) => {
-                                fx("nc-respondida_em_dia", &[("d", vx(&n.respondida_em))])
-                            }
-                            (None, _) => String::new(),
-                        },
-                    );
-                    if n.disposicao == Disposicao::Pendente && !n.encerrada {
-                        ui.colored_label(AMBAR, n.disposicao.nome());
-                    } else {
-                        ui.label(n.disposicao.nome());
-                    }
-                    ui.label(dinheiro(n.custo));
-                    if n.encerrada {
-                        ui.weak(tx("nc-encerrada"));
-                    } else {
-                        ui.colored_label(VERMELHO, tx("nc-aberta"));
-                    }
                     ui.horizontal(|ui| {
                         if ui.small_button(tx("nc-editar")).clicked() {
                             editar = Some(n.clone());
@@ -912,6 +884,41 @@ impl TelaNc {
                             tirar = Some(n.id.clone());
                         }
                     });
+                    ui.label(&n.data);
+                    if n.encerrada {
+                        ui.weak(tx("nc-encerrada"));
+                    } else {
+                        ui.colored_label(VERMELHO, tx("nc-aberta"));
+                    }
+                    if n.disposicao == Disposicao::Pendente && !n.encerrada {
+                        ui.colored_label(AMBAR, n.disposicao.nome());
+                    } else {
+                        ui.label(n.disposicao.nome());
+                    }
+                    ui.label(n.onde(postos));
+                    let defeito = if n.caracteristica.is_empty() {
+                        n.defeito.clone()
+                    } else {
+                        format!("{} ({})", n.defeito, n.caracteristica)
+                    };
+                    ui.label(defeito).on_hover_text(&n.descricao);
+                    ui.label(n.quantidade.to_string());
+                    ui.label(dinheiro(n.custo));
+                    let origem = n.origem_por_extenso();
+                    if n.resposta_atrasada(&hoje) {
+                        ui.colored_label(AMBAR, origem)
+                    } else {
+                        ui.label(origem)
+                    }
+                    .on_hover_text(
+                        match (n.prazo_resposta(), n.respondida_em.is_empty()) {
+                            (Some(r), true) => fx("nc-responder_ate", &[("r", vx(&r))]),
+                            (Some(_), false) => {
+                                fx("nc-respondida_em_dia", &[("d", vx(&n.respondida_em))])
+                            }
+                            (None, _) => String::new(),
+                        },
+                    );
                     ui.end_row();
                 }
             });

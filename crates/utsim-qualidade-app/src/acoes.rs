@@ -211,7 +211,14 @@ impl TelaAcoes {
         let todas = da_unidade(s);
         let auditoria = crate::auditorias::sem_nc(&crate::auditorias::da_unidade(s));
         if todas.is_empty() && auditoria.is_empty() {
-            crate::comum::primeiro_passo(ui, tx("acoes-primeiro_passo"));
+            crate::comum::primeiro_passo_em(
+                ui,
+                tx("acoes-primeiro_passo"),
+                &[
+                    (crate::app::Tela::Nc, tx("app-nao_conformidades")),
+                    (crate::app::Tela::OitoD, tx("app-8d")),
+                ],
+            );
             return None;
         }
         let mut ir = None;
@@ -250,48 +257,20 @@ impl TelaAcoes {
             .spacing([12.0, 4.0])
             .show(ui, |ui| {
                 for c in [
+                    "",
                     tx("acoes-prazo"),
                     tx("acoes-situacao"),
-                    tx("acoes-acao"),
-                    tx("acoes-tipo"),
                     tx("acoes-responsavel"),
-                    tx("acoes-origem"),
+                    tx("acoes-acao"),
                     tx("acoes-posto"),
-                    "",
+                    tx("acoes-origem"),
+                    tx("acoes-tipo"),
                 ] {
                     ui.strong(c);
                 }
                 ui.end_row();
                 for (k, a) in lista.iter().enumerate() {
                     let sit = situacao(&a.prazo, &hoje);
-                    ui.label(if a.prazo.trim().is_empty() {
-                        "–"
-                    } else {
-                        a.prazo.as_str()
-                    });
-                    match sit {
-                        Situacao::Atrasada(_) => {
-                            ui.label(egui::RichText::new(sit.texto()).color(AMBAR).strong());
-                        }
-                        Situacao::VenceHoje => {
-                            ui.colored_label(AMBAR, sit.texto());
-                        }
-                        Situacao::SemPrazo => {
-                            ui.colored_label(AMBAR, sit.texto());
-                        }
-                        Situacao::NoPrazo(_) => {
-                            ui.label(sit.texto());
-                        }
-                    }
-                    ui.label(&a.acao);
-                    ui.label(a.tipo.nome());
-                    if a.responsavel.trim().is_empty() {
-                        ui.colored_label(AMBAR, tx("acoes-sem_responsavel"));
-                    } else {
-                        ui.label(&a.responsavel);
-                    }
-                    ui.label(&a.origem);
-                    ui.label(&a.posto);
                     ui.horizontal(|ui| {
                         let b = ui
                             .add_enabled(
@@ -318,6 +297,34 @@ impl TelaAcoes {
                             });
                         }
                     });
+                    ui.label(if a.prazo.trim().is_empty() {
+                        "–"
+                    } else {
+                        a.prazo.as_str()
+                    });
+                    match sit {
+                        Situacao::Atrasada(_) => {
+                            ui.label(egui::RichText::new(sit.texto()).color(AMBAR).strong());
+                        }
+                        Situacao::VenceHoje => {
+                            ui.colored_label(AMBAR, sit.texto());
+                        }
+                        Situacao::SemPrazo => {
+                            ui.colored_label(AMBAR, sit.texto());
+                        }
+                        Situacao::NoPrazo(_) => {
+                            ui.label(sit.texto());
+                        }
+                    }
+                    if a.responsavel.trim().is_empty() {
+                        ui.colored_label(AMBAR, tx("acoes-sem_responsavel"));
+                    } else {
+                        ui.label(&a.responsavel);
+                    }
+                    ui.label(&a.acao);
+                    ui.label(&a.posto);
+                    ui.label(&a.origem);
+                    ui.label(a.tipo.nome());
                     ui.end_row();
                 }
             });

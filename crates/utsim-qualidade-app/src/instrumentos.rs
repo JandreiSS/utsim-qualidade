@@ -147,7 +147,11 @@ impl TelaInstrumentos {
             indicadores(ui, &v, &hoje);
             ui.add_space(6.0);
         }
-        self.formulario(ui, s, &postos);
+        let ja = v.is_empty() || !self.novo.id.is_empty() || !self.novo.codigo.is_empty();
+        let titulo = tx("instrumentos-novo_instrumento");
+        if crate::comum::formulario_aberto(ui, "instrumentos", titulo, ja) {
+            self.formulario(ui, s, &postos);
+        }
         ui.add_space(8.0);
         if v.is_empty() {
             crate::comum::primeiro_passo(ui, tx("instrumentos-primeiro_passo"));

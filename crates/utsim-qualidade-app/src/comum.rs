@@ -2,6 +2,8 @@
 
 use eframe::egui;
 
+use crate::texto::tx;
+
 pub const VERMELHO: egui::Color32 = egui::Color32::from_rgb(230, 90, 80);
 pub const AMBAR: egui::Color32 = egui::Color32::from_rgb(230, 160, 40);
 
@@ -190,4 +192,119 @@ pub fn mais_linhas(ui: &mut egui::Ui, total: usize, mostrar: &mut usize) {
             *mostrar += LINHAS;
         }
     });
+}
+
+/// Pede para abrir a tela `t`: o app troca no fim do quadro ([`tela_pedida`]).
+pub fn pedir_tela(ctx: &egui::Context, t: crate::app::Tela) {
+    ctx.data_mut(|d| d.insert_temp(egui::Id::new("tela_pedida"), Some(t)));
+}
+
+/// A tela pedida neste quadro, uma vez só.
+pub fn tela_pedida(ctx: &egui::Context) -> Option<crate::app::Tela> {
+    ctx.data_mut(|d| {
+        d.remove_temp::<Option<crate::app::Tela>>(egui::Id::new("tela_pedida"))
+            .flatten()
+    })
+}
+
+/// O botão que leva à tela `t`, com o nome dela.
+pub fn botao_da_tela(ui: &mut egui::Ui, t: crate::app::Tela, nome: &str) -> egui::Response {
+    let r = ui.button(crate::texto::fx(
+        "comum-abrir_tela",
+        &[("t", crate::texto::vx(&nome))],
+    ));
+    if r.clicked() {
+        pedir_tela(ui.ctx(), t);
+    }
+    r
+}
+
+/// [`primeiro_passo`] com os botões das telas onde o passo é feito.
+pub fn primeiro_passo_em(ui: &mut egui::Ui, texto: &str, telas: &[(crate::app::Tela, &str)]) {
+    primeiro_passo(ui, texto);
+    ui.add_space(4.0);
+    ui.horizontal(|ui| {
+        for (t, nome) in telas {
+            botao_da_tela(ui, *t, nome);
+        }
+    });
+}
+
+/// Se o formulário `id` aparece. Com `ja` (não há registros ou um está em edição), sempre;
+/// senão, começa como um botão com o título e abre quando a pessoa pede.
+pub fn formulario_aberto(ui: &mut egui::Ui, id: &str, titulo: &str, ja: bool) -> bool {
+    if ja {
+        return true;
+    }
+    let id = egui::Id::new(("formulario_aberto", id));
+    let aberto = ui.data(|d| d.get_temp::<bool>(id)).unwrap_or(false);
+    let clicou = if aberto {
+        ui.small_button(tx("comum-recolher")).clicked()
+    } else {
+        ui.button(format!("+ {titulo}")).clicked()
+    };
+    if clicou {
+        ui.data_mut(|d| d.insert_temp(id, !aberto));
+    }
+    aberto
+}
+
+/// Uma parte da tela que se abre e fecha pelo título. `aberta` diz como ela começa; quando
+/// `aberta` muda, a parte volta ao começo dela.
+pub fn secao(
+    ui: &mut egui::Ui,
+    id: &str,
+    titulo: &str,
+    aberta: bool,
+    conteudo: impl FnOnce(&mut egui::Ui),
+) {
+    ui.add_space(4.0);
+    egui::CollapsingHeader::new(egui::RichText::new(titulo).strong())
+        .id_salt((id, aberta))
+        .default_open(aberta)
+        .show(ui, conteudo);
+}
+
+/// Uma barra de [`barras`]: o nome, o valor, como ele sai escrito e a cor.
+pub struct Barra {
+    pub nome: String,
+    pub valor: f64,
+    pub texto: String,
+    pub cor: egui::Color32,
+}
+
+/// A cor de uma barra que não pede atenção.
+pub const BARRA: egui::Color32 = egui::Color32::from_rgb(70, 120, 210);
+
+/// Barras deitadas na largura da coluna, com o nome antes e o valor depois.
+pub fn barras(ui: &mut egui::Ui, v: &[Barra]) {
+    let maior = v.iter().map(|b| b.valor).fold(0.0, f64::max);
+    let largura = ui.available_width().min(620.0);
+    let nome = (largura * 0.34).clamp(80.0, 200.0);
+    let texto = 130.0;
+    let barra = (largura - nome - texto - 20.0).max(40.0);
+    for b in v {
+        ui.horizontal(|ui| {
+            ui.allocate_ui_with_layout(
+                egui::vec2(nome, 18.0),
+                egui::Layout::left_to_right(egui::Align::Center),
+                |ui| {
+                    ui.set_min_width(nome);
+                    ui.add(egui::Label::new(&b.nome).truncate());
+                },
+            );
+            let (r, _) = ui.allocate_exact_size(egui::vec2(barra, 14.0), egui::Sense::hover());
+            let parte = if maior > 0.0 {
+                (b.valor / maior).clamp(0.0, 1.0) as f32
+            } else {
+                0.0
+            };
+            let p = ui.painter();
+            p.rect_filled(r, 2.0, ui.visuals().faint_bg_color);
+            let mut cheia = r;
+            cheia.set_width(r.width() * parte);
+            p.rect_filled(cheia, 2.0, b.cor);
+            ui.label(&b.texto);
+        });
+    }
 }

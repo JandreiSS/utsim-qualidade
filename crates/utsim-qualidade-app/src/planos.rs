@@ -339,7 +339,14 @@ impl TelaPlanos {
             None,
         );
         if postos.is_empty() {
-            crate::comum::primeiro_passo(ui, tx("planos-crie_ou_importe_postos_na"));
+            crate::comum::primeiro_passo_em(
+                ui,
+                tx("planos-crie_ou_importe_postos_na"),
+                &[
+                    (crate::app::Tela::Postos, tx("app-postos")),
+                    (crate::app::Tela::Importar, tx("app-importar")),
+                ],
+            );
             return;
         }
         if !postos.iter().any(|p| p.id == self.posto) {

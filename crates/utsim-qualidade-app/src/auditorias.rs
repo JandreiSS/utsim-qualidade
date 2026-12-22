@@ -995,7 +995,11 @@ impl TelaAuditorias {
         let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
         let com_plano = postos_com_plano(s);
         if com_plano.is_empty() {
-            crate::comum::primeiro_passo(ui, tx("auditorias-primeiro_passo"));
+            crate::comum::primeiro_passo_em(
+                ui,
+                tx("auditorias-primeiro_passo"),
+                &[(crate::app::Tela::Planos, tx("app-planos"))],
+            );
             return None;
         }
         let mut ir = None;

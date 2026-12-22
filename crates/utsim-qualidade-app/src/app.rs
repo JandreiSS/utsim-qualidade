@@ -70,6 +70,7 @@ pub struct App {
     pub importar: crate::importar::TelaImportar,
     pub aprovadores: crate::aprovadores::TelaAprovadores,
     pub analise: crate::analise::TelaAnalise,
+    pub completo: crate::completo::TelaCompleto,
     pub copias: crate::copias::TelaCopias,
     pub teclado: crate::teclado::Teclado,
     pub revisoes: crate::revisoes::TelaRevisoes,
@@ -173,6 +174,7 @@ impl App {
             importar: crate::importar::TelaImportar::default(),
             aprovadores: crate::aprovadores::TelaAprovadores::default(),
             analise: crate::analise::TelaAnalise::default(),
+            completo: Default::default(),
             copias: crate::copias::TelaCopias::default(),
             teclado: crate::teclado::Teclado::default(),
             revisoes: crate::revisoes::TelaRevisoes::default(),
@@ -231,6 +233,7 @@ impl App {
         crate::teclado::atalhos(self, &ui.ctx().clone());
         self.telas(ui);
         crate::teclado::janela(self, &ui.ctx().clone());
+        crate::completo::janela(self, &ui.ctx().clone());
         // Fechar, abrir ou começar com trabalho não salvo: pergunta antes.
         self.documento
             .quadro(ui.ctx(), &mut self.sessao, crate::TITULO);
@@ -402,7 +405,14 @@ impl App {
             let pedido = egui::Panel::top("projeto")
                 .show(ui, |ui| {
                     ui.add_space(4.0);
-                    let p = self.projeto.faixa(ui, &self.sessao);
+                    let p = if self.tela != Tela::Simulacao
+                        && self.projeto.fechada(self.sessao.unidade.as_ref())
+                    {
+                        self.projeto.faixa_fechada(ui);
+                        None
+                    } else {
+                        self.projeto.faixa(ui, &self.sessao)
+                    };
                     ui.add_space(2.0);
                     p
                 })
@@ -531,6 +541,9 @@ impl App {
             self.oito_d.abrir_rascunho(d);
             self.tela = Tela::OitoD;
         }
+        if let Some(t) = crate::comum::tela_pedida(ui.ctx()) {
+            self.tela = t;
+        }
         match ir_no {
             Some(crate::no::Ir::Tela(t)) => self.tela = t,
             Some(crate::no::Ir::OitoD(id)) => self.atender_nc(crate::nc::Pedido::AbrirOitoD(id)),
@@ -609,6 +622,8 @@ impl App {
             grupos: &grupos,
         }
         .mostrar_com_pe(ui, &mut self.tela, |ui| {
+            crate::completo::botao(ui, &mut self.completo.aberta, !sem);
+            ui.add_space(4.0);
             self.sessao.seletor_de_idioma(ui);
         });
     }
@@ -646,13 +661,20 @@ impl App {
             .map(|u| u.postos())
             .unwrap_or_default();
         let problemas = crate::arquivos::problemas(&self.sessao);
+        let passos = crate::comeco::passos(&self.sessao);
+        let no_comeco = crate::comeco::no_comeco(&self.sessao, &passos);
+        // Sem nada gravado, o painel seria só zeros.
+        let sem_nada = no_comeco && passos.iter().all(|p| !p.feito);
         let mut ir = None;
         let estado = &mut self.painel;
         let saida = self
             .inicial
             .ui_com(ui, &mut self.sessao, &marca(), &extras, |ui| {
                 crate::arquivos::quadro(ui, &problemas, tx("arquivos-explicacao"));
-                if !cartoes.is_empty() {
+                if no_comeco {
+                    crate::comeco::mostrar(ui, &passos);
+                }
+                if !cartoes.is_empty() && !sem_nada {
                     ir = crate::painel::mostrar(ui, &cartoes, &periodo, estado, &postos);
                 }
             });
@@ -661,6 +683,7 @@ impl App {
             Some(crate::painel::Acao::Exportar) => {
                 crate::painel::exportar(self);
             }
+            Some(crate::painel::Acao::Completo) => self.completo.aberta = true,
             None => {}
         }
         match saida {

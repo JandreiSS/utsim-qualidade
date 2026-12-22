@@ -12,8 +12,24 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 - Análise crítica do mês: "Desde a análise anterior" diz quantas ações fecharam, quantas continuam e quantas são novas, e lista as que fecharam, na tela e no relatório.
 - Linha de comando: `--utsim-unidade=<pasta>` abre o app já na unidade da pasta.
 - Gêmeo: a opção "Trazer sozinho ao abrir", da unidade inteira, faz o CEP e a Produção trazerem ao abrir as medições novas das gravações, com o aviso do que entrou. A Produção diz quantas peças novas há, e as duas telas mostram a hora da última leitura gravada.
+- Relatório completo da unidade, no pé da barra lateral e ao lado do painel: capa, sumário, resumo de uma página para a direção e até dez seções, em HTML e PDF. A pessoa escolhe o período e as seções; a seção sem dados sai, e o fim do relatório diz quais ficaram de fora.
+- CEP: a tela abre com um quadro de todas as características medidas, com os últimos 30 subgrupos, os sinais e o Cpk de cada uma. Quem está fora de controle agora vem primeiro.
+- Início: "Comece por aqui" diz os cinco primeiros passos de uma unidade nova, com um botão para cada um, no lugar do painel de zeros.
+- Rastrear lote: a lista dos lotes recentes, com as NC abertas de cada um.
+- As telas ainda sem registros trazem o botão que leva ao primeiro passo.
+
+### Alterado
+- Análise crítica do mês: os seis números principais em cartões, o Pareto em barras e a ata ao lado do que está pendente. Os indicadores sem dado ficam numa linha só.
+- Custo da qualidade: mostra o que a unidade já registrou, por categoria, sem precisar de modelo.
+- CEP, NC, PFMEA e Instrumentos: os formulários e as fases com arquivo ficam recolhidos quando já há registros.
+- NC e Ações em aberto: os botões e a situação vêm no começo da linha e não somem à direita numa tela estreita.
+- 8D: os abertos vêm primeiro, e o encerrado diz a data.
+- A faixa do projeto fica recolhida enquanto não há modelo escolhido.
+- Os valores em dinheiro saem com separador de milhar.
 
 ### Corrigido
+- Um número já escrito com separador de milhar, como "9.401", não aparece mais como "9,401" nas frases.
+- A variação que some no arredondamento aparece como "igual", e não como "-0,0".
 - Gêmeo: um Desfazer tira de uma vez todas as medições trazidas; antes saía um subgrupo por vez.
 
 ## [0.66.0] - 2026-12-15

@@ -500,7 +500,11 @@ impl TelaQualificacoes {
         );
         let com_plano = crate::auditorias::postos_com_plano(s);
         if com_plano.is_empty() {
-            crate::comum::primeiro_passo(ui, tx("qualificacoes-primeiro_passo"));
+            crate::comum::primeiro_passo_em(
+                ui,
+                tx("qualificacoes-primeiro_passo"),
+                &[(crate::app::Tela::Planos, tx("app-planos"))],
+            );
             return;
         }
         let hoje = util::hoje();

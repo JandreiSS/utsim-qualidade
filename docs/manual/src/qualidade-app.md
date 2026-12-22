@@ -65,9 +65,21 @@ O anterior de "esta semana" é a semana anterior até o mesmo dia; o de "este m�
 
 "Exportar HTML e PDF", ao lado do título do painel, grava `relatorios/painel_qualidade.html` e `relatorios/painel_qualidade.pdf` na unidade: os mesmos cartões, um destaque com o que pede ação e uma tabela com o valor, o detalhe e a situação (Atenção ou Em dia) de cada assunto. Depois vem o período escolhido: os cartões dele, um destaque com o que piorou em relação ao anterior e a tabela com o indicador, o valor no período, no anterior e a variação, e as tabelas da capacidade real, por cliente e por fornecedor, quando há. Com medições em mais de um período, o relatório leva também a seção **Capacidade real ao longo do período**: uma carta por característica com o Cpk e o Ppk de cada semana (período de até 92 dias) ou de cada mês (período maior ou todo o histórico) e a linha do mínimo. O PDF é feito pelo próprio programa, sem navegador, e o rodapé diz quem gravou e quando.
 
+### Começar uma unidade nova
+
+Enquanto a unidade tem pouco gravado, o Início mostra "Comece por aqui": cadastrar os postos, dizer o que se controla em cada um, congelar os limites da carta, lançar as medições do dia e apontar a produção. Cada passo tem um botão para a tela dele e fica marcado quando está feito. O painel aparece quando há o que mostrar. As telas ainda sem registros dizem o primeiro passo e trazem o botão que leva a ele.
+
+### Relatório completo
+
+"Relatório completo", no pé da barra lateral e ao lado do título do painel, junta num documento só o que a unidade tem. Escolha o período (como no painel) e as seções: Indicadores, Não conformidades, 8D, CEP e capacidade, Custo da qualidade, Auditorias em camadas, PFMEA, Planos de controle e de inspeção, Documentos e revisões e Ações em aberto. "Gravar HTML e PDF" escreve `relatorios/relatorio_completo_<data>.html` e `.pdf`, e "Mostrar na pasta" abre a pasta com o arquivo.
+
+O documento começa pela capa, com a unidade, o período, o autor e a data, e pelo sumário. Depois vem o resumo de uma página para a direção: o que melhorou e o que piorou em relação ao período anterior, os seis números principais, o defeito que mais pesa e o que pede decisão agora. Uma seção sem dados aparece apagada na janela e não entra no relatório; a última parte, "Fora deste relatório", diz quais ficaram sem dados e quais foram tiradas por quem emitiu.
+
+O período vale para os indicadores, as NC, a capacidade e as auditorias. As cartas mostram os últimos 30 subgrupos, e o custo, a PFMEA, os planos, os documentos e as ações são os de hoje. Quando a faixa entre os limites é menor que 1, a carta sai em milésimos a partir da linha central, e os limites, na unidade da característica, ficam na tabela antes das cartas. A PFMEA leva as colunas que decidem, da prioridade mais alta para a mais baixa; a tabela inteira sai no relatório da tela PFMEA.
+
 ### O projeto
 
-O projeto é o modelo do UTSim que a Simulação de qualidade, o Custo da qualidade, o CEP e os Planos usam juntos. Ele aparece numa faixa no alto dessas telas, com o modo: "Estudo avulso" (sem modelo) ou "Projeto simulado". Na faixa você escolhe o arquivo (pelo caminho, por "Procurar…" ou pela lista dos modelos dos postos), abre o modelo na tela Modelo ou volta a trabalhar sem modelo. Abrir um modelo na tela Modelo também o escolhe como projeto, e uma unidade cujos postos apontam todos para o mesmo modelo já começa com ele. A faixa diz quantas características medidas o modelo tem, e o CEP as oferece num menu, com o nó de cada uma.
+O projeto é o modelo do UTSim que a Simulação de qualidade, o Custo da qualidade, o CEP e os Planos usam juntos. Sem modelo escolhido, a faixa fica recolhida no texto "Usar um modelo ou a gravação do gêmeo", no alto dessas telas; clique nele para abri-la. Ela mostra o modo: "Estudo avulso" (sem modelo) ou "Projeto simulado". Na faixa você escolhe o arquivo (pelo caminho, por "Procurar…" ou pela lista dos modelos dos postos), abre o modelo na tela Modelo ou volta a trabalhar sem modelo. Abrir um modelo na tela Modelo também o escolhe como projeto, e uma unidade cujos postos apontam todos para o mesmo modelo já começa com ele. A faixa diz quantas características medidas o modelo tem, e o CEP as oferece num menu, com o nó de cada uma.
 
 Num projeto **Gêmeo Digital**, a fábrica tem sensores ligados ao UTSim, e o gêmeo grava as leituras numa pasta. Na linha "Gravação do gêmeo" da faixa, escolha essa pasta (a sessão mais recente dela é lida), a pasta de uma sessão ou um arquivo `.jsonl`. O selo passa a "Gêmeo digital", e o CEP lê os dados reais dessa gravação. "Sem gravação" volta ao projeto simulado, e "Trabalhar sem modelo" larga o modelo e a gravação.
 
@@ -149,7 +161,8 @@ A tela Análise crítica do mês (grupo Análises) prepara a reunião mensal da 
 
 Na tela ficam:
 
-- os números do mês (NC, peças, custo, CEP, 8D, produção, clientes, fornecedores, capacidade real e auditorias) ao lado dos do mês anterior inteiro, com a variação e, em âmbar, o que piorou;
+- os seis números principais em cartões (PPM de cliente, reclamações, PPM interno, custo das NC, menor Cpk real e conformidade das auditorias), com o mês anterior inteiro e a variação, em âmbar o que piorou;
+- os outros números numa tabela; os que não têm dado nos dois meses ficam juntos numa linha só, no fim;
 - o Pareto das peças não conformes do mês por defeito, com a parte de cada um e o acumulado;
 - o que está pendente, isto é, os cartões do Início que pedem ação: os de hoje ou, depois de gravada a ata, os do retrato dela;
 - as ações em aberto na análise anterior que fecharam desde então, as que continuam e as novas;
@@ -207,7 +220,9 @@ Os botões "Gravar relatório HTML" e "Gravar CSV das medições" escrevem os ar
 
 ## Custo da qualidade
 
-A tela usa o modelo do projeto. Escolha o número de replicações e use "Rodar". O cálculo roda em segundo plano. Os custos do modelo aparecem com o rótulo "Origem: Simulado". A tabela mostra, para as quatro categorias (prevenção, avaliação, falha interna e falha externa), a média, o intervalo de confiança de 95 %, os lançamentos digitados e o total. Abaixo ficam os custos por posto e por defeito.
+No alto fica o que a unidade registrou, sem precisar de modelo: a soma dos lançamentos e do custo das não conformidades, a parte das falhas e uma barra por categoria.
+
+Abaixo, "Calcular com o modelo do simulador" usa o modelo do projeto. Escolha o número de replicações e use "Rodar". O cálculo roda em segundo plano. Os custos do modelo aparecem com o rótulo "Origem: Simulado". A tabela mostra, para as quatro categorias (prevenção, avaliação, falha interna e falha externa), a média, o intervalo de confiança de 95 %, os lançamentos digitados e o total. Abaixo ficam os custos por posto e por defeito.
 
 Os **lançamentos digitados** (treinamento, calibração, garantia, devoluções) têm categoria, descrição, valor e posto, e ficam gravados na unidade. Eles entram no total na próxima vez que você rodar, junto com o custo das não conformidades. Um lançamento digitado errado sai com "Remover", na própria linha, e o total muda ao rodar de novo.
 
@@ -231,7 +246,7 @@ A tela Não conformidades é o registro do que saiu fora do especificado. Cada n
 
 A origem externa ganha campos próprios. Uma **reclamação de cliente** guarda o cliente, o número da reclamação, em quantos dias o cliente quer a resposta (sem acordo, 10) e a data em que foi respondida. O formulário mostra os dois prazos que contam da data da NC: a contenção em 24 h e a resposta com o 8D. A resposta pendente entra nas Ações em aberto, com o prazo, e "Respondida" lá grava a data de hoje; na tabela das NC, a origem diz o cliente e a reclamação e fica em âmbar quando a resposta venceu. Uma **NC de fornecedor** guarda o fornecedor e o lote recebido. Nas outras origens, o campo **Lote ou OP** guarda o lote ou a ordem de produção das peças; na tabela, ele aparece junto da origem. Os clientes e os fornecedores já usados aparecem no menu ao lado do campo.
 
-No alto ficam as NC abertas, as peças, o custo total e as que ainda não têm disposição (em âmbar). "Registrar" grava a NC, e "Editar" numa linha traz a NC de volta ao formulário para corrigir. Com muitas NC, o registro mostra as 100 mais recentes ("Mostrando 100 de 5000" no alto), e "Mostrar mais 100", no fim da lista, traz as seguintes. Uma NC só encerra com a disposição decidida, e "Reabrir" volta atrás. Remover pede confirmação, e Desfazer vale para tudo.
+No alto ficam as NC abertas, as peças, o custo total e as que ainda não têm disposição (em âmbar). "Nova não conformidade" abre o formulário, que fica recolhido quando já há registros. "Registrar" grava a NC, e "Editar" numa linha traz a NC de volta ao formulário para corrigir. Com muitas NC, o registro mostra as 100 mais recentes ("Mostrando 100 de 5000" no alto), e "Mostrar mais 100", no fim da lista, traz as seguintes. Uma NC só encerra com a disposição decidida, e "Reabrir" volta atrás. Remover pede confirmação, e Desfazer vale para tudo.
 
 Abaixo do registro, o Pareto das NC mostra onde agir primeiro. Escolha o período (esta semana, este mês, o mês passado, todo o histórico ou um intervalo de datas), o agrupamento (por defeito, por posto, por nó ou por origem) e o que somar (peças ou custo). Ao lado do gráfico, a tabela dá o valor, a % e a % acumulada de cada grupo, com os grupos até 80 % em destaque, e a linha de baixo diz quanto o maior grupo representa. "Exportar HTML e PDF" grava `relatorios/pareto_nc.html` e `relatorios/pareto_nc.pdf` na unidade, com as NC, as peças e o custo do período, o gráfico com a curva acumulada e a tabela, para levar à reunião da semana ou do mês.
 
@@ -259,6 +274,8 @@ A tela Rastrear lote (grupo Ações e registros) responde, numa busca só, "o qu
 - os **8D** das NC do lote e os que citam o lote no problema ou numa contenção, e cada **contenção** que o cita, feita ou pendente.
 
 O que pede atenção (sinal, suspeita, NC ou 8D abertos, contenção pendente) sai em âmbar, e "Abrir" leva à NC ou ao 8D. "Exportar HTML e PDF" grava `relatorios/rastreio_lote_<lote>.html` e `.pdf`. A tela não grava nada na unidade.
+
+Antes da busca, "Lotes recentes" lista os últimos lotes que a unidade conhece, com as NC abertas de cada um; clique num deles para rastreá-lo.
 
 ## Expedição e recebimento
 
@@ -328,6 +345,8 @@ Na D6, uma ação com verificação por "carta de controle" pode ser conferida p
 Quando a causa não aparece, o botão "Enviar para a carteira do UTSim LSS" pede a pasta da carteira, o nome e o e-mail, e cria uma ideia na carteira com o 8D anexado. O número da ideia fica guardado no 8D depois de você gravar. O 8D precisa estar gravado antes do envio.
 
 ## CEP
+
+A tela abre com o quadro das características medidas pelo plano de controle, uma por linha: os últimos 30 subgrupos num traço pequeno com os limites, os sinais, o Cpk e a data da última medição. Quem está fora de controle agora vem primeiro. "Ver carta" abre a carta da característica, com os cartões de reação e a capacidade ao longo do tempo. As fases I e II com arquivo e a comparação com o simulado ficam recolhidas abaixo; clique no título para abrir.
 
 A tela CEP importa o CSV de uma característica (valores individuais ou subgrupos), calcula a carta de fase I com as regras de Western Electric e mostra os sinais. "Congelar limites" guarda os limites na unidade. A fase II aplica esses limites a dados novos, e cada subgrupo com sinal abre um cartão de reação com a reação escrita na linha do plano de controle escolhida. "Abrir 8D" no cartão começa um 8D com o problema já descrito (a característica, a regra, o subgrupo, os dados e a data dos limites), o posto da linha do plano e a reação do plano como a primeira ação de contenção, e marca o cartão como tratado. O 8D só entra na unidade ao gravar. A origem do dado (Real ou Simulado) fica sempre visível.
 

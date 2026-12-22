@@ -403,12 +403,26 @@ impl TelaOitoD {
     fn lista_ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao) {
         let hoje = util::hoje();
         let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
-        let lista = Self::lista(s);
+        let mut lista = Self::lista(s);
+        // Os abertos primeiro, do mais novo para o mais antigo.
+        lista.sort_by(|a, b| {
+            let chave = |d: &OitoD| !d.encerrado_em.is_empty();
+            chave(a)
+                .cmp(&chave(b))
+                .then_with(|| b.aberto_em.cmp(&a.aberto_em))
+        });
         if ui.button(tx("oito-d-novo_8d")).clicked() {
             self.novo(postos.first().map_or("", |p| p.id.as_str()));
         }
         if lista.is_empty() && self.atual.is_none() {
-            crate::comum::primeiro_passo(ui, tx("passo-8d"));
+            crate::comum::primeiro_passo_em(
+                ui,
+                tx("passo-8d"),
+                &[(crate::app::Tela::Nc, tx("app-nao_conformidades"))],
+            );
+        }
+        if lista.is_empty() {
+            return;
         }
         let mut abrir = None;
         egui::Grid::new("lista_8d").striped(true).show(ui, |ui| {
@@ -432,10 +446,17 @@ impl TelaOitoD {
                         .map_or(d.posto.as_str(), |p| p.nome.as_str()),
                 );
                 ui.label(&d.aberto_em);
-                ui.label(match d.proxima() {
-                    Some(i) => disciplina(i).0,
-                    None => tx("oito-d-todas_feitas"),
-                });
+                if d.encerrado_em.is_empty() {
+                    ui.label(match d.proxima() {
+                        Some(i) => disciplina(i).0,
+                        None => tx("oito-d-todas_feitas"),
+                    });
+                } else {
+                    ui.weak(fx(
+                        "oito-d-encerrado_em",
+                        &[("encerrado_em", vx(&d.encerrado_em))],
+                    ));
+                }
                 let n = d.contencao_atrasada(&hoje).len();
                 if n > 0 {
                     ui.colored_label(

@@ -191,7 +191,11 @@ impl TelaControles {
         crate::comum::cabecalho(ui, tx("controles-titulo"), tx("controles-explicacao"), None);
         let todos = da_unidade(s, &util::agora_iso());
         if todos.is_empty() {
-            crate::comum::primeiro_passo(ui, tx("controles-primeiro_passo"));
+            crate::comum::primeiro_passo_em(
+                ui,
+                tx("controles-primeiro_passo"),
+                &[(crate::app::Tela::Planos, tx("app-planos"))],
+            );
             return;
         }
         let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();

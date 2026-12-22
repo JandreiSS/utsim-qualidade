@@ -193,6 +193,48 @@ fn medicoes(s: &Sessao, l: &LinhaControle, busca: &str, postos: &[Posto]) -> Vec
     v
 }
 
+/// Um lote citado há pouco: o último dia em que aparece e as NC abertas dele.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LoteRecente {
+    pub lote: String,
+    pub data: String,
+    pub nc_abertas: usize,
+}
+
+/// Quantos lotes recentes a tela mostra.
+const RECENTES: usize = 12;
+
+/// Os lotes das medições e das NC, do mais recente para o mais antigo.
+pub fn lotes_recentes(s: &Sessao) -> std::rc::Rc<Vec<LoteRecente>> {
+    crate::comum::guardado(s, "rastreio:recentes", |_| {
+        let mut m: std::collections::HashMap<String, LoteRecente> = Default::default();
+        let mut somar = |lote: &str, data: &str, aberta: usize| {
+            if lote.trim().is_empty() {
+                return;
+            }
+            let l = m.entry(chave(lote)).or_insert_with(|| LoteRecente {
+                lote: lote.trim().to_string(),
+                data: data.to_string(),
+                nc_abertas: 0,
+            });
+            if data > l.data.as_str() {
+                l.data = data.to_string();
+            }
+            l.nc_abertas += aberta;
+        };
+        for x in crate::comum::lista::<coleta::Lancamento>(s, coleta::MEDICOES).iter() {
+            somar(&x.lote, x.dia(), 0);
+        }
+        for n in crate::nc::lista(s) {
+            somar(&n.lote, &n.data, usize::from(!n.encerrada));
+        }
+        let mut v: Vec<LoteRecente> = m.into_values().collect();
+        v.sort_by(|a, b| b.data.cmp(&a.data).then(b.lote.cmp(&a.lote)));
+        v.truncate(RECENTES);
+        v
+    })
+}
+
 /// Tudo o que a unidade tem sobre o lote buscado.
 pub fn rastrear(s: &Sessao, busca: &str) -> Rastreio {
     let mut r = Rastreio {
@@ -515,6 +557,29 @@ impl TelaRastreio {
         ui.add_space(8.0);
         if self.busca.trim().is_empty() {
             crate::comum::primeiro_passo(ui, tx("rastreio-primeiro_passo"));
+            let v = lotes_recentes(s);
+            if !v.is_empty() {
+                ui.add_space(8.0);
+                ui.strong(tx("rastreio-recentes"));
+                egui::Grid::new("rastreio_recentes")
+                    .striped(true)
+                    .spacing([14.0, 4.0])
+                    .show(ui, |ui| {
+                        for l in v.iter() {
+                            if ui.button(&l.lote).clicked() {
+                                self.busca = l.lote.clone();
+                            }
+                            ui.label(&l.data);
+                            if l.nc_abertas > 0 {
+                                ui.colored_label(
+                                    AMBAR,
+                                    fx("rastreio-nc_abertas", &[("n", vx(&l.nc_abertas))]),
+                                );
+                            }
+                            ui.end_row();
+                        }
+                    });
+            }
             return None;
         }
         let r = self.resultado(s);

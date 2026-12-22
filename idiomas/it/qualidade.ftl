@@ -141,7 +141,11 @@ oito-d-aberto_em = Aperto il
 oito-d-proxima_disciplina = Prossima disciplina
 oito-d-alertas = Avvisi
 oito-d-todas_feitas = tutte fatte
-oito-d-contencao_oes_atrasada_s = { $n } contenimento/i in ritardo
+oito-d-contencao_oes_atrasada_s = { $n ->
+    [0] Nessun contenimento in ritardo
+    [one] 1 contenimento in ritardo
+   *[other] { $n } contenimenti in ritardo
+}
 oito-d-abrir = Apri
 oito-d-gravar = Salva
 oito-d-voltar_a_lista = Torna all'elenco
@@ -208,7 +212,11 @@ planos-linha_do_plano_de_controle = Riga del piano di controllo salvata.
 planos-informe_o_que_e_inspecionado = Inserisci cosa viene ispezionato.
 planos-linha_do_plano_de_inspecao = Riga del piano di ispezione salvata.
 planos-linha_removida = Riga rimossa.
-planos-linha_s_gravada_s = { $n } riga/righe salvata/e.
+planos-linha_s_gravada_s = { $n ->
+    [0] Nessuna riga salvata.
+    [one] 1 riga salvata.
+   *[other] { $n } righe salvate.
+}
 planos-projete_ou_digite_um_plano = Progetta o inserisci prima un piano.
 planos-relatorio_gravado_em = Rapporto salvato in { $p }
 planos-planos_de_controle_e_de = Piani di controllo e di ispezione
@@ -266,7 +274,11 @@ planos-usar_n_e_c = Usa n e c
 planos-planos_cadastrados_csv = Piani registrati (CSV):
 planos-escolha_o_arquivo_csv = Scegli il file CSV
 planos-importar = Importa
-planos-plano_s_importado_s = { $n } piano/i importato/i.
+planos-plano_s_importado_s = { $n ->
+    [0] Nessun piano importato.
+    [one] 1 piano importato.
+   *[other] { $n } piani importati.
+}
 planos-usar = Usa { $nome }
 planos-plano_simples_n_c = Piano singolo: n = { $n }, c = { $c }
 planos-plano_duplo_n1_c1_r1 = Piano doppio: n1 = { $n1 }, c1 = { $c1 }, r1 = { $r1 }, n2 = { $n2 }, c2 = { $c2 }
@@ -377,7 +389,7 @@ projeto-caracteristicas_medidas = { $n ->
     [one] Il modello ha 1 caratteristica misurata.
    *[other] Il modello ha { $n } caratteristiche misurate.
 }
-projeto-esta_tela_roda_o_modelo = Questa schermata esegue il modello del progetto. Scegli il modello del simulatore nella fascia PROGETTO, qui sopra.
+projeto-esta_tela_roda_o_modelo = Questa parte esegue il modello del progetto. Scelga il modello del simulatore in alto nella schermata.
 projeto-escolha_o_projeto_acima = Scegli il modello del progetto nella fascia sopra.
 
 # Não conformidades (nc.rs)
@@ -1887,3 +1899,86 @@ producao-gemeo_novas = { $n ->
     [one] 1 nuovo pezzo nelle registrazioni dall'ultima volta.
    *[other] { $n } nuovi pezzi nelle registrazioni dall'ultima volta.
 }
+
+# Revisão das telas (0.67.0).
+comum-abrir_tela = Vai a { $t }
+comum-recolher = Nascondi il modulo
+comeco-titulo = Inizi da qui
+comeco-feitos = { $n } passi fatti su { $t }.
+comeco-postos = Inserisca le postazioni di lavoro.
+comeco-plano = Indichi che cosa si controlla in ogni postazione, con i limiti e l'intervallo.
+comeco-limites = Calcoli e congeli i limiti della carta con le misure che ha già.
+comeco-medir = Inserisca le misure del giorno: la carta avvisa quando il processo va fuori controllo.
+comeco-producao = Registri la produzione, per vedere lo scarto e i PPM.
+comeco-planilha = Ha già tutto in un foglio di calcolo? Lo importi in una volta.
+cep_quadro-sem_limites = nessun limite congelato
+cep_quadro-n_medidas = { $n ->
+    [0] Nessuna caratteristica misurata
+    [one] 1 caratteristica misurata
+   *[other] { $n } caratteristiche misurate
+}
+cep_quadro-n_fora = { $n ->
+    [0] nessuna fuori controllo ora
+    [one] 1 fuori controllo ora
+   *[other] { $n } fuori controllo ora
+}
+cep_quadro-n_cpk_baixo = { $n } con Cpk sotto { $m }
+cep_quadro-caracteristica = Caratteristica
+cep_quadro-posto = Postazione
+cep_quadro-ultimos = Ultimi 30 sottogruppi
+cep_quadro-sinais = Segnali
+cep_quadro-ultima = Ultima misura
+cep_quadro-ver = Vedi carta
+cep_quadro-fora_agora = { $n }, fuori ora
+projeto-abrir_faixa = Usa un modello o la registrazione del gemello
+projeto-abrir_faixa_dica = Mostra la fascia del progetto: il modello del simulatore e le misure dei sensori.
+rastreio-recentes = Lotti recenti
+rastreio-nc_abertas = { $n ->
+    [0] nessuna NC aperta
+    [one] 1 NC aperta
+   *[other] { $n } NC aperte
+}
+custos-simular = Calcola con il modello del simulatore
+custos-registrado = Registrato nell'unità: le voci e il costo delle non conformità.
+custos-parte_das_falhas = { $p } in difetti
+analise-pareto_dica = In ambra, i difetti che sommano il primo 80 % dei pezzi.
+analise-outros = Gli altri numeri
+analise-sem_dado = Senza dati nei due mesi: { $l }.
+custos-primeiro_passo = Inserisca qui sotto la spesa per prevenzione e ispezione. Il costo delle non conformità entra da solo, come difetto interno o esterno.
+completo-botao = Rapporto completo
+completo-botao_dica = Un solo documento con tutto ciò che c'è nell'unità, in HTML e PDF.
+completo-titulo = Rapporto della qualità
+completo-explicacao = Copertina, riassunto di una pagina per la direzione e le sezioni scelte.
+completo-secoes = Sezioni
+completo-vazia = senza dati
+completo-gravar = Salva HTML e PDF
+completo-mostrar = Mostra nella cartella
+completo-gravado = Rapporto salvato: { $p }
+completo-indicadores = Indicatori
+completo-cep = SPC e capacità
+completo-planos = Piani di controllo e di ispezione
+completo-documentos = Documenti e revisioni
+completo-resumo = Riassunto per la direzione
+completo-como_foi = Com'è andato il periodo
+completo-balanco = Rispetto al periodo precedente, { $m } indicatori sono migliorati e { $p } sono peggiorati.
+completo-melhorou = Migliorati: { $l }.
+completo-piorou = Peggiorati: { $l }.
+completo-defeito = Il difetto che pesa di più è "{ $d }": { $n } pezzi, { $p } del totale del periodo.
+completo-pede_decisao = Che cosa richiede una decisione ora
+completo-nc_abertas = Non conformità aperte
+completo-8d_em = In corso, a { $d }
+completo-8d_problema = Problema
+completo-8d_causa = Causa radice
+completo-8d_licoes = Che cosa si è imparato
+completo-cartas = Carte di controllo
+completo-cartas_dica = Gli ultimi 30 sottogruppi di ogni caratteristica, con i limiti congelati. I punti segnati hanno un segnale.
+completo-linha_central = LC
+completo-custo_dica = Tutto ciò che l'unità ha registrato finora: le voci e il costo delle non conformità. Le voci non hanno data, quindi il periodo qui non vale.
+completo-total = Totale
+completo-item = Che cosa si è verificato
+completo-fora = Fuori da questo rapporto
+completo-sem_dados = Sezioni senza dati nell'unità
+completo-tiradas = Sezioni tolte da chi l'ha emesso
+completo-caracteristica = Caratteristica
+completo-carta_milesimos = { $c }, in millesimi dalla linea centrale
+completo-pfmea_dica = La tabella con tutte le colonne è nel rapporto della schermata PFMEA.

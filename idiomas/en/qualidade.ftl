@@ -138,7 +138,11 @@ oito-d-aberto_em = Opened on
 oito-d-proxima_disciplina = Next discipline
 oito-d-alertas = Alerts
 oito-d-todas_feitas = all done
-oito-d-contencao_oes_atrasada_s = { $n } overdue containment action(s)
+oito-d-contencao_oes_atrasada_s = { $n ->
+    [0] No overdue containment action
+    [one] 1 overdue containment action
+   *[other] { $n } overdue containment actions
+}
 oito-d-abrir = Open
 oito-d-gravar = Save
 oito-d-voltar_a_lista = Back to list
@@ -205,7 +209,11 @@ planos-linha_do_plano_de_controle = Control plan line saved.
 planos-informe_o_que_e_inspecionado = Enter what is inspected.
 planos-linha_do_plano_de_inspecao = Inspection plan line saved.
 planos-linha_removida = Line removed.
-planos-linha_s_gravada_s = { $n } line(s) saved.
+planos-linha_s_gravada_s = { $n ->
+    [0] No line saved.
+    [one] 1 line saved.
+   *[other] { $n } lines saved.
+}
 planos-projete_ou_digite_um_plano = Design or enter a plan first.
 planos-relatorio_gravado_em = Report saved to { $p }
 planos-planos_de_controle_e_de = Control and inspection plans
@@ -263,7 +271,11 @@ planos-usar_n_e_c = Use n and c
 planos-planos_cadastrados_csv = Registered plans (CSV):
 planos-escolha_o_arquivo_csv = Choose the CSV file
 planos-importar = Import
-planos-plano_s_importado_s = { $n } plan(s) imported.
+planos-plano_s_importado_s = { $n ->
+    [0] No plan imported.
+    [one] 1 plan imported.
+   *[other] { $n } plans imported.
+}
 planos-usar = Use { $nome }
 planos-plano_simples_n_c = Single plan: n = { $n }, c = { $c }
 planos-plano_duplo_n1_c1_r1 = Double plan: n1 = { $n1 }, c1 = { $c1 }, r1 = { $r1 }, n2 = { $n2 }, c2 = { $c2 }
@@ -374,7 +386,7 @@ projeto-caracteristicas_medidas = { $n ->
     [one] The model has 1 measured characteristic.
    *[other] The model has { $n } measured characteristics.
 }
-projeto-esta_tela_roda_o_modelo = This screen runs the project model. Choose the simulator model in the PROJECT bar above.
+projeto-esta_tela_roda_o_modelo = This part runs the project model. Choose the simulator model at the top of the screen.
 projeto-escolha_o_projeto_acima = Choose the project model in the bar above.
 
 # Não conformidades (nc.rs)
@@ -1884,3 +1896,86 @@ producao-gemeo_novas = { $n ->
     [one] 1 new piece in the recordings since last time.
    *[other] { $n } new pieces in the recordings since last time.
 }
+
+# Revisão das telas (0.67.0).
+comum-abrir_tela = Go to { $t }
+comum-recolher = Hide the form
+comeco-titulo = Start here
+comeco-feitos = { $n } of { $t } steps done.
+comeco-postos = Add the work stations.
+comeco-plano = Say what each station controls, with the limits and the interval.
+comeco-limites = Calculate and freeze the chart limits from measurements you already have.
+comeco-medir = Enter the day's measurements: the chart warns when the process goes out of control.
+comeco-producao = Record production, to see scrap and PPM.
+comeco-planilha = Already have this in a spreadsheet? Bring it in at once.
+cep_quadro-sem_limites = no frozen limits
+cep_quadro-n_medidas = { $n ->
+    [0] No characteristic measured
+    [one] 1 characteristic measured
+   *[other] { $n } characteristics measured
+}
+cep_quadro-n_fora = { $n ->
+    [0] none out of control now
+    [one] 1 out of control now
+   *[other] { $n } out of control now
+}
+cep_quadro-n_cpk_baixo = { $n } with Cpk below { $m }
+cep_quadro-caracteristica = Characteristic
+cep_quadro-posto = Station
+cep_quadro-ultimos = Last 30 subgroups
+cep_quadro-sinais = Signals
+cep_quadro-ultima = Last measurement
+cep_quadro-ver = See chart
+cep_quadro-fora_agora = { $n }, out now
+projeto-abrir_faixa = Use a model or the twin recording
+projeto-abrir_faixa_dica = Shows the project strip: the simulator model and the sensor measurements.
+rastreio-recentes = Recent lots
+rastreio-nc_abertas = { $n ->
+    [0] no open NC
+    [one] 1 open NC
+   *[other] { $n } open NC
+}
+custos-simular = Calculate with the simulator model
+custos-registrado = Recorded in the unit: the entries and the cost of nonconformities.
+custos-parte_das_falhas = { $p } in failures
+analise-pareto_dica = In amber, the defects that make up the first 80% of the parts.
+analise-outros = The other numbers
+analise-sem_dado = No data in either month: { $l }.
+custos-primeiro_passo = Enter below what you spend on prevention and inspection. The cost of nonconformities comes in by itself, as internal or external failure.
+completo-botao = Full report
+completo-botao_dica = One document with everything in the unit, in HTML and PDF.
+completo-titulo = Quality report
+completo-explicacao = Cover, one-page summary for management and the sections you tick.
+completo-secoes = Sections
+completo-vazia = no data
+completo-gravar = Save HTML and PDF
+completo-mostrar = Show in folder
+completo-gravado = Report saved: { $p }
+completo-indicadores = Indicators
+completo-cep = SPC and capability
+completo-planos = Control and inspection plans
+completo-documentos = Documents and revisions
+completo-resumo = Summary for management
+completo-como_foi = How the period went
+completo-balanco = Compared with the previous period, { $m } indicators improved and { $p } got worse.
+completo-melhorou = Improved: { $l }.
+completo-piorou = Got worse: { $l }.
+completo-defeito = The defect with the most weight is "{ $d }": { $n } parts, { $p } of the period total.
+completo-pede_decisao = What needs a decision now
+completo-nc_abertas = Open nonconformities
+completo-8d_em = In progress, at { $d }
+completo-8d_problema = Problem
+completo-8d_causa = Root cause
+completo-8d_licoes = What was learned
+completo-cartas = Control charts
+completo-cartas_dica = The last 30 subgroups of each characteristic, with the frozen limits. The marked points have a signal.
+completo-linha_central = CL
+completo-custo_dica = Everything the unit has recorded to date: the entries and the cost of nonconformities. Entries have no date, so the period does not apply here.
+completo-total = Total
+completo-item = What was checked
+completo-fora = Left out of this report
+completo-sem_dados = Sections with no data in the unit
+completo-tiradas = Sections removed by the issuer
+completo-caracteristica = Characteristic
+completo-carta_milesimos = { $c }, in thousandths from the centre line
+completo-pfmea_dica = The table with every column is in the report from the PFMEA screen.

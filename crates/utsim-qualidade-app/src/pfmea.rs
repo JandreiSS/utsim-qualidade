@@ -628,7 +628,10 @@ impl TelaPfmea {
             indicadores(ui, n, altas, faltas);
             ui.add_space(6.0);
         }
-        self.formulario(ui, s, &postos, &plano);
+        let ja = todas.is_empty() || self.nova != LinhaFmea::default();
+        if crate::comum::formulario_aberto(ui, "pfmea", tx("pfmea-novo_modo_de_falha"), ja) {
+            self.formulario(ui, s, &postos, &plano);
+        }
         ui.add_space(8.0);
 
         let lac = lacunas(&todas, &plano);

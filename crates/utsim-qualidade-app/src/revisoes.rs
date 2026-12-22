@@ -940,7 +940,15 @@ impl TelaRevisoes {
             }
         });
         if linhas.is_empty() {
-            crate::comum::primeiro_passo(ui, tx("revisoes-lista_vazia"));
+            crate::comum::primeiro_passo_em(
+                ui,
+                tx("revisoes-lista_vazia"),
+                &[
+                    (crate::app::Tela::Planos, tx("app-planos")),
+                    (crate::app::Tela::Pfmea, tx("app-pfmea")),
+                    (crate::app::Tela::Cep, tx("app-cep")),
+                ],
+            );
             return;
         }
         let mut abrir = None;
