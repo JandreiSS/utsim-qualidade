@@ -18,7 +18,7 @@ app-acoes_e_registros = Azioni e registrazioni
 app-planos = Piani
 app-8d = 8D
 app-engenharia_da_qualidade = Ingegneria della qualità
-app-abra_um_arquivo_ron_do = Apri un modello del simulatore per vedere e modificare la qualità di ogni nodo.
+app-abra_um_arquivo_ron_do = Vedi e modifica la qualità di ogni nodo di un modello.
 
 ## cep.rs
 

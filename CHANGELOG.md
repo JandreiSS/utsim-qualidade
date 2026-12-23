@@ -37,6 +37,7 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 - A descrição do executável nas propriedades do arquivo e a do app no launcher são mais curtas.
 
 ### Corrigido
+- Início: os textos de "Estudo avulso" e "Abrir modelo do UTSim" cabem no cartão. Com a fonte do Windows, a terceira linha saía cortada.
 - Um número já escrito com separador de milhar, como "9.401", não aparece mais como "9,401" nas frases.
 - A variação que some no arredondamento aparece como "igual", e não como "-0,0".
 - Trocar o nome no Início vale na hora para a unidade aberta. Antes, os registros seguintes saíam com o nome antigo.

@@ -676,12 +676,13 @@ impl App {
             grupos: &grupos,
         }
         .mostrar_com_pe(ui, &mut self.tela, |ui| {
-            crate::completo::botao(ui, &mut self.completo.aberta, !sem);
-            ui.add_space(4.0);
-            ui.horizontal(|ui| {
-                self.sessao.seletor_de_idioma(ui);
+            // Lado a lado se couberem, senão um embaixo do outro: a barra não corta nenhum.
+            ui.horizontal_wrapped(|ui| {
+                crate::completo::botao(ui, &mut self.completo.aberta, !sem);
                 self.creditos.botao(ui);
             });
+            ui.add_space(4.0);
+            self.sessao.seletor_de_idioma(ui);
         });
     }
 

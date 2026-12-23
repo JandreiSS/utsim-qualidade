@@ -18,7 +18,7 @@ app-acoes_e_registros = Actions et enregistrements
 app-planos = Plans
 app-8d = 8D
 app-engenharia_da_qualidade = Ingénierie de la qualité
-app-abra_um_arquivo_ron_do = Ouvrez un modèle du simulateur pour voir et modifier la qualité de chaque nœud.
+app-abra_um_arquivo_ron_do = Voir et modifier la qualité de chaque nœud d'un modèle.
 
 ## cep.rs
 

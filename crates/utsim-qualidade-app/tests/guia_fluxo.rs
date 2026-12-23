@@ -5,7 +5,7 @@
 
 mod guia;
 
-use eframe::egui::{Rect, pos2, vec2};
+use eframe::egui::{Rect, pos2};
 use guia::Pessoa;
 use utsim_idiomas::{Idioma, definir_nesta_thread};
 use utsim_qualidade_app::App;
@@ -48,18 +48,17 @@ fn da_nao_conformidade_ao_relatorio() {
     ];
     p.foto("0_inicio", faixa(0.0, 0.0, 950.0, 768.0), &m);
     p.clicar("Salvar como…");
-    p.escrever_perto("Nome da unidade", vec2(40.0, 25.0), "Fábrica Modelo");
+    p.escrever_perto("Nome da unidade", "Fábrica Modelo");
     let campo = "pasta: escreva ou clique em Procurar…";
     p.escrever(campo, &pasta.display().to_string());
     let (nome, onde, salvar) = (
-        p.texto("Nome da unidade"),
+        p.campo_perto("Nome da unidade"),
         p.achar("Procurar…", 0).onde,
         p.achar("Salvar", 1).onde,
     );
-    let nome = Rect::from_min_size(nome.left_top() + vec2(0.0, 18.0), vec2(558.0, 20.0));
     p.foto(
         "1_salvar_como",
-        faixa(380.0, 280.0, 990.0, 490.0),
+        faixa(395.0, 262.0, 972.0, 490.0),
         &[("1", nome), ("2", onde), ("3", salvar)],
     );
     p.clicar_n("Salvar", 1);
@@ -69,13 +68,12 @@ fn da_nao_conformidade_ao_relatorio() {
     // 2. Cadastrar o posto.
     p.clicar("Ir para Postos");
     p.clicar("Novo posto");
-    p.escrever_perto("Nome", vec2(200.0, 8.0), "Torno CNC");
+    p.escrever_perto("Nome", "Torno CNC");
     let (novo, gravar) = (p.achar("Novo posto", 0).onde, p.achar("Gravar", 0).onde);
-    let nome = p.texto("Nome");
-    let nome = Rect::from_min_size(nome.left_top() + vec2(164.0, 0.0), vec2(282.0, 17.0));
+    let nome = p.campo_perto("Nome");
     p.foto(
         "2_posto",
-        faixa(228.0, 30.0, 1366.0, 370.0),
+        faixa(228.0, 44.0, 1366.0, 370.0),
         &[("1", novo), ("2", nome), ("3", gravar)],
     );
     p.clicar("Gravar");
@@ -98,13 +96,13 @@ fn da_nao_conformidade_ao_relatorio() {
         ("6", p.achar("Lote ou OP", 0).onde),
         ("7", p.achar("Registrar", 0).onde),
     ];
-    p.foto("3_nc", faixa(228.0, 56.0, 830.0, 440.0), &m);
+    p.foto("3_nc", faixa(228.0, 87.0, 830.0, 440.0), &m);
     p.clicar("Registrar");
     assert!(p.le("Não conformidade registrada."));
     let abrir = p.achar("Abrir 8D", 0).onde;
     p.foto(
         "4_registro",
-        faixa(228.0, 56.0, 1240.0, 300.0),
+        faixa(228.0, 87.0, 1366.0, 300.0),
         &[("1", abrir)],
     );
 
@@ -118,7 +116,7 @@ fn da_nao_conformidade_ao_relatorio() {
         ("2", p.achar("Incluir na equipe", 0).onde),
         ("3", p.achar("D4 Causa raiz [aberta]", 0).onde),
     ];
-    p.foto("5_equipe", faixa(228.0, 30.0, 1366.0, 390.0), &m);
+    p.foto("5_equipe", faixa(228.0, 44.0, 1366.0, 390.0), &m);
     p.clicar("D4 Causa raiz [aberta]");
     p.clicar("Incluir causa");
     p.escolher("Mão de obra", 0, "Método");
@@ -134,7 +132,7 @@ fn da_nao_conformidade_ao_relatorio() {
         ("3", p.achar("confirmada por dado", 0).onde),
         ("4", p.achar("D5 Ações corretivas ▶", 0).onde),
     ];
-    p.foto("6_causa", faixa(228.0, 128.0, 1366.0, 430.0), &m);
+    p.foto("6_causa", faixa(228.0, 142.0, 1366.0, 430.0), &m);
     p.clicar("D5 Ações corretivas ▶");
     p.clicar("Incluir ação corretiva");
     p.escrever("ação", "Trocar o inserto a cada 200 peças");
@@ -144,7 +142,7 @@ fn da_nao_conformidade_ao_relatorio() {
         ("1", p.achar("Incluir ação corretiva", 0).onde),
         ("2", p.achar("Escolher no calendário", 0).onde),
     ];
-    p.foto("7_acao", faixa(228.0, 30.0, 1366.0, 370.0), &m);
+    p.foto("7_acao", faixa(228.0, 44.0, 1366.0, 370.0), &m);
     // Ninguém clicou em Gravar.
     assert!(p.le("Tudo gravado"));
     assert!(p.le("Disciplina seguinte: D6"));
@@ -155,7 +153,7 @@ fn da_nao_conformidade_ao_relatorio() {
         ("1", p.na_linha("Segregar o lote", "Feita")),
         ("2", p.na_linha("Decidir a disposição", "Abrir")),
     ];
-    p.foto("8_acoes", faixa(228.0, 30.0, 1366.0, 270.0), &m);
+    p.foto("8_acoes", faixa(228.0, 44.0, 1366.0, 354.0), &m);
     p.clicar_na_linha("Segregar o lote", "Feita");
     assert!(p.le("Ação marcada como feita."));
     p.clicar_na_linha("Decidir a disposição", "Abrir");
@@ -180,7 +178,7 @@ fn da_nao_conformidade_ao_relatorio() {
         ("1", p.achar("com verificação por dado", 0).onde),
         ("2", p.achar("melhora confirmada", 0).onde),
     ];
-    p.foto("9_verificacao", faixa(228.0, 128.0, 1366.0, 400.0), &m);
+    p.foto("9_verificacao", faixa(228.0, 142.0, 1366.0, 400.0), &m);
     p.clicar("D7 Prevenção ▶");
     p.clicar("FMEA atualizada");
     p.clicar("Plano de controle atualizado");
@@ -191,7 +189,7 @@ fn da_nao_conformidade_ao_relatorio() {
     );
     let licoes = p.achar("Lições aprendidas", 0).onde.with_max_x(900.0);
     let m = [("1", licoes), ("2", p.achar("Encerrar o 8D", 0).onde)];
-    p.foto("10_encerrar", faixa(228.0, 30.0, 1366.0, 400.0), &m);
+    p.foto("10_encerrar", faixa(228.0, 44.0, 1366.0, 400.0), &m);
     p.clicar("Encerrar o 8D");
     assert!(p.le("8D encerrado e gravado."));
 
@@ -205,7 +203,7 @@ fn da_nao_conformidade_ao_relatorio() {
     let ata = p.achar("Gravar a ata", 0).onde;
     p.foto(
         "11_analise",
-        faixa(228.0, 30.0, 1366.0, 590.0),
+        faixa(228.0, 78.0, 1366.0, 590.0),
         &[("1", ata)],
     );
     p.clicar("Gravar a ata");
@@ -216,7 +214,7 @@ fn da_nao_conformidade_ao_relatorio() {
     let gravar = p.achar("Gravar HTML e PDF", 0).onde;
     p.foto(
         "12_relatorio",
-        faixa(400.0, 225.0, 966.0, 550.0),
+        faixa(385.0, 190.0, 1000.0, 550.0),
         &[("1", gravar)],
     );
     p.clicar("Gravar HTML e PDF");
@@ -236,10 +234,10 @@ fn da_nao_conformidade_ao_relatorio() {
         assert!(app.abrir_unidade(std::path::Path::new(&d)));
         app.tela = utsim_qualidade_app::Tela::Inicial;
         let mut p = Pessoa::nova(app, p.fotos.clone());
-        p.trazer("PAINEL DA QUALIDADE");
-        p.rolar(700.0, -260.0);
+        let y = p.trazer("PAINEL DA QUALIDADE").center().y;
+        p.rolar(700.0, 90.0 - y);
         let alto = p.texto("PAINEL DA QUALIDADE").min.y - 10.0;
-        p.foto("13_exemplo", faixa(228.0, alto, 1366.0, alto + 195.0), &[]);
+        p.foto("13_exemplo", faixa(228.0, alto, 1366.0, alto + 266.0), &[]);
     }
     definir_nesta_thread(None);
 }

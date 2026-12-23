@@ -419,7 +419,7 @@ Na linha de comando, o mesmo se faz com `utsim-qualidade --utsim-abrir=<modelo.r
 
 ## Créditos
 
-O botão Créditos, no pé da barra lateral, ao lado da língua, abre a lista do que o app usa de outras pessoas: as fontes que vão dentro do executável e as bibliotecas Rust, com a autoria, a licença, o endereço, onde são usadas e o texto da licença. O texto se seleciona; "Copiar tudo" leva a lista inteira para a área de transferência. Esc fecha.
+O botão Créditos, no pé da barra lateral, abre a lista do que o app usa de outras pessoas: as fontes que vão dentro do executável e as bibliotecas Rust, com a autoria, a licença, o endereço, onde são usadas e o texto da licença. O texto se seleciona; "Copiar tudo" leva a lista inteira para a área de transferência. Esc fecha.
 
 ## Limites desta versão
 

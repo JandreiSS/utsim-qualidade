@@ -367,7 +367,7 @@ planos-carta_u = u (defectos por unidad)
 
 # O projeto do app (projeto.rs)
 app-estudo_avulso = Estudio suelto
-app-estudo_avulso_dica = Una herramienta de calidad con datos escritos o importados, sin modelo de UTSim.
+app-estudo_avulso_dica = Una herramienta de calidad con sus datos, sin modelo de UTSim.
 cep-escolha = elija…
 cep-caracteristica_no_objeto = { $c } (en { $o })
 projeto-projeto = PROYECTO

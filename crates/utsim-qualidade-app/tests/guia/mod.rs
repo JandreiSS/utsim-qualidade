@@ -44,6 +44,8 @@ pub struct Controle {
 impl Pessoa {
     pub fn nova(app: App, fotos: Option<PathBuf>) -> Self {
         let ctx = Context::default();
+        utsim_ui_tema::install(&ctx);
+        utsim_ui_tema::usar_cor_do_app(&ctx, utsim_qualidade_app::app::COR_APP);
         ctx.enable_accesskit();
         let mut p = Self {
             app,
@@ -211,8 +213,8 @@ impl Pessoa {
                 .unwrap_or_else(|| panic!("não achei \"{nome}\" ({n}) em:\n{}", self.lista()))
                 .clone();
             // A barra do alto e a de baixo cobrem o que rola por trás delas.
-            let (alto, baixo) = (24.0, TELA.y - 30.0);
-            let na_barra = c.onde.min.y >= 3.0 && c.onde.max.y <= 23.0;
+            let (alto, baixo) = (34.0, TELA.y - 34.0);
+            let na_barra = c.onde.min.y >= 3.0 && c.onde.max.y <= 32.0;
             let dy = if na_barra {
                 return c;
             } else if c.onde.center().y < alto {
@@ -321,11 +323,26 @@ impl Pessoa {
         self.olhar();
     }
 
-    /// Escreve no campo que fica logo abaixo ou à direita de um texto (os campos que o
-    /// leitor de tela ainda não sabe nomear).
-    pub fn escrever_perto(&mut self, texto: &str, desvio: Vec2, valor: &str) {
+    /// O campo de texto logo à direita ou abaixo de um texto da tela.
+    pub fn campo_perto(&mut self, texto: &str) -> Rect {
         let r = self.trazer(texto);
-        self.clicar_em(r.left_top() + desvio);
+        let longe = |c: &Rect| {
+            let desce = (c.center().y - r.center().y).max(0.0);
+            desce * 10.0 + (c.min.x - r.min.x)
+        };
+        self.controles()
+            .into_iter()
+            .filter(|c| matches!(c.papel, Role::TextInput | Role::MultilineTextInput))
+            .map(|c| c.onde)
+            .filter(|c| c.center().y > r.min.y && c.min.x > r.min.x - 10.0)
+            .min_by(|a, b| longe(a).total_cmp(&longe(b)))
+            .unwrap_or_else(|| panic!("não há campo perto de \"{texto}\""))
+    }
+
+    /// Escreve no campo perto de um texto (os que o leitor de tela ainda não sabe nomear).
+    pub fn escrever_perto(&mut self, texto: &str, valor: &str) {
+        let r = self.campo_perto(texto);
+        self.clicar_em(r.center());
         self.tecla(Key::A, Modifiers::COMMAND);
         self.quadro(vec![Event::Text(valor.into())]);
         self.tecla(Key::Tab, Modifiers::NONE);
@@ -382,6 +399,7 @@ impl Pessoa {
         let Some(pasta) = self.fotos.clone() else {
             return;
         };
+        let tela = Rect::from_min_size(Pos2::ZERO, TELA);
         // O mouse sai de cima dos botões.
         self.quadro(vec![Event::PointerGone]);
         self.olhar();
@@ -391,6 +409,9 @@ impl Pessoa {
         // Os ícones também são do outro contexto: este carrega os seus.
         memoria.data.remove_by_type::<egui::TextureHandle>();
         ctx.memory_mut(|m| *m = memoria.clone());
+        // Depois da memória, que guarda o pedido das fontes.
+        utsim_ui_tema::install(&ctx);
+        utsim_ui_tema::usar_cor_do_app(&ctx, utsim_qualidade_app::app::COR_APP);
         let mut cap = Captura::new(ctx.clone(), TELA);
         cap.pixels_per_point = NITIDEZ;
         cap.time = self.tempo;
@@ -418,7 +439,16 @@ impl Pessoa {
                 );
             }
         });
-        let f = faixa.unwrap_or(Rect::from_min_size(Pos2::ZERO, TELA));
+        // A faixa cresce até caber cada marca inteira.
+        let f = marcas
+            .iter()
+            .fold(faixa.unwrap_or(tela), |f, (_, r)| {
+                f.union(Rect::from_min_max(
+                    r.min - vec2(5.0, 16.0),
+                    r.max + vec2(16.0, 8.0),
+                ))
+            })
+            .intersect(tela);
         let px = |v: f32, max: usize| ((v * NITIDEZ).round().max(0.0) as usize).min(max);
         let (x0, x1) = (px(f.min.x, img.width), px(f.max.x, img.width));
         let (y0, y1) = (px(f.min.y, img.height), px(f.max.y, img.height));
