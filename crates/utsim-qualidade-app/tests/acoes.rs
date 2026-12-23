@@ -88,7 +88,7 @@ fn a_lista_junta_8d_e_nc_pelo_prazo() {
         nc("Risco", Disposicao::Retrabalho, &dia(-1), ""),
         encerrada,
     ];
-    let v = acoes::em_aberto(&[oito_d(), fechado], &ncs, &[]);
+    let v = acoes::em_aberto(&[oito_d(), fechado], &ncs, &[], &[]);
     // A tarefa feita, o 8D encerrado e a NC encerrada ficam de fora.
     assert_eq!(v.len(), 5, "{v:#?}");
     let ordem: Vec<Tipo> = v.iter().map(|a| a.tipo).collect();

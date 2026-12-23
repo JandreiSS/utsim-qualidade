@@ -7,6 +7,7 @@
 use eframe::egui::{self, Context, vec2};
 use utsim_posto::Posto;
 use utsim_posto_ui::util::{data_de_dias, hoje};
+use utsim_qualidade_app::acoes::{self, Tipo};
 use utsim_qualidade_app::auditorias::{
     self, Auditoria, COLECAO, Camada, Item, Resposta, conformidade, sem_nc,
 };
@@ -225,15 +226,65 @@ fn as_acoes_mostram_o_item_sem_nc() {
     app.tela = Tela::Acoes;
     let ctx = egui::Context::default();
     let t = texto(&mut app, &ctx);
-    assert!(t.contains("Itens de auditoria não conformes sem NC"), "{t}");
-    assert!(t.contains("sem registro do turno"));
-    // Abrir a NC tira o item da lista, e a NC entra nas ações.
-    let (a, k) = sem_nc(&auditorias::da_unidade(&app.sessao)).remove(0);
+    assert!(
+        t.contains("Corrigir: Rebarba (sem registro do turno)"),
+        "{t}"
+    );
+    // O item da auditoria de antes, sem responsável nem prazo, entra e pede os dois.
+    let v = acoes::da_unidade(&app.sessao);
+    assert_eq!(v.len(), 1);
+    assert_eq!(v[0].tipo, Tipo::Auditoria);
+    assert!(v[0].origem.starts_with("Auditoria em camadas (Operador) de "));
+    assert!(t.contains("sem prazo") && t.contains("sem responsável"));
+    // Abrir a NC troca a ação do item pela da NC, com o responsável e o prazo do item.
+    let (mut a, k) = sem_nc(&auditorias::da_unidade(&app.sessao)).remove(0);
+    a.itens[k].responsavel = "Elisa".into();
+    a.itens[k].prazo = dia(4);
+    app.auditorias.aberta = Some(a.clone());
+    assert!(app.auditorias.gravar(&mut app.sessao));
     assert!(auditorias::abrir_nc(&mut app.sessao, &a.id, k).is_some());
-    assert!(sem_nc(&auditorias::da_unidade(&app.sessao)).is_empty());
-    let t = texto(&mut app, &ctx);
-    assert!(!t.contains("Itens de auditoria não conformes sem NC"));
-    assert!(t.contains("Rebarba"));
+    let v = acoes::da_unidade(&app.sessao);
+    assert_eq!(v.len(), 1);
+    assert_eq!(v[0].tipo, Tipo::Disposicao);
+    assert_eq!((v[0].responsavel.as_str(), &v[0].prazo), ("Elisa", &dia(4)));
+}
+
+#[test]
+fn o_item_corrigido_sai_das_acoes_sem_nc() {
+    utsim_idiomas::definir(utsim_idiomas::Idioma::PtBr);
+    let dir = tempfile::tempdir().unwrap();
+    let (mut app, _, _) = com_auditorias(dir.path());
+    let (mut a, k) = sem_nc(&auditorias::da_unidade(&app.sessao)).remove(0);
+    // O prazo que não é uma data não grava.
+    a.itens[k].prazo = "amanhã".into();
+    app.auditorias.aberta = Some(a.clone());
+    assert!(!app.auditorias.gravar(&mut app.sessao));
+    a.itens[k].prazo = dia(-2);
+    app.auditorias.aberta = Some(a.clone());
+    assert!(app.auditorias.gravar(&mut app.sessao));
+    // A vencida conta no cartão do painel.
+    let cartao = |app: &App| {
+        painel::indicadores(app)
+            .into_iter()
+            .find(|c| c.tela == Tela::Acoes)
+            .unwrap()
+    };
+    assert_eq!(cartao(&app).valor, "1");
+    // "Feita" grava o dia no item, e a ação não pode ser feita duas vezes nem virar NC.
+    let acao = acoes::da_unidade(&app.sessao).remove(0);
+    assert!(acoes::marcar_feita(&mut app.sessao, &acao));
+    assert!(!acoes::marcar_feita(&mut app.sessao, &acao));
+    assert!(auditorias::abrir_nc(&mut app.sessao, &a.id, k).is_none());
+    assert!(acoes::da_unidade(&app.sessao).is_empty());
+    assert_eq!(cartao(&app).valor, "0");
+    let todas = auditorias::da_unidade(&app.sessao);
+    let i = &todas.iter().find(|x| x.id == a.id).unwrap().itens[k];
+    assert_eq!(i.resolvido_em, hoje());
+    let doc = auditorias::documento(&todas, &[], &[], &dia(-10), &dia(0), "Fábrica", &hoje());
+    assert!(doc.plain_text().contains("corrigido em "));
+    // Desfazer devolve a ação.
+    app.sessao.desfazer();
+    assert_eq!(acoes::da_unidade(&app.sessao).len(), 1);
 }
 
 #[test]
@@ -253,6 +304,14 @@ fn auditorias_relatorio_picture() {
     app.tela = Tela::Auditorias;
     let mut cap = Captura::new(Context::default(), vec2(1300.0, 1000.0));
     let img = cap.imagem(3, |ui| app.draw(ui));
+    // O item não conforme na auditoria aberta, com quem corrige e até quando.
+    let (mut a, k) = sem_nc(&auditorias::da_unidade(&app.sessao)).remove(0);
+    a.itens[k].responsavel = "Elisa".into();
+    a.itens[k].prazo = dia(4);
+    app.auditorias.aberta = Some(a);
+    let mut cap3 = Captura::new(Context::default(), vec2(1300.0, 700.0));
+    let img3 = cap3.imagem(3, |ui| app.draw(ui));
+    assert!(app.auditorias.gravar(&mut app.sessao));
     app.tela = Tela::Acoes;
     let mut cap2 = Captura::new(Context::default(), vec2(1300.0, 500.0));
     let img2 = cap2.imagem(3, |ui| app.draw(ui));
@@ -264,6 +323,8 @@ fn auditorias_relatorio_picture() {
         img.salvar_png(&d.join("qualidade_auditorias_conformidade.png"))
             .unwrap();
         img2.salvar_png(&d.join("qualidade_acoes_auditoria.png"))
+            .unwrap();
+        img3.salvar_png(&d.join("qualidade_auditoria_correcao.png"))
             .unwrap();
         let rel = app
             .sessao

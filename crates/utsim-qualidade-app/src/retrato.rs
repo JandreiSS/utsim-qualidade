@@ -41,7 +41,7 @@ pub struct DocumentoPendente {
 /// Uma ação em aberto.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct AcaoAberta {
-    /// O 8D ou a NC de onde ela veio, o tipo e a posição na lista do 8D: o que a
+    /// O 8D, a NC ou a auditoria de onde ela veio, o tipo e a posição na lista: o que a
     /// identifica de um mês para o outro, mesmo que o texto mude.
     #[serde(default)]
     pub registro: String,
@@ -66,6 +66,7 @@ impl AcaoAberta {
         let (registro, indice) = match &a.onde {
             Onde::OitoD { id, indice } => (format!("8d:{id}"), *indice),
             Onde::Nc(id) => (format!("nc:{id}"), 0),
+            Onde::Auditoria { id, indice } => (format!("auditoria:{id}"), *indice),
         };
         AcaoAberta {
             registro,
@@ -75,6 +76,7 @@ impl AcaoAberta {
                 Tipo::Preventiva => "preventiva",
                 Tipo::Disposicao => "disposicao",
                 Tipo::Resposta => "resposta",
+                Tipo::Auditoria => "auditoria",
             }
             .into(),
             indice,

@@ -559,6 +559,12 @@ impl App {
                 self.atender_nc(crate::nc::Pedido::AbrirOitoD(id));
             }
             Some(crate::acoes::Ir::Nc(id)) => self.editar_nc(&id),
+            Some(crate::acoes::Ir::Auditoria(id)) => {
+                self.auditorias.aberta = crate::auditorias::da_unidade(&self.sessao)
+                    .into_iter()
+                    .find(|a| a.id == id);
+                self.tela = Tela::Auditorias;
+            }
             None => {}
         }
         if let Some(crate::auditorias::Ir::Nc(id)) = ir_auditoria {

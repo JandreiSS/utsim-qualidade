@@ -5,6 +5,12 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 
 ## [Não lançado]
 
+### Adicionado
+- Auditorias em camadas: o item não conforme tem responsável e prazo, e pode ser dado como corrigido sem abrir NC.
+
+### Alterado
+- Ações em aberto: os itens não conformes das auditorias entram na lista, com os filtros, as contagens e o "Feita" das outras ações. Também contam no cartão "Ações vencidas", na análise crítica do mês e no relatório completo. O item de uma auditoria antiga entra sem prazo e sem responsável, até alguém os preencher.
+
 ## [0.67.0] - 2026-12-23
 
 ### Adicionado

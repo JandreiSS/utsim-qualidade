@@ -148,9 +148,22 @@ pub struct Item {
     /// A NC aberta a partir do item não conforme (id na coleção `nc`).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub nc: String,
+    /// Quem corrige o item não conforme, e até quando (`AAAA-MM-DD`).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub responsavel: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub prazo: String,
+    /// O dia em que o item não conforme foi corrigido sem abrir NC (`AAAA-MM-DD`).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub resolvido_em: String,
 }
 
 impl Item {
+    /// O item está não conforme, sem NC e sem ter sido corrigido: é uma ação em aberto.
+    pub fn pendente(&self) -> bool {
+        self.resposta == Resposta::NaoConforme && self.nc.is_empty() && self.resolvido_em.is_empty()
+    }
+
     /// O nome do item nas listas: a característica, ou o que se inspeciona com
     /// "(inspeção)".
     pub fn nome(&self) -> String {
@@ -414,7 +427,12 @@ pub fn nc_do_item(a: &Auditoria, item: &Item) -> NaoConformidade {
         ),
         descricao,
         quantidade: 1,
-        responsavel: a.auditor.clone(),
+        responsavel: if item.responsavel.trim().is_empty() {
+            a.auditor.clone()
+        } else {
+            item.responsavel.trim().to_string()
+        },
+        prazo: item.prazo.clone(),
         operador: a.operador.clone(),
         ..NaoConformidade::default()
     }
@@ -425,7 +443,7 @@ pub fn abrir_nc(s: &mut Sessao, id: &str, i: usize) -> Option<String> {
     let u = s.unidade.as_mut()?;
     let mut a: Auditoria = u.estado().um(COLECAO, id)?;
     let item = a.itens.get(i)?.clone();
-    if !item.nc.is_empty() || item.resposta != Resposta::NaoConforme {
+    if !item.pendente() {
         return None;
     }
     let mut n = nc_do_item(&a, &item);
@@ -554,8 +572,8 @@ pub fn conformidade(auditorias: &[Auditoria], de: &str, ate: &str) -> Conformida
     c
 }
 
-/// Os itens não conformes que ainda não abriram NC: a auditoria e o índice do item, da
-/// mais antiga para a mais recente.
+/// Os itens não conformes que ainda não abriram NC nem foram corrigidos: a auditoria e o
+/// índice do item, da mais antiga para a mais recente.
 pub fn sem_nc(auditorias: &[Auditoria]) -> Vec<(Auditoria, usize)> {
     let mut v: Vec<(Auditoria, usize)> = auditorias
         .iter()
@@ -563,7 +581,7 @@ pub fn sem_nc(auditorias: &[Auditoria]) -> Vec<(Auditoria, usize)> {
             a.itens
                 .iter()
                 .enumerate()
-                .filter(|(_, i)| i.resposta == Resposta::NaoConforme && i.nc.is_empty())
+                .filter(|(_, i)| i.pendente())
                 .map(move |(k, _)| (a.clone(), k))
         })
         .collect();
@@ -663,7 +681,7 @@ pub fn documento(
         .collect();
     let sem = reprovados
         .iter()
-        .filter(|(a, k)| a.itens[*k].nc.is_empty())
+        .filter(|(a, k)| a.itens[*k].pendente())
         .count();
     let atrasadas = agenda.iter().filter(|d| d.situacao.atrasada()).count();
     doc.kpis(vec![
@@ -799,10 +817,15 @@ pub fn documento(
                         a.camada.nome().into(),
                         i.nome(),
                         i.observacao.clone(),
-                        if i.nc.is_empty() {
+                        if !i.nc.is_empty() {
+                            tx("auditorias-com_nc").into()
+                        } else if i.pendente() {
                             tx("auditorias-sem_nc").into()
                         } else {
-                            tx("auditorias-com_nc").into()
+                            fx(
+                                "auditorias-resolvido",
+                                &[("d", vx(&crate::datas::dt(&i.resolvido_em)))],
+                            )
                         },
                     ]
                 })
@@ -947,6 +970,13 @@ impl TelaAuditorias {
         if dias_de_data(&a.data).is_none() {
             s.falhar(tx("auditorias-data_invalida"));
             return false;
+        }
+        for i in a.itens.iter_mut().filter(|i| i.pendente()) {
+            i.prazo = i.prazo.trim().to_string();
+            if !i.prazo.is_empty() && dias_de_data(&i.prazo).is_none() {
+                s.falhar(tx("auditorias-data_invalida"));
+                return false;
+            }
         }
         if a.itens.is_empty() {
             s.falhar(tx("auditorias-sem_itens"));
@@ -1294,7 +1324,7 @@ impl TelaAuditorias {
                             );
                             crate::qualificacoes::rotulo_quem_fez(ui, &e, a.operador.trim());
                         }
-                        if i.nc.is_empty() {
+                        if i.pendente() {
                             if ui
                                 .button(tx("auditorias-abrir_nc"))
                                 .on_hover_text(tx("auditorias-abrir_nc_dica"))
@@ -1302,6 +1332,11 @@ impl TelaAuditorias {
                             {
                                 abrir = Some((a.id.clone(), *k));
                             }
+                        } else if i.nc.is_empty() {
+                            ui.label(fx(
+                                "auditorias-resolvido",
+                                &[("d", vx(&crate::datas::dt(&i.resolvido_em)))],
+                            ));
                         } else if ui.button(tx("auditorias-ver_nc")).clicked() {
                             ir = Some(Ir::Nc(i.nc.clone()));
                         }
@@ -1394,11 +1429,16 @@ impl TelaAuditorias {
                                 });
                             }
                         });
-                        ui.add_sized(
-                            [240.0, 20.0],
-                            egui::TextEdit::singleline(&mut i.observacao)
-                                .hint_text(tx("auditorias-observacao_dica")),
-                        );
+                        ui.vertical(|ui| {
+                            ui.add_sized(
+                                [300.0, 20.0],
+                                egui::TextEdit::singleline(&mut i.observacao)
+                                    .hint_text(tx("auditorias-observacao_dica")),
+                            );
+                            if i.resposta == Resposta::NaoConforme && i.nc.is_empty() {
+                                ui.push_id(("correcao", k), |ui| correcao_ui(ui, i));
+                            }
+                        });
                         ui.end_row();
                     }
                 });
@@ -1437,5 +1477,35 @@ impl TelaAuditorias {
             let r = u.remover(COLECAO, &a.id);
             s.resultado(r, tx("auditorias-removida"));
         }
+    }
+}
+
+/// Quem corrige o item não conforme, até quando, e se já foi corrigido.
+fn correcao_ui(ui: &mut egui::Ui, i: &mut Item) {
+    ui.horizontal(|ui| {
+        ui.add(
+            egui::TextEdit::singleline(&mut i.responsavel)
+                .hint_text(tx("auditorias-quem_corrige"))
+                .desired_width(120.0),
+        );
+        crate::datas::campo_data_com_dica(
+            ui,
+            &mut i.prazo,
+            None,
+            100.0,
+            tx("auditorias-prazo_dica"),
+        );
+    });
+    let mut feito = !i.resolvido_em.is_empty();
+    let rotulo = if feito {
+        fx(
+            "auditorias-resolvido",
+            &[("d", vx(&crate::datas::dt(&i.resolvido_em)))],
+        )
+    } else {
+        tx("auditorias-ja_corrigido").to_string()
+    };
+    if ui.checkbox(&mut feito, rotulo).changed() {
+        i.resolvido_em = if feito { util::hoje() } else { String::new() };
     }
 }

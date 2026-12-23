@@ -1,20 +1,84 @@
 //! Ações em aberto: numa lista só, o que ainda falta fazer nos 8D (contenção, corretivas e
-//! preventivas) e nas não conformidades (a disposição e o encerramento), com prazo e
-//! responsável, e a resposta devida ao cliente nas reclamações. A ação vencida sai em âmbar; "Feita" grava no 8D ou encerra a NC, e "Abrir"
-//! leva ao registro de onde a ação veio.
+//! preventivas), nas não conformidades (a disposição e o encerramento) e nos itens não
+//! conformes das auditorias em camadas, com prazo e responsável, e a resposta devida ao
+//! cliente nas reclamações. A ação vencida sai em âmbar; "Feita" grava no registro de onde a
+//! ação veio, e "Abrir" leva a ele.
 
 use eframe::egui;
 use utsim_posto::Posto;
 use utsim_posto_ui::{Sessao, util};
 use utsim_qualidade_core::oito_d::{self, OitoD};
 
+use crate::auditorias::Auditoria;
 use crate::comum::AMBAR;
 use crate::nc::{self, Disposicao, NaoConformidade, TextosNc};
 use crate::texto::{Nome, Texto, fx, tx, vx};
 
-// O tipo, o lugar e a situação da ação, e a lista das ações em aberto, ficam no núcleo da
-// família (o simulador lê as mesmas ações); os textos ficam aqui.
-pub use utsim_qualidade_core::acoes::{Onde, Situacao, Tipo, situacao, tarefa_atrasada};
+// A situação da ação e a lista das que vêm dos 8D e das NC ficam no núcleo da família (o
+// simulador lê as mesmas ações). Aqui entram os textos e as das auditorias, que só este app
+// grava.
+use utsim_qualidade_core::acoes as nucleo;
+pub use utsim_qualidade_core::acoes::{Situacao, situacao, tarefa_atrasada};
+
+/// De onde vem uma ação.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tipo {
+    /// D3 de um 8D.
+    Contencao,
+    /// D5 e D6 de um 8D.
+    Corretiva,
+    /// D7 de um 8D.
+    Preventiva,
+    /// Uma NC aberta: decidir a disposição e encerrar.
+    Disposicao,
+    /// Uma reclamação: responder no prazo do cliente.
+    Resposta,
+    /// Um item não conforme de uma auditoria em camadas, sem NC.
+    Auditoria,
+}
+
+impl Tipo {
+    pub const TODOS: [Tipo; 6] = [
+        Tipo::Contencao,
+        Tipo::Corretiva,
+        Tipo::Preventiva,
+        Tipo::Disposicao,
+        Tipo::Resposta,
+        Tipo::Auditoria,
+    ];
+}
+
+impl From<nucleo::Tipo> for Tipo {
+    fn from(t: nucleo::Tipo) -> Tipo {
+        match t {
+            nucleo::Tipo::Contencao => Tipo::Contencao,
+            nucleo::Tipo::Corretiva => Tipo::Corretiva,
+            nucleo::Tipo::Preventiva => Tipo::Preventiva,
+            nucleo::Tipo::Disposicao => Tipo::Disposicao,
+            nucleo::Tipo::Resposta => Tipo::Resposta,
+        }
+    }
+}
+
+/// O registro onde a ação está gravada.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Onde {
+    /// A tarefa `indice` da lista do tipo da ação, no 8D `id`.
+    OitoD { id: String, indice: usize },
+    /// A não conformidade.
+    Nc(String),
+    /// O item `indice` da auditoria `id`.
+    Auditoria { id: String, indice: usize },
+}
+
+impl From<nucleo::Onde> for Onde {
+    fn from(o: nucleo::Onde) -> Onde {
+        match o {
+            nucleo::Onde::OitoD { id, indice } => Onde::OitoD { id, indice },
+            nucleo::Onde::Nc(id) => Onde::Nc(id),
+        }
+    }
+}
 
 impl Nome for Tipo {
     fn nome(self) -> &'static str {
@@ -24,6 +88,7 @@ impl Nome for Tipo {
             Tipo::Preventiva => tx("acoes-tipo_preventiva"),
             Tipo::Disposicao => tx("acoes-tipo_disposicao"),
             Tipo::Resposta => tx("acoes-tipo_resposta"),
+            Tipo::Auditoria => tx("acoes-tipo_auditoria"),
         }
     }
 }
@@ -49,7 +114,8 @@ pub struct Acao {
     pub responsavel: String,
     /// `AAAA-MM-DD`, ou vazio.
     pub prazo: String,
-    /// O 8D (título) ou a NC (data e defeito) de onde a ação veio.
+    /// O 8D (título), a NC (data e defeito) ou a auditoria (camada e data) de onde a ação
+    /// veio.
     pub origem: String,
     /// O nome do posto, se houver.
     pub posto: String,
@@ -64,15 +130,51 @@ fn nome_do_posto(postos: &[Posto], id: &str) -> String {
         .map_or_else(|| id.to_string(), |p| p.nome.clone())
 }
 
-/// As ações em aberto dos 8D abertos e das NC abertas, pelo prazo (a mais antiga primeiro,
-/// as sem prazo no fim): as do núcleo ([`utsim_qualidade_core::acoes::em_aberto`]) com o
-/// texto da ação, a origem e o nome do posto.
-pub fn em_aberto(oitos: &[OitoD], ncs: &[NaoConformidade], postos: &[Posto]) -> Vec<Acao> {
-    utsim_qualidade_core::acoes::em_aberto(oitos, ncs)
+/// A ação de um item não conforme de auditoria: corrigir o que o auditor viu.
+fn da_auditoria(a: &Auditoria, indice: usize, postos: &[Posto]) -> Acao {
+    let i = &a.itens[indice];
+    let c = vx(&i.nome());
+    let acao = match i.observacao.trim() {
+        "" => fx("acoes-corrigir_item", &[("c", c)]),
+        o => fx("acoes-corrigir_item_visto", &[("c", c), ("o", vx(&o))]),
+    };
+    Acao {
+        tipo: Tipo::Auditoria,
+        onde: Onde::Auditoria {
+            id: a.id.clone(),
+            indice,
+        },
+        acao,
+        responsavel: i.responsavel.clone(),
+        prazo: i.prazo.clone(),
+        origem: fx(
+            "acoes-origem_auditoria",
+            &[
+                ("c", vx(&a.camada.nome())),
+                ("data", vx(&crate::datas::dt(&a.data))),
+            ],
+        ),
+        posto: nome_do_posto(postos, &a.posto),
+        pode_fechar: true,
+    }
+}
+
+/// As ações em aberto dos 8D abertos, das NC abertas e dos itens não conformes das
+/// auditorias, pelo prazo (a mais antiga primeiro, as sem prazo no fim): as do núcleo
+/// ([`utsim_qualidade_core::acoes::em_aberto`]) com o texto da ação, a origem e o nome do
+/// posto, e as das auditorias.
+pub fn em_aberto(
+    oitos: &[OitoD],
+    ncs: &[NaoConformidade],
+    auditorias: &[Auditoria],
+    postos: &[Posto],
+) -> Vec<Acao> {
+    let mut v: Vec<Acao> = nucleo::em_aberto(oitos, ncs)
         .into_iter()
         .map(|a| {
+            let tipo = Tipo::from(a.tipo);
             let n = a.nc.and_then(|i| ncs.get(i));
-            let acao = match (a.tipo, n) {
+            let acao = match (tipo, n) {
                 (Tipo::Disposicao, Some(n)) if n.disposicao == Disposicao::Pendente => fx(
                     "acoes-decidir_disposicao",
                     &[("d", vx(&n.defeito)), ("n", vx(&n.quantidade))],
@@ -103,13 +205,13 @@ pub fn em_aberto(oitos: &[OitoD], ncs: &[NaoConformidade], postos: &[Posto]) -> 
                 None => fx("acoes-origem_8d", &[("t", vx(&a.titulo))]),
             };
             Acao {
-                tipo: a.tipo,
+                tipo,
                 posto: if a.posto.is_empty() {
                     String::new()
                 } else {
                     nome_do_posto(postos, &a.posto)
                 },
-                onde: a.onde,
+                onde: a.onde.into(),
                 acao,
                 responsavel: a.responsavel,
                 prazo: a.prazo,
@@ -117,13 +219,28 @@ pub fn em_aberto(oitos: &[OitoD], ncs: &[NaoConformidade], postos: &[Posto]) -> 
                 pode_fechar: a.pode_fechar,
             }
         })
-        .collect()
+        .collect();
+    v.extend(
+        crate::auditorias::sem_nc(auditorias)
+            .iter()
+            .map(|(a, k)| da_auditoria(a, *k, postos)),
+    );
+    v.sort_by(|a, b| {
+        let chave = |x: &Acao| (x.prazo.trim().is_empty(), x.prazo.trim().to_string());
+        chave(a).cmp(&chave(b))
+    });
+    v
 }
 
 /// As ações em aberto da unidade.
 pub fn da_unidade(s: &Sessao) -> Vec<Acao> {
     let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
-    em_aberto(&crate::oito_d::TelaOitoD::lista(s), &nc::lista(s), &postos)
+    em_aberto(
+        &crate::oito_d::TelaOitoD::lista(s),
+        &nc::lista(s),
+        &crate::auditorias::da_unidade(s),
+        &postos,
+    )
 }
 
 /// Quantas estão em aberto e quantas passaram do prazo em `hoje`.
@@ -135,8 +252,8 @@ pub fn contagem(acoes: &[Acao], hoje: &str) -> (usize, usize) {
     (acoes.len(), atrasadas)
 }
 
-/// Marca a ação como feita: a tarefa do 8D fica feita, a NC fica encerrada. Devolve se
-/// gravou.
+/// Marca a ação como feita: a tarefa do 8D fica feita, a NC fica encerrada, o item da
+/// auditoria fica resolvido hoje. Devolve se gravou.
 pub fn marcar_feita(s: &mut Sessao, a: &Acao) -> bool {
     let Some(u) = s.unidade.as_mut() else {
         return false;
@@ -150,7 +267,7 @@ pub fn marcar_feita(s: &mut Sessao, a: &Acao) -> bool {
                 Tipo::Contencao => d.contencao.get_mut(*indice),
                 Tipo::Corretiva => d.acoes.get_mut(*indice).map(|x| &mut x.tarefa),
                 Tipo::Preventiva => d.prevencao.acoes.get_mut(*indice),
-                Tipo::Disposicao | Tipo::Resposta => None,
+                Tipo::Disposicao | Tipo::Resposta | Tipo::Auditoria => None,
             };
             let Some(t) = t else {
                 return false;
@@ -172,6 +289,17 @@ pub fn marcar_feita(s: &mut Sessao, a: &Acao) -> bool {
             }
             u.gravar(nc::COLECAO, id, &n).map(|_| ())
         }
+        Onde::Auditoria { id, indice } => {
+            let c = crate::auditorias::COLECAO;
+            let Some(mut x) = u.estado().um::<Auditoria>(c, id) else {
+                return false;
+            };
+            let Some(i) = x.itens.get_mut(*indice).filter(|i| i.pendente()) else {
+                return false;
+            };
+            i.resolvido_em = util::hoje();
+            u.gravar(c, id, &x).map(|_| ())
+        }
     };
     let ok = r.is_ok();
     s.resultado(r, tx("acoes-acao_feita"));
@@ -183,6 +311,7 @@ pub fn marcar_feita(s: &mut Sessao, a: &Acao) -> bool {
 pub enum Ir {
     OitoD(String),
     Nc(String),
+    Auditoria(String),
 }
 
 #[derive(Default)]
@@ -212,30 +341,22 @@ impl TelaAcoes {
         crate::comum::cabecalho(ui, tx("acoes-titulo"), tx("acoes-explicacao"), None);
         let hoje = util::hoje();
         let todas = da_unidade(s);
-        let auditoria = crate::auditorias::sem_nc(&crate::auditorias::da_unidade(s));
-        if todas.is_empty() && auditoria.is_empty() {
+        if todas.is_empty() {
             crate::comum::primeiro_passo_em(
                 ui,
                 tx("acoes-primeiro_passo"),
                 &[
                     (crate::app::Tela::Nc, tx("app-nao_conformidades")),
                     (crate::app::Tela::OitoD, tx("app-8d")),
+                    (crate::app::Tela::Auditorias, tx("app-auditorias")),
                 ],
             );
             return None;
         }
-        let mut ir = None;
-        if !todas.is_empty() {
-            ir = self.lista_ui(ui, s, &todas, &hoje);
-        }
-        if !auditoria.is_empty() {
-            ui.add_space(10.0);
-            ir = ir.or(auditoria_ui(ui, s, &auditoria));
-        }
-        ir
+        self.lista_ui(ui, s, &todas, &hoje)
     }
 
-    /// As ações dos 8D e das NC, com os indicadores e os filtros.
+    /// As ações, com os indicadores e os filtros.
     fn lista_ui(
         &mut self,
         ui: &mut egui::Ui,
@@ -255,6 +376,7 @@ impl TelaAcoes {
         }
         let mut ir = None;
         let mut feita = None;
+        let mut abrir_nc = None;
         egui::Grid::new("acoes_em_aberto")
             .striped(true)
             .spacing([12.0, 4.0])
@@ -297,7 +419,16 @@ impl TelaAcoes {
                             ir = Some(match &a.onde {
                                 Onde::OitoD { id, .. } => Ir::OitoD(id.clone()),
                                 Onde::Nc(id) => Ir::Nc(id.clone()),
+                                Onde::Auditoria { id, .. } => Ir::Auditoria(id.clone()),
                             });
+                        }
+                        if let Onde::Auditoria { id, indice } = &a.onde
+                            && ui
+                                .small_button(tx("auditorias-abrir_nc"))
+                                .on_hover_text(tx("auditorias-abrir_nc_dica"))
+                                .clicked()
+                        {
+                            abrir_nc = Some((id.clone(), *indice));
                         }
                     });
                     ui.label(if a.prazo.trim().is_empty() {
@@ -333,6 +464,9 @@ impl TelaAcoes {
             });
         if let Some(k) = feita {
             marcar_feita(s, &lista[k]);
+        }
+        if let Some((id, k)) = abrir_nc {
+            ir = crate::auditorias::abrir_nc(s, &id, k).map(Ir::Nc);
         }
         ir
     }
@@ -405,55 +539,4 @@ impl TelaAcoes {
             ui.checkbox(&mut self.so_atrasadas, tx("acoes-so_as_atrasadas"));
         });
     }
-}
-
-/// Os itens não conformes das auditorias em camadas que ainda não viraram NC: a data, o
-/// posto, a camada, o item e a observação, com "Abrir NC" (grava a NC ligada ao item e a
-/// abre no formulário).
-fn auditoria_ui(
-    ui: &mut egui::Ui,
-    s: &mut Sessao,
-    itens: &[(crate::auditorias::Auditoria, usize)],
-) -> Option<Ir> {
-    let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
-    ui.horizontal(|ui| {
-        ui.strong(tx("acoes-auditoria_sem_nc"));
-        ui.colored_label(AMBAR, itens.len().to_string());
-    });
-    ui.weak(tx("acoes-auditoria_sem_nc_dica"));
-    let mut abrir = None;
-    egui::Grid::new("acoes_auditoria_sem_nc")
-        .striped(true)
-        .spacing([12.0, 4.0])
-        .show(ui, |ui| {
-            for c in [
-                tx("auditorias-data"),
-                tx("auditorias-posto"),
-                tx("auditorias-camada"),
-                tx("auditorias-item"),
-                tx("auditorias-observacao"),
-                "",
-            ] {
-                ui.strong(c);
-            }
-            ui.end_row();
-            for (a, k) in itens {
-                let i = &a.itens[*k];
-                ui.label(crate::datas::dt(&a.data));
-                ui.label(nome_do_posto(&postos, &a.posto));
-                ui.label(a.camada.nome());
-                ui.colored_label(AMBAR, i.nome());
-                ui.label(&i.observacao);
-                if ui
-                    .small_button(tx("auditorias-abrir_nc"))
-                    .on_hover_text(tx("auditorias-abrir_nc_dica"))
-                    .clicked()
-                {
-                    abrir = Some((a.id.clone(), *k));
-                }
-                ui.end_row();
-            }
-        });
-    let (id, k) = abrir?;
-    crate::auditorias::abrir_nc(s, &id, k).map(Ir::Nc)
 }

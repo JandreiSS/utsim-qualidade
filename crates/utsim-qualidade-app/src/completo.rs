@@ -570,7 +570,6 @@ fn documentos(d: &Dados) -> Vec<Block> {
 
 fn acoes(d: &Dados) -> Vec<Block> {
     let v = crate::acoes::da_unidade(d.s);
-    let itens = crate::auditorias::sem_nc(&crate::auditorias::da_unidade(d.s));
     let mut doc = Document::default();
     if !v.is_empty() {
         let (n, atrasadas) = crate::acoes::contagem(&v, d.hoje);
@@ -602,28 +601,6 @@ fn acoes(d: &Dados) -> Vec<Block> {
                 })
                 .collect(),
             &[3.0, 1.2, 1.6, 2.0],
-        );
-    }
-    if !itens.is_empty() {
-        doc.heading(tx("acoes-auditoria_sem_nc"));
-        doc.table(
-            tx("acoes-auditoria_sem_nc"),
-            &[
-                tx("auditorias-data"),
-                tx("acoes-posto"),
-                tx("completo-item"),
-            ],
-            itens
-                .iter()
-                .map(|(a, k)| {
-                    vec![
-                        crate::datas::dt(&a.data),
-                        nome_do_posto(d.postos, &a.posto),
-                        a.itens[*k].pergunta.clone(),
-                    ]
-                })
-                .collect(),
-            &[1.0, 1.4, 3.6],
         );
     }
     blocos(doc)
