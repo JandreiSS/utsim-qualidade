@@ -116,7 +116,7 @@ modelo-rendimento_da_inspecao = Inspection yield
 
 oito-d-acao = action
 oito-d-responsavel = owner
-oito-d-prazo_aaaa_mm_dd = due date YYYY-MM-DD
+oito-d-prazo_aaaa_mm_dd = due date
 oito-d-feita = done
 oito-d-atrasada = OVERDUE
 oito-d-informe_o_titulo_do_8d = Enter the 8D title.
@@ -138,7 +138,11 @@ oito-d-aberto_em = Opened on
 oito-d-proxima_disciplina = Next discipline
 oito-d-alertas = Alerts
 oito-d-todas_feitas = all done
-oito-d-contencao_oes_atrasada_s = { $n } overdue containment action(s)
+oito-d-contencao_oes_atrasada_s = { $n ->
+    [0] No overdue containment action
+    [one] 1 overdue containment action
+   *[other] { $n } overdue containment actions
+}
 oito-d-abrir = Open
 oito-d-gravar = Save
 oito-d-voltar_a_lista = Back to list
@@ -205,7 +209,11 @@ planos-linha_do_plano_de_controle = Control plan line saved.
 planos-informe_o_que_e_inspecionado = Enter what is inspected.
 planos-linha_do_plano_de_inspecao = Inspection plan line saved.
 planos-linha_removida = Line removed.
-planos-linha_s_gravada_s = { $n } line(s) saved.
+planos-linha_s_gravada_s = { $n ->
+    [0] No line saved.
+    [one] 1 line saved.
+   *[other] { $n } lines saved.
+}
 planos-projete_ou_digite_um_plano = Design or enter a plan first.
 planos-relatorio_gravado_em = Report saved to { $p }
 planos-planos_de_controle_e_de = Control and inspection plans
@@ -263,7 +271,11 @@ planos-usar_n_e_c = Use n and c
 planos-planos_cadastrados_csv = Registered plans (CSV):
 planos-escolha_o_arquivo_csv = Choose the CSV file
 planos-importar = Import
-planos-plano_s_importado_s = { $n } plan(s) imported.
+planos-plano_s_importado_s = { $n ->
+    [0] No plan imported.
+    [one] 1 plan imported.
+   *[other] { $n } plans imported.
+}
 planos-usar = Use { $nome }
 planos-plano_simples_n_c = Single plan: n = { $n }, c = { $c }
 planos-plano_duplo_n1_c1_r1 = Double plan: n1 = { $n1 }, c1 = { $c1 }, r1 = { $r1 }, n2 = { $n2 }, c2 = { $c2 }
@@ -374,7 +386,7 @@ projeto-caracteristicas_medidas = { $n ->
     [one] The model has 1 measured characteristic.
    *[other] The model has { $n } measured characteristics.
 }
-projeto-esta_tela_roda_o_modelo = This screen runs the project model. Choose the simulator model in the PROJECT bar above.
+projeto-esta_tela_roda_o_modelo = This part runs the project model. Choose the simulator model at the top of the screen.
 projeto-escolha_o_projeto_acima = Choose the project model in the bar above.
 
 # Não conformidades (nc.rs)
@@ -702,7 +714,7 @@ acoes-todos = all
 acoes-so_as_atrasadas = overdue only
 nc-responsavel = Owner
 nc-prazo = Deadline
-nc-prazo_dica = when to close it by (YYYY-MM-DD)
+nc-prazo_dica = by when
 oito-d-incluir_acao_preventiva = Add preventive action
 oito-d-incluir_acao_preventiva_dica = An action that keeps the problem from coming back here or in similar processes (standard, other line, training), with deadline and owner. D7 is complete only when all are done.
 painel-acoes_vencidas = Overdue actions
@@ -717,7 +729,7 @@ painel-acoes_em_aberto = { $n ->
 eficacia-caracteristica = SPC characteristic
 eficacia-escolha = choose
 eficacia-desde = Action in effect since
-eficacia-desde_dica = YYYY-MM-DD (empty: the action deadline)
+eficacia-desde_dica = the action deadline
 eficacia-verificar_com_o_cep = Check with SPC
 eficacia-verificar_dica = Compares the measurements entered through the control plan before and after this date, with the same frozen limits: subgroups, mean, signals and Cpk
 eficacia-sem_medicoes = No characteristic with entered measurements and frozen limits. Enter the measurements through the control plan (Plans screen).
@@ -1695,7 +1707,6 @@ analise-titulo = Monthly management review
 analise-explicacao = The report for the monthly quality meeting with management: the month's figures compared with the previous month, the Pareto of nonconformities, what is pending and the meeting's decisions, saved with the report.
 analise-primeiro_passo = Choose the month (the previous one by default), check the figures, write who attended the meeting and what it decided, and save. "Export HTML and PDF" saves the minutes and the full report, with the actual capability, customers and suppliers, audits, documents and open actions.
 analise-mes = Month
-analise-mes_dica = YYYY-MM
 analise-mes_anterior = Previous month
 analise-mes_seguinte = Next month
 analise-mes_invalido = Write the month as YYYY-MM, for example 2026-11.
@@ -1871,3 +1882,145 @@ analise-e_mais = { $n ->
    *[other] and { $n } more
 }
 analise-estado_em = state of the unit on { $d }
+
+# O gêmeo trazido sozinho (medicoes_gemeo.rs, producao.rs)
+medicoes_gemeo-sozinho = Bring in on opening
+medicoes_gemeo-sozinho_dica = Applies to the whole unit: when SPC or Production opens, the app brings in what is new in the recording. Undo takes everything that came in back at once.
+medicoes_gemeo-sozinho_ligado = The twin now brings in the measurements by itself in this unit.
+medicoes_gemeo-sozinho_desligado = The twin measurements come in only with the button again.
+medicoes_gemeo-ultima = last reading { $h } (UTC)
+medicoes_gemeo-entraram = Brought in automatically: { $resumo }. Undo takes it all back.
+producao-gemeo_novas = { $n ->
+    [0] No new pieces in the recordings since last time.
+    [one] 1 new piece in the recordings since last time.
+   *[other] { $n } new pieces in the recordings since last time.
+}
+
+# Revisão das telas (0.67.0).
+comum-abrir_tela = Go to { $t }
+comum-recolher = Hide the form
+comeco-titulo = Start here
+comeco-feitos = { $n } of { $t } steps done.
+comeco-postos = Add the work stations.
+comeco-plano = Say what each station controls, with the limits and the interval.
+comeco-limites = Calculate and freeze the chart limits from measurements you already have.
+comeco-medir = Enter the day's measurements: the chart warns when the process goes out of control.
+comeco-producao = Record production, to see scrap and PPM.
+comeco-planilha = Already have this in a spreadsheet? Bring it in at once.
+cep_quadro-sem_limites = no frozen limits
+cep_quadro-n_medidas = { $n ->
+    [0] No characteristic measured
+    [one] 1 characteristic measured
+   *[other] { $n } characteristics measured
+}
+cep_quadro-n_fora = { $n ->
+    [0] none out of control now
+    [one] 1 out of control now
+   *[other] { $n } out of control now
+}
+cep_quadro-n_cpk_baixo = { $n } with Cpk below { $m }
+cep_quadro-caracteristica = Characteristic
+cep_quadro-posto = Station
+cep_quadro-ultimos = Last 30 subgroups
+cep_quadro-sinais = Signals
+cep_quadro-ultima = Last measurement
+cep_quadro-ver = See chart
+cep_quadro-fora_agora = { $n }, out now
+projeto-abrir_faixa = Use a model or the twin recording
+projeto-abrir_faixa_dica = Shows the project strip: the simulator model and the sensor measurements.
+rastreio-recentes = Recent lots
+rastreio-nc_abertas = { $n ->
+    [0] no open NC
+    [one] 1 open NC
+   *[other] { $n } open NC
+}
+custos-simular = Calculate with the simulator model
+custos-registrado = Recorded in the unit: the entries and the cost of nonconformities.
+custos-parte_das_falhas = { $p } in failures
+analise-pareto_dica = In amber, the defects that make up the first 80% of the parts.
+analise-outros = The other numbers
+analise-sem_dado = No data in either month: { $l }.
+custos-primeiro_passo = Enter below what you spend on prevention and inspection. The cost of nonconformities comes in by itself, as internal or external failure.
+completo-botao = Full report
+completo-botao_dica = One document with everything in the unit, in HTML and PDF.
+completo-titulo = Quality report
+completo-explicacao = Cover, one-page summary for management and the sections you tick.
+completo-secoes = Sections
+completo-vazia = no data
+completo-gravar = Save HTML and PDF
+completo-mostrar = Show in folder
+completo-gravado = Report saved: { $p }
+completo-indicadores = Indicators
+completo-cep = SPC and capability
+completo-planos = Control and inspection plans
+completo-documentos = Documents and revisions
+completo-resumo = Summary for management
+completo-como_foi = How the period went
+completo-balanco = Compared with the previous period, { $m } indicators improved and { $p } got worse.
+completo-melhorou = Improved: { $l }.
+completo-piorou = Got worse: { $l }.
+completo-defeito = The defect with the most weight is "{ $d }": { $n } parts, { $p } of the period total.
+completo-pede_decisao = What needs a decision now
+completo-nc_abertas = Open nonconformities
+completo-8d_em = In progress, at { $d }
+completo-8d_problema = Problem
+completo-8d_causa = Root cause
+completo-8d_licoes = What was learned
+completo-cartas = Control charts
+completo-cartas_dica = The last 30 subgroups of each characteristic, with the frozen limits. The marked points have a signal.
+completo-linha_central = CL
+completo-custo_dica = Everything the unit has recorded to date: the entries and the cost of nonconformities. Entries have no date, so the period does not apply here.
+completo-total = Total
+completo-item = What was checked
+completo-fora = Left out of this report
+completo-sem_dados = Sections with no data in the unit
+completo-tiradas = Sections removed by the issuer
+completo-caracteristica = Characteristic
+completo-carta_milesimos = { $c }, in thousandths from the centre line
+completo-pfmea_dica = The table with every column is in the report from the PFMEA screen.
+
+## 8D: uma etapa por vez, com salvamento automático
+oito-d-d6_curto = Verification
+oito-d-origem_nc = nonconformity
+oito-d-origem_carta = SPC signal
+oito-d-origem_manual = opened by hand
+oito-d-tudo_gravado = All saved
+oito-d-espera_o_salvar = In the unit, waiting for Save
+oito-d-falta_o_titulo = Write the title so the 8D can be saved
+oito-d-editar_encerrado = Edit the closed 8D
+oito-d-editar_encerrado_dica = Unlocks the fields. The closing date and the approval stay the same.
+oito-d-manter_a_tela = Save what is on the screen
+oito-d-8d_saiu = The open 8D left the unit (Undo or someone else).
+oito-d-causa_dica = what caused the problem
+
+## datas.rs: o campo de data e o calendário
+data-formato = YYYY-MM-DD
+data-invalida = Invalid date. Write it as { $f } or pick it in the calendar.
+data-antes = This date comes before { $l }.
+data-escolher = Pick in the calendar
+data-hoje = Today
+data-limpar = Clear
+data-ano_anterior = Previous year
+data-ano_seguinte = Next year
+data-mes_anterior = Previous month
+data-mes_seguinte = Next month
+data-titulo = { $m } { $a }
+data-mes_1 = January
+data-mes_2 = February
+data-mes_3 = March
+data-mes_4 = April
+data-mes_5 = May
+data-mes_6 = June
+data-mes_7 = July
+data-mes_8 = August
+data-mes_9 = September
+data-mes_10 = October
+data-mes_11 = November
+data-mes_12 = December
+data-dom = Sun
+data-seg = Mon
+data-ter = Tue
+data-qua = Wed
+data-qui = Thu
+data-sex = Fri
+data-sab = Sat

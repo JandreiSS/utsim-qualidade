@@ -535,7 +535,7 @@ impl Registro {
             Registro::Medicao(m, _) => format!(
                 "{} · {} · {}",
                 m.caracteristica,
-                m.quando.get(..16).unwrap_or(&m.quando).replace('T', " "),
+                crate::datas::dt(&m.quando.get(..16).unwrap_or(&m.quando).replace('T', " ")),
                 m.valores
                     .iter()
                     .map(|v| utsim_idiomas::marca_decimal(&v.to_string()))
@@ -909,13 +909,23 @@ fn agrupar(mut v: Vec<Lida>, ex: &Existentes) -> Vec<Lida> {
             }) {
                 Some(fx(
                     "importar-erro_ja_lancado",
-                    &[("q", vx(&m.quando.replace('T', " ").replace('Z', "")))],
+                    &[(
+                        "q",
+                        vx(&crate::datas::dt(
+                            &m.quando.replace('T', " ").replace('Z', ""),
+                        )),
+                    )],
                 ))
             } else if !valores.len().is_multiple_of(n) {
                 Some(fx(
                     "importar-erro_subgrupo",
                     &[
-                        ("q", vx(&m.quando.replace('T', " ").replace('Z', ""))),
+                        (
+                            "q",
+                            vx(&crate::datas::dt(
+                                &m.quando.replace('T', " ").replace('Z', ""),
+                            )),
+                        ),
                         ("v", vx(&valores.len())),
                         ("n", vx(&n)),
                     ],

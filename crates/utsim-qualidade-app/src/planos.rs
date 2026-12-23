@@ -339,7 +339,14 @@ impl TelaPlanos {
             None,
         );
         if postos.is_empty() {
-            crate::comum::primeiro_passo(ui, tx("planos-crie_ou_importe_postos_na"));
+            crate::comum::primeiro_passo_em(
+                ui,
+                tx("planos-crie_ou_importe_postos_na"),
+                &[
+                    (crate::app::Tela::Postos, tx("app-postos")),
+                    (crate::app::Tela::Importar, tx("app-importar")),
+                ],
+            );
             return;
         }
         if !postos.iter().any(|p| p.id == self.posto) {
@@ -545,7 +552,7 @@ impl TelaPlanos {
                     for l in &li {
                         ui.label(&l.o_que);
                         ui.label(&l.como);
-                        ui.label(&l.quando);
+                        ui.label(crate::datas::dt(&l.quando));
                         ui.label(&l.quem);
                         ui.label(match l.amostragem {
                             Some(Plano::Simples { n, c }) => {

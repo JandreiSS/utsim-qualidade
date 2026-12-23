@@ -220,7 +220,7 @@ fn audita_abre_a_nc_e_acende_o_painel() {
         n.descricao,
         format!(
             "Auditoria em camadas (Operador, {}). Sem registro do último lote.",
-            hoje()
+            utsim_qualidade_app::datas::dt(&hoje())
         )
     );
     assert_eq!(n.responsavel, "Ana");

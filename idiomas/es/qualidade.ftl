@@ -116,7 +116,7 @@ modelo-rendimento_da_inspecao = Rendimiento de la inspección
 
 oito-d-acao = acción
 oito-d-responsavel = responsable
-oito-d-prazo_aaaa_mm_dd = plazo AAAA-MM-DD
+oito-d-prazo_aaaa_mm_dd = plazo
 oito-d-feita = hecha
 oito-d-atrasada = ATRASADA
 oito-d-informe_o_titulo_do_8d = Indique el título del 8D.
@@ -138,7 +138,11 @@ oito-d-aberto_em = Abierto el
 oito-d-proxima_disciplina = Próxima disciplina
 oito-d-alertas = Alertas
 oito-d-todas_feitas = todas hechas
-oito-d-contencao_oes_atrasada_s = { $n } contención(es) atrasada(s)
+oito-d-contencao_oes_atrasada_s = { $n ->
+    [0] Ninguna contención atrasada
+    [one] 1 contención atrasada
+   *[other] { $n } contenciones atrasadas
+}
 oito-d-abrir = Abrir
 oito-d-gravar = Guardar
 oito-d-voltar_a_lista = Volver a la lista
@@ -205,7 +209,11 @@ planos-linha_do_plano_de_controle = Línea del plan de control guardada.
 planos-informe_o_que_e_inspecionado = Indique qué se inspecciona.
 planos-linha_do_plano_de_inspecao = Línea del plan de inspección guardada.
 planos-linha_removida = Línea eliminada.
-planos-linha_s_gravada_s = { $n } línea(s) guardada(s).
+planos-linha_s_gravada_s = { $n ->
+    [0] Ninguna línea guardada.
+    [one] 1 línea guardada.
+   *[other] { $n } líneas guardadas.
+}
 planos-projete_ou_digite_um_plano = Diseñe o escriba un plan antes.
 planos-relatorio_gravado_em = Informe guardado en { $p }
 planos-planos_de_controle_e_de = Planes de control y de inspección
@@ -263,7 +271,11 @@ planos-usar_n_e_c = Usar n y c
 planos-planos_cadastrados_csv = Planes registrados (CSV):
 planos-escolha_o_arquivo_csv = Elija el archivo CSV
 planos-importar = Importar
-planos-plano_s_importado_s = { $n } plan(es) importado(s).
+planos-plano_s_importado_s = { $n ->
+    [0] Ningún plan importado.
+    [one] 1 plan importado.
+   *[other] { $n } planes importados.
+}
 planos-usar = Usar { $nome }
 planos-plano_simples_n_c = Plan simple: n = { $n }, c = { $c }
 planos-plano_duplo_n1_c1_r1 = Plan doble: n1 = { $n1 }, c1 = { $c1 }, r1 = { $r1 }, n2 = { $n2 }, c2 = { $c2 }
@@ -374,7 +386,7 @@ projeto-caracteristicas_medidas = { $n ->
     [one] El modelo tiene 1 característica medida.
    *[other] El modelo tiene { $n } características medidas.
 }
-projeto-esta_tela_roda_o_modelo = Esta pantalla ejecuta el modelo del proyecto. Elija el modelo del simulador en la franja PROYECTO, arriba.
+projeto-esta_tela_roda_o_modelo = Esta parte ejecuta el modelo del proyecto. Elija el modelo del simulador en lo alto de la pantalla.
 projeto-escolha_o_projeto_acima = Elija el modelo del proyecto en la franja de arriba.
 
 # Não conformidades (nc.rs)
@@ -702,7 +714,7 @@ acoes-todos = todos
 acoes-so_as_atrasadas = solo las atrasadas
 nc-responsavel = Responsable
 nc-prazo = Plazo
-nc-prazo_dica = hasta cuándo cerrar (AAAA-MM-DD)
+nc-prazo_dica = hasta cuándo
 oito-d-incluir_acao_preventiva = Incluir acción preventiva
 oito-d-incluir_acao_preventiva_dica = Una acción que impide que el problema vuelva aquí o en procesos parecidos (estándar, otra línea, capacitación), con plazo y responsable. La D7 solo queda completa con todas hechas.
 painel-acoes_vencidas = Acciones vencidas
@@ -717,12 +729,12 @@ painel-acoes_em_aberto = { $n ->
 eficacia-caracteristica = Característica del CEP
 eficacia-escolha = elija
 eficacia-desde = Acción vigente desde
-eficacia-desde_dica = AAAA-MM-DD (vacío: el plazo de la acción)
+eficacia-desde_dica = el plazo de la acción
 eficacia-verificar_com_o_cep = Verificar con el CEP
 eficacia-verificar_dica = Compara las mediciones registradas por el plan de control antes y después de esta fecha, con los mismos límites congelados: subgrupos, media, señales y Cpk
 eficacia-sem_medicoes = Ninguna característica con mediciones registradas y límites congelados. Registre las mediciones por el plan de control (pantalla Planes).
 eficacia-escolha_a_caracteristica = Elija la característica del CEP.
-eficacia-informe_a_data = Indique la fecha en que la acción entró en vigor (AAAA-MM-DD).
+eficacia-informe_a_data = Indique la fecha en que la acción entró en vigor (DD/MM/AAAA).
 eficacia-poucos_antes = { $n ->
     [0] Ningún subgrupo antes de la fecha: se necesitan al menos 2.
     [one] Solo 1 subgrupo antes de la fecha: se necesitan al menos 2.
@@ -757,7 +769,7 @@ instrumentos-descricao = Descripción
 instrumentos-posto = Puesto
 instrumentos-nenhum = (ninguno)
 instrumentos-calibrado_em = Calibrado el
-instrumentos-data_dica = AAAA-MM-DD
+instrumentos-data_dica = DD/MM/AAAA
 instrumentos-calibrar_a_cada = Calibrar cada
 instrumentos-msa_vale_por = MSA vale por
 instrumentos-msa_vale_por_dica = Cuántos días vale un estudio de MSA del instrumento, a partir de la fecha del estudio
@@ -987,7 +999,7 @@ producao-ppm_interno = PPM interno
 producao-fpy = Rendimiento a la primera (FPY)
 producao-perdas_acima = El desecho y el retrabajo superan las piezas producidas.
 producao-informe_produzidas = Indique las piezas producidas.
-producao-data_invalida = La fecha debe ser AAAA-MM-DD.
+producao-data_invalida = La fecha debe ser DD/MM/AAAA.
 producao-apontar = Registrar
 producao-gravar = Guardar
 producao-cancelar = Cancelar
@@ -1112,7 +1124,7 @@ auditorias-remover = Eliminar
 auditorias-removida = Auditoría eliminada.
 auditorias-editar = Editar
 auditorias-gravada = Auditoría guardada, todo conforme.
-auditorias-data_invalida = La fecha debe ser AAAA-MM-DD.
+auditorias-data_invalida = La fecha debe ser DD/MM/AAAA.
 auditorias-sem_itens = El puesto no tiene líneas en el plan de control.
 auditorias-feitas = Auditorías hechas
 auditorias-resultado = Resultado
@@ -1223,7 +1235,7 @@ remessas-titulo = Expedición y recepción
 remessas-explicacao = Las piezas expedidas a cada cliente y las recibidas de cada proveedor, por día. Con ellas, el PPM de cliente y el de proveedor salen de las piezas entregadas.
 remessas-expedicao = Expedición
 remessas-recebimento = Recepción
-remessas-data_invalida = La fecha no es válida (AAAA-MM-DD).
+remessas-data_invalida = La fecha no es válida (DD/MM/AAAA).
 remessas-informe_cliente = Indique el cliente.
 remessas-informe_fornecedor = Indique el proveedor.
 remessas-informe_pecas = Indique cuántas piezas.
@@ -1442,7 +1454,7 @@ qualificacoes-quem_fez_qualificada = { $p }: calificada ({ $e })
 qualificacoes-quem_fez_vencida = { $p }: calificación vencida el { $d }
 qualificacoes-quem_fez_nao_treinada = { $p }: no entrenada en esta línea
 qualificacoes-informe_a_pessoa = Indique la persona entrenada.
-qualificacoes-data_invalida = Fecha de entrenamiento inválida (use AAAA-MM-DD).
+qualificacoes-data_invalida = Fecha de entrenamiento inválida (use DD/MM/AAAA).
 qualificacoes-sem_linhas = El puesto no tiene línea en el plan de control ni en el de inspección.
 qualificacoes-registrado = { $n ->
     [0] Ningún entrenamiento registrado.
@@ -1695,7 +1707,6 @@ analise-titulo = Análisis crítico del mes
 analise-explicacao = El informe de la reunión mensual de calidad con la dirección: los números del mes comparados con el mes anterior, el Pareto de las no conformidades, lo pendiente y las decisiones de la reunión, guardadas con el informe.
 analise-primeiro_passo = Elija el mes (por defecto, el anterior), revise los números, escriba quién asistió a la reunión y qué decidió, y guarde. "Exportar HTML y PDF" guarda el acta y el informe completo, con la capacidad real, los clientes y proveedores, las auditorías, los documentos y las acciones abiertas.
 analise-mes = Mes
-analise-mes_dica = AAAA-MM
 analise-mes_anterior = Mes anterior
 analise-mes_seguinte = Mes siguiente
 analise-mes_invalido = El mes se escribe AAAA-MM, por ejemplo 2026-11.
@@ -1871,3 +1882,145 @@ analise-e_mais = { $n ->
    *[other] y { $n } más
 }
 analise-estado_em = estado de la unidad el { $d }
+
+# O gêmeo trazido sozinho (medicoes_gemeo.rs, producao.rs)
+medicoes_gemeo-sozinho = Traer solo al abrir
+medicoes_gemeo-sozinho_dica = Vale para toda la unidad: al abrir el CEP o la Producción, la aplicación trae lo nuevo de la grabación. Deshacer quita de una vez todo lo que entró.
+medicoes_gemeo-sozinho_ligado = El gemelo pasa a traer las mediciones solo en esta unidad.
+medicoes_gemeo-sozinho_desligado = Las mediciones del gemelo vuelven a entrar solo con el botón.
+medicoes_gemeo-ultima = última lectura { $h } (UTC)
+medicoes_gemeo-entraram = Traído automáticamente: { $resumo }. Deshacer lo quita todo.
+producao-gemeo_novas = { $n ->
+    [0] Ninguna pieza nueva en las grabaciones desde la última vez.
+    [one] 1 pieza nueva en las grabaciones desde la última vez.
+   *[other] { $n } piezas nuevas en las grabaciones desde la última vez.
+}
+
+# Revisão das telas (0.67.0).
+comum-abrir_tela = Ir a { $t }
+comum-recolher = Ocultar el formulario
+comeco-titulo = Empiece por aquí
+comeco-feitos = { $n } de { $t } pasos hechos.
+comeco-postos = Registre los puestos de trabajo.
+comeco-plano = Indique qué se controla en cada puesto, con los límites y el intervalo.
+comeco-limites = Calcule y congele los límites de la carta con mediciones que ya tiene.
+comeco-medir = Registre las mediciones del día: la carta avisa cuando el proceso sale de control.
+comeco-producao = Registre la producción, para ver el rechazo y las PPM.
+comeco-planilha = ¿Ya lo tiene en una hoja de cálculo? Tráigalo de una vez.
+cep_quadro-sem_limites = sin límites congelados
+cep_quadro-n_medidas = { $n ->
+    [0] Ninguna característica medida
+    [one] 1 característica medida
+   *[other] { $n } características medidas
+}
+cep_quadro-n_fora = { $n ->
+    [0] ninguna fuera de control ahora
+    [one] 1 fuera de control ahora
+   *[other] { $n } fuera de control ahora
+}
+cep_quadro-n_cpk_baixo = { $n } con Cpk por debajo de { $m }
+cep_quadro-caracteristica = Característica
+cep_quadro-posto = Puesto
+cep_quadro-ultimos = Últimos 30 subgrupos
+cep_quadro-sinais = Señales
+cep_quadro-ultima = Última medición
+cep_quadro-ver = Ver carta
+cep_quadro-fora_agora = { $n }, fuera ahora
+projeto-abrir_faixa = Usar un modelo o la grabación del gemelo
+projeto-abrir_faixa_dica = Muestra la franja del proyecto: el modelo del simulador y las mediciones de los sensores.
+rastreio-recentes = Lotes recientes
+rastreio-nc_abertas = { $n ->
+    [0] ninguna NC abierta
+    [one] 1 NC abierta
+   *[other] { $n } NC abiertas
+}
+custos-simular = Calcular con el modelo del simulador
+custos-registrado = Registrado en la unidad: los apuntes y el costo de las no conformidades.
+custos-parte_das_falhas = { $p } en fallas
+analise-pareto_dica = En ámbar, los defectos que suman el primer 80 % de las piezas.
+analise-outros = Los otros números
+analise-sem_dado = Sin datos en los dos meses: { $l }.
+custos-primeiro_passo = Registre abajo lo que se gasta en prevención e inspección. El costo de las no conformidades entra solo, como falla interna o externa.
+completo-botao = Informe completo
+completo-botao_dica = Un solo documento con todo lo de la unidad, en HTML y PDF.
+completo-titulo = Informe de calidad
+completo-explicacao = Portada, resumen de una página para la dirección y las secciones marcadas.
+completo-secoes = Secciones
+completo-vazia = sin datos
+completo-gravar = Guardar HTML y PDF
+completo-mostrar = Mostrar en la carpeta
+completo-gravado = Informe guardado: { $p }
+completo-indicadores = Indicadores
+completo-cep = CEP y capacidad
+completo-planos = Planes de control y de inspección
+completo-documentos = Documentos y revisiones
+completo-resumo = Resumen para la dirección
+completo-como_foi = Cómo fue el período
+completo-balanco = Frente al período anterior, { $m } indicadores mejoraron y { $p } empeoraron.
+completo-melhorou = Mejoraron: { $l }.
+completo-piorou = Empeoraron: { $l }.
+completo-defeito = El defecto que más pesa es "{ $d }": { $n } piezas, { $p } del total del período.
+completo-pede_decisao = Lo que pide decisión ahora
+completo-nc_abertas = No conformidades abiertas
+completo-8d_em = En curso, en { $d }
+completo-8d_problema = Problema
+completo-8d_causa = Causa raíz
+completo-8d_licoes = Lo que se aprendió
+completo-cartas = Cartas de control
+completo-cartas_dica = Los últimos 30 subgrupos de cada característica, con los límites congelados. Los puntos marcados tienen señal.
+completo-linha_central = LC
+completo-custo_dica = Todo lo que la unidad registró hasta hoy: los apuntes y el costo de las no conformidades. Los apuntes no tienen fecha, por eso el período no se aplica aquí.
+completo-total = Total
+completo-item = Lo que se verificó
+completo-fora = Fuera de este informe
+completo-sem_dados = Secciones sin datos en la unidad
+completo-tiradas = Secciones quitadas por quien lo emitió
+completo-caracteristica = Característica
+completo-carta_milesimos = { $c }, en milésimas desde la línea central
+completo-pfmea_dica = La tabla con todas las columnas sale en el informe de la pantalla PFMEA.
+
+## 8D: uma etapa por vez, com salvamento automático
+oito-d-d6_curto = Verificación
+oito-d-origem_nc = no conformidad
+oito-d-origem_carta = señal del CEP
+oito-d-origem_manual = abierto a mano
+oito-d-tudo_gravado = Todo guardado
+oito-d-espera_o_salvar = En la unidad, a la espera de Guardar
+oito-d-falta_o_titulo = Escriba el título para que el 8D se guarde
+oito-d-editar_encerrado = Editar el 8D cerrado
+oito-d-editar_encerrado_dica = Libera los campos. La fecha de cierre y la aprobación siguen iguales.
+oito-d-manter_a_tela = Guardar lo que está en la pantalla
+oito-d-8d_saiu = El 8D abierto salió de la unidad (Deshacer u otra persona).
+oito-d-causa_dica = qué causó el problema
+
+## datas.rs: o campo de data e o calendário
+data-formato = DD/MM/AAAA
+data-invalida = Fecha no válida. Escríbala como { $f } o elíjala en el calendario.
+data-antes = Esta fecha es anterior al { $l }.
+data-escolher = Elegir en el calendario
+data-hoje = Hoy
+data-limpar = Borrar
+data-ano_anterior = Año anterior
+data-ano_seguinte = Año siguiente
+data-mes_anterior = Mes anterior
+data-mes_seguinte = Mes siguiente
+data-titulo = { $m } de { $a }
+data-mes_1 = enero
+data-mes_2 = febrero
+data-mes_3 = marzo
+data-mes_4 = abril
+data-mes_5 = mayo
+data-mes_6 = junio
+data-mes_7 = julio
+data-mes_8 = agosto
+data-mes_9 = septiembre
+data-mes_10 = octubre
+data-mes_11 = noviembre
+data-mes_12 = diciembre
+data-dom = dom
+data-seg = lun
+data-ter = mar
+data-qua = mié
+data-qui = jue
+data-sex = vie
+data-sab = sáb

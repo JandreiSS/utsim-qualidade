@@ -83,6 +83,21 @@ pub fn mes_padrao(hoje: &str) -> String {
     mes_anterior(hoje.get(..7).unwrap_or(hoje))
 }
 
+/// O mês em que a tela abre: o [`mes_padrao`] ou, numa unidade nova, que só tem não
+/// conformidades de agora, o mês de `hoje`.
+pub fn mes_para_abrir(s: &Sessao, hoje: &str) -> String {
+    let padrao = mes_padrao(hoje);
+    let ncs = nc::lista(s);
+    let nova = gravadas(s).is_empty()
+        && !ncs.is_empty()
+        && ncs.iter().all(|n| n.data.get(..7) > Some(padrao.as_str()));
+    if nova {
+        hoje.get(..7).unwrap_or(hoje).to_string()
+    } else {
+        padrao
+    }
+}
+
 /// O primeiro e o último dia do mês.
 pub fn limites(mes: &str) -> (String, String) {
     nc::limites_do_periodo(
@@ -195,8 +210,11 @@ pub fn gravar_em(
     };
     let r = u.gravar(COLECAO, mes, &a).map(|_| ());
     s.mudou();
-    s.resultado(r, &fx("analise-gravada", &[("m", vx(&mes))]))
-        .is_some()
+    s.resultado(
+        r,
+        &fx("analise-gravada", &[("m", vx(&crate::datas::mes(mes)))]),
+    )
+    .is_some()
 }
 
 /// Troca o retrato da ata gravada do mês pelo da unidade como está em `hoje`.
@@ -210,8 +228,14 @@ pub fn refazer_retrato(s: &mut Sessao, mes: &str, cartoes: &[Indicador], hoje: &
     };
     let r = u.gravar(COLECAO, mes, &a).map(|_| ());
     s.mudou();
-    s.resultado(r, &fx("analise-retrato_refeito", &[("m", vx(&mes))]))
-        .is_some()
+    s.resultado(
+        r,
+        &fx(
+            "analise-retrato_refeito",
+            &[("m", vx(&crate::datas::mes(mes)))],
+        ),
+    )
+    .is_some()
 }
 
 /// O que houve com as ações da análise anterior (a mais recente antes de `mes` com um
@@ -231,8 +255,8 @@ fn texto_seguimento(g: &Seguimento) -> String {
     fx(
         "analise-seguimento_resumo",
         &[
-            ("m", vx(&g.mes)),
-            ("d", vx(&g.em)),
+            ("m", vx(&crate::datas::mes(&g.mes))),
+            ("d", vx(&crate::datas::dt(&g.em))),
             ("t", vx(&g.antes)),
             ("f", vx(&g.fechadas.len())),
             ("c", vx(&g.continuam())),
@@ -264,12 +288,18 @@ pub fn documento(
         .clone()
         .unwrap_or_else(|| Retrato::tirar(s, cartoes, &util::hoje()));
     let mut doc = crate::painel::documento(&retrato.indicadores(), periodo, &postos, unidade, data);
-    doc.title = fx("analise-titulo_mes", &[("m", vx(&ata.mes))]);
+    doc.title = fx(
+        "analise-titulo_mes",
+        &[("m", vx(&crate::datas::mes(&ata.mes)))],
+    );
     // A capa diz de que dia são os cartões, que podem ser de semanas antes da emissão.
     doc.subtitle = format!(
         "{} · {}",
         doc.subtitle,
-        fx("analise-estado_em", &[("d", vx(&retrato.em))])
+        fx(
+            "analise-estado_em",
+            &[("d", vx(&crate::datas::dt(&retrato.em)))]
+        )
     );
 
     doc.heading(tx("analise-pareto"));
@@ -300,7 +330,10 @@ pub fn documento(
         );
     }
 
-    doc.para(&fx("analise-retrato_de", &[("d", vx(&retrato.em))]));
+    doc.para(&fx(
+        "analise-retrato_de",
+        &[("d", vx(&crate::datas::dt(&retrato.em)))],
+    ));
     doc.heading(tx("analise-documentos"));
     if retrato.documentos.is_empty() {
         doc.para(tx("analise-documentos_em_dia"));
@@ -349,7 +382,7 @@ pub fn documento(
                         if a.prazo.is_empty() {
                             situacao
                         } else {
-                            format!("{} ({situacao})", a.prazo)
+                            format!("{} ({situacao})", crate::datas::dt(&a.prazo))
                         },
                         a.origem.clone(),
                     ]
@@ -378,7 +411,7 @@ pub fn documento(
                         vec![
                             a.acao.clone(),
                             a.responsavel.clone(),
-                            a.prazo.clone(),
+                            crate::datas::dt(&a.prazo),
                             a.origem.clone(),
                         ]
                     })
@@ -410,7 +443,10 @@ pub fn documento(
     if !ata.gravado_em.is_empty() {
         doc.para(&fx(
             "analise-gravada_por",
-            &[("a", vx(&ata.autor)), ("e", vx(&ata.gravado_em))],
+            &[
+                ("a", vx(&ata.autor)),
+                ("e", vx(&crate::datas::dt(&ata.gravado_em))),
+            ],
         ));
     }
     doc
@@ -479,7 +515,7 @@ impl TelaAnalise {
         );
         let id = crate::identidade();
         let t = utsim_estudo::relatorio::modelo_do_app(&id);
-        let emitido = format!("{}, {data}", u.autor());
+        let emitido = format!("{}, {}", u.autor(), crate::datas::dt(&data));
         let pdf = utsim_estudo::relatorio::pdf(&doc, &t, &emitido);
         let html = utsim_estudo::relatorio::html(&doc, &t, &emitido);
         let nome = arquivo(&mes);
@@ -515,7 +551,8 @@ impl TelaAnalise {
         }
         let hoje = util::hoje();
         if self.mes.is_empty() {
-            self.escolher(s, &mes_padrao(&hoje));
+            let m = mes_para_abrir(s, &hoje);
+            self.escolher(s, &m);
         } else if self.carregado.as_deref() != Some(self.mes.trim()) && mes_valido(&self.mes) {
             let m = self.mes.trim().to_string();
             self.escolher(s, &m);
@@ -535,8 +572,7 @@ impl TelaAnalise {
                 let m = mes_anterior(&self.mes);
                 self.escolher(s, &m);
             }
-            ui.add(egui::TextEdit::singleline(&mut self.mes).desired_width(70.0))
-                .on_hover_text(tx("analise-mes_dica"))
+            ui.strong(crate::datas::mes_por_extenso(&self.mes))
                 .labelled_by(rotulo_mes);
             if ui
                 .small_button("▶")
@@ -550,7 +586,7 @@ impl TelaAnalise {
                 ui.separator();
                 ui.weak(tx("analise-gravadas"));
                 for a in ja.iter().take(6) {
-                    if ui.small_button(&a.mes).clicked() {
+                    if ui.small_button(crate::datas::mes(&a.mes)).clicked() {
                         let m = a.mes.clone();
                         self.escolher(s, &m);
                     }
@@ -565,76 +601,69 @@ impl TelaAnalise {
         let periodo = comparativo(s, &mes);
         ui.add_space(6.0);
         ui.strong(fx("analise-no_mes", &[("p", vx(&periodo.texto()))]));
-        egui::Grid::new("analise_numeros")
-            .striped(true)
-            .spacing([18.0, 4.0])
-            .show(ui, |ui| {
-                for c in [
-                    tx("painel-p_indicador"),
-                    tx("painel-p_no_periodo"),
-                    tx("painel-p_no_anterior"),
-                    tx("painel-p_variacao"),
-                ] {
-                    ui.strong(c);
-                }
-                ui.end_row();
-                for l in periodo.linhas() {
-                    ui.label(l.titulo);
-                    if l.piorou {
-                        ui.colored_label(crate::comum::AMBAR, &l.valor);
-                    } else {
-                        ui.label(&l.valor);
-                    }
-                    ui.label(l.anterior.unwrap_or_else(|| "–".into()));
-                    ui.label(l.variacao.unwrap_or_else(|| "–".into()));
-                    ui.end_row();
-                }
-            });
+        ui.add_space(4.0);
+        let linhas = periodo.linhas();
+        let destaques: Vec<Indicador> = DESTAQUES
+            .iter()
+            .filter_map(|c| linhas.iter().find(|l| l.chave == *c))
+            .filter(|l| !l.vazia())
+            .map(|l| Indicador {
+                tela: l.tela,
+                titulo: l.titulo.into(),
+                valor: l.valor.clone(),
+                detalhe: match (&l.anterior, &l.variacao) {
+                    (Some(a), Some(v)) => fx("painel-p_anterior", &[("v", vx(a)), ("d", vx(v))]),
+                    _ => String::new(),
+                },
+                alerta: l.piorou,
+            })
+            .collect();
+        let mut ir = None;
+        crate::painel::grade(ui, &destaques, &mut ir);
+        if let Some(crate::painel::Acao::Ir(t)) = ir {
+            crate::comum::pedir_tela(ui.ctx(), t);
+        }
 
         let postos = crate::comum::postos(s);
         let par = pareto(s, &mes, &postos);
-        ui.add_space(8.0);
-        ui.strong(tx("analise-pareto"));
-        if par.is_empty() {
-            ui.weak(tx("analise-sem_nc"));
+        if ui.available_width() < 820.0 {
+            numeros_ui(ui, &linhas, &par);
+            ui.add_space(10.0);
+            self.reuniao_ui(ui, s, &mes, &hoje, cartoes, simulado);
         } else {
-            egui::Grid::new("analise_pareto")
-                .striped(true)
-                .spacing([18.0, 4.0])
-                .show(ui, |ui| {
-                    for c in [
-                        tx("analise-defeito"),
-                        tx("analise-pecas"),
-                        tx("analise-parte"),
-                        tx("analise-acumulado"),
-                    ] {
-                        ui.strong(c);
-                    }
-                    ui.end_row();
-                    for l in par.iter().take(PARETO_MAX) {
-                        ui.label(&l.grupo);
-                        ui.label(format!("{:.0}", l.pecas));
-                        ui.label(pct(l.parte));
-                        ui.label(pct(l.acumulado));
-                        ui.end_row();
-                    }
-                });
+            ui.columns(2, |c| {
+                numeros_ui(&mut c[0], &linhas, &par);
+                self.reuniao_ui(&mut c[1], s, &mes, &hoje, cartoes, simulado);
+            });
         }
+    }
 
+    /// O lado da reunião: o que está pendente, o que andou desde a anterior e a ata.
+    fn reuniao_ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        s: &mut Sessao,
+        mes: &str,
+        hoje: &str,
+        cartoes: &[Indicador],
+        simulado: Vec<(String, String, f64)>,
+    ) {
         // O que estava pendente no retrato da ata ou, antes dela, o que está hoje.
-        let guardado = do_mes(s, &mes).and_then(|a| a.retrato);
-        ui.add_space(8.0);
+        let guardado = do_mes(s, mes).and_then(|a| a.retrato);
         match &guardado {
             Some(r) => {
                 let d = r.em.clone();
                 ui.horizontal(|ui| {
-                    ui.strong(fx("analise-pendente_em", &[("d", vx(&d))]));
+                    ui.strong(fx(
+                        "analise-pendente_em",
+                        &[("d", vx(&crate::datas::dt(&d)))],
+                    ));
                     if ui
                         .small_button(tx("analise-refazer_retrato"))
                         .on_hover_text(tx("analise-refazer_retrato_dica"))
                         .clicked()
                     {
-                        refazer_retrato(s, &mes, cartoes, &hoje);
+                        refazer_retrato(s, mes, cartoes, hoje);
                     }
                 });
             }
@@ -642,7 +671,7 @@ impl TelaAnalise {
                 ui.strong(tx("analise-pendente_hoje"));
             }
         }
-        let retrato = guardado.unwrap_or_else(|| Retrato::tirar(s, cartoes, &hoje));
+        let retrato = guardado.unwrap_or_else(|| Retrato::tirar(s, cartoes, hoje));
         if retrato.cartoes.iter().any(|c| c.alerta) {
             for c in retrato.cartoes.iter().filter(|c| c.alerta) {
                 ui.colored_label(
@@ -654,7 +683,7 @@ impl TelaAnalise {
             ui.weak(tx("painel-nada_pede_acao"));
         }
 
-        if let Some(g) = seguimento(s, &mes, &retrato) {
+        if let Some(g) = seguimento(s, mes, &retrato) {
             ui.add_space(8.0);
             ui.strong(tx("analise-seguimento"));
             ui.label(texto_seguimento(&g));
@@ -672,36 +701,41 @@ impl TelaAnalise {
         ui.add_space(10.0);
         ui.strong(tx("analise-ata"));
         egui::Grid::new("analise_ata")
-            .num_columns(2)
+            .num_columns(1)
             .spacing([10.0, 6.0])
             .show(ui, |ui| {
                 let r = ui.label(tx("analise-participantes"));
+                ui.end_row();
                 ui.add(
                     egui::TextEdit::singleline(&mut self.participantes)
-                        .desired_width(520.0)
+                        .desired_width(ui.available_width().min(520.0))
                         .hint_text(tx("analise-participantes_dica")),
                 )
                 .labelled_by(r.id);
                 ui.end_row();
                 let r = ui.label(tx("analise-decisoes"));
+                ui.end_row();
                 ui.add(
                     egui::TextEdit::multiline(&mut self.decisoes)
-                        .desired_width(520.0)
+                        .desired_width(ui.available_width().min(520.0))
                         .desired_rows(5)
                         .hint_text(tx("analise-decisoes_dica")),
                 )
                 .labelled_by(r.id);
                 ui.end_row();
             });
-        if let Some(a) = do_mes(s, &mes) {
+        if let Some(a) = do_mes(s, mes) {
             ui.weak(fx(
                 "analise-gravada_por",
-                &[("a", vx(&a.autor)), ("e", vx(&a.gravado_em))],
+                &[
+                    ("a", vx(&a.autor)),
+                    ("e", vx(&crate::datas::dt(&a.gravado_em))),
+                ],
             ));
         }
         ui.horizontal(|ui| {
             if ui.button(tx("analise-gravar")).clicked() {
-                gravar(s, &mes, &self.participantes, &self.decisoes, cartoes);
+                gravar(s, mes, &self.participantes, &self.decisoes, cartoes);
             }
             if ui
                 .button(tx("painel-exportar"))
@@ -711,6 +745,84 @@ impl TelaAnalise {
                 self.exportar(cartoes, simulado, s);
             }
         });
+    }
+}
+
+/// Os números que abrem a análise, na ordem: o cliente, o processo, o custo e o sistema.
+pub const DESTAQUES: [&str; 6] = [
+    "painel-p_ppm_cliente",
+    "painel-p_reclamacoes",
+    "painel-p_ppm",
+    "painel-p_custo",
+    "painel-p_menor_cpk",
+    "painel-p_conformidade_auditorias",
+];
+
+/// O lado dos números: o Pareto em barras e os outros indicadores. Os que não têm dado nos
+/// dois meses saem da tabela e ficam numa linha só.
+fn numeros_ui(ui: &mut egui::Ui, linhas: &[crate::painel::LinhaPeriodo], par: &[LinhaPareto]) {
+    ui.strong(tx("analise-pareto"));
+    if par.is_empty() {
+        ui.weak(tx("analise-sem_nc"));
+    } else {
+        let mut antes = 0.0;
+        let barras: Vec<crate::comum::Barra> = par
+            .iter()
+            .take(PARETO_MAX)
+            .map(|l| {
+                // Os poucos que somam os primeiros 80 %.
+                let vital = antes < 80.0;
+                antes = l.acumulado;
+                crate::comum::Barra {
+                    nome: l.grupo.clone(),
+                    valor: l.pecas,
+                    texto: format!("{:.0} · {}", l.pecas, pct(l.parte)),
+                    cor: if vital {
+                        crate::comum::AMBAR
+                    } else {
+                        crate::comum::BARRA
+                    },
+                }
+            })
+            .collect();
+        crate::comum::barras(ui, &barras);
+        ui.weak(tx("analise-pareto_dica"));
+    }
+    ui.add_space(10.0);
+    ui.strong(tx("analise-outros"));
+    let outros = || linhas.iter().filter(|l| !DESTAQUES.contains(&l.chave));
+    egui::Grid::new("analise_numeros")
+        .striped(true)
+        .spacing([18.0, 4.0])
+        .show(ui, |ui| {
+            for c in [
+                tx("painel-p_indicador"),
+                tx("painel-p_no_periodo"),
+                tx("painel-p_no_anterior"),
+                tx("painel-p_variacao"),
+            ] {
+                ui.strong(c);
+            }
+            ui.end_row();
+            for l in outros().filter(|l| !l.vazia()) {
+                ui.label(l.titulo);
+                if l.piorou {
+                    ui.colored_label(crate::comum::AMBAR, &l.valor);
+                } else {
+                    ui.label(&l.valor);
+                }
+                ui.label(l.anterior.as_deref().unwrap_or("–"));
+                ui.label(l.variacao.as_deref().unwrap_or("–"));
+                ui.end_row();
+            }
+        });
+    let sem: Vec<&str> = linhas
+        .iter()
+        .filter(|l| l.vazia())
+        .map(|l| l.titulo)
+        .collect();
+    if !sem.is_empty() {
+        ui.weak(fx("analise-sem_dado", &[("l", vx(&sem.join(", ")))]));
     }
 }
 

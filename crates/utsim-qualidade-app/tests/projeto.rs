@@ -40,7 +40,7 @@ fn o_projeto_vale_para_todas_as_telas_de_analise() {
     let texto = quadro(&mut app, &ctx);
     assert!(texto.contains("PROJETO"), "{texto}");
     assert!(
-        texto.contains("Esta tela roda o modelo do projeto"),
+        texto.contains("Esta parte roda o modelo do projeto"),
         "{texto}"
     );
 
@@ -69,7 +69,7 @@ fn o_projeto_vale_para_todas_as_telas_de_analise() {
     app.tela = Tela::Cep;
     let texto = quadro(&mut app, &ctx);
     assert!(
-        !texto.contains("Esta tela roda o modelo do projeto"),
+        !texto.contains("Esta parte roda o modelo do projeto"),
         "{texto}"
     );
 

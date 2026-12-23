@@ -5,16 +5,42 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 
 ## [Não lançado]
 
-## [0.67.0] - 2026-12-22
+## [0.67.0] - 2026-12-23
 
 ### Adicionado
 - Análise crítica do mês: gravar a ata guarda um retrato datado dos cartões, dos documentos por revisar ou aprovar e das ações em aberto. A tela e o relatório de um mês passado mostram o retrato, e não o estado de hoje; "Refazer o retrato" o troca pelo de hoje.
 - Análise crítica do mês: "Desde a análise anterior" diz quantas ações fecharam, quantas continuam e quantas são novas, e lista as que fecharam, na tela e no relatório.
 - Linha de comando: `--utsim-unidade=<pasta>` abre o app já na unidade da pasta.
+- Gêmeo: a opção "Trazer sozinho ao abrir", da unidade inteira, faz o CEP e a Produção trazerem ao abrir as medições novas das gravações, com o aviso do que entrou. A Produção diz quantas peças novas há, e as duas telas mostram a hora da última leitura gravada.
+- Relatório completo da unidade, no pé da barra lateral e ao lado do painel: capa, sumário, resumo de uma página para a direção e até dez seções, em HTML e PDF. A pessoa escolhe o período e as seções; a seção sem dados sai, e o fim do relatório diz quais ficaram de fora.
+- CEP: a tela abre com um quadro de todas as características medidas, com os últimos 30 subgrupos, os sinais e o Cpk de cada uma. Quem está fora de controle agora vem primeiro.
+- Início: "Comece por aqui" diz os cinco primeiros passos de uma unidade nova, com um botão para cada um, no lugar do painel de zeros.
+- Rastrear lote: a lista dos lotes recentes, com as NC abertas de cada um.
+- As telas ainda sem registros trazem o botão que leva ao primeiro passo.
+- Guia de uso "Da não conformidade ao relatório", em `docs/guias/fluxo-principal`. O `scripts/guia.sh` segue os passos no app, refaz as capturas e gera o HTML e o PDF.
+- Datas: um calendário ao lado de cada campo de data.
 - Créditos: o botão no pé da barra lateral abre a janela com as fontes embutidas e as bibliotecas Rust do executável, cada uma com autoria, licença, endereço e o texto da licença, nas 5 línguas. O texto se seleciona, tem busca e "Copiar tudo".
 
 ### Alterado
+- 8D: uma etapa aberta por vez, com as oito à vista no alto. O alto fica parado, com o Gravar e a situação.
+- 8D: o que se escreve é gravado sozinho, como no resto do app. O que nasce de uma não conformidade ou de um sinal do CEP já entra na unidade ao abrir. Encerrar e aprovar continuam sendo atos da pessoa, e o 8D encerrado só muda com "Editar o 8D encerrado".
+- Datas: aparecem no formato da língua nas telas e nos relatórios (22/12/2026 em português). O arquivo guarda a data como antes.
+- Análise crítica do mês: os seis números principais em cartões, o Pareto em barras e a ata ao lado do que está pendente. Os indicadores sem dado ficam numa linha só.
+- Custo da qualidade: mostra o que a unidade já registrou, por categoria, sem precisar de modelo.
+- CEP, NC, PFMEA e Instrumentos: os formulários e as fases com arquivo ficam recolhidos quando já há registros.
+- NC e Ações em aberto: os botões e a situação vêm no começo da linha e não somem à direita numa tela estreita.
+- 8D: os abertos vêm primeiro, e o encerrado diz a data.
+- Análise crítica do mês: numa unidade nova, só com registros deste mês, a tela abre no mês atual.
+- NC: depois do primeiro registro, o formulário se recolhe e a lista aparece.
+- A faixa do projeto fica recolhida enquanto não há modelo escolhido.
+- Os valores em dinheiro saem com separador de milhar.
 - A descrição do executável nas propriedades do arquivo e a do app no launcher são mais curtas.
+
+### Corrigido
+- Um número já escrito com separador de milhar, como "9.401", não aparece mais como "9,401" nas frases.
+- A variação que some no arredondamento aparece como "igual", e não como "-0,0".
+- Trocar o nome no Início vale na hora para a unidade aberta. Antes, os registros seguintes saíam com o nome antigo.
+- Gêmeo: um Desfazer tira de uma vez todas as medições trazidas; antes saía um subgrupo por vez.
 
 ## [0.66.0] - 2026-12-15
 

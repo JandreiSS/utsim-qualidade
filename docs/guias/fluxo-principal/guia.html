@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UTSim Qualidade: da não conformidade ao relatório</title>
+<style>
+@page { size: A4; margin: 16mm 16mm 15mm; }
+* { box-sizing: border-box; }
+body { font: 11pt/1.45 "Segoe UI", system-ui, sans-serif; color: #1c2330; background: #fff; max-width: 178mm; margin: 0 auto; padding: 0; }
+h1 { font-size: 24pt; line-height: 1.15; margin: 0 0 2mm; }
+h2 { font-size: 15pt; margin: 8mm 0 2mm; padding-top: 2mm; border-top: 2px solid #3a6ee0; break-after: avoid; }
+p { margin: 0 0 2.5mm; }
+.sub { color: #55607a; font-size: 12pt; margin-bottom: 5mm; }
+ol, ul { margin: 0 0 3mm; padding-left: 7mm; }
+li { margin-bottom: 1.2mm; }
+figure { margin: 3mm 0; break-inside: avoid; }
+figure img { display: block; max-width: 100%; border-radius: 3px; }
+.ver { background: #eaf6ee; border-left: 4px solid #2f8f4e; padding: 2mm 3mm; margin: 2mm 0 3mm; break-inside: avoid; }
+.nota { background: #f2f4f9; border-left: 4px solid #8a95ad; padding: 2mm 3mm; margin: 2mm 0 3mm; break-inside: avoid; }
+.n { display: inline-block; min-width: 5mm; height: 5mm; line-height: 5mm; border-radius: 50%; background: #ff8a1f; color: #000; text-align: center; font-size: 9pt; font-weight: 600; }
+.pagina { break-before: page; border-top: 0; margin-top: 0; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; }
+th, td { border: 1px solid #b9c1d1; padding: 1.5mm 2mm; text-align: left; vertical-align: top; }
+th { background: #eef2fb; font-size: 10pt; }
+.linhas td { height: 10.5mm; }
+.caixa { border: 1px solid #b9c1d1; height: 27mm; margin: 1mm 0 4mm; }
+.junto { break-inside: avoid; }
+@media screen { body { padding: 10mm 5mm; } }
+</style>
+</head>
+<body>
+
+<h1>Da não conformidade ao relatório</h1>
+<p class="sub">Guia do UTSim Qualidade 0.67.0 para quem nunca abriu o programa</p>
+
+<p>Você vai cuidar de um problema do começo ao fim: 12 eixos saíram do torno com o diâmetro acima do limite. Ao terminar, você terá:</p>
+<ul>
+<li>criado a pasta da sua fábrica, que o programa chama de <strong>unidade</strong>;</li>
+<li>registrado o problema como uma <strong>não conformidade</strong> (NC), isto é, uma peça ou um serviço fora do especificado;</li>
+<li>tratado a causa num <strong>8D</strong>, um método de oito etapas, de D1 a D8;</li>
+<li>acompanhado as tarefas, feito a análise do mês e gravado o relatório em PDF.</li>
+</ul>
+<p>Os nomes e números daqui são inventados. Use os mesmos, para comparar a sua tela com as figuras. As datas serão as do seu dia. Os números em laranja nas figuras são os dos passos.</p>
+
+<h2>1. Crie a unidade</h2>
+<p>Abra o UTSim Qualidade. Ele começa na tela <strong>Início</strong>, numa unidade ainda sem nome.</p>
+<ol>
+<li>Ao lado de "Você está como", clique em <strong>Trocar</strong> <span class="n">1</span>. Escreva <strong>Ana Souza</strong> e clique em <strong>Pronto</strong>.</li>
+<li>No alto da janela, clique em <strong>Salvar como…</strong> <span class="n">2</span>.</li>
+</ol>
+<figure><img src="imagens/0_inicio.png" alt="A tela Início, com Trocar e Salvar como marcados" style="width:128mm"></figure>
+<div class="junto">
+<p>Na janela que se abre:</p>
+<ol>
+<li>Em "Nome da unidade", escreva <strong>Fábrica Modelo</strong>.</li>
+<li>O programa já sugere uma pasta. Para usar outra, clique em <strong>Procurar…</strong></li>
+<li>Clique em <strong>Salvar</strong>.</li>
+</ol>
+<figure><img src="imagens/1_salvar_como.png" alt="A janela Salvar como" style="width:118mm"></figure>
+<p class="ver"><strong>Você deve ver:</strong> "Fábrica Modelo" e "autor: Ana Souza" no alto do menu da esquerda, e "Unidade salva em…" na barra de baixo. Daqui em diante o programa salva sozinho.</p>
+</div>
+
+<h2>2. Cadastre o posto de trabalho</h2>
+<p>O posto é a máquina ou a bancada onde o problema aparece.</p>
+<ol>
+<li>Ainda no Início, em "Comece por aqui", clique em <strong>Ir para Postos</strong>. Na tela Postos, clique em <strong>Novo posto</strong>.</li>
+<li>Em "Nome", escreva <strong>Torno CNC</strong>. Os outros campos podem ficar vazios.</li>
+<li>Clique em <strong>Gravar</strong>.</li>
+</ol>
+<figure><img src="imagens/2_posto.png" alt="O formulário de posto novo"></figure>
+<p class="ver"><strong>Você deve ver:</strong> "1 posto na unidade", com Torno CNC na lista.</p>
+
+<div class="junto">
+<h2>3. Registre a não conformidade</h2>
+<p>No menu da esquerda, clique em <strong>Não conformidades</strong> e preencha:</p>
+<ol>
+<li><strong>Posto:</strong> escolha Torno CNC.</li>
+<li><strong>Defeito:</strong> Diâmetro acima do limite.</li>
+<li><strong>Quantidade:</strong> clique no número, digite 12 e aperte Enter.</li>
+<li><strong>Responsável:</strong> Bruno Lima.</li>
+<li><strong>Prazo:</strong> clique no calendário ao lado do campo e escolha o dia de daqui a três dias.</li>
+<li><strong>Lote ou OP:</strong> L-101.</li>
+<li>Clique em <strong>Registrar</strong>.</li>
+</ol>
+<figure><img src="imagens/3_nc.png" alt="O formulário da não conformidade preenchido" style="width:112mm"></figure>
+</div>
+<p class="ver"><strong>Você deve ver:</strong> a NC na lista, com a situação "Aberta" e a disposição "Pendente". Disposição é o destino das peças: refugo, retrabalho e outros. Você decide isso no passo 5.</p>
+
+<h2>4. Trate a causa no 8D</h2>
+<p>Na linha da NC, clique em <strong>Abrir 8D</strong>.</p>
+<figure><img src="imagens/4_registro.png" alt="A não conformidade na lista, com o botão Abrir 8D marcado"></figure>
+<p>No alto ficam as oito etapas; a aberta aparece embaixo. O problema (D2) e a primeira tarefa, separar o lote (D3), já vêm feitos. O 8D se grava sozinho enquanto você escreve.</p>
+<div class="junto">
+<p>Comece pela equipe, na <strong>D1</strong>:</p>
+<ol>
+<li>Em "Líder", escreva Carla Dias.</li>
+<li>Em "nome do membro", escreva Bruno Lima e clique em <strong>Incluir na equipe</strong>.</li>
+<li>No alto, clique em <strong>D4 Causa raiz</strong>.</li>
+</ol>
+<figure><img src="imagens/5_equipe.png" alt="A etapa D1 do 8D, com as oito etapas no alto"></figure>
+</div>
+<div class="junto">
+<p>Na <strong>D4</strong>, diga a causa:</p>
+<ol>
+<li>Clique em <strong>Incluir causa</strong>.</li>
+<li>Troque "Mão de obra" por <strong>Método</strong> e escreva ao lado: Inserto gasto, sem troca prevista.</li>
+<li>Marque <strong>confirmada por dado</strong>. Num caso real, só marque depois de comprovar a causa com medições.</li>
+<li>Clique em <strong>D5 Ações corretivas ▶</strong>.</li>
+</ol>
+<figure><img src="imagens/6_causa.png" alt="A etapa D4 com a causa preenchida"></figure>
+</div>
+<div class="junto">
+<p>Na <strong>D5</strong>, diga o que fazer:</p>
+<ol>
+<li>Clique em <strong>Incluir ação corretiva</strong>. Escreva a ação, Trocar o inserto a cada 200 peças, e a responsável, Elisa Rocha.</li>
+<li>Clique no calendário e escolha o dia de daqui a uma semana.</li>
+</ol>
+<figure><img src="imagens/7_acao.png" alt="A etapa D5 com a ação corretiva"></figure>
+</div>
+<p class="ver"><strong>Você deve ver:</strong> "Tudo gravado" ao lado do botão Gravar, as etapas D1 a D5 marcadas com ✔ e "Disciplina seguinte: D6 Implementação e verificação".</p>
+
+<div class="junto">
+<h2>5. Acompanhe as ações</h2>
+<p>No menu, clique em <strong>Ações em aberto</strong>. A tela junta o que falta fazer.</p>
+<ol>
+<li>Na linha "Segregar o lote L-101", clique em <strong>Feita</strong>. A linha sai da lista.</li>
+<li>Na linha "Decidir a disposição", clique em <strong>Abrir</strong>. A NC se abre para edição.</li>
+</ol>
+<figure><img src="imagens/8_acoes.png" alt="A lista de ações em aberto"></figure>
+</div>
+<ol start="3">
+<li>Em "Disposição", escolha <strong>Refugo</strong>. Em "Custo", digite <strong>180</strong> e aperte Enter. Clique em <strong>Gravar</strong>.</li>
+<li>Volte a <strong>Ações em aberto</strong> e clique em <strong>Encerrar NC</strong>.</li>
+<li>Na linha "Trocar o inserto a cada 200 peças", clique em <strong>Feita</strong>. É só para treinar: num caso real, espere a troca acontecer.</li>
+</ol>
+<p class="ver"><strong>Você deve ver:</strong> a lista de ações vazia.</p>
+
+<h2>6. Encerre o 8D</h2>
+<p>No menu, clique em <strong>8D</strong> (role o menu para baixo, se precisar). Se aparecer a lista, clique em <strong>Abrir</strong>. No alto, clique em <strong>D6 Verificação</strong>.</p>
+<div class="junto">
+<ol>
+<li>Marque <strong>com verificação por dado</strong>. Em "indicador", escreva Peças fora por lote. Em "antes", digite 12; em "depois", 0.</li>
+<li>Marque <strong>melhora confirmada</strong> e clique em <strong>D7 Prevenção ▶</strong>.</li>
+</ol>
+<figure><img src="imagens/9_verificacao.png" alt="A etapa D6 com a verificação"></figure>
+</div>
+<p>Na D7, marque <strong>FMEA atualizada</strong> e <strong>Plano de controle atualizado</strong>, os documentos que evitam que o problema volte. Clique em <strong>D8 Encerramento ▶</strong>.</p>
+<div class="junto">
+<ol>
+<li>Em "Lições aprendidas", escreva: Todo inserto precisa de troca por contagem de peças.</li>
+<li>Clique em <strong>Encerrar o 8D</strong>.</li>
+</ol>
+<figure><img src="imagens/10_encerrar.png" alt="A etapa D8, com o botão Encerrar o 8D"></figure>
+</div>
+<p class="ver"><strong>Você deve ver:</strong> "8D encerrado e gravado", na barra de baixo, e "Todas as disciplinas estão completas", no alto.</p>
+<p class="nota">Na D8 aparece "Encerramento a aprovar". A aprovação é opcional e não faz parte deste guia.</p>
+
+<h2>7. Faça a análise crítica do mês</h2>
+<p>É a reunião em que a direção olha os números e decide. No menu, clique em <strong>Análise crítica do mês</strong>.</p>
+<ol>
+<li>Confira o mês, no alto. Se não for o atual, use as setas ao lado dele.</li>
+<li>Em "Participantes", escreva: Ana Souza, Bruno Lima, Carla Dias.</li>
+<li>Em "Decisões", escreva: Trocar o inserto por contagem em todos os tornos.</li>
+<li>Clique em <strong>Gravar a ata</strong>, o botão marcado na figura.</li>
+</ol>
+<figure><img src="imagens/11_analise.png" alt="A análise crítica do mês, com o botão Gravar a ata marcado"></figure>
+<p class="ver"><strong>Você deve ver:</strong> o custo de 180,00, uma barra com as 12 peças e, na barra de baixo, o aviso de que a ata foi gravada.</p>
+
+<h2>8. Emita o relatório</h2>
+<div class="junto">
+<ol>
+<li>No pé do menu, clique em <strong>Relatório completo</strong>. As seções sem dados aparecem apagadas.</li>
+<li>Clique em <strong>Gravar HTML e PDF</strong>, o botão marcado na figura.</li>
+<li>Clique em <strong>Mostrar na pasta</strong>, que aparece ao lado, e abra o PDF.</li>
+</ol>
+<figure><img src="imagens/12_relatorio.png" alt="A janela do relatório completo" style="width:112mm"></figure>
+</div>
+<p class="ver"><strong>Você deve ver:</strong> um PDF com capa, resumo de uma página para a direção e as seções Indicadores, Não conformidades, 8D e Custo da qualidade.</p>
+
+<div class="junto">
+<h2>9. Veja uma fábrica com quatro meses de dados</h2>
+<p>Junto com este guia vem a pasta <strong>unidade-exemplo</strong>, com a fábrica inventada Eixos do Sul.</p>
+<ol>
+<li>No <strong>Início</strong>, clique em <strong>Abrir outra unidade</strong> e escolha a pasta <strong>unidade-exemplo</strong>.</li>
+<li>O programa abre em Ferramentas. Clique em <strong>Início</strong> e desça até o "Painel da qualidade".</li>
+<li>Visite o <strong>CEP</strong>, a <strong>Análise crítica do mês</strong> e as <strong>Ações em aberto</strong>. Depois emita o <strong>Relatório completo</strong>.</li>
+</ol>
+<figure><img src="imagens/13_exemplo.png" alt="O painel da qualidade da unidade de exemplo"></figure>
+<p class="nota">As datas do exemplo são fixas, de setembro a dezembro de 2026. Com o passar dos dias, mais itens aparecem como atrasados do que na figura.</p>
+</div>
+
+<h2 class="pagina">Para quem está testando</h2>
+<p>Anote enquanto usa, mesmo o que parecer pequeno. Não há resposta errada: se você travou, é o programa que precisa melhorar.</p>
+<table>
+<tr><th style="width:50%">Nome e função</th><th>Data</th></tr>
+<tr class="linhas"><td></td><td></td></tr>
+</table>
+<p><strong>Onde travei</strong></p>
+<table class="linhas">
+<tr><th style="width:18%">Passo (1 a 9)</th><th style="width:41%">O que eu tentei fazer</th><th>O que aconteceu</th></tr>
+<tr><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td></tr>
+</table>
+<p><strong>O que não fez sentido</strong> (palavras, botões, números, ordem das coisas)</p>
+<div class="caixa"></div>
+<p><strong>O que faltou</strong> para eu usar isto no meu trabalho</p>
+<div class="caixa"></div>
+<p><strong>Cheguei ao relatório?</strong> &nbsp; ☐ sim, sozinho &nbsp;&nbsp; ☐ sim, com ajuda &nbsp;&nbsp; ☐ não, parei no passo ____</p>
+
+</body>
+</html>

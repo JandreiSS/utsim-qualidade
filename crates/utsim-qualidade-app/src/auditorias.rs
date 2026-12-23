@@ -393,7 +393,10 @@ pub fn agenda_da_unidade(s: &Sessao, hoje: &str) -> Vec<Devida> {
 pub fn nc_do_item(a: &Auditoria, item: &Item) -> NaoConformidade {
     let mut descricao = fx(
         "auditorias-nc_descricao",
-        &[("camada", vx(&a.camada.nome())), ("data", vx(&a.data))],
+        &[
+            ("camada", vx(&a.camada.nome())),
+            ("data", vx(&crate::datas::dt(&a.data))),
+        ],
     );
     if !item.observacao.trim().is_empty() {
         descricao = format!("{descricao} {}", item.observacao.trim());
@@ -637,7 +640,11 @@ pub fn documento(
         title: tx("auditorias-titulo").into(),
         subtitle: fx(
             "auditorias-relatorio_subtitulo",
-            &[("u", vx(&unidade)), ("p", vx(&periodo)), ("d", vx(&data))],
+            &[
+                ("u", vx(&unidade)),
+                ("p", vx(&periodo)),
+                ("d", vx(&crate::datas::dt(data))),
+            ],
         ),
         app: crate::TITULO.into(),
         ..Document::default()
@@ -733,9 +740,9 @@ pub fn documento(
                         if d.ultima.is_empty() {
                             tx("auditorias-nunca").into()
                         } else {
-                            d.ultima.clone()
+                            crate::datas::dt(&d.ultima)
                         },
-                        d.proxima.clone(),
+                        crate::datas::dt(&d.proxima),
                         d.situacao.texto(),
                     ]
                 })
@@ -759,7 +766,7 @@ pub fn documento(
                 .map(|a| {
                     let (ok, n) = a.conformes();
                     vec![
-                        a.data.clone(),
+                        crate::datas::dt(&a.data),
                         nome_do_posto(postos, &a.posto),
                         a.camada.nome().into(),
                         a.auditor.clone(),
@@ -787,7 +794,7 @@ pub fn documento(
                 .map(|(a, k)| {
                     let i = &a.itens[*k];
                     vec![
-                        a.data.clone(),
+                        crate::datas::dt(&a.data),
                         nome_do_posto(postos, &a.posto),
                         a.camada.nome().into(),
                         i.nome(),
@@ -829,7 +836,7 @@ pub fn exportar(s: &mut Sessao, p: &crate::painel::EstadoPainel) -> bool {
         &data,
     );
     let t = utsim_estudo::relatorio::modelo_do_app(&crate::identidade());
-    let emitido = format!("{}, {data}", u.autor());
+    let emitido = format!("{}, {}", u.autor(), crate::datas::dt(&data));
     let pdf = utsim_estudo::relatorio::pdf(&doc, &t, &emitido);
     let html = utsim_estudo::relatorio::html(&doc, &t, &emitido);
     let g = u
@@ -995,7 +1002,11 @@ impl TelaAuditorias {
         let postos = s.unidade.as_ref().map(|u| u.postos()).unwrap_or_default();
         let com_plano = postos_com_plano(s);
         if com_plano.is_empty() {
-            crate::comum::primeiro_passo(ui, tx("auditorias-primeiro_passo"));
+            crate::comum::primeiro_passo_em(
+                ui,
+                tx("auditorias-primeiro_passo"),
+                &[(crate::app::Tela::Planos, tx("app-planos"))],
+            );
             return None;
         }
         let mut ir = None;
@@ -1072,9 +1083,9 @@ impl TelaAuditorias {
                     ui.label(if d.ultima.is_empty() {
                         tx("auditorias-nunca").to_string()
                     } else {
-                        d.ultima.clone()
+                        crate::datas::dt(&d.ultima)
                     });
-                    ui.label(&d.proxima);
+                    ui.label(crate::datas::dt(&d.proxima));
                     match d.situacao {
                         Situacao::Atrasada(_) => {
                             ui.colored_label(AMBAR, d.situacao.texto());
@@ -1126,10 +1137,11 @@ impl TelaAuditorias {
             }
             if self.periodo.periodo == nc::Periodo::Intervalo {
                 let rotulo = ui.label(tx("nc-de"));
-                util::campo_data(ui, &mut self.periodo.de, None, 100.0).labelled_by(rotulo.id);
+                crate::datas::campo_data(ui, &mut self.periodo.de, None, 100.0)
+                    .labelled_by(rotulo.id);
                 ui.label(tx("nc-ate"));
                 let de = self.periodo.de.clone();
-                util::campo_data(ui, &mut self.periodo.ate, Some(&de), 100.0);
+                crate::datas::campo_data(ui, &mut self.periodo.ate, Some(&de), 100.0);
             }
         });
         let (de, ate) = nc::limites_do_periodo(
@@ -1174,7 +1186,7 @@ impl TelaAuditorias {
                     {
                         editar = Some(a.clone());
                     }
-                    ui.label(&a.data);
+                    ui.label(crate::datas::dt(&a.data));
                     ui.label(nome_do_posto(&postos, &a.posto));
                     ui.label(a.camada.nome());
                     ui.label(&a.auditor);
@@ -1213,7 +1225,7 @@ impl TelaAuditorias {
                     ui.label(fx(
                         "auditorias-aprovando",
                         &[
-                            ("d", vx(&a.data)),
+                            ("d", vx(&crate::datas::dt(&a.data))),
                             ("p", vx(&nome_do_posto(&postos, &a.posto))),
                         ],
                     ));
@@ -1266,7 +1278,7 @@ impl TelaAuditorias {
                     }
                     ui.end_row();
                     for (a, k, i) in &reprovados {
-                        ui.label(&a.data);
+                        ui.label(crate::datas::dt(&a.data));
                         ui.label(nome_do_posto(&postos, &a.posto));
                         ui.colored_label(VERMELHO, i.nome());
                         ui.label(&i.observacao);
@@ -1323,7 +1335,7 @@ impl TelaAuditorias {
             ));
             ui.horizontal(|ui| {
                 let rotulo = ui.label(tx("auditorias-data"));
-                util::campo_data(ui, &mut a.data, None, 100.0).labelled_by(rotulo.id);
+                crate::datas::campo_data(ui, &mut a.data, None, 100.0).labelled_by(rotulo.id);
                 let rotulo = ui.label(tx("auditorias-auditor"));
                 ui.add(egui::TextEdit::singleline(&mut a.auditor).desired_width(150.0))
                     .labelled_by(rotulo.id);

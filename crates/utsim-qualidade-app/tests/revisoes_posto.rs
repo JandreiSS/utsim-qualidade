@@ -99,7 +99,10 @@ fn cada_posto_com_a_sua_revisao() {
             (torno.clone(), i, "–".to_string()),
         ]
     );
-    assert_eq!(lm[0].aprovacao(), format!("Bruno em {}", lm[0].data()));
+    assert_eq!(
+        lm[0].aprovacao(),
+        format!("Bruno em {}", utsim_qualidade_app::datas::dt(&lm[0].data()))
+    );
 
     // Muda o torno: só ele mudou depois da revisão.
     let u = app.sessao.unidade.as_mut().unwrap();

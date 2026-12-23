@@ -115,7 +115,10 @@ fn revisa_aprova_e_ve_o_que_mudou() {
     assert_eq!(app.sessao.mensagem, "Nada mudou desde a última revisão.");
     assert_eq!(
         revisoes::rodape(&app.sessao, d),
-        format!("Rev. 1 de {}, aguardando aprovação", hoje())
+        format!(
+            "Rev. 1 de {}, aguardando aprovação",
+            utsim_qualidade_app::datas::dt(&hoje())
+        )
     );
 
     // Quem revisou não aprova.
@@ -131,7 +134,7 @@ fn revisa_aprova_e_ve_o_que_mudou() {
     assert!(revisoes::aprovar(&mut app.sessao, d, "1111"));
     como(&mut app, "Ana");
     assert_eq!(revisoes::situacao(&app.sessao, d), Situacao::Aprovado(1));
-    let h = hoje();
+    let h = utsim_qualidade_app::datas::dt(&hoje());
     assert_eq!(
         revisoes::rodape(&app.sessao, d),
         format!("Rev. 1 de {h}, aprovada por Bruno em {h}")

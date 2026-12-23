@@ -56,12 +56,12 @@ fn desfazer_recarrega_o_8d_aberto_e_avisa_quando_ha_rascunho() {
     assert!(app.oito_d.gravar(&mut app.sessao));
     assert!(!quadro(&mut app, &ctx).contains("Recarregar o gravado"));
 
-    // O Desfazer da criação: o 8D sai da unidade e o rascunho fica como novo, por gravar.
+    // O Desfazer da criação: o 8D sai da unidade, a tela volta à lista e não o grava de novo.
     for _ in 0..3 {
         app.sessao.desfazer();
     }
     quadro(&mut app, &ctx);
-    let d = app.oito_d.atual.as_ref().unwrap();
-    assert!(d.id.is_empty());
-    assert!(app.oito_d.tem_mudancas());
+    quadro(&mut app, &ctx);
+    assert!(app.oito_d.atual.is_none());
+    assert!(utsim_qualidade_app::oito_d::TelaOitoD::lista(&app.sessao).is_empty());
 }

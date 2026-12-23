@@ -164,6 +164,15 @@ pub fn fase2_desde(s: &Sessao, l: &LinhaControle, desde: &str) -> Result<Resulta
     fase2_da_linha(s, l, &reg, novos)
 }
 
+/// A carta da linha com tudo o que foi lançado; os cartões ficam para os 10 últimos
+/// subgrupos.
+pub fn da_linha(s: &Sessao, l: &LinhaControle) -> Result<Resultado, String> {
+    let reg = limites_da_linha(s, l)
+        .ok_or_else(|| fx("coleta-sem_limites", &[("c", vx(&l.caracteristica))]))?;
+    let n = tamanho(&reg.limites).unwrap_or(1);
+    fase2_da_linha(s, l, &reg, 10 * n)
+}
+
 /// Lança as medições na linha: confere que formam subgrupos inteiros do tamanho dos
 /// limites, grava o lançamento e aplica a fase II.
 pub fn lancar(s: &mut Sessao, l: &LinhaControle, valores: Vec<f64>) -> Result<Resultado, String> {
@@ -303,7 +312,7 @@ impl Coleta {
                 (Some(r), Some(n)) => {
                     let mut t = fx(
                         "coleta-limites_e_subgrupo",
-                        &[("d", vx(&r.congelado_em)), ("n", vx(&n))],
+                        &[("d", vx(&crate::datas::dt(&r.congelado_em))), ("n", vx(&n))],
                     );
                     if !r.objeto.is_empty() {
                         t.push_str(&format!(

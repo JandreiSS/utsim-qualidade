@@ -39,7 +39,18 @@ pub fn dinheiro(v: f64) -> String {
     }
     // A soma de uma lista vazia é -0,0: somar 0,0 tira o sinal.
     let v = v + 0.0;
-    utsim_idiomas::marca_decimal(&format!("{v:.2}"))
+    let t = format!("{:.2}", v.abs());
+    let (inteiro, casas) = t.split_once('.').unwrap_or((&t, "00"));
+    let inteiro = inteiro
+        .parse()
+        .map_or_else(|_| inteiro.to_string(), crate::producao::milhar);
+    let sinal = if v < 0.0 && t != "0.00" { "-" } else { "" };
+    let marca = if utsim_idiomas::marca_decimal("0.5") == "0,5" {
+        ','
+    } else {
+        '.'
+    };
+    format!("{sinal}{inteiro}{marca}{casas}")
 }
 
 /// Os cartões do painel, do que está na unidade e do que as telas já calcularam nesta
@@ -854,23 +865,38 @@ impl Comparativo {
                 let v = f(&self.atual);
                 let a = ant.map(f);
                 let ambos = v.zip(a.flatten());
+                // Para que lado é bom ir: no índice e na conformidade, subir; nos outros com
+                // lado, descer.
+                let bom = if formato == Indice || chave == CONFORMIDADE {
+                    1.0
+                } else if subir_e_ruim {
+                    -1.0
+                } else {
+                    0.0
+                };
+                let lado = |x: f64| ambos.is_some_and(|(v, a)| (v - a) * bom * x > 1e-9);
+                // Uma diferença que some no arredondamento é igual.
+                let some = |d: &str| !d.chars().any(|c| ('1'..='9').contains(&c));
                 LinhaPeriodo {
                     tela,
+                    chave,
                     titulo: tx(chave),
                     valor: v.map_or_else(traco, |x| formato.valor(x)),
                     anterior: a.map(|a| a.map_or_else(traco, |x| formato.valor(x))),
                     variacao: a.map(|_| match ambos {
                         None => traco(),
                         Some((v, a)) if (v - a).abs() < 1e-9 => tx("painel-igual").to_string(),
-                        Some((v, a)) if v > a => format!("+{}", formato.diferenca(v - a)),
-                        Some((v, a)) => format!("-{}", formato.diferenca(a - v)),
+                        Some((v, a)) => {
+                            let d = formato.diferenca((v - a).abs());
+                            if some(&d) {
+                                tx("painel-igual").to_string()
+                            } else {
+                                format!("{}{d}", if v > a { "+" } else { "-" })
+                            }
+                        }
                     }),
-                    // No índice e na conformidade, cair é que é ruim.
-                    piorou: if formato == Indice || chave == CONFORMIDADE {
-                        ambos.is_some_and(|(v, a)| v < a - 1e-9)
-                    } else {
-                        subir_e_ruim && ambos.is_some_and(|(v, a)| v > a + 1e-9)
-                    },
+                    piorou: lado(-1.0),
+                    melhorou: lado(1.0),
                 }
             })
             .collect()
@@ -1088,11 +1114,22 @@ fn pct(p: u32, total: u32) -> String {
 #[derive(Clone, Debug, PartialEq)]
 pub struct LinhaPeriodo {
     pub tela: Tela,
+    /// A chave do título, que diz qual número é.
+    pub chave: &'static str,
     pub titulo: &'static str,
     pub valor: String,
     pub anterior: Option<String>,
     pub variacao: Option<String>,
     pub piorou: bool,
+    /// O contrário de piorou, nos números que têm lado bom.
+    pub melhorou: bool,
+}
+
+impl LinhaPeriodo {
+    /// Sem número no período nem no anterior: não há o que mostrar.
+    pub fn vazia(&self) -> bool {
+        self.valor == "–" && self.anterior.as_deref().is_none_or(|a| a == "–")
+    }
 }
 
 /// O nome dos arquivos do painel na pasta de relatórios da unidade (sem a extensão).
@@ -1110,7 +1147,10 @@ pub fn documento(
 ) -> Document {
     let mut doc = Document {
         title: tx("painel-painel_da_qualidade").into(),
-        subtitle: fx("painel-subtitulo", &[("u", vx(&unidade)), ("d", vx(&data))]),
+        subtitle: fx(
+            "painel-subtitulo",
+            &[("u", vx(&unidade)), ("d", vx(&crate::datas::dt(data)))],
+        ),
         app: crate::TITULO.into(),
         ..Document::default()
     };
@@ -1291,7 +1331,7 @@ pub fn exportar(app: &mut App) -> bool {
     let doc = documento(&cartoes, &periodo, &u.postos(), &u.manifesto.nome, &data);
     let id = crate::identidade();
     let t = utsim_estudo::relatorio::modelo_do_app(&id);
-    let emitido = format!("{}, {data}", u.autor());
+    let emitido = format!("{}, {}", u.autor(), crate::datas::dt(&data));
     let pdf = utsim_estudo::relatorio::pdf(&doc, &t, &emitido);
     let html = utsim_estudo::relatorio::html(&doc, &t, &emitido);
     let r = u
@@ -1320,6 +1360,8 @@ pub enum Acao {
     Ir(Tela),
     /// Gravar o painel em HTML e PDF.
     Exportar,
+    /// Abrir a janela do relatório completo.
+    Completo,
 }
 
 /// Desenha o painel e a faixa do período. Devolve o que foi pedido: a tela do cartão
@@ -1342,6 +1384,13 @@ pub fn mostrar(
         {
             ir = Some(Acao::Exportar);
         }
+        if ui
+            .button(tx("completo-botao"))
+            .on_hover_text(tx("completo-botao_dica"))
+            .clicked()
+        {
+            ir = Some(Acao::Completo);
+        }
     });
     ui.add_space(6.0);
     grade(ui, cartoes, &mut ir);
@@ -1349,23 +1398,7 @@ pub fn mostrar(
     ui.add_space(8.0);
     ui.horizontal_wrapped(|ui| {
         titulo(ui, tx("painel-p_faixa"));
-        ui.label(tx("nc-periodo"));
-        for (p, nome) in [
-            (Periodo::Semana, tx("nc-esta_semana")),
-            (Periodo::Mes, tx("nc-este_mes")),
-            (Periodo::MesPassado, tx("nc-mes_passado")),
-            (Periodo::Tudo, tx("nc-tudo")),
-            (Periodo::Intervalo, tx("nc-intervalo")),
-        ] {
-            ui.selectable_value(&mut estado.periodo, p, nome);
-        }
-        if estado.periodo == Periodo::Intervalo {
-            let rotulo = ui.label(tx("nc-de"));
-            util::campo_data(ui, &mut estado.de, None, 100.0).labelled_by(rotulo.id);
-            ui.label(tx("nc-ate"));
-            let de = estado.de.clone();
-            util::campo_data(ui, &mut estado.ate, Some(&de), 100.0);
-        }
+        escolher_periodo(ui, estado);
     });
     ui.weak(periodo.texto());
     ui.add_space(6.0);
@@ -1443,6 +1476,29 @@ pub fn mostrar(
     ir
 }
 
+/// O seletor do período: semana, mês, mês passado, tudo ou um intervalo de datas.
+pub fn escolher_periodo(ui: &mut egui::Ui, estado: &mut EstadoPainel) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label(tx("nc-periodo"));
+        for (p, nome) in [
+            (Periodo::Semana, tx("nc-esta_semana")),
+            (Periodo::Mes, tx("nc-este_mes")),
+            (Periodo::MesPassado, tx("nc-mes_passado")),
+            (Periodo::Tudo, tx("nc-tudo")),
+            (Periodo::Intervalo, tx("nc-intervalo")),
+        ] {
+            ui.selectable_value(&mut estado.periodo, p, nome);
+        }
+        if estado.periodo == Periodo::Intervalo {
+            let rotulo = ui.label(tx("nc-de"));
+            crate::datas::campo_data(ui, &mut estado.de, None, 100.0).labelled_by(rotulo.id);
+            ui.label(tx("nc-ate"));
+            let de = estado.de.clone();
+            crate::datas::campo_data(ui, &mut estado.ate, Some(&de), 100.0);
+        }
+    });
+}
+
 /// Uma tabela pequena do período; a coluna `alerta`, quando passa de zero, sai em âmbar.
 fn tabela(
     ui: &mut egui::Ui,
@@ -1486,7 +1542,7 @@ fn titulo(ui: &mut egui::Ui, t: &str) {
 }
 
 /// Os cartões em linhas, com a largura repartida entre eles.
-fn grade(ui: &mut egui::Ui, cartoes: &[Indicador], ir: &mut Option<Acao>) {
+pub(crate) fn grade(ui: &mut egui::Ui, cartoes: &[Indicador], ir: &mut Option<Acao>) {
     let espaco = 10.0;
     let margem = 2.0 * 10.0 + 2.0;
     let largura = ui.available_width().max(200.0);
@@ -1513,7 +1569,7 @@ fn cartao(ui: &mut egui::Ui, c: &Indicador, largura: f32) -> egui::Response {
             ui.vertical(|ui| {
                 ui.label(
                     egui::RichText::new(&c.titulo)
-                        .small()
+                        .size(12.0)
                         .color(ui.visuals().weak_text_color()),
                 );
                 let valor = egui::RichText::new(&c.valor).size(22.0).strong();
@@ -1523,7 +1579,7 @@ fn cartao(ui: &mut egui::Ui, c: &Indicador, largura: f32) -> egui::Response {
                 } else {
                     ui.visuals().weak_text_color()
                 };
-                ui.label(egui::RichText::new(&c.detalhe).small().color(cor));
+                ui.label(egui::RichText::new(&c.detalhe).size(11.5).color(cor));
             });
         })
         .response

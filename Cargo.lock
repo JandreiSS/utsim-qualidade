@@ -194,7 +194,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "parking_lot",
  "percent-encoding",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
  "x11rb",
 ]
 
@@ -1205,7 +1205,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -3070,7 +3070,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -3439,7 +3439,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.5",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -3716,7 +3716,7 @@ checksum = "b6c140620e7ffbb22c2dee59cafe6084a59b5ffc27a8859a5f0d494b5d52b6be"
 [[package]]
 name = "utsim-cad"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -3725,7 +3725,7 @@ dependencies = [
 [[package]]
 name = "utsim-core"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "rand",
  "rand_distr",
@@ -3738,7 +3738,7 @@ dependencies = [
 [[package]]
 name = "utsim-diagram"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "serde",
  "utsim-core",
@@ -3749,7 +3749,7 @@ dependencies = [
 [[package]]
 name = "utsim-diario"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "ed25519-dalek",
  "getrandom 0.2.17",
@@ -3762,7 +3762,7 @@ dependencies = [
 [[package]]
 name = "utsim-doe"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "serde",
  "utsim-stats",
@@ -3771,7 +3771,7 @@ dependencies = [
 [[package]]
 name = "utsim-edit"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "ron",
  "serde",
@@ -3786,7 +3786,7 @@ dependencies = [
 [[package]]
 name = "utsim-estudo"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "serde",
  "serde_json",
@@ -3798,7 +3798,7 @@ dependencies = [
 [[package]]
 name = "utsim-ferramentas"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "serde",
  "serde_json",
@@ -3809,7 +3809,7 @@ dependencies = [
 [[package]]
 name = "utsim-fit"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "rand",
  "rand_distr",
@@ -3823,7 +3823,7 @@ dependencies = [
 [[package]]
 name = "utsim-flow"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "serde",
  "utsim-core",
@@ -3833,7 +3833,7 @@ dependencies = [
 [[package]]
 name = "utsim-fluid"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "serde",
  "utsim-core",
@@ -3842,7 +3842,7 @@ dependencies = [
 [[package]]
 name = "utsim-gemeo"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "ron",
  "serde",
@@ -3857,7 +3857,7 @@ dependencies = [
 [[package]]
 name = "utsim-idiomas"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "egui",
  "fluent-bundle",
@@ -3869,7 +3869,7 @@ dependencies = [
 [[package]]
 name = "utsim-lss-core"
 version = "0.1.0"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "serde",
  "serde_json",
@@ -3889,7 +3889,7 @@ dependencies = [
 [[package]]
 name = "utsim-lss-store"
 version = "0.1.0"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "chrono",
  "getrandom 0.2.17",
@@ -3907,7 +3907,7 @@ dependencies = [
 [[package]]
 name = "utsim-model"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "rayon",
  "ron",
@@ -3928,7 +3928,7 @@ dependencies = [
 [[package]]
 name = "utsim-nav"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "serde",
  "utsim-cad",
@@ -3939,7 +3939,7 @@ dependencies = [
 [[package]]
 name = "utsim-objects"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "serde",
  "utsim-core",
@@ -3948,7 +3948,7 @@ dependencies = [
 [[package]]
 name = "utsim-pasta"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "getrandom 0.2.17",
  "serde",
@@ -3959,7 +3959,7 @@ dependencies = [
 [[package]]
 name = "utsim-pert"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "rayon",
  "serde",
@@ -3973,7 +3973,7 @@ dependencies = [
 [[package]]
 name = "utsim-posto"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "getrandom 0.2.17",
  "serde",
@@ -3985,7 +3985,7 @@ dependencies = [
 [[package]]
 name = "utsim-posto-ui"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "egui",
  "egui_plot",
@@ -4037,7 +4037,7 @@ dependencies = [
 [[package]]
 name = "utsim-qualidade-core"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "serde",
  "serde_json",
@@ -4057,7 +4057,7 @@ dependencies = [
 [[package]]
 name = "utsim-quality"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "rand",
  "rand_distr",
@@ -4071,7 +4071,7 @@ dependencies = [
 [[package]]
 name = "utsim-scene"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "serde",
  "serde_json",
@@ -4083,7 +4083,7 @@ dependencies = [
 [[package]]
 name = "utsim-script"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "rhai",
  "utsim-core",
@@ -4092,7 +4092,7 @@ dependencies = [
 [[package]]
 name = "utsim-stats"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "serde",
  "utsim-core",
@@ -4101,7 +4101,7 @@ dependencies = [
 [[package]]
 name = "utsim-troca"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "serde",
  "serde_json",
@@ -4114,18 +4114,20 @@ dependencies = [
 [[package]]
 name = "utsim-ui-tema"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "egui",
  "png",
  "rfd",
+ "serde",
+ "serde_json",
  "utsim-idiomas",
 ]
 
 [[package]]
 name = "utsim-visual"
 version = "0.25.1"
-source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.26.0#4b04629e4dc2bc491dee54e142c07d3d5dba4df2"
+source = "git+https://github.com/JandreiSS/utsim-familia?tag=v0.28.0#c0c9364407f63389f7dc55ea2693e0aaf58971b3"
 dependencies = [
  "egui",
  "utsim-idiomas",
@@ -4542,7 +4544,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]

@@ -126,8 +126,14 @@ fn a_matriz_do_posto() {
         m.celulas[1],
         vec![Estado::Qualificada { ate: ate.clone() }; 2]
     );
-    assert_eq!(m.celulas[0][0].texto(), format!("vencida em {}", dia(-35)));
-    assert_eq!(m.celulas[1][0].texto(), format!("até {ate}"));
+    assert_eq!(
+        m.celulas[0][0].texto(),
+        format!("vencida em {}", utsim_qualidade_app::datas::dt(&dia(-35)))
+    );
+    assert_eq!(
+        m.celulas[1][0].texto(),
+        format!("até {}", utsim_qualidade_app::datas::dt(&ate))
+    );
     assert_eq!(m.contagem(&hoje()), (1, 1));
     assert_eq!(qualificacoes::contagem(s, &hoje()), (1, 1, 2));
 

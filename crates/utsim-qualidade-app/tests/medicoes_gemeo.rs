@@ -2,8 +2,10 @@
 //! (`measure: Caracteristica`) vira lançamentos da linha do plano do posto ligado ao nó, um
 //! por subgrupo completo, com a fase II e os cartões de reação; o subgrupo incompleto
 //! espera; trazer de novo não lança nada duas vezes; a característica sem linha é dita; e o
-//! cartão registra a NC do sinal. Com `UTSIM_CAPTURAS=<pasta>` o CEP vai para
-//! `qualidade_cep_medicoes_gemeo.png`.
+//! cartão registra a NC do sinal. Com a opção da unidade ligada, abrir o CEP ou a Produção
+//! traz o que há de novo, e o que se desfez não volta sozinho. Com `UTSIM_CAPTURAS=<pasta>`
+//! o CEP vai para `qualidade_cep_medicoes_gemeo.png` e a Produção com a opção ligada para
+//! `qualidade_producao_sozinho.png`.
 
 use std::path::Path;
 
@@ -245,4 +247,96 @@ fn cep_medicoes_gemeo_picture() {
         img.salvar_png(&d.join("qualidade_cep_medicoes_gemeo.png"))
             .unwrap();
     }
+}
+
+/// Os valores da gravação de [`unidade`], mais o que o gêmeo gravou depois.
+fn com_mais(mais: &[(&'static str, f64)]) -> Vec<(&'static str, f64)> {
+    let mut v = vec![
+        ("torno/diametro", 50_000.0),
+        ("torno/saidas", 10.0),
+        ("torno/diametro", 50_010.0),
+        ("torno/peso", 1.25),
+        ("torno/diametro", 49_990.0),
+        ("torno/diametro", 50_000.0),
+        ("torno/diametro", 50_300.0),
+        ("torno/diametro", 50_310.0),
+        ("torno/diametro", 50_000.0),
+    ];
+    v.extend_from_slice(mais);
+    v
+}
+
+#[test]
+fn trazer_sozinho_ao_abrir() {
+    utsim_idiomas::definir_nesta_thread(Some(utsim_idiomas::Idioma::PtBr));
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = unidade(dir.path());
+    let raiz = dir.path().join("unidade");
+    let mut cap = Captura::new(Context::default(), vec2(1300.0, 1000.0));
+
+    // Desligada (como nasce): abrir a tela não traz nada.
+    app.tela = Tela::Cep;
+    cap.imagem(2, |ui| app.draw(ui));
+    assert!(do_gemeo(&app).is_empty());
+
+    // Ligar já traz, e o aviso diz o que entrou e de que hora é a última leitura.
+    medicoes_gemeo::ligar(&mut app.sessao, true);
+    cap.imagem(2, |ui| app.draw(ui));
+    assert_eq!(do_gemeo(&app).len(), 3);
+    assert!(
+        app.sessao.mensagem.contains("3 subgrupos novos"),
+        "{}",
+        app.sessao.mensagem
+    );
+    let (g, ms) = app.cep.do_gemeo.as_ref().unwrap().ultimas[0].clone();
+    assert_eq!(g, "gemeo");
+    assert_eq!(medicoes_gemeo::hora_da_leitura(ms), "10/12/2026 08:00:08");
+
+    // Um Desfazer tira os três; abrir de novo não os traz de volta.
+    app.sessao.desfazer();
+    assert!(do_gemeo(&app).is_empty());
+    app.tela = Tela::Producao;
+    cap.imagem(2, |ui| app.draw(ui));
+    assert!(do_gemeo(&app).is_empty());
+    assert_eq!(app.producao.novidade, None);
+
+    // O gêmeo grava mais: ao abrir a Produção entra só o subgrupo novo, e ela diz as peças.
+    gravar_sessao(
+        &raiz.join("gemeo"),
+        &com_mais(&[("torno/diametro", 50_010.0), ("torno/saidas", 14.0)]),
+    );
+    app.tela = Tela::Inicial;
+    cap.imagem(1, |ui| app.draw(ui));
+    app.tela = Tela::Producao;
+    let img = cap.imagem(3, |ui| app.draw(ui));
+    let v = do_gemeo(&app);
+    assert_eq!(v.len(), 1);
+    assert_eq!(v[0].quando, "2026-12-10T08:00:09Z");
+    assert_eq!(
+        app.producao.novidade.as_deref(),
+        Some("4 peças novas nas gravações desde a última vez.")
+    );
+    if let Some(d) = std::env::var_os("UTSIM_CAPTURAS") {
+        img.salvar_png(&std::path::PathBuf::from(d).join("qualidade_producao_sozinho.png"))
+            .unwrap();
+    }
+
+    // O botão continua trazendo tudo, também o que se desfez.
+    let t = medicoes_gemeo::trazer(&mut app.sessao).unwrap();
+    assert_eq!((t.novos, t.ja), (3, 1));
+
+    // Desligada, o que chega depois espera o botão.
+    medicoes_gemeo::ligar(&mut app.sessao, false);
+    gravar_sessao(
+        &raiz.join("gemeo"),
+        &com_mais(&[
+            ("torno/diametro", 50_010.0),
+            ("torno/diametro", 50_000.0),
+            ("torno/diametro", 50_010.0),
+        ]),
+    );
+    app.tela = Tela::Cep;
+    cap.imagem(2, |ui| app.draw(ui));
+    assert_eq!(do_gemeo(&app).len(), 4);
+    utsim_idiomas::definir_nesta_thread(None);
 }

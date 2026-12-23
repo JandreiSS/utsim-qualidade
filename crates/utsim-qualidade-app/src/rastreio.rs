@@ -193,6 +193,48 @@ fn medicoes(s: &Sessao, l: &LinhaControle, busca: &str, postos: &[Posto]) -> Vec
     v
 }
 
+/// Um lote citado há pouco: o último dia em que aparece e as NC abertas dele.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LoteRecente {
+    pub lote: String,
+    pub data: String,
+    pub nc_abertas: usize,
+}
+
+/// Quantos lotes recentes a tela mostra.
+const RECENTES: usize = 12;
+
+/// Os lotes das medições e das NC, do mais recente para o mais antigo.
+pub fn lotes_recentes(s: &Sessao) -> std::rc::Rc<Vec<LoteRecente>> {
+    crate::comum::guardado(s, "rastreio:recentes", |_| {
+        let mut m: std::collections::HashMap<String, LoteRecente> = Default::default();
+        let mut somar = |lote: &str, data: &str, aberta: usize| {
+            if lote.trim().is_empty() {
+                return;
+            }
+            let l = m.entry(chave(lote)).or_insert_with(|| LoteRecente {
+                lote: lote.trim().to_string(),
+                data: data.to_string(),
+                nc_abertas: 0,
+            });
+            if data > l.data.as_str() {
+                l.data = data.to_string();
+            }
+            l.nc_abertas += aberta;
+        };
+        for x in crate::comum::lista::<coleta::Lancamento>(s, coleta::MEDICOES).iter() {
+            somar(&x.lote, x.dia(), 0);
+        }
+        for n in crate::nc::lista(s) {
+            somar(&n.lote, &n.data, usize::from(!n.encerrada));
+        }
+        let mut v: Vec<LoteRecente> = m.into_values().collect();
+        v.sort_by(|a, b| b.data.cmp(&a.data).then(b.lote.cmp(&a.lote)));
+        v.truncate(RECENTES);
+        v
+    })
+}
+
 /// Tudo o que a unidade tem sobre o lote buscado.
 pub fn rastrear(s: &Sessao, busca: &str) -> Rastreio {
     let mut r = Rastreio {
@@ -302,7 +344,10 @@ pub fn rastrear(s: &Sessao, busca: &str) -> Rastreio {
             situacao: if aberto {
                 tx("rastreio-8d_aberto").to_string()
             } else {
-                fx("rastreio-8d_encerrado", &[("d", vx(&d.encerrado_em))])
+                fx(
+                    "rastreio-8d_encerrado",
+                    &[("d", vx(&crate::datas::dt(&d.encerrado_em)))],
+                )
             },
             alerta: aberto,
             id: d.id.clone(),
@@ -352,7 +397,7 @@ pub fn documento(r: &Rastreio, unidade: &str, data: &str) -> Document {
         title: fx("rastreio-titulo_relatorio", &[("l", vx(&r.busca))]),
         subtitle: fx(
             "rastreio-subtitulo_relatorio",
-            &[("u", vx(&unidade)), ("d", vx(&data))],
+            &[("u", vx(&unidade)), ("d", vx(&crate::datas::dt(data)))],
         ),
         app: crate::TITULO.into(),
         ..Document::default()
@@ -407,7 +452,7 @@ pub fn documento(r: &Rastreio, unidade: &str, data: &str) -> Document {
         .iter()
         .map(|o| {
             vec![
-                o.data.clone(),
+                crate::datas::dt(&o.data),
                 o.tipo.nome(),
                 o.lote.clone(),
                 o.onde.clone(),
@@ -464,7 +509,7 @@ impl TelaRastreio {
         };
         let doc = documento(&r, &u.manifesto.nome, &data);
         let t = utsim_estudo::relatorio::modelo_do_app(&crate::identidade());
-        let emitido = format!("{}, {data}", u.autor());
+        let emitido = format!("{}, {}", u.autor(), crate::datas::dt(&data));
         let pdf = utsim_estudo::relatorio::pdf(&doc, &t, &emitido);
         let html = utsim_estudo::relatorio::html(&doc, &t, &emitido);
         let nome = arquivo(&r.busca);
@@ -515,6 +560,29 @@ impl TelaRastreio {
         ui.add_space(8.0);
         if self.busca.trim().is_empty() {
             crate::comum::primeiro_passo(ui, tx("rastreio-primeiro_passo"));
+            let v = lotes_recentes(s);
+            if !v.is_empty() {
+                ui.add_space(8.0);
+                ui.strong(tx("rastreio-recentes"));
+                egui::Grid::new("rastreio_recentes")
+                    .striped(true)
+                    .spacing([14.0, 4.0])
+                    .show(ui, |ui| {
+                        for l in v.iter() {
+                            if ui.button(&l.lote).clicked() {
+                                self.busca = l.lote.clone();
+                            }
+                            ui.label(crate::datas::dt(&l.data));
+                            if l.nc_abertas > 0 {
+                                ui.colored_label(
+                                    AMBAR,
+                                    fx("rastreio-nc_abertas", &[("n", vx(&l.nc_abertas))]),
+                                );
+                            }
+                            ui.end_row();
+                        }
+                    });
+            }
             return None;
         }
         let r = self.resultado(s);
@@ -556,7 +624,7 @@ impl TelaRastreio {
                 }
                 ui.end_row();
                 for o in &r.ocorrencias {
-                    ui.label(&o.data);
+                    ui.label(crate::datas::dt(&o.data));
                     ui.label(o.tipo.nome());
                     ui.monospace(&o.lote);
                     ui.label(&o.onde);

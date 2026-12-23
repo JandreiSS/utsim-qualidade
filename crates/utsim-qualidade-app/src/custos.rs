@@ -154,31 +154,24 @@ impl TelaCustos {
             ui,
             tx("custos-custo_da_qualidade"),
             tx("cabecalho-custos"),
-            Some((tx("cabecalho-simulado"), crate::comum::SIMULADO)),
+            (!self.modelo.trim().is_empty())
+                .then(|| (tx("cabecalho-simulado"), crate::comum::SIMULADO)),
         );
-        // O modelo vem do projeto (a faixa do alto).
-        if self.modelo.trim().is_empty() {
-            crate::projeto::sem_projeto_passo(ui);
+        // O que a unidade já registrou, sem precisar de modelo.
+        let registrado = registrado(&Self::com_nc(s));
+        let total: f64 = registrado.iter().map(|(_, v)| v).sum();
+        if total > 0.0 {
+            registrado_ui(ui, &registrado, total);
+        } else {
+            crate::comum::primeiro_passo_em(
+                ui,
+                tx("custos-primeiro_passo"),
+                &[(crate::app::Tela::Nc, tx("app-nao_conformidades"))],
+            );
         }
-        let modelos = crate::projeto::modelos_dos_postos(s.unidade.as_ref());
-        ui.horizontal(|ui| {
-            let rotulo = ui.label(tx("custos-replicacoes"));
-            ui.add(egui::DragValue::new(&mut self.replicacoes).range(1..=1000))
-                .labelled_by(rotulo.id);
-            let livre = !self.trabalho.ocupado() && !self.modelo.trim().is_empty();
-            if ui
-                .add_enabled(livre, egui::Button::new(tx("custos-rodar")))
-                .clicked()
-            {
-                self.rodar(s);
-            }
-            if self.trabalho.ocupado() {
-                ui.spinner();
-            }
-        });
 
         // Lançamentos digitados.
-        ui.separator();
+        ui.add_space(6.0);
         ui.strong(tx("custos-lancamentos_digitados"));
         let n_nc = crate::nc::lancamentos(&crate::nc::lista(s), &[]).len();
         if n_nc > 0 {
@@ -246,6 +239,29 @@ impl TelaCustos {
                 .labelled_by(rotulo.id);
             if ui.button(tx("custos-lancar")).clicked() {
                 self.lancar(s);
+            }
+        });
+
+        ui.separator();
+        ui.strong(tx("custos-simular"));
+        // O modelo vem do projeto (a faixa do alto).
+        if self.modelo.trim().is_empty() {
+            crate::projeto::sem_projeto(ui);
+        }
+        let modelos = crate::projeto::modelos_dos_postos(s.unidade.as_ref());
+        ui.horizontal(|ui| {
+            let rotulo = ui.label(tx("custos-replicacoes"));
+            ui.add(egui::DragValue::new(&mut self.replicacoes).range(1..=1000))
+                .labelled_by(rotulo.id);
+            let livre = !self.trabalho.ocupado() && !self.modelo.trim().is_empty();
+            if ui
+                .add_enabled(livre, egui::Button::new(tx("custos-rodar")))
+                .clicked()
+            {
+                self.rodar(s);
+            }
+            if self.trabalho.ocupado() {
+                ui.spinner();
             }
         });
 
@@ -379,6 +395,56 @@ impl TelaCustos {
 }
 
 /// O nome da categoria na língua escolhida.
+/// O total de cada categoria nos lançamentos (os digitados e os das NC).
+pub fn registrado(v: &[Lancamento]) -> Vec<(Categoria, f64)> {
+    Categoria::TODAS
+        .iter()
+        .map(|c| {
+            let soma = v
+                .iter()
+                .filter(|l| l.categoria == Some(*c) && l.valor.is_finite())
+                .map(|l| l.valor)
+                .sum::<f64>();
+            (*c, soma + 0.0)
+        })
+        .collect()
+}
+
+/// O custo registrado: o total, a parte das falhas e uma barra por categoria.
+fn registrado_ui(ui: &mut egui::Ui, v: &[(Categoria, f64)], total: f64) {
+    let falha = |c: Categoria| matches!(c, Categoria::FalhaInterna | Categoria::FalhaExterna);
+    let falhas: f64 = v.iter().filter(|(c, _)| falha(*c)).map(|(_, x)| x).sum();
+    ui.weak(tx("custos-registrado"));
+    ui.horizontal(|ui| {
+        ui.label(egui::RichText::new(dinheiro(total)).size(26.0).strong());
+        ui.label(fx(
+            "custos-parte_das_falhas",
+            &[(
+                "p",
+                vx(&crate::producao::texto_pct(Some(100.0 * falhas / total))),
+            )],
+        ));
+    });
+    let barras: Vec<crate::comum::Barra> = v
+        .iter()
+        .map(|(c, x)| crate::comum::Barra {
+            nome: nome_categoria(*c).to_string(),
+            valor: *x,
+            texto: format!(
+                "{} · {}",
+                dinheiro(*x),
+                crate::producao::texto_pct(Some(100.0 * x / total))
+            ),
+            cor: if falha(*c) {
+                crate::comum::AMBAR
+            } else {
+                crate::comum::BARRA
+            },
+        })
+        .collect();
+    crate::comum::barras(ui, &barras);
+}
+
 fn nome_categoria(c: Categoria) -> &'static str {
     c.nome()
 }

@@ -70,6 +70,9 @@ pub struct App {
     pub importar: crate::importar::TelaImportar,
     pub aprovadores: crate::aprovadores::TelaAprovadores,
     pub analise: crate::analise::TelaAnalise,
+    pub completo: crate::completo::TelaCompleto,
+    /// O último nome de autor que o app tentou levar à unidade aberta.
+    autor_levado: String,
     pub copias: crate::copias::TelaCopias,
     pub teclado: crate::teclado::Teclado,
     /// A janela Créditos (o botão fica no pé da barra lateral).
@@ -85,6 +88,8 @@ pub struct App {
     /// A NC que abriu um 8D ainda não gravado: quando o 8D aparece na unidade, a NC passa a
     /// apontar para ele.
     nc_ligar: Option<(String, String)>,
+    /// A tela, a unidade e a opção do gêmeo do último quadro: quando mudam, a tela abriu.
+    aberta_antes: Option<(Tela, std::path::PathBuf, bool)>,
     /// O pedido de outro app (`--utsim-pedido`), respondido ao fechar.
     pub pedido: Option<utsim_posto_ui::abrir::Atendido>,
     /// A unidade como documento: começa sem pasta, Salvar, Salvar como e a guarda.
@@ -176,6 +181,8 @@ impl App {
             importar: crate::importar::TelaImportar::default(),
             aprovadores: crate::aprovadores::TelaAprovadores::default(),
             analise: crate::analise::TelaAnalise::default(),
+            completo: Default::default(),
+            autor_levado: String::new(),
             copias: crate::copias::TelaCopias::default(),
             teclado: crate::teclado::Teclado::default(),
             creditos: utsim_ui_tema::creditos::Creditos::novo(crate::TITULO, CREDITOS),
@@ -183,6 +190,25 @@ impl App {
             painel: crate::painel::EstadoPainel::default(),
             painel_feito: Default::default(),
             nc_ligar: None,
+            aberta_antes: None,
+        }
+    }
+
+    /// Ao abrir o CEP ou a Produção (ou ao ligar a opção neles), traz o que o gêmeo gravou
+    /// de novo, se a unidade pede.
+    fn trazer_do_gemeo(&mut self) {
+        let agora = self.sessao.unidade.as_ref().map(|u| {
+            let ligado = crate::medicoes_gemeo::ligado(&self.sessao);
+            (self.tela, u.raiz().to_path_buf(), ligado)
+        });
+        if agora == self.aberta_antes {
+            return;
+        }
+        let do_gemeo = matches!(agora, Some((Tela::Cep | Tela::Producao, _, _)));
+        self.aberta_antes = agora;
+        if do_gemeo {
+            self.cep.trazer_ao_abrir(&mut self.sessao);
+            self.producao.ao_abrir(&self.sessao);
         }
     }
 
@@ -204,6 +230,12 @@ impl App {
     }
 
     pub fn draw(&mut self, ui: &mut egui::Ui) {
+        // Fechar e Ctrl+S no meio de um campo do 8D contam com o que já foi escrito.
+        if ui.input(|i| {
+            i.viewport().close_requested() || (i.modifiers.command && i.key_pressed(egui::Key::S))
+        }) {
+            self.oito_d.gravar_pendente(&mut self.sessao);
+        }
         // A barra do documento, no canto de cima à esquerda: salvamento automático, Salvar e
         // Salvar como. Na tela Modelo o Ctrl+S fica com o editor do modelo.
         egui::Panel::top("documento").show(ui, |ui| {
@@ -213,9 +245,11 @@ impl App {
         });
         self.documento
             .atalhos(ui.ctx(), &mut self.sessao, self.tela != Tela::Modelo);
+        self.levar_autor();
         crate::teclado::atalhos(self, &ui.ctx().clone());
         self.telas(ui);
         crate::teclado::janela(self, &ui.ctx().clone());
+        crate::completo::janela(self, &ui.ctx().clone());
         // O app não traz de fora nada além das fontes e das bibliotecas: os dados de exemplo,
         // os textos e os ícones são dele.
         self.creditos.janela(ui.ctx(), &[]);
@@ -225,9 +259,37 @@ impl App {
         if self.documento.trocou() {
             self.inicial = TelaInicial::default();
             self.inicial.sem_pasta = true;
+            self.oito_d.fechar();
+            self.nc_ligar = None;
             self.projeto.largar();
             self.projeto.sugerir(self.sessao.unidade.as_ref());
             self.tela = self.tela_de_trabalho();
+        }
+    }
+
+    /// Quem troca o nome no Início passa a gravar com o nome novo: a unidade aberta guarda o
+    /// autor de quando foi aberta, então abre de novo. Com trabalho não salvo, espera o Salvar.
+    fn levar_autor(&mut self) {
+        let autor = self.sessao.config.autor.trim().to_string();
+        let Some(u) = self.sessao.unidade.as_ref() else {
+            return;
+        };
+        if autor.is_empty()
+            || autor == u.autor()
+            || autor == self.autor_levado
+            || self.sessao.nao_salvo()
+        {
+            return;
+        }
+        self.autor_levado = autor.clone();
+        if u.eh_rascunho() {
+            self.sessao.rascunho();
+        } else {
+            let raiz = u.raiz().to_path_buf();
+            let aviso = self.sessao.mensagem.clone();
+            if self.sessao.abrir(&raiz, &autor) {
+                self.sessao.avisar(aviso);
+            }
         }
     }
 
@@ -382,6 +444,9 @@ impl App {
         if self.tela != Tela::Ferramentas {
             self.ferramentas.gravar_pendente(&mut self.sessao);
         }
+        if self.tela != Tela::OitoD {
+            self.oito_d.gravar_pendente(&mut self.sessao);
+        }
         // A faixa do projeto, no alto das telas que rodam o modelo.
         if matches!(
             self.tela,
@@ -390,7 +455,14 @@ impl App {
             let pedido = egui::Panel::top("projeto")
                 .show(ui, |ui| {
                     ui.add_space(4.0);
-                    let p = self.projeto.faixa(ui, &self.sessao);
+                    let p = if self.tela != Tela::Simulacao
+                        && self.projeto.fechada(self.sessao.unidade.as_ref())
+                    {
+                        self.projeto.faixa_fechada(ui);
+                        None
+                    } else {
+                        self.projeto.faixa(ui, &self.sessao)
+                    };
                     ui.add_space(2.0);
                     p
                 })
@@ -427,6 +499,7 @@ impl App {
                 .show(ui, |ui| crate::no::mostrar(ui, &n))
                 .inner;
         }
+        self.trazer_do_gemeo();
         let mut pedido_nc = None;
         let mut ir_acao = None;
         let mut ir_auditoria = None;
@@ -446,14 +519,18 @@ impl App {
                 self.abertura(ui);
                 return;
             }
+            if self.tela == Tela::OitoD {
+                // O alto do 8D fica parado, e a disciplina aberta rola.
+                self.oito_d.ui(ui, &mut self.sessao);
+                return;
+            }
             egui::ScrollArea::both().show(ui, |ui| match self.tela {
                 Tela::Inicial => {}
                 Tela::Postos => self.postos.ui(ui, &mut self.sessao),
-                Tela::Modelo | Tela::Ferramentas => {}
+                Tela::Modelo | Tela::Ferramentas | Tela::OitoD => {}
                 Tela::Simulacao => self.simulacao.ui(ui, &mut self.sessao),
                 Tela::Custos => self.custos.ui(ui, &mut self.sessao),
                 Tela::Planos => self.planos.ui(ui, &mut self.sessao),
-                Tela::OitoD => self.oito_d.ui(ui, &mut self.sessao),
                 Tela::Cep => self.cep.ui(ui, &mut self.sessao),
                 Tela::Nc => pedido_nc = self.nc.ui(ui, &mut self.sessao, &self.projeto),
                 Tela::Acoes => ir_acao = self.acoes.ui(ui, &mut self.sessao),
@@ -513,10 +590,13 @@ impl App {
         {
             self.tela = Tela::Cep;
         }
-        // Um sinal do CEP abriu um 8D: vai para a tela 8D com ele, ainda não gravado.
+        // Um sinal do CEP abriu um 8D: vai para a tela 8D, que o grava.
         if let Some(d) = self.cep.pedido_oito_d.take() {
             self.oito_d.abrir_rascunho(d);
             self.tela = Tela::OitoD;
+        }
+        if let Some(t) = crate::comum::tela_pedida(ui.ctx()) {
+            self.tela = t;
         }
         match ir_no {
             Some(crate::no::Ir::Tela(t)) => self.tela = t,
@@ -596,6 +676,8 @@ impl App {
             grupos: &grupos,
         }
         .mostrar_com_pe(ui, &mut self.tela, |ui| {
+            crate::completo::botao(ui, &mut self.completo.aberta, !sem);
+            ui.add_space(4.0);
             ui.horizontal(|ui| {
                 self.sessao.seletor_de_idioma(ui);
                 self.creditos.botao(ui);
@@ -636,13 +718,20 @@ impl App {
             .map(|u| u.postos())
             .unwrap_or_default();
         let problemas = crate::arquivos::problemas(&self.sessao);
+        let passos = crate::comeco::passos(&self.sessao);
+        let no_comeco = crate::comeco::no_comeco(&self.sessao, &passos);
+        // Sem nada gravado, o painel seria só zeros.
+        let sem_nada = no_comeco && passos.iter().all(|p| !p.feito);
         let mut ir = None;
         let estado = &mut self.painel;
         let saida = self
             .inicial
             .ui_com(ui, &mut self.sessao, &marca(), &extras, |ui| {
                 crate::arquivos::quadro(ui, &problemas, tx("arquivos-explicacao"));
-                if !cartoes.is_empty() {
+                if no_comeco {
+                    crate::comeco::mostrar(ui, &passos);
+                }
+                if !cartoes.is_empty() && !sem_nada {
                     ir = crate::painel::mostrar(ui, &cartoes, &periodo, estado, &postos);
                 }
             });
@@ -651,6 +740,7 @@ impl App {
             Some(crate::painel::Acao::Exportar) => {
                 crate::painel::exportar(self);
             }
+            Some(crate::painel::Acao::Completo) => self.completo.aberta = true,
             None => {}
         }
         match saida {

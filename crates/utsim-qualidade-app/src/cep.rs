@@ -59,6 +59,8 @@ pub struct TelaCep {
     pub passo: crate::eficacia::Passo,
     /// O que a última leitura das medições do gêmeo trouxe.
     pub do_gemeo: Option<crate::medicoes_gemeo::Trazidas>,
+    /// O que o app traz sozinho das gravações do gêmeo.
+    pub sozinho: crate::medicoes_gemeo::Sozinho,
     /// A NC que um cartão de reação registrou (o app a abre na tela Não conformidades).
     pub pedido_nc: Option<String>,
 }
@@ -96,6 +98,21 @@ impl TelaCep {
     /// O 8D de um sinal da fase II: o problema descrito pela carta (característica, regra,
     /// subgrupo, dados e limites), o posto da linha do plano e a reação do plano como a
     /// primeira ação de contenção.
+    /// Ao abrir o CEP ou a Produção, com a opção da unidade ligada: traz as medições novas
+    /// do gêmeo e avisa o que entrou.
+    pub fn trazer_ao_abrir(&mut self, s: &mut Sessao) {
+        match self.sozinho.ao_abrir(s) {
+            Some(Ok(t)) => {
+                if t.novos > 0 {
+                    s.avisar(fx("medicoes_gemeo-entraram", &[("resumo", vx(&t.texto()))]));
+                }
+                self.do_gemeo = Some(t);
+            }
+            Some(Err(e)) => s.falhar(e),
+            None => {}
+        }
+    }
+
     /// As medições lidas do gêmeo: o botão que as traz das gravações da unidade e o que a
     /// última vez trouxe, linha por linha, com os sinais. Só aparece com gravações.
     fn do_gemeo_ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao) {
@@ -112,16 +129,25 @@ impl TelaCep {
                 match crate::medicoes_gemeo::trazer(s) {
                     Ok(t) => {
                         s.avisar(t.texto());
+                        self.sozinho.anotar(&t);
                         self.do_gemeo = Some(t);
                     }
                     Err(e) => s.falhar(e),
                 }
             }
+            crate::medicoes_gemeo::opcao_ui(ui, s);
         });
         let Some(t) = &self.do_gemeo else {
             return;
         };
         ui.weak(t.texto());
+        for (g, ms) in &t.ultimas {
+            let h = crate::medicoes_gemeo::hora_da_leitura(*ms);
+            ui.weak(format!(
+                "{g} · {}",
+                fx("medicoes_gemeo-ultima", &[("h", vx(&h))])
+            ));
+        }
         if !t.sem_linha.is_empty() {
             ui.colored_label(
                 AMBAR,
@@ -634,6 +660,19 @@ impl TelaCep {
             crate::comum::primeiro_passo(ui, tx("passo-cep"));
         }
         self.do_gemeo_ui(ui, s);
+        // As características medidas, com a carta de cada uma a um clique.
+        let quadro = crate::cep_quadro::resumos(s);
+        if !quadro.is_empty() {
+            if let Some(id) = crate::cep_quadro::mostrar(ui, &quadro, &self.linha)
+                && let Some(l) = Self::linhas(s).into_iter().find(|l| l.id == id)
+            {
+                match crate::coleta::da_linha(s, &l) {
+                    Ok(r) => self.mostrar_coleta(r),
+                    Err(e) => s.falhar(e),
+                }
+            }
+            ui.separator();
+        }
         ui.horizontal(|ui| {
             let rotulo = ui.label(tx("cep-caracteristica"));
             ui.add(egui::TextEdit::singleline(&mut self.caracteristica).desired_width(160.0))
@@ -676,78 +715,6 @@ impl TelaCep {
                 });
         });
 
-        // Fase I.
-        ui.separator();
-        ui.strong(tx("cep-fase_i_estimar_os_limites"));
-        csv_campo(ui, tx("cep-csv_do_estudo"), &mut self.csv);
-        ui.horizontal(|ui| {
-            let rotulo = ui.label(tx("cep-tamanho_do_subgrupo_0_valores"));
-            ui.add(egui::DragValue::new(&mut self.subgrupo).range(0..=25))
-                .labelled_by(rotulo.id);
-            if ui
-                .add_enabled(
-                    !self.csv.trim().is_empty(),
-                    egui::Button::new(tx("cep-importar_e_calcular")),
-                )
-                .clicked()
-            {
-                self.importar(s);
-            }
-        });
-        self.gemeo_ui(ui, s, false);
-        if let Some(c) = &self.conjunto {
-            ui.label(fx(
-                "cep-origem_subgrupo_s_sha_256",
-                &[
-                    ("origem", vx(&c.origem.nome())),
-                    ("conjunto", vx(&c.nome)),
-                    ("subgrupos", vx(&c.subgrupos.len())),
-                    ("hash", vx(&c.hash.get(..12).unwrap_or(""))),
-                ],
-            ));
-            for a in &c.avisos {
-                ui.colored_label(VERMELHO, a);
-            }
-        }
-        if let Some(ch) = &self.carta1 {
-            ui.label(if ch.in_control() {
-                tx("cep-processo_sob_controle_na_fase")
-            } else {
-                tx("cep-ha_sinais_na_fase_i")
-            });
-            desenhar_carta(ui, "carta_fase1", ch);
-            if ui.button(tx("cep-congelar_limites")).clicked() {
-                self.congelar(s);
-            }
-        }
-        if let Some(r) = self.vigentes(s) {
-            ui.label(fx(
-                "cep-limites_congelados_de_em_dados",
-                &[
-                    ("caracteristica", vx(&r.caracteristica)),
-                    ("congelado_em", vx(&r.congelado_em)),
-                    ("dados", vx(&r.dados)),
-                ],
-            ));
-            if !r.objeto.is_empty() {
-                ui.weak(fx("cep-limites_do_no", &[("no", vx(&r.objeto))]));
-            }
-        }
-
-        // Fase II.
-        ui.separator();
-        ui.strong(tx("cep-fase_ii_dados_novos_com"));
-        csv_campo(ui, tx("cep-csv_novo"), &mut self.csv2);
-        if ui
-            .add_enabled(
-                !self.csv2.trim().is_empty(),
-                egui::Button::new(tx("cep-aplicar_limites_congelados")),
-            )
-            .clicked()
-        {
-            self.calcular_fase2(s);
-        }
-        self.gemeo_ui(ui, s, true);
         if let Some(c) = &self.conjunto2 {
             ui.label(fx(
                 "cep-origem_subgrupo_s",
@@ -838,106 +805,200 @@ impl TelaCep {
         }
 
         // Capacidade ao longo do tempo.
-        ui.separator();
-        self.capacidade_ui(ui, s);
+        if !self.linha.is_empty() {
+            ui.separator();
+            self.capacidade_ui(ui, s);
+        }
 
-        // Comparação com o simulado.
-        ui.separator();
-        ui.strong(tx("cep-comparar_com_o_simulado"));
-        if self.modelo.trim().is_empty() {
-            crate::projeto::sem_projeto(ui);
-        }
-        ui.horizontal(|ui| {
-            // O modelo vem do projeto (a faixa do alto); a característica, da lista dele.
-            let rotulo = ui.label(tx("cep-caracteristica_do_modelo"));
-            if self.caracteristicas.is_empty() {
-                ui.add(
-                    egui::TextEdit::singleline(&mut self.caracteristica_modelo)
-                        .desired_width(120.0),
-                )
-                .labelled_by(rotulo.id);
-            } else {
-                let atual = if self.caracteristica_modelo.is_empty() {
-                    tx("cep-escolha").to_string()
-                } else {
-                    self.caracteristica_modelo.clone()
-                };
-                egui::ComboBox::from_id_salt("cep_caracteristica_do_modelo")
-                    .selected_text(atual)
-                    .show_ui(ui, |ui| {
-                        for c in &self.caracteristicas {
-                            ui.selectable_value(
-                                &mut self.caracteristica_modelo,
-                                c.nome.clone(),
-                                fx(
-                                    "cep-caracteristica_no_objeto",
-                                    &[("c", vx(&c.nome)), ("o", vx(&c.objeto))],
-                                ),
-                            );
-                        }
+        // O estudo dos limites, os dados de arquivo e a comparação: abertos quando ainda não
+        // há o que acompanhar.
+        let aberta = quadro.is_empty() || self.carta1.is_some() || self.conjunto.is_some();
+        crate::comum::secao(
+            ui,
+            "cep_fase1",
+            tx("cep-fase_i_estimar_os_limites"),
+            aberta,
+            |ui| {
+                csv_campo(ui, tx("cep-csv_do_estudo"), &mut self.csv);
+                ui.horizontal(|ui| {
+                    let rotulo = ui.label(tx("cep-tamanho_do_subgrupo_0_valores"));
+                    ui.add(egui::DragValue::new(&mut self.subgrupo).range(0..=25))
+                        .labelled_by(rotulo.id);
+                    if ui
+                        .add_enabled(
+                            !self.csv.trim().is_empty(),
+                            egui::Button::new(tx("cep-importar_e_calcular")),
+                        )
+                        .clicked()
+                    {
+                        self.importar(s);
+                    }
+                });
+                self.gemeo_ui(ui, s, false);
+                if let Some(c) = &self.conjunto {
+                    ui.label(fx(
+                        "cep-origem_subgrupo_s_sha_256",
+                        &[
+                            ("origem", vx(&c.origem.nome())),
+                            ("conjunto", vx(&c.nome)),
+                            ("subgrupos", vx(&c.subgrupos.len())),
+                            ("hash", vx(&c.hash.get(..12).unwrap_or(""))),
+                        ],
+                    ));
+                    for a in &c.avisos {
+                        ui.colored_label(VERMELHO, a);
+                    }
+                }
+                if let Some(ch) = &self.carta1 {
+                    ui.label(if ch.in_control() {
+                        tx("cep-processo_sob_controle_na_fase")
+                    } else {
+                        tx("cep-ha_sinais_na_fase_i")
                     });
-            }
-            let rotulo = ui.label(tx("cep-replicacoes"));
-            ui.add(egui::DragValue::new(&mut self.replicacoes).range(1..=1000))
-                .labelled_by(rotulo.id);
-            let livre = !self.trabalho.ocupado()
-                && !self.modelo.trim().is_empty()
-                && !self.caracteristica_modelo.trim().is_empty();
-            if ui
-                .add_enabled(livre, egui::Button::new(tx("cep-simular_e_comparar")))
-                .clicked()
-            {
-                self.rodar_modelo(s);
-            }
-            if self.trabalho.ocupado() {
-                ui.spinner();
-            }
-        });
-        if let Some(c) = &self.comparacao {
-            ui.label(tx("cep-origens_real_contra_simulado"));
-            ui.label(fx(
-                "cep-real_n_media_desvio_simulado",
-                &[
-                    ("n_real", vx(&c.n_real)),
-                    ("media_real", dx(format!("{:.4}", c.media_real))),
-                    ("dp_real", dx(format!("{:.4}", c.dp_real))),
-                    ("n_simulado", vx(&c.n_simulado)),
-                    ("media_simulada", dx(format!("{:.4}", c.media_simulada))),
-                    ("dp_simulado", dx(format!("{:.4}", c.dp_simulado))),
-                ],
-            ));
-            ui.label(fx(
-                "cep-diferenca_das_medias_ic_95",
-                &[
-                    ("diferenca", dx(format!("{:.4}", c.diferenca))),
-                    ("ic_de", dx(format!("{:.4}", c.ic95.0))),
-                    ("ic_ate", dx(format!("{:.4}", c.ic95.1))),
-                    ("p_valor", dx(format!("{:.4}", c.p_valor))),
-                    ("razao_dp", dx(format!("{:.3}", c.razao_dp))),
-                ],
-            ));
-            ui.label(if c.media_compativel {
-                tx("cep-o_modelo_reproduz_a_media")
-            } else {
-                tx("cep-o_modelo_nao_reproduz_a")
-            });
-            if let Some(i) = c.deriva_em {
-                ui.colored_label(
-                    VERMELHO,
-                    fx("cep-deriva_a_partir_do_valor", &[("i", vx(&i))]),
-                );
-            }
-            let pts: PlotPoints = c
-                .ewma_residuos
-                .iter()
-                .enumerate()
-                .map(|(i, v)| [(i + 1) as f64, *v])
-                .collect();
-            Plot::new("ewma_residuos")
-                .height(140.0)
-                .allow_scroll(false)
-                .show(ui, |p| p.line(Line::new(tx("cep-ewma_dos_residuos"), pts)));
-        }
+                    desenhar_carta(ui, "carta_fase1", ch);
+                    if ui.button(tx("cep-congelar_limites")).clicked() {
+                        self.congelar(s);
+                    }
+                }
+                if let Some(r) = self.vigentes(s) {
+                    ui.label(fx(
+                        "cep-limites_congelados_de_em_dados",
+                        &[
+                            ("caracteristica", vx(&r.caracteristica)),
+                            ("congelado_em", vx(&crate::datas::dt(&r.congelado_em))),
+                            ("dados", vx(&r.dados)),
+                        ],
+                    ));
+                    if !r.objeto.is_empty() {
+                        ui.weak(fx("cep-limites_do_no", &[("no", vx(&r.objeto))]));
+                    }
+                }
+            },
+        );
+        let aberta =
+            !self.csv2.is_empty() || (quadro.is_empty() && !Self::congelados(s).is_empty());
+        crate::comum::secao(
+            ui,
+            "cep_fase2",
+            tx("cep-fase_ii_dados_novos_com"),
+            aberta,
+            |ui| {
+                csv_campo(ui, tx("cep-csv_novo"), &mut self.csv2);
+                if ui
+                    .add_enabled(
+                        !self.csv2.trim().is_empty(),
+                        egui::Button::new(tx("cep-aplicar_limites_congelados")),
+                    )
+                    .clicked()
+                {
+                    self.calcular_fase2(s);
+                }
+                self.gemeo_ui(ui, s, true);
+            },
+        );
+        let aberta = !self.modelo.trim().is_empty();
+        crate::comum::secao(
+            ui,
+            "cep_comparar",
+            tx("cep-comparar_com_o_simulado"),
+            aberta,
+            |ui| {
+                if self.modelo.trim().is_empty() {
+                    crate::projeto::sem_projeto(ui);
+                }
+                ui.horizontal(|ui| {
+                    // O modelo vem do projeto (a faixa do alto); a característica, da lista dele.
+                    let rotulo = ui.label(tx("cep-caracteristica_do_modelo"));
+                    if self.caracteristicas.is_empty() {
+                        ui.add(
+                            egui::TextEdit::singleline(&mut self.caracteristica_modelo)
+                                .desired_width(120.0),
+                        )
+                        .labelled_by(rotulo.id);
+                    } else {
+                        let atual = if self.caracteristica_modelo.is_empty() {
+                            tx("cep-escolha").to_string()
+                        } else {
+                            self.caracteristica_modelo.clone()
+                        };
+                        egui::ComboBox::from_id_salt("cep_caracteristica_do_modelo")
+                            .selected_text(atual)
+                            .show_ui(ui, |ui| {
+                                for c in &self.caracteristicas {
+                                    ui.selectable_value(
+                                        &mut self.caracteristica_modelo,
+                                        c.nome.clone(),
+                                        fx(
+                                            "cep-caracteristica_no_objeto",
+                                            &[("c", vx(&c.nome)), ("o", vx(&c.objeto))],
+                                        ),
+                                    );
+                                }
+                            });
+                    }
+                    let rotulo = ui.label(tx("cep-replicacoes"));
+                    ui.add(egui::DragValue::new(&mut self.replicacoes).range(1..=1000))
+                        .labelled_by(rotulo.id);
+                    let livre = !self.trabalho.ocupado()
+                        && !self.modelo.trim().is_empty()
+                        && !self.caracteristica_modelo.trim().is_empty();
+                    if ui
+                        .add_enabled(livre, egui::Button::new(tx("cep-simular_e_comparar")))
+                        .clicked()
+                    {
+                        self.rodar_modelo(s);
+                    }
+                    if self.trabalho.ocupado() {
+                        ui.spinner();
+                    }
+                });
+                if let Some(c) = &self.comparacao {
+                    ui.label(tx("cep-origens_real_contra_simulado"));
+                    ui.label(fx(
+                        "cep-real_n_media_desvio_simulado",
+                        &[
+                            ("n_real", vx(&c.n_real)),
+                            ("media_real", dx(format!("{:.4}", c.media_real))),
+                            ("dp_real", dx(format!("{:.4}", c.dp_real))),
+                            ("n_simulado", vx(&c.n_simulado)),
+                            ("media_simulada", dx(format!("{:.4}", c.media_simulada))),
+                            ("dp_simulado", dx(format!("{:.4}", c.dp_simulado))),
+                        ],
+                    ));
+                    ui.label(fx(
+                        "cep-diferenca_das_medias_ic_95",
+                        &[
+                            ("diferenca", dx(format!("{:.4}", c.diferenca))),
+                            ("ic_de", dx(format!("{:.4}", c.ic95.0))),
+                            ("ic_ate", dx(format!("{:.4}", c.ic95.1))),
+                            ("p_valor", dx(format!("{:.4}", c.p_valor))),
+                            ("razao_dp", dx(format!("{:.3}", c.razao_dp))),
+                        ],
+                    ));
+                    ui.label(if c.media_compativel {
+                        tx("cep-o_modelo_reproduz_a_media")
+                    } else {
+                        tx("cep-o_modelo_nao_reproduz_a")
+                    });
+                    if let Some(i) = c.deriva_em {
+                        ui.colored_label(
+                            VERMELHO,
+                            fx("cep-deriva_a_partir_do_valor", &[("i", vx(&i))]),
+                        );
+                    }
+                    let pts: PlotPoints = c
+                        .ewma_residuos
+                        .iter()
+                        .enumerate()
+                        .map(|(i, v)| [(i + 1) as f64, *v])
+                        .collect();
+                    Plot::new("ewma_residuos")
+                        .height(140.0)
+                        .allow_scroll(false)
+                        .show(ui, |p| p.line(Line::new(tx("cep-ewma_dos_residuos"), pts)));
+                }
+            },
+        );
     }
 }
 
