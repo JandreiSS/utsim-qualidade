@@ -181,7 +181,10 @@ pub fn mostrar(ui: &mut egui::Ui, n: &NoNaUnidade) -> Option<Ir> {
             n.limites.iter().take(4).map(|l| {
                 fx(
                     "no-limite",
-                    &[("c", vx(&l.caracteristica)), ("d", vx(&l.congelado_em))],
+                    &[
+                        ("c", vx(&l.caracteristica)),
+                        ("d", vx(&crate::datas::dt(&l.congelado_em))),
+                    ],
                 )
             }),
             tx("no-nenhum_limite"),
@@ -199,7 +202,7 @@ pub fn mostrar(ui: &mut egui::Ui, n: &NoNaUnidade) -> Option<Ir> {
                 fx(
                     "no-nc",
                     &[
-                        ("d", vx(&x.data)),
+                        ("d", vx(&crate::datas::dt(&x.data))),
                         ("defeito", vx(&x.defeito)),
                         ("n", vx(&x.quantidade)),
                     ],

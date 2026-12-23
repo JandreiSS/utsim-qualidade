@@ -33,15 +33,105 @@ pub fn disciplina(i: usize) -> (&'static str, &'static str) {
     (tx(n), tx(t))
 }
 
+/// Quantos segundos sem escrever até o salvamento automático gravar o campo em edição.
+const PAUSA: f64 = 1.5;
+
+/// De onde o 8D nasceu, por extenso.
+fn nome_da_origem(origem: &str) -> &str {
+    match origem {
+        "nc" => tx("oito-d-origem_nc"),
+        "carta" => tx("oito-d-origem_carta"),
+        "manual" => tx("oito-d-origem_manual"),
+        _ => origem,
+    }
+}
+
+/// O andamento: as oito disciplinas numa linha, com a feita marcada, a seguinte em âmbar e
+/// a aberta em destaque. Um clique abre a disciplina.
+fn andamento_ui(ui: &mut egui::Ui, etapa: &mut usize, completas: &[bool], prox: Option<usize>) {
+    const FOLGA: f32 = 4.0;
+    let largura = ((ui.available_width() - 7.0 * FOLGA) / 8.0).clamp(72.0, 180.0);
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = FOLGA;
+        for i in 0..DISCIPLINAS.len() {
+            let (nome, texto) = disciplina(i);
+            let feita = completas.get(i).copied().unwrap_or(false);
+            let aberta = *etapa == i;
+            let (area, r) = ui.allocate_exact_size(egui::vec2(largura, 38.0), egui::Sense::click());
+            let marca = if feita {
+                tx("oito-d-feita-2")
+            } else {
+                tx("oito-d-aberta")
+            };
+            r.widget_info(|| {
+                egui::WidgetInfo::selected(
+                    egui::WidgetType::Button,
+                    true,
+                    aberta,
+                    format!("{nome} {marca}"),
+                )
+            });
+            let v = ui.style().interact_selectable(&r, aberta);
+            let contorno = if prox == Some(i) {
+                egui::Stroke::new(1.0, AMBAR)
+            } else {
+                v.bg_stroke
+            };
+            ui.painter().rect(
+                area,
+                4.0,
+                v.weak_bg_fill,
+                contorno,
+                egui::StrokeKind::Inside,
+            );
+            let (numero, curto) = nome.split_once(' ').unwrap_or((nome, ""));
+            let curto = if i == 5 { tx("oito-d-d6_curto") } else { curto };
+            let mut job = egui::text::LayoutJob::default();
+            job.wrap.max_width = largura - 14.0;
+            job.wrap.max_rows = 2;
+            job.wrap.break_anywhere = true;
+            let formato = |tamanho: f32, cor| egui::TextFormat {
+                font_id: egui::FontId::proportional(tamanho),
+                color: cor,
+                ..Default::default()
+            };
+            let cor = v.text_color();
+            let alto = if feita {
+                format!("{numero} ✔\n")
+            } else {
+                format!("{numero}\n")
+            };
+            job.append(&alto, 0.0, formato(13.0, cor));
+            job.append(curto, 0.0, formato(10.5, cor));
+            let g = ui.painter().layout_job(job);
+            let onde = egui::pos2(area.left() + 8.0, area.center().y - g.size().y / 2.0);
+            ui.painter().galley(onde, g, cor);
+            if r.on_hover_text(format!("{nome}. {texto}")).clicked() {
+                *etapa = i;
+            }
+        }
+    });
+}
+
 #[derive(Default)]
 pub struct TelaOitoD {
-    /// O 8D aberto para edição (cópia; só vai para a unidade ao clicar em Gravar).
+    /// O 8D aberto para edição (cópia). Vai para a unidade sozinho ([`Self::acompanhar`]) ou
+    /// ao clicar em Gravar.
     pub atual: Option<OitoD>,
     pub nova_pessoa: String,
     /// Pasta da carteira do Seis Sigma.
     pub carteira: String,
     pub nome: String,
     pub email: String,
+    /// A disciplina aberta na tela (0 a 7).
+    pub etapa: usize,
+    /// O 8D encerrado foi liberado para edição, a pedido.
+    pub editar_encerrado: bool,
+    /// O 8D do quadro anterior e a hora da última mudança, para o salvamento automático.
+    visto: Option<OitoD>,
+    mexido: f64,
+    /// O campo com o foco no quadro anterior: sair dele grava.
+    foco: Option<egui::Id>,
     /// Id da pessoa nesta sessão (um só para todos os envios).
     pessoa: Option<Id>,
     /// O 8D como estava ao abrir ou gravar (para saber se há mudanças não gravadas).
@@ -103,7 +193,7 @@ fn tarefa_ui(ui: &mut egui::Ui, t: &mut Tarefa, atrasada: bool) {
                 .hint_text(tx("oito-d-responsavel"))
                 .desired_width(120.0),
         );
-        utsim_posto_ui::util::campo_data_com_dica(
+        crate::datas::campo_data_com_dica(
             ui,
             &mut t.prazo,
             None,
@@ -136,22 +226,37 @@ impl TelaOitoD {
             ..OitoD::default()
         });
         self.base = self.atual.clone();
-        self.conflito = false;
+        self.ao_abrir();
     }
 
-    /// Abre um 8D que ainda não está na unidade (o que nasce de uma não conformidade): a
-    /// tela trata como mudança por gravar, e Gravar usa o id que ele já traz.
+    /// O 8D acabou de abrir: a tela mostra a disciplina seguinte (ou a D8, no completo).
+    fn ao_abrir(&mut self) {
+        self.conflito = false;
+        self.editar_encerrado = false;
+        self.visto = None;
+        self.etapa = self.atual.as_ref().and_then(|d| d.proxima()).unwrap_or(7);
+    }
+
+    /// Fecha o 8D e volta à lista, sem gravar.
+    pub fn fechar(&mut self) {
+        self.atual = None;
+        self.base = None;
+        self.ao_abrir();
+    }
+
+    /// Abre um 8D que ainda não está na unidade (o que nasce de uma não conformidade). Ele
+    /// já tem título, então a tela o grava em seguida, com o id que ele traz.
     pub fn abrir_rascunho(&mut self, d: OitoD) {
         self.base = None;
         self.atual = Some(d);
-        self.conflito = false;
+        self.ao_abrir();
     }
 
     /// Abre um 8D da lista para edição.
     pub fn abrir(&mut self, d: OitoD) {
         self.base = Some(d.clone());
         self.atual = Some(d);
-        self.conflito = false;
+        self.ao_abrir();
     }
 
     /// O 8D aberto como está gravado na unidade agora (`None`: novo, ou saiu da unidade).
@@ -182,13 +287,18 @@ impl TelaOitoD {
         if self.tem_mudancas() {
             self.conflito = true;
         } else {
+            let saiu = gravado.is_none();
             self.recarregar(gravado);
-            s.avisar(tx("oito-d-8d_recarregado"));
+            s.avisar(if saiu {
+                tx("oito-d-8d_saiu")
+            } else {
+                tx("oito-d-8d_recarregado")
+            });
         }
     }
 
     /// Põe na tela o 8D gravado, descartando o rascunho. Se ele saiu da unidade (o Desfazer
-    /// da criação), o rascunho fica como um 8D novo, por gravar.
+    /// da criação), a tela volta à lista: mantê-lo aberto gravaria de novo o que foi desfeito.
     fn recarregar(&mut self, gravado: Option<OitoD>) {
         self.conflito = false;
         match gravado {
@@ -196,12 +306,7 @@ impl TelaOitoD {
                 self.base = Some(g.clone());
                 self.atual = Some(g);
             }
-            None => {
-                if let Some(d) = self.atual.as_mut() {
-                    d.id.clear();
-                }
-                self.base = None;
-            }
+            None => self.fechar(),
         }
     }
 
@@ -210,8 +315,63 @@ impl TelaOitoD {
         self.atual.is_some() && self.atual != self.base
     }
 
-    /// Grava o 8D em edição. Devolve se gravou.
+    /// O salvamento automático: a mudança vai para a unidade quando a pessoa sai do campo,
+    /// ou depois de [`PAUSA`] sem escrever. Sem título, ou com o gravado diferente da tela
+    /// ([`Self::conflito`]), espera a pessoa.
+    fn acompanhar(&mut self, ctx: &egui::Context, s: &mut Sessao) {
+        let foco = ctx.memory(|m| m.focused());
+        let saiu = std::mem::replace(&mut self.foco, foco) != foco;
+        if !self.tem_mudancas() {
+            self.visto = None;
+            return;
+        }
+        if !self.pode_gravar_sozinho() {
+            return;
+        }
+        let agora = ctx.input(|i| i.time);
+        if self.visto != self.atual {
+            self.visto = self.atual.clone();
+            self.mexido = agora;
+        }
+        let escrevendo = ctx.egui_wants_keyboard_input() || ctx.dragged_id().is_some();
+        let falta = PAUSA - (agora - self.mexido);
+        if escrevendo && !saiu && falta > 0.0 {
+            ctx.request_repaint_after(std::time::Duration::from_secs_f64(falta));
+            return;
+        }
+        self.gravar_sem_aviso(s);
+    }
+
+    fn pode_gravar_sozinho(&self) -> bool {
+        !self.conflito
+            && self
+                .atual
+                .as_ref()
+                .is_some_and(|d| !d.titulo.trim().is_empty())
+    }
+
+    /// Leva à unidade o que falta gravar, sem esperar a pausa: ao sair da tela, ao salvar e
+    /// ao fechar.
+    pub fn gravar_pendente(&mut self, s: &mut Sessao) {
+        if !self.tem_mudancas() {
+            return;
+        }
+        self.sincronizar(s);
+        if self.tem_mudancas() && self.pode_gravar_sozinho() {
+            self.gravar_sem_aviso(s);
+        }
+    }
+
+    /// Grava o 8D em edição e avisa. Devolve se gravou.
     pub fn gravar(&mut self, s: &mut Sessao) -> bool {
+        let ok = self.gravar_sem_aviso(s);
+        if ok {
+            s.avisar(tx("oito-d-8d_gravado"));
+        }
+        ok
+    }
+
+    fn gravar_sem_aviso(&mut self, s: &mut Sessao) -> bool {
         let Some(d) = self.atual.as_mut() else {
             return false;
         };
@@ -228,7 +388,6 @@ impl TelaOitoD {
                 self.base = Some(d.clone());
                 self.conflito = false;
                 s.mudou();
-                s.avisar(tx("oito-d-8d_gravado"));
                 true
             }
             Err(e) => {
@@ -242,6 +401,7 @@ impl TelaOitoD {
         let Some(d) = self.atual.take() else {
             return;
         };
+        self.fechar();
         if d.id.is_empty() {
             return;
         }
@@ -263,6 +423,7 @@ impl TelaOitoD {
         }
         let antes = std::mem::replace(&mut d.encerrado_em, util::hoje());
         if self.gravar(s) {
+            self.editar_encerrado = false;
             s.avisar(tx("oito-d-8d_encerrado_e_gravado"));
             true
         } else {
@@ -297,7 +458,7 @@ impl TelaOitoD {
 
     /// Confere a ação corretiva `k` pelo CEP: a característica dela antes e depois da data
     /// em que passou a valer (sem data, o prazo da ação), com os mesmos limites congelados.
-    /// O resultado vai para a verificação; gravar continua com "Gravar".
+    /// O resultado vai para a verificação.
     pub fn verificar_com_cep(&mut self, s: &mut Sessao, k: usize) -> bool {
         let Some(a) = self.atual.as_mut().and_then(|d| d.acoes.get_mut(k)) else {
             return false;
@@ -391,13 +552,17 @@ impl TelaOitoD {
                     let g = self.gravado(s);
                     self.recarregar(g);
                 }
+                if ui.button(tx("oito-d-manter_a_tela")).clicked() {
+                    self.gravar(s);
+                }
             });
         }
         if self.atual.is_none() {
-            self.lista_ui(ui, s);
+            egui::ScrollArea::both().show(ui, |ui| self.lista_ui(ui, s));
             return;
         }
         self.editor_ui(ui, s);
+        self.acompanhar(ui.ctx(), s);
     }
 
     fn lista_ui(&mut self, ui: &mut egui::Ui, s: &mut Sessao) {
@@ -445,7 +610,7 @@ impl TelaOitoD {
                         .find(|p| p.id == d.posto)
                         .map_or(d.posto.as_str(), |p| p.nome.as_str()),
                 );
-                ui.label(&d.aberto_em);
+                ui.label(crate::datas::dt(&d.aberto_em));
                 if d.encerrado_em.is_empty() {
                     ui.label(match d.proxima() {
                         Some(i) => disciplina(i).0,
@@ -454,7 +619,7 @@ impl TelaOitoD {
                 } else {
                     ui.weak(fx(
                         "oito-d-encerrado_em",
-                        &[("encerrado_em", vx(&d.encerrado_em))],
+                        &[("encerrado_em", vx(&crate::datas::dt(&d.encerrado_em)))],
                     ));
                 }
                 let n = d.contencao_atrasada(&hoje).len();
@@ -485,6 +650,7 @@ impl TelaOitoD {
         let mut remover = false;
         let mut encerrar = false;
         let mut aprovar_encerramento = false;
+        let nao_salvo = s.nao_salvo();
         let quem = crate::aprovadores::autor(s);
         let aprovacao_enc = self
             .atual
@@ -519,10 +685,28 @@ impl TelaOitoD {
             let n_atrasadas = atrasadas.iter().filter(|a| **a).count();
             let pode_encerrar = d.pode_encerrar();
             let mudado = Some(&*d) != self.base.as_ref();
+            let sozinho = !self.conflito && !d.titulo.trim().is_empty();
 
+            // O alto fica parado; só a disciplina aberta rola.
             ui.horizontal(|ui| {
-                gravar = ui.button(tx("oito-d-gravar")).clicked();
-                fechar = if mudado {
+                gravar = ui
+                    .add_enabled(mudado, egui::Button::new(tx("oito-d-gravar")))
+                    .clicked();
+                let situacao = if d.titulo.trim().is_empty() {
+                    Some(tx("oito-d-falta_o_titulo"))
+                } else if mudado {
+                    Some(tx("oito-d-mudancas_nao_gravadas"))
+                } else {
+                    None
+                };
+                match situacao {
+                    Some(t) => ui.colored_label(AMBAR, t),
+                    None if nao_salvo => ui.weak(tx("oito-d-espera_o_salvar")),
+                    None => ui.weak(tx("oito-d-tudo_gravado")),
+                };
+                ui.separator();
+                // Só o que não dá para gravar sozinho se perde ao voltar.
+                fechar = if mudado && !sozinho {
                     utsim_ui_tema::campos::botao_confirmado_com_aviso(
                         ui,
                         tx("oito-d-voltar_a_lista"),
@@ -537,67 +721,84 @@ impl TelaOitoD {
                     tx("oito-d-remover_este_8d"),
                     ("oito_d", &d.id),
                 );
-                if mudado {
-                    ui.colored_label(AMBAR, tx("oito-d-mudancas_nao_gravadas"));
+                if !d.encerrado_em.is_empty() && !self.editar_encerrado {
+                    self.editar_encerrado = ui
+                        .button(tx("oito-d-editar_encerrado"))
+                        .on_hover_text(tx("oito-d-editar_encerrado_dica"))
+                        .clicked();
                 }
             });
-            campo(ui, tx("oito-d-titulo"), &mut d.titulo);
+            let editavel = d.encerrado_em.is_empty() || self.editar_encerrado;
             ui.horizontal(|ui| {
-                ui.label(tx("oito-d-posto"));
-                let nome = postos
-                    .iter()
-                    .find(|p| p.id == d.posto)
-                    .map_or(tx("oito-d-nenhum"), |p| p.nome.as_str());
-                egui::ComboBox::from_id_salt("posto_8d")
-                    .selected_text(nome)
-                    .show_ui(ui, |ui| {
-                        for p in &postos {
-                            ui.selectable_value(&mut d.posto, p.id.clone(), &p.nome);
-                        }
-                    });
-                ui.label(fx(
-                    "oito-d-origem_aberto_em",
-                    &[("origem", vx(&d.origem)), ("aberto_em", vx(&d.aberto_em))],
-                ));
+                ui.add_enabled_ui(editavel, |ui| {
+                    let r = ui.label(tx("oito-d-titulo"));
+                    let largura = (ui.available_width() - 330.0).clamp(200.0, 620.0);
+                    ui.add(egui::TextEdit::singleline(&mut d.titulo).desired_width(largura))
+                        .labelled_by(r.id);
+                    let r = ui.label(tx("oito-d-posto"));
+                    let nome = postos
+                        .iter()
+                        .find(|p| p.id == d.posto)
+                        .map_or(tx("oito-d-nenhum"), |p| p.nome.as_str());
+                    egui::ComboBox::from_id_salt("posto_8d")
+                        .selected_text(nome)
+                        .show_ui(ui, |ui| {
+                            for p in &postos {
+                                ui.selectable_value(&mut d.posto, p.id.clone(), &p.nome);
+                            }
+                        })
+                        .response
+                        .labelled_by(r.id);
+                });
             });
+            ui.weak(fx(
+                "oito-d-origem_aberto_em",
+                &[
+                    ("origem", vx(&nome_da_origem(&d.origem))),
+                    ("aberto_em", vx(&crate::datas::dt(&d.aberto_em))),
+                ],
+            ));
             if let Some(n) = &reclamacao {
                 reclamacao_ui(ui, n, d, &hoje);
             }
-            match prox {
-                Some(i) => {
+            ui.add_space(4.0);
+            andamento_ui(ui, &mut self.etapa, &completas, prox);
+            ui.horizontal(|ui| {
+                match prox {
+                    Some(i) => {
+                        ui.colored_label(
+                            AMBAR,
+                            fx("oito-d-disciplina_seguinte", &[("i", vx(&disciplina(i).0))]),
+                        );
+                    }
+                    None => {
+                        ui.label(tx("oito-d-todas_as_disciplinas_estao_completas"));
+                    }
+                }
+                if n_atrasadas > 0 {
                     ui.colored_label(
-                        AMBAR,
-                        fx("oito-d-disciplina_seguinte", &[("i", vx(&disciplina(i).0))]),
+                        VERMELHO,
+                        fx(
+                            "oito-d-contencao_atrasada_tarefa_s_passaram",
+                            &[("n_atrasadas", vx(&n_atrasadas))],
+                        ),
                     );
                 }
-                None => {
-                    ui.label(tx("oito-d-todas_as_disciplinas_estao_completas"));
-                }
-            }
-            if n_atrasadas > 0 {
-                ui.colored_label(
-                    VERMELHO,
-                    fx(
-                        "oito-d-contencao_atrasada_tarefa_s_passaram",
-                        &[("n_atrasadas", vx(&n_atrasadas))],
-                    ),
-                );
-            }
+            });
+            ui.separator();
 
-            for (i, (nome, texto)) in (0..DISCIPLINAS.len()).map(|i| (i, disciplina(i))) {
-                let marca = if completas[i] {
-                    tx("oito-d-feita-2")
-                } else {
-                    tx("oito-d-aberta")
-                };
-                let mut titulo = RichText::new(format!("{nome} {marca}")).strong();
-                if prox == Some(i) {
-                    titulo = titulo.color(AMBAR);
-                }
-                egui::CollapsingHeader::new(titulo)
-                    .id_salt(("disciplina_8d", i))
-                    .default_open(true)
-                    .show(ui, |ui| {
+            enviar = egui::ScrollArea::both()
+                .id_salt(("disciplina_8d", self.etapa))
+                .auto_shrink(false)
+                .show(ui, |ui| {
+                    let i = self.etapa.min(7);
+                    let (nome, texto) = disciplina(i);
+                    ui.strong(RichText::new(nome).size(16.0));
+                    ui.scope(|ui| {
+                        // O encerrado só muda a pedido; a aprovação, na D8, continua à mão.
+                        if !editavel && i != 7 {
+                            ui.disable();
+                        }
                         ui.weak(texto);
                         match i {
                             0 => {
@@ -631,7 +832,11 @@ impl TelaOitoD {
                             1 => {
                                 campo(ui, tx("oito-d-o_que"), &mut d.problema.o_que);
                                 campo(ui, tx("oito-d-onde"), &mut d.problema.onde);
-                                campo(ui, tx("oito-d-quando"), &mut d.problema.quando);
+                                crate::datas::campo_quando(
+                                    ui,
+                                    tx("oito-d-quando"),
+                                    &mut d.problema.quando,
+                                );
                                 campo(ui, tx("oito-d-quanto"), &mut d.problema.quanto);
                                 campo(
                                     ui,
@@ -710,7 +915,8 @@ impl TelaOitoD {
                             }
                             _ => {
                                 let rotulo = ui.label(tx("oito-d-licoes_aprendidas"));
-                                ui.add(
+                                ui.add_enabled(
+                                    editavel,
                                     egui::TextEdit::multiline(&mut d.licoes)
                                         .desired_width(f32::INFINITY)
                                         .desired_rows(3),
@@ -731,7 +937,7 @@ impl TelaOitoD {
                                 } else {
                                     ui.label(fx(
                                         "oito-d-encerrado_em",
-                                        &[("encerrado_em", vx(&d.encerrado_em))],
+                                        &[("encerrado_em", vx(&crate::datas::dt(&d.encerrado_em)))],
                                     ));
                                     // O encerramento aprovado por quem está na unidade.
                                     match &aprovacao_enc {
@@ -752,34 +958,50 @@ impl TelaOitoD {
                             }
                         }
                     });
-            }
-
-            ui.separator();
-            ui.strong(tx("oito-d-carteira_do_seis_sigma"));
-            match &d.ideia_seis_sigma {
-                Some(id) => {
-                    ui.label(fx("oito-d-enviado_como_ideia", &[("id", vx(&id))]));
-                }
-                None => {
-                    ui.weak(tx("oito-d-ainda_nao_enviado_use_quando"));
-                }
-            }
-            campo(ui, tx("oito-d-pasta_da_carteira"), &mut self.carteira);
-            ui.horizontal(|ui| {
-                let rotulo = ui.label(tx("oito-d-nome"));
-                ui.add(egui::TextEdit::singleline(&mut self.nome).desired_width(180.0))
-                    .labelled_by(rotulo.id);
-                let rotulo = ui.label(tx("oito-d-e_mail"));
-                ui.add(egui::TextEdit::singleline(&mut self.email).desired_width(220.0))
-                    .labelled_by(rotulo.id);
-            });
-            enviar = ui
-                .add_enabled(
-                    !d.id.is_empty(),
-                    egui::Button::new(tx("oito-d-enviar_para_a_carteira_do")),
-                )
-                .on_disabled_hover_text(tx("oito-d-grave_o_8d_antes_de"))
-                .clicked();
+                    ui.add_space(8.0);
+                    ui.horizontal(|ui| {
+                        if i > 0 && ui.button(format!("◀ {}", disciplina(i - 1).0)).clicked() {
+                            self.etapa = i - 1;
+                        }
+                        if i < 7 && ui.button(format!("{} ▶", disciplina(i + 1).0)).clicked() {
+                            self.etapa = i + 1;
+                        }
+                    });
+                    ui.add_space(12.0);
+                    if let Some(id) = &d.ideia_seis_sigma {
+                        ui.label(fx("oito-d-enviado_como_ideia", &[("id", vx(&id))]));
+                    }
+                    egui::CollapsingHeader::new(tx("oito-d-carteira_do_seis_sigma"))
+                        .id_salt("carteira_8d")
+                        .show(ui, |ui| {
+                            if d.ideia_seis_sigma.is_none() {
+                                ui.weak(tx("oito-d-ainda_nao_enviado_use_quando"));
+                            }
+                            campo(ui, tx("oito-d-pasta_da_carteira"), &mut self.carteira);
+                            ui.horizontal(|ui| {
+                                let rotulo = ui.label(tx("oito-d-nome"));
+                                ui.add(
+                                    egui::TextEdit::singleline(&mut self.nome).desired_width(180.0),
+                                )
+                                .labelled_by(rotulo.id);
+                                let rotulo = ui.label(tx("oito-d-e_mail"));
+                                ui.add(
+                                    egui::TextEdit::singleline(&mut self.email)
+                                        .desired_width(220.0),
+                                )
+                                .labelled_by(rotulo.id);
+                            });
+                            ui.add_enabled(
+                                !d.id.is_empty(),
+                                egui::Button::new(tx("oito-d-enviar_para_a_carteira_do")),
+                            )
+                            .on_disabled_hover_text(tx("oito-d-grave_o_8d_antes_de"))
+                            .clicked()
+                        })
+                        .body_returned
+                        .unwrap_or(false)
+                })
+                .inner;
         }
         if let Some(k) = pedido_cep {
             self.verificar_com_cep(s, k);
@@ -799,7 +1021,8 @@ impl TelaOitoD {
         if remover {
             self.remover(s);
         } else if fechar {
-            self.atual = None;
+            self.gravar_pendente(s);
+            self.fechar();
         }
     }
 }
@@ -818,7 +1041,11 @@ fn causas_ui(ui: &mut egui::Ui, d: &mut OitoD) {
                         ui.selectable_value(&mut c.categoria, chave.to_string(), nome);
                     }
                 });
-            ui.add(egui::TextEdit::singleline(&mut c.texto).desired_width(300.0));
+            ui.add(
+                egui::TextEdit::singleline(&mut c.texto)
+                    .hint_text(tx("oito-d-causa_dica"))
+                    .desired_width(300.0),
+            );
             ui.checkbox(&mut c.confirmada, tx("oito-d-confirmada_por_dado"));
             if utsim_ui_tema::campos::botao_confirmado_com_aviso(
                 ui,
@@ -1031,13 +1258,7 @@ fn cep_ui(
                 }
             });
         ui.label(tx("eficacia-desde"));
-        utsim_posto_ui::util::campo_data_com_dica(
-            ui,
-            &mut v.desde,
-            None,
-            110.0,
-            tx("eficacia-desde_dica"),
-        );
+        crate::datas::campo_data_com_dica(ui, &mut v.desde, None, 110.0, tx("eficacia-desde_dica"));
         let pode = !v.caracteristica.is_empty();
         if ui
             .add_enabled(pode, egui::Button::new(tx("eficacia-verificar_com_o_cep")))
@@ -1095,7 +1316,10 @@ fn cep_ui(
     }
     ui.weak(fx(
         "eficacia-conferido",
-        &[("d", vx(&c.conferido_em)), ("l", vx(&c.limites_de))],
+        &[
+            ("d", vx(&crate::datas::dt(&c.conferido_em))),
+            ("l", vx(&crate::datas::dt(&c.limites_de))),
+        ],
     ));
 }
 
@@ -1115,7 +1339,7 @@ fn reclamacao_ui(
         ));
         ui.horizontal_wrapped(|ui| {
             let c = n.prazo_contencao().unwrap_or_default();
-            let t = fx("oito-d-contencao_ate", &[("d", vx(&c))]);
+            let t = fx("oito-d-contencao_ate", &[("d", vx(&crate::datas::dt(&c)))]);
             if !d.contencao.is_empty() && d.contencao.iter().all(|x| x.feita) {
                 ui.label(format!("{t} · {}", tx("oito-d-contencao_feita")));
             } else if situacao(&c, hoje).atrasada() {
@@ -1130,12 +1354,18 @@ fn reclamacao_ui(
             let r = n.prazo_resposta().unwrap_or_default();
             let t = fx(
                 "oito-d-resposta_ate",
-                &[("d", vx(&r)), ("n", vx(&n.dias_para_responder()))],
+                &[
+                    ("d", vx(&crate::datas::dt(&r))),
+                    ("n", vx(&n.dias_para_responder())),
+                ],
             );
             if !n.respondida_em.is_empty() {
                 ui.label(format!(
                     "{t} · {}",
-                    fx("oito-d-respondida_em", &[("d", vx(&n.respondida_em))])
+                    fx(
+                        "oito-d-respondida_em",
+                        &[("d", vx(&crate::datas::dt(&n.respondida_em)))]
+                    )
                 ));
             } else {
                 let sit = situacao(&r, hoje);

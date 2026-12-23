@@ -344,7 +344,10 @@ pub fn rastrear(s: &Sessao, busca: &str) -> Rastreio {
             situacao: if aberto {
                 tx("rastreio-8d_aberto").to_string()
             } else {
-                fx("rastreio-8d_encerrado", &[("d", vx(&d.encerrado_em))])
+                fx(
+                    "rastreio-8d_encerrado",
+                    &[("d", vx(&crate::datas::dt(&d.encerrado_em)))],
+                )
             },
             alerta: aberto,
             id: d.id.clone(),
@@ -394,7 +397,7 @@ pub fn documento(r: &Rastreio, unidade: &str, data: &str) -> Document {
         title: fx("rastreio-titulo_relatorio", &[("l", vx(&r.busca))]),
         subtitle: fx(
             "rastreio-subtitulo_relatorio",
-            &[("u", vx(&unidade)), ("d", vx(&data))],
+            &[("u", vx(&unidade)), ("d", vx(&crate::datas::dt(data)))],
         ),
         app: crate::TITULO.into(),
         ..Document::default()
@@ -449,7 +452,7 @@ pub fn documento(r: &Rastreio, unidade: &str, data: &str) -> Document {
         .iter()
         .map(|o| {
             vec![
-                o.data.clone(),
+                crate::datas::dt(&o.data),
                 o.tipo.nome(),
                 o.lote.clone(),
                 o.onde.clone(),
@@ -506,7 +509,7 @@ impl TelaRastreio {
         };
         let doc = documento(&r, &u.manifesto.nome, &data);
         let t = utsim_estudo::relatorio::modelo_do_app(&crate::identidade());
-        let emitido = format!("{}, {data}", u.autor());
+        let emitido = format!("{}, {}", u.autor(), crate::datas::dt(&data));
         let pdf = utsim_estudo::relatorio::pdf(&doc, &t, &emitido);
         let html = utsim_estudo::relatorio::html(&doc, &t, &emitido);
         let nome = arquivo(&r.busca);
@@ -569,7 +572,7 @@ impl TelaRastreio {
                             if ui.button(&l.lote).clicked() {
                                 self.busca = l.lote.clone();
                             }
-                            ui.label(&l.data);
+                            ui.label(crate::datas::dt(&l.data));
                             if l.nc_abertas > 0 {
                                 ui.colored_label(
                                     AMBAR,
@@ -621,7 +624,7 @@ impl TelaRastreio {
                 }
                 ui.end_row();
                 for o in &r.ocorrencias {
-                    ui.label(&o.data);
+                    ui.label(crate::datas::dt(&o.data));
                     ui.label(o.tipo.nome());
                     ui.monospace(&o.lote);
                     ui.label(&o.onde);

@@ -1147,7 +1147,10 @@ pub fn documento(
 ) -> Document {
     let mut doc = Document {
         title: tx("painel-painel_da_qualidade").into(),
-        subtitle: fx("painel-subtitulo", &[("u", vx(&unidade)), ("d", vx(&data))]),
+        subtitle: fx(
+            "painel-subtitulo",
+            &[("u", vx(&unidade)), ("d", vx(&crate::datas::dt(data)))],
+        ),
         app: crate::TITULO.into(),
         ..Document::default()
     };
@@ -1328,7 +1331,7 @@ pub fn exportar(app: &mut App) -> bool {
     let doc = documento(&cartoes, &periodo, &u.postos(), &u.manifesto.nome, &data);
     let id = crate::identidade();
     let t = utsim_estudo::relatorio::modelo_do_app(&id);
-    let emitido = format!("{}, {data}", u.autor());
+    let emitido = format!("{}, {}", u.autor(), crate::datas::dt(&data));
     let pdf = utsim_estudo::relatorio::pdf(&doc, &t, &emitido);
     let html = utsim_estudo::relatorio::html(&doc, &t, &emitido);
     let r = u
@@ -1488,10 +1491,10 @@ pub fn escolher_periodo(ui: &mut egui::Ui, estado: &mut EstadoPainel) {
         }
         if estado.periodo == Periodo::Intervalo {
             let rotulo = ui.label(tx("nc-de"));
-            util::campo_data(ui, &mut estado.de, None, 100.0).labelled_by(rotulo.id);
+            crate::datas::campo_data(ui, &mut estado.de, None, 100.0).labelled_by(rotulo.id);
             ui.label(tx("nc-ate"));
             let de = estado.de.clone();
-            util::campo_data(ui, &mut estado.ate, Some(&de), 100.0);
+            crate::datas::campo_data(ui, &mut estado.ate, Some(&de), 100.0);
         }
     });
 }

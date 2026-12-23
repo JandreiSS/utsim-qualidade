@@ -32,17 +32,20 @@ fn oito_d_do_inicio_ao_envio_para_a_carteira() {
     app.tela = Tela::OitoD;
     quadro(&mut app, &ctx);
 
-    // Novo 8D: as oito seções aparecem, com a disciplina seguinte em destaque.
+    // Novo 8D: o andamento mostra as oito disciplinas, e a tela abre a seguinte.
     app.oito_d.novo("");
     app.oito_d.atual.as_mut().unwrap().titulo = "Trinca na flange".into();
     let texto = quadro(&mut app, &ctx);
-    for (nome, _) in utsim_qualidade_core::oito_d::DISCIPLINAS {
-        assert!(texto.contains(nome), "falta a seção {nome}");
+    for i in 1..=8 {
+        assert!(texto.contains(&format!("D{i}\n")), "falta a D{i}");
     }
+    assert_eq!(app.oito_d.etapa, 0);
+    assert!(!texto.contains("O que protege o cliente"));
     assert!(texto.contains("Quem resolve"));
     assert!(texto.contains("Disciplina seguinte: D1 Equipe"));
 
-    // Contenção atrasada aparece; sem gravar não envia.
+    // Contenção atrasada aparece, na etapa dela.
+    app.oito_d.etapa = 2;
     app.oito_d.atual.as_mut().unwrap().contencao.push(Tarefa {
         acao: "Separar o lote".into(),
         responsavel: "Bia".into(),
@@ -55,9 +58,9 @@ fn oito_d_do_inicio_ao_envio_para_a_carteira() {
     assert!(app.oito_d.enviar(&mut app.sessao).is_err());
     assert!(!app.oito_d.encerrar(&mut app.sessao));
 
-    // Grava (só então vai para a unidade).
-    assert!(TelaOitoD::lista(&app.sessao).is_empty());
-    assert!(app.oito_d.gravar(&mut app.sessao));
+    // Já foi para a unidade sozinho; encerrar continua sendo um ato.
+    assert!(!app.oito_d.tem_mudancas());
+    assert!(TelaOitoD::lista(&app.sessao)[0].encerrado_em.is_empty());
     assert_eq!(TelaOitoD::lista(&app.sessao).len(), 1);
 
     // Completa D1 a D7.

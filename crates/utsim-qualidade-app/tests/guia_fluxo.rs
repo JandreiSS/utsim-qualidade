@@ -87,14 +87,14 @@ fn da_nao_conformidade_ao_relatorio() {
     p.escrever("Defeito", "Diâmetro acima do limite");
     p.escrever("Quantidade", "12");
     p.escrever("Responsável", "Bruno Lima");
-    p.escrever("Prazo", &daqui(3));
+    p.escolher_dia(1, &daqui(3));
     p.escrever("Lote ou OP", "L-101");
     let m = [
         ("1", p.achar("Torno CNC", 0).onde),
         ("2", p.achar("Defeito", 0).onde),
         ("3", p.achar("Quantidade", 0).onde),
         ("4", p.achar("Responsável", 0).onde),
-        ("5", p.achar("Prazo", 0).onde),
+        ("5", p.achar("Escolher no calendário", 1).onde),
         ("6", p.achar("Lote ou OP", 0).onde),
         ("7", p.achar("Registrar", 0).onde),
     ];
@@ -110,38 +110,44 @@ fn da_nao_conformidade_ao_relatorio() {
 
     // 4. Tratar no 8D.
     p.clicar("Abrir 8D");
-    assert!(p.le("Segregar o lote L-101") || !p.achar("ação", 0).valor.is_empty());
-    p.escrever_perto("Líder", vec2(80.0, 8.0), "Carla Dias");
+    p.escrever("Líder", "Carla Dias");
     p.escrever("nome do membro", "Bruno Lima");
     p.clicar("Incluir na equipe");
+    let m = [
+        ("1", p.achar("Líder", 0).onde.with_max_x(620.0)),
+        ("2", p.achar("Incluir na equipe", 0).onde),
+        ("3", p.achar("D4 Causa raiz [aberta]", 0).onde),
+    ];
+    p.foto("5_equipe", faixa(228.0, 30.0, 1366.0, 390.0), &m);
+    p.clicar("D4 Causa raiz [aberta]");
     p.clicar("Incluir causa");
     p.escolher("Mão de obra", 0, "Método");
-    p.escrever_perto(
-        "Porquês de",
-        vec2(200.0, -12.0),
+    p.escrever(
+        "o que causou o problema",
         "Inserto gasto, sem troca prevista",
     );
     p.clicar("confirmada por dado");
-    p.clicar("Incluir ação corretiva");
-    p.escrever_n("ação", 1, "Trocar o inserto a cada 200 peças");
-    p.escrever_n("responsável", 1, "Elisa Rocha");
-    p.escrever_n("prazo AAAA-MM-DD", 1, &daqui(7));
-    p.rolar(700.0, 3000.0);
-    let lider = p.texto("Líder");
+    let causa = p.achar("o que causou o problema", 0).onde;
     let m = [
-        (
-            "1",
-            Rect::from_min_size(lider.left_top() + vec2(36.0, 0.0), vec2(300.0, 17.0)),
-        ),
-        ("2", p.achar("Incluir na equipe", 0).onde),
-        ("3", p.achar("Incluir causa", 0).onde),
-        ("4", p.achar("confirmada por dado", 0).onde),
-        ("5", p.achar("Incluir ação corretiva", 0).onde),
-        ("6", p.achar("Gravar", 0).onde),
+        ("1", p.achar("Incluir causa", 0).onde),
+        ("2", causa),
+        ("3", p.achar("confirmada por dado", 0).onde),
+        ("4", p.achar("D5 Ações corretivas ▶", 0).onde),
     ];
-    p.foto("5_8d", faixa(228.0, 30.0, 960.0, 748.0), &m);
-    p.clicar("Gravar");
-    assert!(p.le("A não conformidade ficou ligada ao 8D."));
+    p.foto("6_causa", faixa(228.0, 128.0, 1366.0, 430.0), &m);
+    p.clicar("D5 Ações corretivas ▶");
+    p.clicar("Incluir ação corretiva");
+    p.escrever("ação", "Trocar o inserto a cada 200 peças");
+    p.escrever("responsável", "Elisa Rocha");
+    p.escolher_dia(0, &daqui(7));
+    let m = [
+        ("1", p.achar("Incluir ação corretiva", 0).onde),
+        ("2", p.achar("Escolher no calendário", 0).onde),
+    ];
+    p.foto("7_acao", faixa(228.0, 30.0, 1366.0, 370.0), &m);
+    // Ninguém clicou em Gravar.
+    assert!(p.le("Tudo gravado"));
+    assert!(p.le("Disciplina seguinte: D6"));
 
     // 5. Acompanhar as ações.
     p.menu("Ações em aberto");
@@ -149,7 +155,7 @@ fn da_nao_conformidade_ao_relatorio() {
         ("1", p.na_linha("Segregar o lote", "Feita")),
         ("2", p.na_linha("Decidir a disposição", "Abrir")),
     ];
-    p.foto("6_acoes", faixa(228.0, 30.0, 1366.0, 270.0), &m);
+    p.foto("8_acoes", faixa(228.0, 30.0, 1366.0, 270.0), &m);
     p.clicar_na_linha("Segregar o lote", "Feita");
     assert!(p.le("Ação marcada como feita."));
     p.clicar_na_linha("Decidir a disposição", "Abrir");
@@ -164,34 +170,28 @@ fn da_nao_conformidade_ao_relatorio() {
 
     // 6. Encerrar o 8D.
     p.menu("8D");
+    p.clicar("D6 Implementação e verificação [aberta]");
     p.clicar("com verificação por dado");
     p.escrever("indicador", "Peças fora por lote");
     p.escrever("antes", "12");
     p.escrever("depois", "0");
     p.clicar("melhora confirmada");
+    let m = [
+        ("1", p.achar("com verificação por dado", 0).onde),
+        ("2", p.achar("melhora confirmada", 0).onde),
+    ];
+    p.foto("9_verificacao", faixa(228.0, 128.0, 1366.0, 400.0), &m);
+    p.clicar("D7 Prevenção ▶");
     p.clicar("FMEA atualizada");
     p.clicar("Plano de controle atualizado");
+    p.clicar("D8 Encerramento ▶");
     p.escrever(
         "Lições aprendidas",
         "Todo inserto precisa de troca por contagem de peças.",
     );
-    p.trazer("D6 Implementação");
-    p.rolar(700.0, -5000.0);
-    let licoes = p.achar("Lições aprendidas", 0).onde;
-    let licoes = Rect::from_min_size(licoes.min, vec2(500.0, licoes.height()));
-    let m = [
-        ("1", p.achar("com verificação por dado", 0).onde),
-        ("2", p.achar("melhora confirmada", 0).onde),
-        ("3", p.achar("Plano de controle atualizado", 0).onde),
-        ("4", licoes),
-        ("5", p.achar("Encerrar o 8D", 0).onde),
-    ];
-    let alto = p.texto("D6 Implementação").min.y - 12.0;
-    p.foto(
-        "7_encerrar",
-        faixa(228.0, alto, 1030.0, m[4].1.max.y + 14.0),
-        &m,
-    );
+    let licoes = p.achar("Lições aprendidas", 0).onde.with_max_x(900.0);
+    let m = [("1", licoes), ("2", p.achar("Encerrar o 8D", 0).onde)];
+    p.foto("10_encerrar", faixa(228.0, 30.0, 1366.0, 400.0), &m);
     p.clicar("Encerrar o 8D");
     assert!(p.le("8D encerrado e gravado."));
 
@@ -204,7 +204,7 @@ fn da_nao_conformidade_ao_relatorio() {
     );
     let ata = p.achar("Gravar a ata", 0).onde;
     p.foto(
-        "8_analise",
+        "11_analise",
         faixa(228.0, 30.0, 1366.0, 590.0),
         &[("1", ata)],
     );
@@ -215,7 +215,7 @@ fn da_nao_conformidade_ao_relatorio() {
     p.clicar("Relatório completo");
     let gravar = p.achar("Gravar HTML e PDF", 0).onde;
     p.foto(
-        "9_relatorio",
+        "12_relatorio",
         faixa(400.0, 225.0, 966.0, 550.0),
         &[("1", gravar)],
     );
@@ -239,7 +239,7 @@ fn da_nao_conformidade_ao_relatorio() {
         p.trazer("PAINEL DA QUALIDADE");
         p.rolar(700.0, -260.0);
         let alto = p.texto("PAINEL DA QUALIDADE").min.y - 10.0;
-        p.foto("10_exemplo", faixa(228.0, alto, 1366.0, alto + 195.0), &[]);
+        p.foto("13_exemplo", faixa(228.0, alto, 1366.0, alto + 195.0), &[]);
     }
     definir_nesta_thread(None);
 }

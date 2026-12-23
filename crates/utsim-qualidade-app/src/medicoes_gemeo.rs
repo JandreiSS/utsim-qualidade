@@ -75,7 +75,7 @@ pub fn opcao_ui(ui: &mut egui::Ui, s: &mut Sessao) {
 
 /// A hora de uma leitura como a tela a mostra (UTC).
 pub fn hora_da_leitura(ms: u64) -> String {
-    utsim_gemeo::record::date_time(ms)
+    crate::datas::dt(&utsim_gemeo::record::date_time(ms))
 }
 
 /// O que se leu de uma gravação para as linhas do plano.

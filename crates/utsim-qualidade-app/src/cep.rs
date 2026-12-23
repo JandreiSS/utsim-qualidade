@@ -865,7 +865,7 @@ impl TelaCep {
                         "cep-limites_congelados_de_em_dados",
                         &[
                             ("caracteristica", vx(&r.caracteristica)),
-                            ("congelado_em", vx(&r.congelado_em)),
+                            ("congelado_em", vx(&crate::datas::dt(&r.congelado_em))),
                             ("dados", vx(&r.dados)),
                         ],
                     ));

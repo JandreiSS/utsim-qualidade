@@ -116,10 +116,10 @@ fn a_nc_abre_um_8d_ligado_a_ela() {
     });
     assert_eq!(app.tela, Tela::OitoD);
     assert!(app.oito_d.tem_mudancas());
-    // Enquanto o 8D não é gravado, a NC não aponta para ele.
-    quadro(&mut app, &ctx);
+    // O 8D vai para a unidade sozinho, e só então a NC aponta para ele.
     assert_eq!(nc::lista(&app.sessao)[0].oito_d, None);
-    assert!(app.oito_d.gravar(&mut app.sessao));
+    quadro(&mut app, &ctx);
+    assert!(!app.oito_d.tem_mudancas());
     assert_eq!(app.oito_d.atual.as_ref().unwrap().id, id);
     quadro(&mut app, &ctx);
     assert_eq!(

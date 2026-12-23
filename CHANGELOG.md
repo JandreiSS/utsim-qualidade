@@ -18,8 +18,12 @@ As mudanças deste repositório ficam registradas aqui. O histórico de antes da
 - Rastrear lote: a lista dos lotes recentes, com as NC abertas de cada um.
 - As telas ainda sem registros trazem o botão que leva ao primeiro passo.
 - Guia de uso "Da não conformidade ao relatório", em `docs/guias/fluxo-principal`. O `scripts/guia.sh` segue os passos no app, refaz as capturas e gera o HTML e o PDF.
+- Datas: um calendário ao lado de cada campo de data.
 
 ### Alterado
+- 8D: uma etapa aberta por vez, com as oito à vista no alto. O alto fica parado, com o Gravar e a situação.
+- 8D: o que se escreve é gravado sozinho, como no resto do app. O que nasce de uma não conformidade ou de um sinal do CEP já entra na unidade ao abrir. Encerrar e aprovar continuam sendo atos da pessoa, e o 8D encerrado só muda com "Editar o 8D encerrado".
+- Datas: aparecem no formato da língua nas telas e nos relatórios (22/12/2026 em português). O arquivo guarda a data como antes.
 - Análise crítica do mês: os seis números principais em cartões, o Pareto em barras e a ata ao lado do que está pendente. Os indicadores sem dado ficam numa linha só.
 - Custo da qualidade: mostra o que a unidade já registrou, por categoria, sem precisar de modelo.
 - CEP, NC, PFMEA e Instrumentos: os formulários e as fases com arquivo ficam recolhidos quando já há registros.

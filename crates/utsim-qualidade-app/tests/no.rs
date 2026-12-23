@@ -188,7 +188,7 @@ fn o_no_mostra_o_que_a_unidade_tem_dele() {
     assert!(texto.contains("NA UNIDADE"), "{texto}");
     assert!(texto.contains("Torno CNC"), "{texto}");
     assert!(
-        texto.contains("diametro, congelado em 2026-11-20"),
+        texto.contains("diametro, congelado em 20/11/2026"),
         "{texto}"
     );
     assert!(texto.contains("Rebarba no torno"), "{texto}");

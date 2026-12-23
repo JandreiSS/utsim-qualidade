@@ -192,17 +192,17 @@ impl TelaInstrumentos {
                         nome_do_posto(&postos, &i.posto)
                     });
                     ui.label(if i.calibrado_em.is_empty() {
-                        "–"
+                        "–".to_string()
                     } else {
-                        i.calibrado_em.as_str()
+                        crate::datas::dt(&i.calibrado_em)
                     });
                     prazo_ui(ui, &l.calibrar_ate, l.calibracao(&hoje));
                     match &l.ultimo_msa {
                         Some(m) => {
                             ui.label(if m.data.is_empty() {
-                                "–"
+                                "–".to_string()
                             } else {
-                                m.data.as_str()
+                                crate::datas::dt(&m.data)
                             })
                             .on_hover_text(format!(
                                 "{}\n{}",
@@ -320,7 +320,7 @@ impl TelaInstrumentos {
                             }
                         });
                     let rotulo = ui.label(tx("instrumentos-calibrado_em"));
-                    util::campo_data_com_dica(
+                    crate::datas::campo_data_com_dica(
                         ui,
                         &mut self.novo.calibrado_em,
                         None,
@@ -385,7 +385,7 @@ fn prazo_ui(ui: &mut egui::Ui, data: &str, p: Prazo) {
     let t = if data.is_empty() {
         p.texto()
     } else {
-        format!("{data} ({})", p.texto())
+        format!("{} ({})", crate::datas::dt(data), p.texto())
     };
     if p.vencido() {
         ui.label(egui::RichText::new(t).color(AMBAR).strong());

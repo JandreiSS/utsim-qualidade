@@ -187,13 +187,13 @@ fn ncs(d: &Dados) -> Vec<Block> {
                     use crate::nc::TextosNc;
                     use crate::texto::Nome;
                     vec![
-                        n.data.clone(),
+                        crate::datas::dt(&n.data),
                         n.onde(d.postos),
                         n.defeito.clone(),
                         n.quantidade.to_string(),
                         n.disposicao.nome().to_string(),
                         n.responsavel.clone(),
-                        n.prazo.clone(),
+                        crate::datas::dt(&n.prazo),
                     ]
                 })
                 .collect(),
@@ -231,7 +231,7 @@ fn oito_d(d: &Dados) -> Vec<Block> {
         let situacao = if !o.encerrado_em.is_empty() {
             fx(
                 "oito-d-encerrado_em",
-                &[("encerrado_em", vx(&o.encerrado_em))],
+                &[("encerrado_em", vx(&crate::datas::dt(&o.encerrado_em)))],
             )
         } else {
             match o.proxima() {
@@ -306,7 +306,7 @@ fn oito_d(d: &Dados) -> Vec<Block> {
                     } else {
                         format!(
                             "{} ({})",
-                            t.prazo,
+                            crate::datas::dt(&t.prazo),
                             crate::acoes::situacao(&t.prazo, d.hoje).texto()
                         )
                     },
@@ -595,7 +595,7 @@ fn acoes(d: &Dados) -> Vec<Block> {
                         if a.prazo.is_empty() {
                             sit
                         } else {
-                            format!("{} ({sit})", a.prazo)
+                            format!("{} ({sit})", crate::datas::dt(&a.prazo))
                         },
                         a.origem.clone(),
                     ]
@@ -617,7 +617,7 @@ fn acoes(d: &Dados) -> Vec<Block> {
                 .iter()
                 .map(|(a, k)| {
                     vec![
-                        a.data.clone(),
+                        crate::datas::dt(&a.data),
                         nome_do_posto(d.postos, &a.posto),
                         a.itens[*k].pergunta.clone(),
                     ]
@@ -842,7 +842,7 @@ pub fn exportar(app: &mut App) -> bool {
     };
     let data = utsim_estudo::hoje();
     let t = utsim_estudo::relatorio::modelo_do_app(&crate::identidade());
-    let emitido = format!("{}, {data}", u.autor());
+    let emitido = format!("{}, {}", u.autor(), crate::datas::dt(&data));
     let nome = format!("{ARQUIVO}_{}", util::hoje());
     let pdf = utsim_estudo::relatorio::pdf(&doc, &t, &emitido);
     let html = utsim_estudo::relatorio::html(&doc, &t, &emitido);

@@ -552,7 +552,7 @@ impl TelaPlanos {
                     for l in &li {
                         ui.label(&l.o_que);
                         ui.label(&l.como);
-                        ui.label(&l.quando);
+                        ui.label(crate::datas::dt(&l.quando));
                         ui.label(&l.quem);
                         ui.label(match l.amostragem {
                             Some(Plano::Simples { n, c }) => {

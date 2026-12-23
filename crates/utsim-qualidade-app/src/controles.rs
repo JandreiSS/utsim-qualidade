@@ -32,6 +32,11 @@ pub fn de_minutos(m: i64) -> String {
     format!("{} {:02}:{:02}", util::data_de_dias(d), r / 60, r % 60)
 }
 
+/// [`de_minutos`] no formato da língua, para a tela.
+fn na_lingua(m: i64) -> String {
+    crate::datas::dt(&de_minutos(m))
+}
+
 /// Uma duração em minutos, para ler: "45 min", "3 h 10 min", "2 d 4 h".
 pub fn duracao(min: i64) -> String {
     let m = min.max(0);
@@ -302,9 +307,9 @@ impl TelaControles {
                         c.ultimo
                             .as_deref()
                             .and_then(minutos)
-                            .map_or_else(|| "–".to_string(), de_minutos),
+                            .map_or_else(|| "–".to_string(), na_lingua),
                     );
-                    ui.label(c.proximo.map_or_else(|| "–".to_string(), de_minutos));
+                    ui.label(c.proximo.map_or_else(|| "–".to_string(), na_lingua));
                     let t = c.situacao.texto();
                     match c.situacao {
                         Situacao::Atrasado(_) => {

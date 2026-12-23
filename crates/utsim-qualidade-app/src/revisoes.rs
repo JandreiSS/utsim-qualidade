@@ -354,15 +354,15 @@ pub fn rodape(s: &Sessao, d: Documento) -> String {
             "revisoes-rodape_aprovada",
             &[
                 ("n", vx(&r.numero)),
-                ("d", vx(&r.data)),
+                ("d", vx(&crate::datas::dt(&r.data))),
                 ("a", vx(&r.aprovado_por)),
-                ("e", vx(&r.aprovado_em)),
+                ("e", vx(&crate::datas::dt(&r.aprovado_em))),
             ],
         )
     } else {
         fx(
             "revisoes-rodape_aguardando",
-            &[("n", vx(&r.numero)), ("d", vx(&r.data))],
+            &[("n", vx(&r.numero)), ("d", vx(&crate::datas::dt(&r.data)))],
         )
     };
     if r.retrato != retrato(s, d) {
@@ -532,7 +532,7 @@ impl LinhaMestra {
                 "revisoes-aprovada_por",
                 &[
                     ("a", vx(&b.revisao.aprovado_por)),
-                    ("e", vx(&b.revisao.aprovado_em)),
+                    ("e", vx(&crate::datas::dt(&b.revisao.aprovado_em))),
                 ],
             ),
             Some(_) => tx("revisoes-a_aprovar").into(),
@@ -608,7 +608,10 @@ pub fn documento_lista_mestra(
 ) -> Document {
     let mut doc = Document {
         title: tx("revisoes-lista_mestra").into(),
-        subtitle: fx("painel-subtitulo", &[("u", vx(&unidade)), ("d", vx(&data))]),
+        subtitle: fx(
+            "painel-subtitulo",
+            &[("u", vx(&unidade)), ("d", vx(&crate::datas::dt(data)))],
+        ),
         app: crate::TITULO.into(),
         ..Document::default()
     };
@@ -631,7 +634,7 @@ pub fn documento_lista_mestra(
                     l.documento.nome().to_string(),
                     l.situacao.texto(),
                     l.revisao(),
-                    l.data(),
+                    crate::datas::dt(&l.data()),
                     l.aprovacao(),
                 ]
             })
@@ -661,7 +664,10 @@ pub fn documento_plano(
 ) -> Document {
     let mut doc = Document {
         title: tx("revisoes-doc_plano").into(),
-        subtitle: fx("painel-subtitulo", &[("u", vx(&unidade)), ("d", vx(&data))]),
+        subtitle: fx(
+            "painel-subtitulo",
+            &[("u", vx(&unidade)), ("d", vx(&crate::datas::dt(data)))],
+        ),
         app: crate::TITULO.into(),
         ..Document::default()
     };
@@ -718,7 +724,10 @@ pub fn documento_limites(
 ) -> Document {
     let mut doc = Document {
         title: tx("revisoes-doc_limites").into(),
-        subtitle: fx("painel-subtitulo", &[("u", vx(&unidade)), ("d", vx(&data))]),
+        subtitle: fx(
+            "painel-subtitulo",
+            &[("u", vx(&unidade)), ("d", vx(&crate::datas::dt(data)))],
+        ),
         app: crate::TITULO.into(),
         ..Document::default()
     };
@@ -735,7 +744,7 @@ pub fn documento_limites(
                 vec![
                     l.caracteristica.clone(),
                     l.objeto.clone(),
-                    l.congelado_em.clone(),
+                    crate::datas::dt(&l.congelado_em),
                     l.dados.clone(),
                 ]
             })
@@ -754,7 +763,10 @@ pub fn documento_inspecao(
 ) -> Document {
     let mut doc = Document {
         title: tx("revisoes-doc_inspecao").into(),
-        subtitle: fx("painel-subtitulo", &[("u", vx(&unidade)), ("d", vx(&data))]),
+        subtitle: fx(
+            "painel-subtitulo",
+            &[("u", vx(&unidade)), ("d", vx(&crate::datas::dt(data)))],
+        ),
         app: crate::TITULO.into(),
         ..Document::default()
     };
@@ -780,7 +792,7 @@ pub fn documento_inspecao(
                     nome_do_posto(postos, &l.posto),
                     l.o_que.clone(),
                     l.como.clone(),
-                    l.quando.clone(),
+                    crate::datas::dt(&l.quando),
                     l.quem.clone(),
                 ]
             })
@@ -798,9 +810,9 @@ fn gravar_documento(s: &mut Sessao, doc: &Document, arquivo: &str, data: &str, r
     let id = crate::identidade();
     let t = utsim_estudo::relatorio::modelo_do_app(&id);
     let emitido = if rev.is_empty() {
-        format!("{}, {data}", u.autor())
+        format!("{}, {}", u.autor(), crate::datas::dt(data))
     } else {
-        format!("{}, {data} · {rev}", u.autor())
+        format!("{}, {} · {rev}", u.autor(), crate::datas::dt(data))
     };
     let pdf = utsim_estudo::relatorio::pdf(doc, &t, &emitido);
     let html = utsim_estudo::relatorio::html(doc, &t, &emitido);
@@ -977,7 +989,7 @@ impl TelaRevisoes {
                         ui.label(l.situacao.texto());
                     }
                     ui.label(l.revisao());
-                    ui.label(l.data());
+                    ui.label(crate::datas::dt(&l.data()));
                     ui.label(l.aprovacao());
                     if !l.posto.is_empty() && l.posto != atual {
                         if ui.small_button(tx("revisoes-abrir")).clicked() {
@@ -1104,12 +1116,15 @@ impl TelaRevisoes {
                         } else {
                             ui.weak(fx("revisoes-rev_da_unidade", &[("n", vx(&r.numero))]));
                         }
-                        ui.label(&r.data);
+                        ui.label(crate::datas::dt(&r.data));
                         ui.label(&r.autor);
                         if r.aprovada() {
                             ui.label(fx(
                                 "revisoes-aprovada_por",
-                                &[("a", vx(&r.aprovado_por)), ("e", vx(&r.aprovado_em))],
+                                &[
+                                    ("a", vx(&r.aprovado_por)),
+                                    ("e", vx(&crate::datas::dt(&r.aprovado_em))),
+                                ],
                             ));
                         } else {
                             ui.colored_label(AMBAR, tx("revisoes-a_aprovar"));

@@ -325,10 +325,11 @@ impl TelaRemessas {
             }
             if self.periodo.periodo == Periodo::Intervalo {
                 let rotulo = ui.label(tx("nc-de"));
-                util::campo_data(ui, &mut self.periodo.de, None, 100.0).labelled_by(rotulo.id);
+                crate::datas::campo_data(ui, &mut self.periodo.de, None, 100.0)
+                    .labelled_by(rotulo.id);
                 ui.label(tx("nc-ate"));
                 let de = self.periodo.de.clone();
-                util::campo_data(ui, &mut self.periodo.ate, Some(&de), 100.0);
+                crate::datas::campo_data(ui, &mut self.periodo.ate, Some(&de), 100.0);
             }
         });
         let (de, ate) = limites_do_periodo(
@@ -451,7 +452,7 @@ impl TelaRemessas {
                     if ui.small_button(tx("remessas-editar")).clicked() {
                         editar = Some(r.clone());
                     }
-                    ui.label(&r.data);
+                    ui.label(crate::datas::dt(&r.data));
                     ui.label(&r.quem);
                     if self.lado == Sentido::Recebimento {
                         ui.label(&r.lote);
@@ -478,8 +479,14 @@ impl TelaRemessas {
             let r = &mut self.nova;
             ui.horizontal_wrapped(|ui| {
                 let rotulo = ui.label(tx("remessas-data"));
-                util::campo_data_com_dica(ui, &mut r.data, None, 100.0, tx("remessas-data_dica"))
-                    .labelled_by(rotulo.id);
+                crate::datas::campo_data_com_dica(
+                    ui,
+                    &mut r.data,
+                    None,
+                    100.0,
+                    tx("remessas-data_dica"),
+                )
+                .labelled_by(rotulo.id);
                 let rotulo = ui.label(match lado {
                     Sentido::Expedicao => tx("remessas-cliente"),
                     Sentido::Recebimento => tx("remessas-fornecedor"),
@@ -676,7 +683,7 @@ pub fn documento_ficha(f: &Ficha, unidade: &str, data: &str) -> Document {
             &[
                 ("u", vx(&unidade)),
                 ("p", vx(&texto_periodo(&f.de, &f.ate))),
-                ("d", vx(&data)),
+                ("d", vx(&crate::datas::dt(data))),
             ],
         ),
         app: crate::TITULO.into(),
@@ -787,7 +794,7 @@ pub fn documento_ficha(f: &Ficha, unidade: &str, data: &str) -> Document {
                 .iter()
                 .map(|n| {
                     vec![
-                        n.data.clone(),
+                        crate::datas::dt(&n.data),
                         n.lote.clone(),
                         n.defeito.clone(),
                         milhar(u64::from(n.quantidade)),
@@ -816,7 +823,7 @@ pub fn documento_ficha(f: &Ficha, unidade: &str, data: &str) -> Document {
                 .map(|r| {
                     let com_nc = !r.lote.is_empty() && lotes.contains(&r.lote);
                     vec![
-                        r.data.clone(),
+                        crate::datas::dt(&r.data),
                         r.lote.clone(),
                         milhar(u64::from(r.pecas)),
                         r.documento.clone(),
@@ -858,7 +865,7 @@ pub fn exportar_ficha(s: &mut Sessao, nome: &str, p: &EstadoPainel) -> bool {
     };
     let doc = documento_ficha(&f, &u.manifesto.nome, &data);
     let t = utsim_estudo::relatorio::modelo_do_app(&crate::identidade());
-    let emitido = format!("{}, {data}", u.autor());
+    let emitido = format!("{}, {}", u.autor(), crate::datas::dt(&data));
     let pdf = utsim_estudo::relatorio::pdf(&doc, &t, &emitido);
     let html = utsim_estudo::relatorio::html(&doc, &t, &emitido);
     let arquivo = arquivo_da_ficha(&f.nome);

@@ -163,6 +163,7 @@ fn o_8d_verifica_a_acao_com_o_cep() {
     let mut app = com_medicoes(dir.path());
     app.oito_d.abrir_rascunho(oito_d());
     app.tela = Tela::OitoD;
+    app.oito_d.etapa = 5;
     let t = texto(&mut app, &ctx);
     assert!(t.contains("Verificar com o CEP"), "{t}");
     // Com uma só característica no CEP, ela já vem escolhida.

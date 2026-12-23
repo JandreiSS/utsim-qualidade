@@ -253,7 +253,7 @@ fn o_8d_encerrado_pede_revisar_a_pfmea() {
     let t = texto(&mut app, &ctx);
     assert!(t.contains("Revisar a PFMEA depois do 8D"), "{t}");
     assert!(
-        t.contains("8D Diâmetro fora no lote 112 · Torno CNC, encerrado em 2026-11-28"),
+        t.contains("8D Diâmetro fora no lote 112 · Torno CNC, encerrado em 28/11/2026"),
         "{t}"
     );
 

@@ -88,20 +88,17 @@ fn lancamento_e_8d_saem_so_depois_de_confirmar() {
     let texto = quadro(&mut app, &ctx);
     assert!(texto.contains("Remover este 8D"));
     assert!(!texto.contains("Mudanças não gravadas"), "{texto}");
-    // Mudou e não gravou: o aviso aparece e Voltar à lista pede confirmação.
-    app.oito_d
-        .atual
-        .as_mut()
-        .unwrap()
-        .titulo
-        .push_str(" (lote 12)");
-    assert!(app.oito_d.tem_mudancas());
+    // Sem título não dá para gravar sozinho: o aviso aparece e Voltar à lista confirma.
+    let titulo = std::mem::take(&mut app.oito_d.atual.as_mut().unwrap().titulo);
     let texto = quadro(&mut app, &ctx);
-    assert!(texto.contains("Mudanças não gravadas"), "{texto}");
+    assert!(app.oito_d.tem_mudancas());
+    assert!(texto.contains("Escreva o título"), "{texto}");
     pedir_confirmacao(&ctx, "oito_d_voltar", &d);
     let texto = quadro(&mut app, &ctx);
     assert!(texto.contains("Confirmar"), "{texto}");
-    assert!(app.oito_d.gravar(&mut app.sessao));
+    // Com o título de volta, o salvamento automático leva a mudança.
+    app.oito_d.atual.as_mut().unwrap().titulo = titulo + " (lote 12)";
+    quadro(&mut app, &ctx);
     assert!(!app.oito_d.tem_mudancas());
     let texto = quadro(&mut app, &ctx);
     assert!(!texto.contains("Confirmar"), "{texto}");

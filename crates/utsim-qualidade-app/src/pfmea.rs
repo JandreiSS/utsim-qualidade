@@ -285,7 +285,10 @@ pub fn documento(
 ) -> Document {
     let mut doc = Document {
         title: tx("pfmea-titulo").into(),
-        subtitle: fx("painel-subtitulo", &[("u", vx(&unidade)), ("d", vx(&data))]),
+        subtitle: fx(
+            "painel-subtitulo",
+            &[("u", vx(&unidade)), ("d", vx(&crate::datas::dt(data)))],
+        ),
         app: crate::TITULO.into(),
         ..Document::default()
     };
@@ -389,9 +392,14 @@ pub fn documento(
                     ) {
                         (true, _) => String::new(),
                         (false, true) => f.acao.clone(),
-                        (false, false) => format!("{} ({} {})", f.acao, f.responsavel, f.prazo)
-                            .replace(" )", ")")
-                            .replace("( ", "("),
+                        (false, false) => format!(
+                            "{} ({} {})",
+                            f.acao,
+                            f.responsavel,
+                            crate::datas::dt(&f.prazo)
+                        )
+                        .replace(" )", ")")
+                        .replace("( ", "("),
                     },
                 ]
             })
@@ -415,7 +423,7 @@ pub fn exportar(s: &mut Sessao) -> bool {
     let doc = documento(&fmea, &plano, &u.postos(), &u.manifesto.nome, &data);
     let id = crate::identidade();
     let t = utsim_estudo::relatorio::modelo_do_app(&id);
-    let emitido = format!("{}, {data} · {rev}", u.autor());
+    let emitido = format!("{}, {} · {rev}", u.autor(), crate::datas::dt(&data));
     let pdf = utsim_estudo::relatorio::pdf(&doc, &t, &emitido);
     let html = utsim_estudo::relatorio::html(&doc, &t, &emitido);
     let r = u
@@ -785,7 +793,7 @@ impl TelaPfmea {
                     } else if f.prazo.is_empty() {
                         f.acao.clone()
                     } else {
-                        format!("{} ({})", f.acao, f.prazo)
+                        format!("{} ({})", f.acao, crate::datas::dt(&f.prazo))
                     });
                     ui.end_row();
                 }
@@ -838,7 +846,7 @@ impl TelaPfmea {
                             "pfmea-8d_encerrado",
                             &[
                                 ("t", vx(&format!("{}{onde}", d.titulo))),
-                                ("d", vx(&d.encerrado_em)),
+                                ("d", vx(&crate::datas::dt(&d.encerrado_em))),
                             ],
                         ),
                     );
@@ -975,7 +983,8 @@ impl TelaPfmea {
                         ui.add(egui::TextEdit::singleline(&mut f.responsavel).desired_width(110.0))
                             .labelled_by(rotulo.id);
                         let rotulo = ui.label(tx("pfmea-prazo"));
-                        util::campo_data(ui, &mut f.prazo, None, 100.0).labelled_by(rotulo.id);
+                        crate::datas::campo_data(ui, &mut f.prazo, None, 100.0)
+                            .labelled_by(rotulo.id);
                     });
                     ui.end_row();
                 });

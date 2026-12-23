@@ -209,7 +209,10 @@ fn o_8d_encerrado_e_a_auditoria_sao_aprovados_com_pin() {
     let a = aprovadores::aprovacao(&app.sessao, Doc::Auditoria, &aud).unwrap();
     assert_eq!(
         aprovadores::texto(&a),
-        format!("Aprovado por Bruno em {}", a.em)
+        format!(
+            "Aprovado por Bruno em {}",
+            utsim_qualidade_app::datas::dt(&a.em)
+        )
     );
 
     if let Some(c) = std::env::var_os("UTSIM_CAPTURAS") {

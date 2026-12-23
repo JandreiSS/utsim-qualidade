@@ -324,7 +324,7 @@ pub fn aprovar(
 pub fn texto(a: &Aprovacao) -> String {
     fx(
         "aprovadores-aprovado_por",
-        &[("a", vx(&a.por)), ("e", vx(&a.em))],
+        &[("a", vx(&a.por)), ("e", vx(&crate::datas::dt(&a.em)))],
     )
 }
 
@@ -439,7 +439,10 @@ impl TelaAprovadores {
                         }
                         ui.weak(fx(
                             "aprovadores-cadastrado_por",
-                            &[("a", vx(&a.cadastrado_por)), ("e", vx(&a.cadastrado_em))],
+                            &[
+                                ("a", vx(&a.cadastrado_por)),
+                                ("e", vx(&crate::datas::dt(&a.cadastrado_em))),
+                            ],
                         ));
                         ui.horizontal(|ui| {
                             if ui.small_button(tx("aprovadores-editar")).clicked() {

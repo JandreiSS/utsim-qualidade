@@ -159,7 +159,7 @@ fn importa_as_medicoes_e_passa_pelo_cep() {
         [
             (
                 6,
-                "lançamento de 2026-12-10 14:00:00 com valores: 1; o subgrupo da linha é de 2"
+                "lançamento de 10/12/2026 14:00:00 com valores: 1; o subgrupo da linha é de 2"
                     .to_string()
             ),
             (
@@ -248,7 +248,7 @@ fn importa_as_medicoes_e_passa_pelo_cep() {
     assert_eq!(Resumo::de(&lidas).incluidos, 0);
     assert_eq!(
         lidas[0].resultado,
-        Err("já lançado (em 2026-12-10 08:00:00)".into())
+        Err("já lançado (em 10/12/2026 08:00:00)".into())
     );
 }
 

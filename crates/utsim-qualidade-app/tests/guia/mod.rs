@@ -39,6 +39,8 @@ pub struct Controle {
     pub ativo: bool,
 }
 
+// Cada arquivo de teste usa uma parte destas ações.
+#[allow(dead_code)]
 impl Pessoa {
     pub fn nova(app: App, fotos: Option<PathBuf>) -> Self {
         let ctx = Context::default();
@@ -339,6 +341,35 @@ impl Pessoa {
             .unwrap_or_else(|| panic!("o menu não tem \"{item}\":\n{}", self.lista()))
             .clone();
         self.clicar_em(c.onde.center());
+    }
+
+    /// Escolhe uma data (`AAAA-MM-DD`, deste mês em diante) no enésimo calendário da tela.
+    pub fn escolher_dia(&mut self, n: usize, data: &str) {
+        self.clicar_n("Escolher no calendário", n);
+        let dia = utsim_qualidade_app::datas::dt(data);
+        for _ in 0..24 {
+            if let Some(c) = self
+                .candidatos(&dia)
+                .last()
+                .filter(|c| c.papel == Role::Button)
+            {
+                let onde = c.onde.center();
+                return self.clicar_em(onde);
+            }
+            self.clicar("Mês seguinte");
+        }
+        panic!("o calendário não tem {dia}:\n{}", self.lista());
+    }
+
+    /// Escreve sem sair do campo.
+    pub fn digitar(&mut self, campo: &str, texto: &str) {
+        self.clicar(campo);
+        self.quadro(vec![Event::Text(texto.into())]);
+    }
+
+    /// Continua escrevendo no mesmo campo.
+    pub fn digitar_mais(&mut self, texto: &str) {
+        self.quadro(vec![Event::Text(texto.into())]);
     }
 
     /// Se o texto está escrito em algum lugar da tela.

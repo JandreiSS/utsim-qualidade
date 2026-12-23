@@ -172,7 +172,7 @@ fn o_mes_comparado_o_pareto_e_a_ata() {
         .join("relatorios");
     let h = std::fs::read_to_string(raiz.join("analise_critica_2026-11.html")).unwrap();
     for t in [
-        "Análise crítica de 2026-11",
+        "Análise crítica de 11/2026",
         "Pareto das não conformidades",
         "Rebarba",
         "66,7 %",
@@ -320,12 +320,12 @@ fn a_ata_guarda_o_retrato_e_o_mes_seguinte_diz_o_que_fechou() {
         .join("relatorios");
     let h = std::fs::read_to_string(rel.join("analise_critica_2026-11.html")).unwrap();
     for t in [
-        "estado da unidade em 2026-12-04",
-        "são os de 2026-12-04",
+        "estado da unidade em 04/12/2026",
+        "são os de 04/12/2026",
         "Ações fechadas desde a análise anterior:",
         "Trocar a broca",
         "Desde a análise anterior",
-        "Análise de 2026-10 (retrato de 2026-11-05): 2 ações em aberto, 1 fechou, 1 continua. 2 novas.",
+        "Análise de 10/2026 (retrato de 05/11/2026): 2 ações em aberto, 1 fechou, 1 continua. 2 novas.",
         "Separar o lote 42",
     ] {
         assert!(h.contains(t), "{t}");

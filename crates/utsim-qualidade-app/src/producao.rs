@@ -608,10 +608,11 @@ impl TelaProducao {
             }
             if self.periodo.periodo == Periodo::Intervalo {
                 let rotulo = ui.label(tx("nc-de"));
-                util::campo_data(ui, &mut self.periodo.de, None, 100.0).labelled_by(rotulo.id);
+                crate::datas::campo_data(ui, &mut self.periodo.de, None, 100.0)
+                    .labelled_by(rotulo.id);
                 ui.label(tx("nc-ate"));
                 let de = self.periodo.de.clone();
-                util::campo_data(ui, &mut self.periodo.ate, Some(&de), 100.0);
+                crate::datas::campo_data(ui, &mut self.periodo.ate, Some(&de), 100.0);
             }
         });
         let (de, ate) = limites_do_periodo(
@@ -698,7 +699,7 @@ impl TelaProducao {
                     } else if ui.small_button(tx("producao-editar")).clicked() {
                         editar = Some(a.clone());
                     }
-                    ui.label(&a.data);
+                    ui.label(crate::datas::dt(&a.data));
                     ui.label(nome_do_posto(&postos, &a.posto));
                     ui.label(&a.turno);
                     ui.label(milhar(u64::from(a.produzidas)));
@@ -729,8 +730,14 @@ impl TelaProducao {
             let a = &mut self.novo;
             ui.horizontal_wrapped(|ui| {
                 let rotulo = ui.label(tx("producao-data"));
-                util::campo_data_com_dica(ui, &mut a.data, None, 100.0, tx("producao-data_dica"))
-                    .labelled_by(rotulo.id);
+                crate::datas::campo_data_com_dica(
+                    ui,
+                    &mut a.data,
+                    None,
+                    100.0,
+                    tx("producao-data_dica"),
+                )
+                .labelled_by(rotulo.id);
                 ui.label(tx("producao-posto"));
                 let nome = nome_do_posto(postos, &a.posto);
                 egui::ComboBox::from_id_salt("producao_posto")

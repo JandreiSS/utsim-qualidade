@@ -290,7 +290,7 @@ fn trazer_sozinho_ao_abrir() {
     );
     let (g, ms) = app.cep.do_gemeo.as_ref().unwrap().ultimas[0].clone();
     assert_eq!(g, "gemeo");
-    assert_eq!(medicoes_gemeo::hora_da_leitura(ms), "2026-12-10 08:00:08");
+    assert_eq!(medicoes_gemeo::hora_da_leitura(ms), "10/12/2026 08:00:08");
 
     // Um Desfazer tira os três; abrir de novo não os traz de volta.
     app.sessao.desfazer();

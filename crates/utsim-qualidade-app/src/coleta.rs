@@ -312,7 +312,7 @@ impl Coleta {
                 (Some(r), Some(n)) => {
                     let mut t = fx(
                         "coleta-limites_e_subgrupo",
-                        &[("d", vx(&r.congelado_em)), ("n", vx(&n))],
+                        &[("d", vx(&crate::datas::dt(&r.congelado_em))), ("n", vx(&n))],
                     );
                     if !r.objeto.is_empty() {
                         t.push_str(&format!(

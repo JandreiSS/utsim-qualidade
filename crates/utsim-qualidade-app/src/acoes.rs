@@ -95,7 +95,10 @@ pub fn em_aberto(oitos: &[OitoD], ncs: &[NaoConformidade], postos: &[Posto]) -> 
             let origem = match n {
                 Some(n) => fx(
                     "acoes-origem_nc",
-                    &[("data", vx(&n.data)), ("d", vx(&n.defeito))],
+                    &[
+                        ("data", vx(&crate::datas::dt(&n.data))),
+                        ("d", vx(&n.defeito)),
+                    ],
                 ),
                 None => fx("acoes-origem_8d", &[("t", vx(&a.titulo))]),
             };
@@ -298,9 +301,9 @@ impl TelaAcoes {
                         }
                     });
                     ui.label(if a.prazo.trim().is_empty() {
-                        "–"
+                        "–".to_string()
                     } else {
-                        a.prazo.as_str()
+                        crate::datas::dt(&a.prazo)
                     });
                     match sit {
                         Situacao::Atrasada(_) => {
@@ -436,7 +439,7 @@ fn auditoria_ui(
             ui.end_row();
             for (a, k) in itens {
                 let i = &a.itens[*k];
-                ui.label(&a.data);
+                ui.label(crate::datas::dt(&a.data));
                 ui.label(nome_do_posto(&postos, &a.posto));
                 ui.label(a.camada.nome());
                 ui.colored_label(AMBAR, i.nome());

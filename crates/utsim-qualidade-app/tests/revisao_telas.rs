@@ -47,3 +47,46 @@ fn cheia() {
     todas(&mut app, "cheia");
     utsim_idiomas::definir_nesta_thread(None);
 }
+
+/// Nenhuma tela mostra a data como ela é guardada: ela sai no formato da língua.
+#[test]
+fn as_datas_saem_no_formato_da_lingua() {
+    utsim_idiomas::definir_nesta_thread(Some(utsim_idiomas::Idioma::PtBr));
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = exemplo::cheia(&dir.path().join("cfg.json"), &dir.path().join("completa"));
+    let ctx = Context::default();
+    let crua = |t: &str| {
+        t.as_bytes().windows(10).any(|j| {
+            j.iter().enumerate().all(|(i, b)| match i {
+                4 | 7 => *b == b'-',
+                _ => b.is_ascii_digit(),
+            })
+        })
+    };
+    let mut achados = Vec::new();
+    for t in ORDEM {
+        app.tela = t;
+        for _ in 0..2 {
+            let entrada = eframe::egui::RawInput {
+                screen_rect: Some(eframe::egui::Rect::from_min_size(
+                    eframe::egui::Pos2::ZERO,
+                    vec2(2400.0, 6000.0),
+                )),
+                ..Default::default()
+            };
+            let mut saida = ctx.run_ui(entrada, |ui| app.draw(ui));
+            saida.textures_delta.clear();
+            for c in &saida.shapes {
+                if let eframe::egui::epaint::Shape::Text(x) = &c.shape
+                    && crua(x.galley.text())
+                {
+                    achados.push(format!("{t:?}: {}", x.galley.text()));
+                }
+            }
+        }
+    }
+    achados.sort();
+    achados.dedup();
+    assert!(achados.is_empty(), "{achados:#?}");
+    utsim_idiomas::definir_nesta_thread(None);
+}

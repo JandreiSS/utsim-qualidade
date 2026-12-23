@@ -236,7 +236,7 @@ pub fn mostrar(ui: &mut egui::Ui, v: &[Resumo], aberta: &str) -> Option<String> 
                 } else {
                     ui.label(cpk);
                 }
-                ui.label(&r.ultimo);
+                ui.label(crate::datas::dt(&r.ultimo));
                 ui.end_row();
             }
         });

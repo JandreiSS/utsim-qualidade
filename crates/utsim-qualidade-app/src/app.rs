@@ -224,6 +224,12 @@ impl App {
     }
 
     pub fn draw(&mut self, ui: &mut egui::Ui) {
+        // Fechar e Ctrl+S no meio de um campo do 8D contam com o que já foi escrito.
+        if ui.input(|i| {
+            i.viewport().close_requested() || (i.modifiers.command && i.key_pressed(egui::Key::S))
+        }) {
+            self.oito_d.gravar_pendente(&mut self.sessao);
+        }
         // A barra do documento, no canto de cima à esquerda: salvamento automático, Salvar e
         // Salvar como. Na tela Modelo o Ctrl+S fica com o editor do modelo.
         egui::Panel::top("documento").show(ui, |ui| {
@@ -244,6 +250,8 @@ impl App {
         if self.documento.trocou() {
             self.inicial = TelaInicial::default();
             self.inicial.sem_pasta = true;
+            self.oito_d.fechar();
+            self.nc_ligar = None;
             self.projeto.largar();
             self.projeto.sugerir(self.sessao.unidade.as_ref());
             self.tela = self.tela_de_trabalho();
@@ -427,6 +435,9 @@ impl App {
         if self.tela != Tela::Ferramentas {
             self.ferramentas.gravar_pendente(&mut self.sessao);
         }
+        if self.tela != Tela::OitoD {
+            self.oito_d.gravar_pendente(&mut self.sessao);
+        }
         // A faixa do projeto, no alto das telas que rodam o modelo.
         if matches!(
             self.tela,
@@ -499,14 +510,18 @@ impl App {
                 self.abertura(ui);
                 return;
             }
+            if self.tela == Tela::OitoD {
+                // O alto do 8D fica parado, e a disciplina aberta rola.
+                self.oito_d.ui(ui, &mut self.sessao);
+                return;
+            }
             egui::ScrollArea::both().show(ui, |ui| match self.tela {
                 Tela::Inicial => {}
                 Tela::Postos => self.postos.ui(ui, &mut self.sessao),
-                Tela::Modelo | Tela::Ferramentas => {}
+                Tela::Modelo | Tela::Ferramentas | Tela::OitoD => {}
                 Tela::Simulacao => self.simulacao.ui(ui, &mut self.sessao),
                 Tela::Custos => self.custos.ui(ui, &mut self.sessao),
                 Tela::Planos => self.planos.ui(ui, &mut self.sessao),
-                Tela::OitoD => self.oito_d.ui(ui, &mut self.sessao),
                 Tela::Cep => self.cep.ui(ui, &mut self.sessao),
                 Tela::Nc => pedido_nc = self.nc.ui(ui, &mut self.sessao, &self.projeto),
                 Tela::Acoes => ir_acao = self.acoes.ui(ui, &mut self.sessao),
@@ -566,7 +581,7 @@ impl App {
         {
             self.tela = Tela::Cep;
         }
-        // Um sinal do CEP abriu um 8D: vai para a tela 8D com ele, ainda não gravado.
+        // Um sinal do CEP abriu um 8D: vai para a tela 8D, que o grava.
         if let Some(d) = self.cep.pedido_oito_d.take() {
             self.oito_d.abrir_rascunho(d);
             self.tela = Tela::OitoD;

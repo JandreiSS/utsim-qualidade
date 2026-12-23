@@ -110,8 +110,13 @@ impl Estado {
             Estado::Qualificada { ate } if ate.is_empty() => {
                 tx("qualificacoes-sem_validade").into()
             }
-            Estado::Qualificada { ate } => fx("qualificacoes-ate", &[("d", vx(ate))]),
-            Estado::Vencida { em } => fx("qualificacoes-vencida_em", &[("d", vx(em))]),
+            Estado::Qualificada { ate } => {
+                fx("qualificacoes-ate", &[("d", vx(&crate::datas::dt(ate)))])
+            }
+            Estado::Vencida { em } => fx(
+                "qualificacoes-vencida_em",
+                &[("d", vx(&crate::datas::dt(em)))],
+            ),
             Estado::NaoTreinada => tx("qualificacoes-nao_treinada").into(),
         }
     }
@@ -604,7 +609,7 @@ impl TelaQualificacoes {
                         }
                     });
                 let rotulo = ui.label(tx("qualificacoes-treinado_em"));
-                util::campo_data(ui, &mut self.novo.treinado_em, None, 100.0)
+                crate::datas::campo_data(ui, &mut self.novo.treinado_em, None, 100.0)
                     .labelled_by(rotulo.id);
                 let rotulo = ui.label(tx("qualificacoes-validade"));
                 ui.add(
@@ -691,7 +696,7 @@ impl TelaQualificacoes {
                 }
                 ui.end_row();
                 for q in doposto {
-                    ui.label(&q.treinado_em);
+                    ui.label(crate::datas::dt(&q.treinado_em));
                     ui.label(&q.pessoa);
                     ui.label(
                         Competencia {
@@ -704,7 +709,7 @@ impl TelaQualificacoes {
                     ui.label(if q.valido_ate.is_empty() {
                         tx("qualificacoes-nao_vence").to_string()
                     } else {
-                        q.valido_ate.clone()
+                        crate::datas::dt(&q.valido_ate)
                     });
                     ui.label(&q.instrutor);
                     if ui.small_button(tx("qualificacoes-remover")).clicked() {

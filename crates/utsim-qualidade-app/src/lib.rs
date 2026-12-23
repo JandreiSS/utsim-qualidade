@@ -16,6 +16,7 @@ pub mod comum;
 pub mod controles;
 pub mod copias;
 pub mod custos;
+pub mod datas;
 pub mod eficacia;
 pub mod gemeo;
 pub mod importar;

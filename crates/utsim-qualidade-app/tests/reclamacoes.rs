@@ -187,9 +187,18 @@ fn a_resposta_nas_acoes_no_painel_e_no_8d() {
         t.contains("Reclamação: Cliente Montadora Sul · reclamação R-1042"),
         "{t}"
     );
-    assert!(t.contains(&format!("Contenção até {}", dia(-11))), "{t}");
     assert!(
-        t.contains(&format!("Resposta até {} (10 dias)", dia(-2))),
+        t.contains(&format!(
+            "Contenção até {}",
+            utsim_qualidade_app::datas::dt(&dia(-11))
+        )),
+        "{t}"
+    );
+    assert!(
+        t.contains(&format!(
+            "Resposta até {} (10 dias)",
+            utsim_qualidade_app::datas::dt(&dia(-2))
+        )),
         "{t}"
     );
 
@@ -212,7 +221,13 @@ fn a_resposta_nas_acoes_no_painel_e_no_8d() {
     );
     assert!(!c.alerta);
     let t = texto(&mut app, &ctx);
-    assert!(t.contains(&format!("respondida em {}", hoje())), "{t}");
+    assert!(
+        t.contains(&format!(
+            "respondida em {}",
+            utsim_qualidade_app::datas::dt(&hoje())
+        )),
+        "{t}"
+    );
 }
 
 #[test]

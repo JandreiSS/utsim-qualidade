@@ -210,8 +210,11 @@ pub fn gravar_em(
     };
     let r = u.gravar(COLECAO, mes, &a).map(|_| ());
     s.mudou();
-    s.resultado(r, &fx("analise-gravada", &[("m", vx(&mes))]))
-        .is_some()
+    s.resultado(
+        r,
+        &fx("analise-gravada", &[("m", vx(&crate::datas::mes(mes)))]),
+    )
+    .is_some()
 }
 
 /// Troca o retrato da ata gravada do mês pelo da unidade como está em `hoje`.
@@ -225,8 +228,14 @@ pub fn refazer_retrato(s: &mut Sessao, mes: &str, cartoes: &[Indicador], hoje: &
     };
     let r = u.gravar(COLECAO, mes, &a).map(|_| ());
     s.mudou();
-    s.resultado(r, &fx("analise-retrato_refeito", &[("m", vx(&mes))]))
-        .is_some()
+    s.resultado(
+        r,
+        &fx(
+            "analise-retrato_refeito",
+            &[("m", vx(&crate::datas::mes(mes)))],
+        ),
+    )
+    .is_some()
 }
 
 /// O que houve com as ações da análise anterior (a mais recente antes de `mes` com um
@@ -246,8 +255,8 @@ fn texto_seguimento(g: &Seguimento) -> String {
     fx(
         "analise-seguimento_resumo",
         &[
-            ("m", vx(&g.mes)),
-            ("d", vx(&g.em)),
+            ("m", vx(&crate::datas::mes(&g.mes))),
+            ("d", vx(&crate::datas::dt(&g.em))),
             ("t", vx(&g.antes)),
             ("f", vx(&g.fechadas.len())),
             ("c", vx(&g.continuam())),
@@ -279,12 +288,18 @@ pub fn documento(
         .clone()
         .unwrap_or_else(|| Retrato::tirar(s, cartoes, &util::hoje()));
     let mut doc = crate::painel::documento(&retrato.indicadores(), periodo, &postos, unidade, data);
-    doc.title = fx("analise-titulo_mes", &[("m", vx(&ata.mes))]);
+    doc.title = fx(
+        "analise-titulo_mes",
+        &[("m", vx(&crate::datas::mes(&ata.mes)))],
+    );
     // A capa diz de que dia são os cartões, que podem ser de semanas antes da emissão.
     doc.subtitle = format!(
         "{} · {}",
         doc.subtitle,
-        fx("analise-estado_em", &[("d", vx(&retrato.em))])
+        fx(
+            "analise-estado_em",
+            &[("d", vx(&crate::datas::dt(&retrato.em)))]
+        )
     );
 
     doc.heading(tx("analise-pareto"));
@@ -315,7 +330,10 @@ pub fn documento(
         );
     }
 
-    doc.para(&fx("analise-retrato_de", &[("d", vx(&retrato.em))]));
+    doc.para(&fx(
+        "analise-retrato_de",
+        &[("d", vx(&crate::datas::dt(&retrato.em)))],
+    ));
     doc.heading(tx("analise-documentos"));
     if retrato.documentos.is_empty() {
         doc.para(tx("analise-documentos_em_dia"));
@@ -364,7 +382,7 @@ pub fn documento(
                         if a.prazo.is_empty() {
                             situacao
                         } else {
-                            format!("{} ({situacao})", a.prazo)
+                            format!("{} ({situacao})", crate::datas::dt(&a.prazo))
                         },
                         a.origem.clone(),
                     ]
@@ -393,7 +411,7 @@ pub fn documento(
                         vec![
                             a.acao.clone(),
                             a.responsavel.clone(),
-                            a.prazo.clone(),
+                            crate::datas::dt(&a.prazo),
                             a.origem.clone(),
                         ]
                     })
@@ -425,7 +443,10 @@ pub fn documento(
     if !ata.gravado_em.is_empty() {
         doc.para(&fx(
             "analise-gravada_por",
-            &[("a", vx(&ata.autor)), ("e", vx(&ata.gravado_em))],
+            &[
+                ("a", vx(&ata.autor)),
+                ("e", vx(&crate::datas::dt(&ata.gravado_em))),
+            ],
         ));
     }
     doc
@@ -494,7 +515,7 @@ impl TelaAnalise {
         );
         let id = crate::identidade();
         let t = utsim_estudo::relatorio::modelo_do_app(&id);
-        let emitido = format!("{}, {data}", u.autor());
+        let emitido = format!("{}, {}", u.autor(), crate::datas::dt(&data));
         let pdf = utsim_estudo::relatorio::pdf(&doc, &t, &emitido);
         let html = utsim_estudo::relatorio::html(&doc, &t, &emitido);
         let nome = arquivo(&mes);
@@ -551,8 +572,7 @@ impl TelaAnalise {
                 let m = mes_anterior(&self.mes);
                 self.escolher(s, &m);
             }
-            ui.add(egui::TextEdit::singleline(&mut self.mes).desired_width(70.0))
-                .on_hover_text(tx("analise-mes_dica"))
+            ui.strong(crate::datas::mes_por_extenso(&self.mes))
                 .labelled_by(rotulo_mes);
             if ui
                 .small_button("▶")
@@ -566,7 +586,7 @@ impl TelaAnalise {
                 ui.separator();
                 ui.weak(tx("analise-gravadas"));
                 for a in ja.iter().take(6) {
-                    if ui.small_button(&a.mes).clicked() {
+                    if ui.small_button(crate::datas::mes(&a.mes)).clicked() {
                         let m = a.mes.clone();
                         self.escolher(s, &m);
                     }
@@ -634,7 +654,10 @@ impl TelaAnalise {
             Some(r) => {
                 let d = r.em.clone();
                 ui.horizontal(|ui| {
-                    ui.strong(fx("analise-pendente_em", &[("d", vx(&d))]));
+                    ui.strong(fx(
+                        "analise-pendente_em",
+                        &[("d", vx(&crate::datas::dt(&d)))],
+                    ));
                     if ui
                         .small_button(tx("analise-refazer_retrato"))
                         .on_hover_text(tx("analise-refazer_retrato_dica"))
@@ -704,7 +727,10 @@ impl TelaAnalise {
         if let Some(a) = do_mes(s, mes) {
             ui.weak(fx(
                 "analise-gravada_por",
-                &[("a", vx(&a.autor)), ("e", vx(&a.gravado_em))],
+                &[
+                    ("a", vx(&a.autor)),
+                    ("e", vx(&crate::datas::dt(&a.gravado_em))),
+                ],
             ));
         }
         ui.horizontal(|ui| {

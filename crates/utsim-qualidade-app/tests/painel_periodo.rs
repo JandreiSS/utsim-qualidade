@@ -157,7 +157,7 @@ fn o_mes_comparado_com_o_anterior() {
     assert_eq!((ant.abertos_8d, ant.encerrados_8d), (1, 0));
     assert_eq!(
         c.texto(),
-        "de 2026-12-01 a 2026-12-03, comparado com de 2026-11-01 a 2026-11-03"
+        "de 01/12/2026 a 03/12/2026, comparado com de 01/11/2026 a 03/11/2026"
     );
 
     let l = c.linhas();

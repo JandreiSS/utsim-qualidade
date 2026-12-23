@@ -78,10 +78,10 @@ impl Copia {
     }
 }
 
-/// `AAAA-MM-DDTHH:MM:SSZ` para a tela: `AAAA-MM-DD HH:MM UTC`.
+/// `AAAA-MM-DDTHH:MM:SSZ` para a tela: a data no formato da língua, a hora e UTC.
 pub fn quando(iso: &str) -> String {
     match (iso.get(..10), iso.get(11..16)) {
-        (Some(d), Some(h)) => format!("{d} {h} UTC"),
+        (Some(d), Some(h)) => format!("{} {h} UTC", crate::datas::dt(d)),
         _ => iso.to_string(),
     }
 }

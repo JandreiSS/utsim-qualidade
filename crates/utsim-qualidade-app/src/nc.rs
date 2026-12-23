@@ -296,7 +296,10 @@ pub fn lancamentos(ncs: &[NaoConformidade], postos: &[Posto]) -> Vec<Lancamento>
             }),
             descricao: fx(
                 "nc-lancamento",
-                &[("data", vx(&n.data)), ("defeito", vx(&n.defeito))],
+                &[
+                    ("data", vx(&crate::datas::dt(&n.data))),
+                    ("defeito", vx(&n.defeito)),
+                ],
             ),
             valor: n.custo,
             posto: nome_do_posto(postos, &n.posto),
@@ -555,7 +558,8 @@ impl TelaNc {
                 .spacing([10.0, 6.0])
                 .show(ui, |ui| {
                     let rotulo = ui.label(tx("nc-data"));
-                    util::campo_data(ui, &mut self.nova.data, None, 110.0).labelled_by(rotulo.id);
+                    crate::datas::campo_data(ui, &mut self.nova.data, None, 110.0)
+                        .labelled_by(rotulo.id);
                     ui.label(tx("nc-posto"));
                     let nome = if self.nova.posto.is_empty() {
                         tx("nc-nenhum").to_string()
@@ -649,7 +653,7 @@ impl TelaNc {
                     )
                     .labelled_by(rotulo.id);
                     let rotulo = ui.label(tx("nc-prazo"));
-                    util::campo_data_com_dica(
+                    crate::datas::campo_data_com_dica(
                         ui,
                         &mut self.nova.prazo,
                         None,
@@ -717,7 +721,7 @@ impl TelaNc {
                                 }
                             });
                             let rotulo = ui.label(tx("nc-respondida_em"));
-                            util::campo_data_com_dica(
+                            crate::datas::campo_data_com_dica(
                                 ui,
                                 &mut self.nova.respondida_em,
                                 None,
@@ -881,7 +885,7 @@ impl TelaNc {
                             tirar = Some(n.id.clone());
                         }
                     });
-                    ui.label(&n.data);
+                    ui.label(crate::datas::dt(&n.data));
                     if n.encerrada {
                         ui.weak(tx("nc-encerrada"));
                     } else {
@@ -910,9 +914,10 @@ impl TelaNc {
                     .on_hover_text(
                         match (n.prazo_resposta(), n.respondida_em.is_empty()) {
                             (Some(r), true) => fx("nc-responder_ate", &[("r", vx(&r))]),
-                            (Some(_), false) => {
-                                fx("nc-respondida_em_dia", &[("d", vx(&n.respondida_em))])
-                            }
+                            (Some(_), false) => fx(
+                                "nc-respondida_em_dia",
+                                &[("d", vx(&crate::datas::dt(&n.respondida_em)))],
+                            ),
                             (None, _) => String::new(),
                         },
                     );
@@ -1067,10 +1072,10 @@ impl TelaNc {
             }
             if self.periodo == Periodo::Intervalo {
                 let rotulo = ui.label(tx("nc-de"));
-                util::campo_data(ui, &mut self.de, None, 100.0).labelled_by(rotulo.id);
+                crate::datas::campo_data(ui, &mut self.de, None, 100.0).labelled_by(rotulo.id);
                 ui.label(tx("nc-ate"));
                 let de = self.de.clone();
-                util::campo_data(ui, &mut self.ate, Some(&de), 100.0);
+                crate::datas::campo_data(ui, &mut self.ate, Some(&de), 100.0);
             }
         });
         ui.horizontal_wrapped(|ui| {
@@ -1214,9 +1219,15 @@ fn pct(v: f64) -> String {
 pub fn texto_periodo(de: &str, ate: &str) -> String {
     match (de.is_empty(), ate.is_empty()) {
         (true, true) => tx("nc-todo_o_historico").to_string(),
-        (false, true) => fx("nc-desde", &[("d", vx(&de))]),
-        (true, false) => fx("nc-ate_dia", &[("d", vx(&ate))]),
-        (false, false) => fx("nc-de_ate", &[("a", vx(&de)), ("b", vx(&ate))]),
+        (false, true) => fx("nc-desde", &[("d", vx(&crate::datas::dt(de)))]),
+        (true, false) => fx("nc-ate_dia", &[("d", vx(&crate::datas::dt(ate)))]),
+        (false, false) => fx(
+            "nc-de_ate",
+            &[
+                ("a", vx(&crate::datas::dt(de))),
+                ("b", vx(&crate::datas::dt(ate))),
+            ],
+        ),
     }
 }
 
