@@ -3,13 +3,17 @@
 As mudanças deste repositório ficam registradas aqui. O histórico de antes da separação
 (2026-11-26) está no CHANGELOG.md da família.
 
-## [Não lançado]
+## [0.68.0] - 2026-12-24
 
 ### Adicionado
 - Auditorias em camadas: o item não conforme tem responsável e prazo, e pode ser dado como corrigido sem abrir NC.
 
 ### Alterado
 - Ações em aberto: os itens não conformes das auditorias entram na lista, com os filtros, as contagens e o "Feita" das outras ações. Também contam no cartão "Ações vencidas", na análise crítica do mês e no relatório completo. O item de uma auditoria antiga entra sem prazo e sem responsável, até alguém os preencher.
+- Usa a família 0.30.0, e o calendário dos campos de data passa a ser o dela, igual nos outros apps.
+
+### Corrigido
+- Início: os cartões crescem com o texto, e nenhuma frase sai cortada, nas 5 línguas.
 
 ## [0.67.0] - 2026-12-23
 

@@ -37,12 +37,6 @@ fn cortados(app: &mut App, ctx: &Context, tamanho: Vec2) -> Vec<String> {
         saida.textures_delta.clear();
         formas = saida.shapes;
     }
-    // O cartão da família 0.28 tem altura fixa e corta a terceira linha destes dois textos,
-    // que são dela. Com o cartão que cresce (0.29.0), esta exceção sai.
-    let da_familia = [
-        utsim_posto_ui::texto::tx("inicial-escolha_a_pasta_de_uma"),
-        utsim_posto_ui::texto::tx("inicial-nova_unidade_dica"),
-    ];
     let mut v = Vec::new();
     for c in &formas {
         let egui::epaint::Shape::Text(t) = &c.shape else {
@@ -53,9 +47,7 @@ fn cortados(app: &mut App, ctx: &Context, tamanho: Vec2) -> Vec<String> {
             continue;
         }
         let de_lado = r.max.x > clip.max.x + 0.5 || r.min.x < clip.min.x - 0.5;
-        let embaixo = r.max.y > clip.max.y + 0.5
-            && clip.height() < 200.0
-            && !da_familia.contains(&t.galley.text());
+        let embaixo = r.max.y > clip.max.y + 0.5 && clip.height() < 200.0;
         if de_lado || embaixo {
             v.push(format!("{}: {r:.0?} fora de {clip:.0?}", t.galley.text()));
         }
