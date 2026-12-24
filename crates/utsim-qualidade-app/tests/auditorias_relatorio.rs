@@ -234,7 +234,10 @@ fn as_acoes_mostram_o_item_sem_nc() {
     let v = acoes::da_unidade(&app.sessao);
     assert_eq!(v.len(), 1);
     assert_eq!(v[0].tipo, Tipo::Auditoria);
-    assert!(v[0].origem.starts_with("Auditoria em camadas (Operador) de "));
+    assert!(
+        v[0].origem
+            .starts_with("Auditoria em camadas (Operador) de ")
+    );
     assert!(t.contains("sem prazo") && t.contains("sem responsável"));
     // Abrir a NC troca a ação do item pela da NC, com o responsável e o prazo do item.
     let (mut a, k) = sem_nc(&auditorias::da_unidade(&app.sessao)).remove(0);
